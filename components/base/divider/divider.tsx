@@ -29,7 +29,7 @@ const styles = sortCx({
   withContent: {
     single: "flex items-center gap-3",
     double: "flex items-center border-y border-separator-border py-2.5",
-    fill: "flex items-center rounded-2lg bg-background-secondary-default px-4 py-2.5",
+    fill: "flex items-center rounded-(--bui-control-radius) bg-background-secondary-default px-4 py-2.5",
   },
   empty: {
     single: "h-px bg-separator-border",
@@ -64,6 +64,7 @@ export function Divider({
         role="separator"
         aria-orientation="horizontal"
         data-variant={variant}
+        data-slot="divider"
         className={cx(styles.root, styles.empty[variant], className)}
         {...props}
       />
@@ -77,6 +78,7 @@ export function Divider({
     <div
       ref={ref}
       data-variant={variant}
+      data-slot="divider"
       data-align={align}
       className={cx(
         styles.root,

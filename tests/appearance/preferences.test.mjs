@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pilotKey, readAppearance } from "../../components/foundations/appearance/preferences.ts";
+import { appearanceKey, readAppearance } from "../../components/foundations/appearance/preferences.ts";
 import { applyAppearance, captureAppearance } from "../../components/foundations/appearance/apply.ts";
 
-const read = data => readAppearance(k => data[k] ?? null, pilotKey, ["blue", "yellow"]).value;
-const defaults = { preset: "boardui", mode: "light", accent: { kind: "default" } };
+const read = data => readAppearance(k => data[k] ?? null, appearanceKey, ["blue", "yellow"]).value;
+const defaults = { preset: "boardui", mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
 
 test("missing, malformed and denied storage", () => {
   assert.deepEqual(read({}), defaults);
-  assert.deepEqual(read({ [pilotKey]: "{", "boardui:theme": "dark" }), defaults);
-  assert.deepEqual(readAppearance(() => { throw Error("blocked"); }, pilotKey, []).value, defaults);
+  assert.deepEqual(read({ [appearanceKey]: "{", "boardui:theme": "dark" }), defaults);
+  assert.deepEqual(readAppearance(() => { throw Error("blocked"); }, appearanceKey, []).value, defaults);
 });
 test("legacy system preference wins over previously resolved mode", () => {
   const prefs = read({ "boardui:theme": "light", "boardui:theme-preference": "system",
@@ -18,13 +18,13 @@ test("legacy system preference wins over previously resolved mode", () => {
 });
 test("unknown presets and invalid colors fall back per field", () => {
   for (const accent of [{ kind: "custom", hex: "red" }, { kind: "preset", hue: "constructor" }, null]) {
-    const prefs = read({ [pilotKey]: JSON.stringify({ preset: "unknown", mode: "dark", accent }) });
+    const prefs = read({ [appearanceKey]: JSON.stringify({ preset: "unknown", mode: "dark", accent }) });
     assert.deepEqual(prefs, { ...defaults, mode: "dark" });
   }
 });
 test("explicit blue survives migration and does not mean default", () => {
-  const next = { preset: "ant", mode: "system", accent: { kind: "preset", hue: "blue" } };
-  assert.deepEqual(read({ [pilotKey]: JSON.stringify(next), "boardui:theme": "dark" }), next);
+  const next = { ...defaults, preset: "ant", mode: "system", accent: { kind: "preset", hue: "blue" } };
+  assert.deepEqual(read({ [appearanceKey]: JSON.stringify(next), "boardui:theme": "dark" }), next);
 });
 test("leaving the pilot restores host preferences without touching unrelated styles", () => {
   const attrs = new Map([["dir", "rtl"]]);
@@ -53,4 +53,16 @@ test("leaving the pilot restores host preferences without touching unrelated sty
   assert.equal(dark, false);
   assert.deepEqual([...attrs], [["dir", "rtl"]]);
   assert.deepEqual([...css], [["--color-accent-500", "host"], ["overflow", "hidden"]]);
+});
+
+test("controlled fields win, broken fields fall back independently", () => {
+  const saved = JSON.stringify({ preset: "ant", density: "compact", fontSize: "giant", motion: "reduced" });
+  const { value } = readAppearance(() => saved, appearanceKey, [], { fontSize: "large" }, { preset: "boardui" });
+  assert.deepEqual(value, { ...defaults, fontSize: "large", density: "compact", motion: "reduced" });
+});
+test("M1 migration is read only until the first write and reset wins", () => {
+  const old = { "boardui:style-pilot:v1": JSON.stringify({ preset: "ant" }) };
+  assert.equal(read(old).preset, "ant");
+  assert.deepEqual(read({ ...old, [appearanceKey]: JSON.stringify(defaults) }), defaults);
+  assert.deepEqual(read({ ...old, [appearanceKey]: "!" }), defaults);
 });

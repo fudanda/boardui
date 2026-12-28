@@ -63,14 +63,14 @@ function Editor({ showAlpha = false, swatches, className }: EditorProps) {
   const localize = useTemplateCopy();
 
   return (
-    <div className={cx("flex w-[228px] max-w-full flex-col gap-2.5", className)}>
-      <AriaColorArea
+    <div data-slot="color-picker" className={cx("flex w-[228px] max-w-full flex-col gap-2.5", className)}>
+      <AriaColorArea data-slot="color-area"
         colorSpace="hsb"
         xChannel="saturation"
         yChannel="brightness"
-        className="relative aspect-[3/2] w-full shrink-0 cursor-crosshair rounded-2xl"
+        className="relative aspect-[3/2] w-full shrink-0 cursor-crosshair rounded-[var(--bui-panel-radius,var(--radius-2xl))]"
       >
-        <span aria-hidden className={cx(HAIRLINE, "rounded-2xl")} />
+        <span aria-hidden className={cx(HAIRLINE, "rounded-[var(--bui-panel-radius,var(--radius-2xl))]")} />
         <AriaColorThumb className={THUMB} />
       </AriaColorArea>
 
@@ -107,7 +107,7 @@ function Editor({ showAlpha = false, swatches, className }: EditorProps) {
               input.focus();
             }}
             className={cx(
-              "h-8 w-full min-w-0 rounded-2lg bg-background-tertiary-default px-2.5 font-mono text-[13px] text-text-primary uppercase",
+              "h-8 w-full min-w-0 rounded-(--bui-control-radius) bg-background-tertiary-default px-2.5 font-mono text-[13px] text-text-primary uppercase",
               "outline-none ring-2 ring-transparent ring-inset transition-[background-color,box-shadow] duration-150 ease",
               "focus:bg-background-primary-default focus:ring-border-focus-ring",
             )}
@@ -182,7 +182,7 @@ export function ColorWell({
   return (
     <AriaColorPicker {...props}>
       <PopoverTrigger>
-        <button
+        <button data-slot="color-trigger"
           type="button"
           aria-label={label}
           className={cx(
@@ -193,7 +193,7 @@ export function ColorWell({
         >
           <AriaColorSwatch className="size-full rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" />
         </button>
-        <Popover aria-label={label} placement={placement} className="w-[248px] rounded-3xl" dialogClassName="p-1">
+        <Popover aria-label={label} placement={placement} className="w-[248px] rounded-(--bui-modal-radius)" dialogClassName="p-1">
           <Editor showAlpha={showAlpha} swatches={swatches} className={cx("w-full", className)} />
         </Popover>
       </PopoverTrigger>

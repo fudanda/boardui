@@ -1,4 +1,5 @@
 /* Optional entry. Load after core.css, including for static, provider-free use. */
+:root { --bui-ant-ready: 1; }
 html[data-boardui-preset="ant"] {
   --bui-control-height-md: 2rem;
   --bui-control-height-sm: 1.75rem;
@@ -26,6 +27,13 @@ html[data-boardui-preset="ant"] {
   --bui-select-height: var(--bui-control-height-md);
   --bui-select-height-sm: var(--bui-control-height-sm);
   --bui-selected-bg: var(--bui-tint);
+  --bui-panel-radius: 8px;
+  --bui-card-radius: 6px;
+  --bui-menu-row-radius: 4px;
+  --bui-tag-radius: 4px;
+  --bui-progress-radius: 2px;
+  --bui-date-py: 0.3125rem;
+  --bui-tree-height: 2rem;
   --bui-menu-radius: 8px;
   --bui-menu-surface-radius: 8px;
   --bui-table-heading: var(--color-text-primary);
@@ -88,6 +96,59 @@ html.dark[data-boardui-preset="ant"] {
       outline-offset: -1px;
     }
   }
+}
+
+/* Keep state selectors on the interactive parts, including portal content. */
+:where(html[data-boardui-preset="ant"]) {
+  & :is([data-slot="checkbox-card"], [data-slot="radio-card"], [data-slot="switch-card"])[data-selected]:not([data-disabled]) {
+    border-color: var(--bui-emphasis);
+    background-color: var(--bui-tint);
+  }
+  & :is([data-slot="button-group-item"][aria-pressed="true"], [data-slot="combobox-item"][data-selected],
+      [data-slot="tree-item"][data-selected], [data-slot="tag"][data-selected]):not([data-disabled], :disabled) {
+    color: var(--bui-emphasis);
+    background-color: var(--bui-tint);
+  }
+  & :is([data-slot="combobox-item"], [data-slot="context-item"], [data-slot="token-item"], [data-slot="command-item"])[data-focused]:not([data-disabled]) {
+    outline: 1px solid var(--bui-emphasis);
+    outline-offset: -1px;
+  }
+  & [data-slot="input-control"][data-invalid], & [data-slot="otp-digit"][aria-invalid="true"] {
+    --tw-ring-color: var(--color-border-error-default);
+    border-color: var(--color-border-error-default);
+  }
+  & [data-slot="slider-rail"], & [data-slot="slider-fill"] {
+    height: 0.25rem;
+    box-shadow: none;
+  }
+  & :is([data-slot="slider-fill"], [data-slot="slider-dot"]) {
+    background-image: none;
+    background-color: var(--bui-solid);
+  }
+  & [data-slot="slider-thumb"] { border-color: var(--bui-emphasis); }
+  & [data-slot="segmented-item"][data-selected] { color: var(--bui-emphasis); }
+  & :is([data-slot="context-menu"], [data-slot="context-submenu"], [data-slot="drawer-panel"],
+        [data-slot="popover"], [data-slot="date-content"], [data-slot="combobox-content"],
+        [data-slot="command-dialog"], [data-slot="token-menu"], [data-slot="dropdown-content"]) {
+    filter: none;
+    scale: 1;
+    transition-duration: 150ms;
+  }
+  & [data-slot="calendar-day"][data-edge] [data-slot="calendar-edge"] {
+    background: var(--bui-solid);
+  }
+  & [data-slot="calendar-day"][data-edge] [data-slot="calendar-label"] {
+    color: var(--color-text-white);
+  }
+  & [data-slot="calendar-range"] { background-color: var(--bui-tint); }
+  & [data-slot="token-input"]:focus-within {
+    --color-text-tertiary: var(--color-text-secondary);
+  }
+  & [data-slot="carousel"] { --bui-carousel-dot: 4px; }
+  & [data-slot="spinner"] { color: var(--bui-emphasis); }
+  & [data-slot="breadcrumb"] a:hover { color: var(--bui-emphasis); }
+  & [data-slot="avatar"] { transition-duration: 150ms; }
+  & [data-slot="meter"] { --bui-progress-radius: 2px; }
 }
 
 :where(html[data-boardui-preset="ant"]) {

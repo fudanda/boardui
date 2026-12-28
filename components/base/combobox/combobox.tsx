@@ -154,7 +154,7 @@ export function ComboBox<T extends object, M extends ComboBoxSelectionMode = "si
 
   return (
     <SizeContext.Provider value={size ?? "medium"}>
-      <AriaComboBox
+      <AriaComboBox data-slot="combobox"
         ref={ref}
         allowsEmptyCollection
         {...props}
@@ -208,7 +208,7 @@ export function ComboBox<T extends object, M extends ComboBoxSelectionMode = "si
                 />
               )}
               {hint ? <HintText isInvalid={isInvalid}>{hint}</HintText> : null}
-              <AriaPopover
+              <AriaPopover data-slot="combobox-content"
                 triggerRef={fieldRef}
                 dir={direction}
                 offset={4}
@@ -293,7 +293,7 @@ function TagField<T extends object>({
   const hasTags = tags.length > 0;
 
   return (
-    <AriaGroup
+    <AriaGroup data-slot="input-control"
       ref={fieldRef}
       className={(fieldState) =>
         cx(
@@ -419,7 +419,7 @@ function tagKeyframes(width: number): Keyframe[] {
  * re-truncating its text on every frame.
  */
 function animateTag(wrapper: HTMLElement, direction: "in" | "out") {
-  if (typeof wrapper.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  if (typeof wrapper.animate !== "function" || document.documentElement.dataset.motion === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const pill = wrapper.firstElementChild instanceof HTMLElement ? wrapper.firstElementChild : null;
   const unpin = () => {
     if (!pill) return;
@@ -562,7 +562,7 @@ export interface ComboBoxItemProps extends Omit<AriaListBoxItemProps, "children"
 export function ComboBoxItem({ className, children, ...props }: ComboBoxItemProps) {
   const size = useContext(SizeContext);
   return (
-    <AriaListBoxItem
+    <AriaListBoxItem data-slot="combobox-item"
       {...props}
       className={(state) =>
         cx(

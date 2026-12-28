@@ -55,7 +55,7 @@ function SliderBase<T extends SliderValue>({
   ...props
 }: SliderBaseInternalProps<T>) {
   return (
-    <AriaSlider
+    <AriaSlider data-slot="slider"
       {...props}
       orientation="horizontal"
       className={({ isDisabled }) =>
@@ -87,7 +87,7 @@ function SliderBase<T extends SliderValue>({
             >
               {({ isHovered }) => (
                 <>
-                  <span
+                  <span data-slot="slider-rail"
                     aria-hidden
                     className={cx(
                       "absolute top-1/2 end-0 start-0 h-1.5 -translate-y-1/2 rounded-full",
@@ -96,7 +96,7 @@ function SliderBase<T extends SliderValue>({
                       isHovered && "bg-background-tertiary-hover",
                     )}
                   />
-                  <span
+                  <span data-slot="slider-fill"
                     aria-hidden
                     className={cx(
                       "absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full",
@@ -115,7 +115,7 @@ function SliderBase<T extends SliderValue>({
                       state.getThumbValueLabel(index);
 
                     return (
-                      <AriaSliderThumb
+                      <AriaSliderThumb data-slot="slider-thumb"
                         key={index}
                         index={index}
                         aria-label={
@@ -160,7 +160,7 @@ function SliderBase<T extends SliderValue>({
                                 />
                               </span>
                             )}
-                            <span
+                            <span data-slot="slider-dot"
                               aria-hidden
                               className={cx(
                                 "size-2 rounded-full bg-linear-to-b from-accent-500 to-accent-600",

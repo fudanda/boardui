@@ -1,63 +1,30 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useLayoutEffect } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Switch } from "@/components/base/switch/switch";
-import { applyAppearance, captureAppearance } from "@/components/foundations/appearance/apply";
-import { pilotKey, readAppearance, type Appearance } from "@/components/foundations/appearance/preferences";
-import { ACCENT_SHADES, TAILWIND_RAMPS, rampFor, type AccentHue } from "@/components/application/theme/accent";
-
-type Preferences = Appearance<AccentHue>;
-const hues = Object.keys(TAILWIND_RAMPS) as AccentHue[];
-const defaults: Preferences = { mode: "light", preset: "boardui", accent: { kind: "default" } };
-const system = "(prefers-color-scheme: dark)";
-
-function paint(value: Preferences) {
-  const ramp = value.accent.kind === "default" ? null : rampFor(value.accent);
-  applyAppearance(document.documentElement, value, matchMedia(system).matches, ACCENT_SHADES, ramp);
-  return ramp;
-}
+import { useAppearance } from "@/components/foundations/appearance/provider";
+import { ACCENT_HUES as hues } from "@/components/application/theme/accent";
+import { presets } from "@/styles/presets/presets";
 
 export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: boolean) => void }) {
-  const [value, setValue] = useState(defaults);
-
-  useLayoutEffect(() => {
-    const restore = window.restorePilotAppearance ?? captureAppearance(document.documentElement, ACCENT_SHADES);
-    delete window.restorePilotAppearance;
-    const initial = readAppearance(k => localStorage.getItem(k), pilotKey, hues).value;
-    paint(initial);
-    setValue(initial);
-    return restore;
-  }, []);
-
+  const { value, change, reset } = useAppearance();
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dir = rtl ? "rtl" : "ltr";
     root.lang = rtl ? "ar" : "zh-CN";
   }, [rtl]);
 
-  const change = useCallback((patch: Partial<Preferences>) => {
-    const next = { ...value, ...patch };
-    const ramp = paint(next);
-    setValue(next);
-    try { localStorage.setItem(pilotKey, JSON.stringify({ ...next, ramp })); }
-    catch { /* Storage is optional. The live selection remains usable. */ }
-  }, [value]);
-
   useLayoutEffect(() => {
-    const media = matchMedia(system);
-    const sync = () => { if (value.mode === "system") paint(value); };
     const toggle = (event: KeyboardEvent) => {
       if (event.altKey && event.shiftKey && event.code === "KeyS" && !event.repeat && !event.isComposing) {
         event.preventDefault();
         change({ preset: value.preset === "ant" ? "boardui" : "ant" });
       }
     };
-    media.addEventListener("change", sync);
     window.addEventListener("keydown", toggle);
     return () => {
-      media.removeEventListener("change", sync);
       window.removeEventListener("keydown", toggle);
     };
   }, [change, value]);
@@ -67,10 +34,10 @@ export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: b
   return (
     <>
       <div className="flex gap-2" role="group" aria-label="设计风格">
-        {(["boardui", "ant"] as const).map(id => (
+        {presets.map(({ id, name }) => (
           <Button key={id} className="flex-1" aria-pressed={id === value.preset}
             variant={id === value.preset ? "primary" : "secondary"} onClick={() => change({ preset: id })}>
-            {id === "boardui" ? "BoardUI" : "Ant"}
+            {name}
           </Button>
         ))}
       </div>
@@ -89,7 +56,20 @@ export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: b
         {hues.map(hue => <SelectItem key={hue} id={hue}>{hue}</SelectItem>)}
         {value.accent.kind === "custom" && <SelectItem id={color} isDisabled>{color}</SelectItem>}
       </Select>
+      <Select label="界面密度" selectedKey={value.density} onSelectionChange={key =>
+        change({ density: key === "compact" ? "compact" : "comfortable" })}>
+        <SelectItem id="comfortable">舒适</SelectItem>
+        <SelectItem id="compact">紧凑</SelectItem>
+      </Select>
+      <Select label="字号" selectedKey={value.fontSize} onSelectionChange={key =>
+        change({ fontSize: key === "large" || key === "small" ? key : "default" })}>
+        <SelectItem id="small">小</SelectItem>
+        <SelectItem id="default">标准</SelectItem>
+        <SelectItem id="large">大</SelectItem>
+      </Select>
+      <Switch isSelected={value.motion === "reduced"} onChange={on => change({ motion: on ? "reduced" : "normal" })}>减少动效</Switch>
       <Switch isSelected={rtl} onChange={setRtl}>从右向左布局</Switch>
+      <Button variant="secondary" onClick={reset}>恢复默认外观</Button>
       <p className="text-body-2-regular text-text-secondary">输入或展开菜单时，按 <bdi dir="ltr">Alt + Shift + S</bdi> 切换风格。</p>
     </>
   );

@@ -1,0 +1,70 @@
+/* Browser scroll anchoring during a layout switch can dismiss open menus. */
+html[data-boardui-preset]:has([data-placement], [data-context-menu]) {
+  overflow-anchor: none;
+}
+
+/* React Aria clips a portal while waiting for the virtual keyboard. Closing
+   in that interval must not start a transition its enter hook will cancel. */
+[data-rac][data-exiting][style*="clip-path: inset(50%)"] {
+  transition: none;
+}
+
+/* Only implicit sizes participate. The maximum compact step is the preset's
+   small size. Explicit sizes and Tailwind height utilities remain intact. */
+html[data-density="compact"] {
+  & :is([data-slot="button"], [data-slot="input-control"])[data-auto-size] {
+    --bui-control-height-md: var(--bui-control-height-sm);
+    --bui-control-py: calc((var(--bui-control-height-sm) - 1.25rem) / 2);
+  }
+  & [data-slot="select-trigger"][data-auto-size] {
+    --bui-select-height: var(--bui-control-height-sm);
+  }
+  & [data-slot="table"][data-auto-size] {
+    --bui-table-header-py: var(--bui-table-sm-py, 0.375rem);
+    --bui-table-row-py: var(--bui-table-sm-py, 0.375rem);
+    --bui-table-px: var(--bui-table-sm-px, 0.625rem);
+  }
+  & [data-slot="tree-view"][data-auto-size] {
+    --bui-tree-height: var(--bui-control-height-sm);
+  }
+  --bui-card-py: 0.5rem;
+  --bui-menu-py: 0.25rem;
+  --bui-segment-py: 0.125rem;
+}
+
+@layer components {
+  [data-slot="button-group"][data-size="small"],
+  html[data-density="compact"] [data-slot="button-group"][data-auto-size] {
+    & > [data-slot="button-group-item"][data-auto-size] {
+      --bui-control-height-md: var(--bui-control-height-sm);
+      --bui-group-px: 0.625rem;
+      --bui-group-icon: 1.125rem;
+    }
+  }
+}
+
+/* Change type only, never the root rem or layout spacing. */
+html[data-font-size="small"] { --bui-type-step: -0.0625rem; }
+html[data-font-size="large"] { --bui-type-step: 0.125rem; }
+
+@media (max-width: 639px) {
+  html[data-font-size] :is(input, textarea, select) { font-size: max(16px, 1rem); }
+}
+
+html[data-motion="reduced"] :is([data-slot], [data-slot] *),
+html[data-motion="reduced"] [data-slot]::before,
+html[data-motion="reduced"] [data-slot]::after {
+  transition-duration: 0s;
+  transition-delay: 0s;
+  animation-duration: 0.01ms;
+  animation-delay: 0s;
+  animation-iteration-count: 1;
+  scroll-behavior: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  html :is([data-slot], [data-slot] *) {
+    transition-duration: 0s;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}

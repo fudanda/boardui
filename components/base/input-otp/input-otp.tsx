@@ -131,7 +131,7 @@ export function InputOtp({
   };
 
   return (
-    <div
+    <div data-slot="otp"
       ref={ref}
       role="group"
       dir="ltr"
@@ -149,7 +149,7 @@ export function InputOtp({
           // 48px boxes (a phone, a padded card) they narrow together instead of
           // running past its edge.
           <div key={index} className={cx("flex min-w-0 items-center", gapBefore && "ms-3")}>
-            <input
+            <input data-slot="otp-digit"
               ref={(node) => {
                 inputsRef.current[index] = node;
               }}
@@ -171,7 +171,7 @@ export function InputOtp({
               onPaste={(event) => onPaste(event, index)}
               onFocus={(event) => event.target.select()}
               className={cx(
-                "size-12 min-w-0 max-w-full rounded-2lg text-center font-mono text-title-3-medium tabular-nums",
+                "size-12 min-w-0 max-w-full rounded-(--bui-control-radius) text-center font-mono text-title-3-medium tabular-nums",
                 "bg-background-primary-default text-text-primary",
                 "border border-border-button-default shadow-xs",
                 "transition-[background-color,border-color,box-shadow] duration-150 ease outline-none",

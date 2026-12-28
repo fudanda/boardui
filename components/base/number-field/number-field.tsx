@@ -56,7 +56,7 @@ export function NumberField({
   hint,
   tooltip,
   placeholder,
-  size = "medium",
+  size,
   leadingIcon,
   hideSteppers = false,
   "aria-label": ariaLabel,
@@ -67,7 +67,7 @@ export function NumberField({
   const stepper = cx(STEPPER, size === "small" ? "size-5" : "size-6");
 
   return (
-    <AriaNumberField
+    <AriaNumberField data-slot="number-field"
       {...props}
       aria-label={ariaLabel ?? (!label ? placeholder : undefined)}
       className={cx("group flex w-full flex-col items-start gap-1", className)}

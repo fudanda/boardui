@@ -61,7 +61,7 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   return (
-    <span
+    <span data-slot="avatar"
       ref={ref}
       className={cx(styles.base, styles.size[size], styles.color[color], className)}
       {...props}

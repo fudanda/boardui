@@ -28,12 +28,12 @@ export interface RadioCardProps extends Omit<AriaRadioProps, "children"> {
 
 export function RadioCard({ className, title, description, ref, ...props }: RadioCardProps) {
   return (
-    <AriaRadio
+    <AriaRadio data-slot="radio-card"
       ref={ref}
       {...props}
       className={(state) =>
         cx(
-          "group flex w-full items-center justify-between gap-3 rounded-2lg border border-border-button-default py-3 pe-5 ps-4 select-none",
+          "group flex w-full items-center justify-between gap-3 rounded-[var(--bui-card-radius,var(--radius-2lg))] border border-border-button-default py-[var(--bui-card-py,0.75rem)] pe-5 ps-4 select-none",
           "transition-colors duration-150 ease",
           state.isHovered && !state.isDisabled
             ? "bg-background-primary-hover"

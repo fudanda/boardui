@@ -167,7 +167,7 @@ const styles = sortCx({
 
 export function Button<P extends ButtonProps>({
   variant = "primary",
-  size = "medium",
+  size: requestedSize,
   iconOnly = false,
   leadingIcon: Leading,
   trailingIcon: Trailing,
@@ -177,11 +177,13 @@ export function Button<P extends ButtonProps>({
   ref,
   ...props
 }: P & WithAccessibleName<P>) {
+  const size = requestedSize ?? "medium";
   return (
     <button
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      data-auto-size={requestedSize === undefined || undefined}
       ref={ref}
       type={type}
       className={cx(
@@ -207,7 +209,7 @@ export function Button<P extends ButtonProps>({
 /** Anchor counterpart to Button for navigational actions. */
 export function ButtonLink<P extends ButtonLinkProps>({
   variant = "primary",
-  size = "medium",
+  size: requestedSize,
   iconOnly = false,
   leadingIcon: Leading,
   trailingIcon: Trailing,
@@ -216,11 +218,13 @@ export function ButtonLink<P extends ButtonLinkProps>({
   ref,
   ...props
 }: P & WithAccessibleName<P>) {
+  const size = requestedSize ?? "medium";
   return (
     <a
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      data-auto-size={requestedSize === undefined || undefined}
       ref={ref}
       className={cx(
         styles.base,

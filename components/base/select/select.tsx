@@ -95,7 +95,7 @@ export function Select<T extends object>({
   className,
   triggerClassName,
   popoverClassName,
-  size = "md",
+  size: requestedSize,
   variant = "compact",
   children,
   items,
@@ -103,6 +103,7 @@ export function Select<T extends object>({
   ref,
   ...props
 }: SelectProps<T>) {
+  const size = requestedSize ?? "md";
   // The popover is `isNonModal`: react-aria's modal scroll lock puts
   // `overflow: hidden` on <html>, which — with this app's `h-full` root —
   // collapses the page scroll position and visibly yanks the sticky
@@ -134,6 +135,7 @@ export function Select<T extends object>({
           <AriaButton
             data-slot="select-trigger"
             data-size={size}
+            data-auto-size={requestedSize === undefined || undefined}
             ref={triggerRef}
             className={cx(
               "flex w-full cursor-pointer items-center justify-between rounded-(--bui-control-radius)",

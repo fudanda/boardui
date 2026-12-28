@@ -94,12 +94,12 @@ const styles = sortCx({
   // of providers should line up without a wrapper doing the work, and
   // `fullWidth` opts out.
   size: {
-    medium: "h-9 w-[300px] rounded-2lg px-3 text-body-medium",
-    small: "h-8 w-[250px] rounded-lg px-2.5 text-body-medium",
+    medium: "h-(--bui-control-height-md) w-[300px] rounded-(--bui-control-radius) px-3 text-body-medium",
+    small: "h-(--bui-control-height-sm) w-[250px] rounded-(--bui-control-radius-sm) px-2.5 text-body-medium",
   },
   iconOnlySize: {
-    medium: "size-9 w-9 rounded-2lg px-0",
-    small: "size-8 w-8 rounded-lg px-0",
+    medium: "size-(--bui-control-height-md) w-(--bui-control-height-md) rounded-(--bui-control-radius) px-0",
+    small: "size-(--bui-control-height-sm) w-(--bui-control-height-sm) rounded-(--bui-control-radius-sm) px-0",
   },
   // A touch under the base Button's icon sizes (20/18): a brand mark is
   // denser than a line icon and reads heavier at the same box.
@@ -226,7 +226,7 @@ export function SocialButton({ href, ...props }: SocialButtonProps | SocialButto
 
   if (href !== undefined) {
     return (
-      <a
+      <a data-slot="social-button"
         ref={ref as Ref<HTMLAnchorElement>}
         href={href}
         aria-label={accessibleName}
@@ -240,7 +240,7 @@ export function SocialButton({ href, ...props }: SocialButtonProps | SocialButto
   }
 
   return (
-    <button
+    <button data-slot="social-button"
       ref={ref as Ref<HTMLButtonElement>}
       type="button"
       aria-label={accessibleName}

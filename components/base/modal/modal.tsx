@@ -319,12 +319,12 @@ export function ModalBody({ className, children }: ModalBodyProps) {
 
 export function ModalFooter({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div
+    <div data-slot="modal-footer"
       className={cx(
         // Stacked full-width on phones (primary action on top), a trailing
         // row from sm up. 8px extra over the dialog's gap-2 sets the actions
         // 16px from the content, the panel's own inset.
-        "mt-2 flex shrink-0 flex-col-reverse gap-2 px-4 sm:flex-row sm:items-center sm:justify-end",
+        "mt-2 flex shrink-0 flex-col-reverse gap-2 px-(--bui-modal-padding) sm:flex-row sm:items-center sm:justify-end",
         className,
       )}
     >

@@ -50,7 +50,7 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const styles = sortCx({
-  base: "inline-flex items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 ease",
+  base: "inline-flex items-center justify-center rounded-[var(--bui-tag-radius,var(--radius-md))] px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 ease",
   variant: {
     bold: "py-0.5 text-body-medium",
     subtle: "py-1 text-body-medium",
@@ -67,7 +67,7 @@ export function Chip({
   ...props
 }: ChipProps) {
   return (
-    <span
+    <span data-slot="chip"
       ref={ref}
       className={cx(styles.base, styles.variant[variant], styles.color[color], className)}
       {...props}

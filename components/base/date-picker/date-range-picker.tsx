@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useMemo, useRef, useState } from "react";
 import {
   Button as AriaButton,
@@ -154,6 +156,7 @@ function Footer({
   onApply: () => void;
 }) {
   const localize = useTemplateCopy();
+  const reduceMotion = useBoardMotion();
   return localize((
     <div className="flex items-center justify-between pt-3 pe-4">
       <div className="flex items-center gap-2.5">
@@ -164,7 +167,7 @@ function Footer({
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25, ease: [0.34, 1.2, 0.64, 1] }}
+              transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.34, 1.2, 0.64, 1] }}
               className="flex items-center gap-2.5"
             >
               <div className="flex items-center gap-[5px]">
@@ -242,13 +245,13 @@ export function DateRangePicker({
         setIsOpen(open);
       }}
     >
-      <AriaButton ref={triggerRef} isDisabled={isDisabled} className={cx(triggerButtonClassName, className)}>
+      <AriaButton data-slot="date-range-trigger" ref={triggerRef} isDisabled={isDisabled} className={cx(triggerButtonClassName, className)}>
         <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
         <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
           {committedValue ? `${formatTriggerDate(committedValue.start, locale)} - ${formatTriggerDate(committedValue.end, locale)}` : placeholder}
         </span>
       </AriaButton>
-      <Popover ref={popoverRef} offset={4} placement="bottom end" isNonModal className={cx(popoverClassName, calendarClassName)}>
+      <Popover data-slot="date-content" ref={popoverRef} offset={4} placement="bottom end" isNonModal className={cx(popoverClassName, calendarClassName)}>
         <Dialog aria-label={ariaLabel} className="outline-none">
           {({ close }) => (
             <RangeCalendar

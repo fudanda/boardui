@@ -1,10 +1,10 @@
-# M1 与 M1b 外观试点验收记录
+# BoardUI 多设计风格验收记录
 
-范围见[改造方案第 7 节](../../BoardUI多设计风格改造方案.md#pilot)。基线为 `33a5796` 的组件源码，先搭建同一份表单，再改共享样式。记录环境为 Windows、Node 24.13、Next 16.4.6、React Aria Components 1.23.0、ego-lite 0.6.5.39。仓库未锁定依赖版本，复测时先记录实际安装版本。
+M1、M1b 见[方案第 7 节](../../BoardUI多设计风格改造方案.md#pilot)，M2 见[基础组件验收](#m2)。基线为 `33a5796` 的组件源码，先搭建同一份表单，再改共享样式。记录环境为 Windows、Node 24.13、Next 16.4.6、React Aria Components 1.23.0、ego-lite 0.6.5.39。仓库未锁定依赖版本，复测时先记录实际安装版本。
 
 ## 运行
 
-从仓库根目录执行，使用隔离的本机端口。表单草稿只保存在页面内。风格、明暗和品牌色使用 `boardui:style-pilot:v1`，旧键只读。方向随试点开关变化，刷新恢复 LTR。
+从仓库根目录执行，使用隔离的本机端口。表单草稿只保存在页面内。M2 开始使用 `boardui:appearance:v1` 记录外观偏好，兼容读取 M1 的 `boardui:style-pilot:v1` 和早期主题键。方向随试点开关变化，刷新恢复 LTR。
 
 ```sh
 npm run dev -- --hostname 127.0.0.1 --port 3187
@@ -89,3 +89,41 @@ await verifyMemberLayout(p);
 - **语言边界**　简体中文入口支持 zh、zh-CN、zh-SG 与 zh-Hans。试点首屏脚本提前设置文档语言，确保挂在 body 下的弹层也跟随中文排版。离开试点时沿用原有恢复逻辑。独立调整设计风格时，可在根节点覆盖 `--bui-font-zh-hans`、`--bui-font-default`。
 - **实测**　运行上面的 `verifyPilot`。脚本用同一行汉字检查 400、500、600、700 的实际字体实例，再检查标题、按钮、确认弹窗和内层下拉项。ego-lite 上四档均可区分。项目设置标题与官网同规格标题均为 20px、500、行高 26px，按钮均为 14px、500、行高 20px。成员表头、姓名和编辑按钮使用 Medium。英文登录页标题及按钮仍用 Inter。
 - **加载开销**　在 1220 × 840 的生产试点页面，项目设置和成员管理分别使用 9 和 12 个中文字体分片，资源解码后分别为 514648 和 698816 字节。英文登录页未请求中文字体分片。分片数量随文案变化，数据不代表每次导航的网络流量。字体加载期间可能短暂显示系统字体。本次只在 Windows 的 ego-lite 验证。
+
+<a id="m2"></a>
+## M2 基础组件验收
+
+在 [基础组件页](http://127.0.0.1:3187/style-pilot/base) 按 A～G 分组比较两套风格。参考[预设接入说明](../../styles/presets/README.md)和[改造方案第 8 节](../../BoardUI多设计风格改造方案.md)。本阶段以前一阶段提交 `7e54cd9` 为起点。
+
+### 复测步骤
+
+先执行前面的类型检查和偏好测试。以下命令包含两个独立构建，生成器保留临时项目。分别在隔离端口启动后，可调用 [checkGallery](gallery.mjs) 检查独立页面，使用与页面对应的 preset、comfortable、LTR 以及实际明暗。
+
+```sh
+node tests/appearance/audit.mjs
+node tests/appearance/audit.mjs --json
+node tests/appearance/standalone.mjs --base
+node tests/appearance/standalone.mjs --base --ant
+```
+
+动态验收使用开启试点的构建与独立测试端口，避免重置个人偏好。使用 ego-browser 时，先创建任务空间，取其页面为 p。目录按本机路径调整。使用桌面视口，保持系统正常动画和 100% 缩放。先运行矩阵以恢复默认偏好，再分别打开新文档运行交互用例。
+
+```js
+const { verifyGallery } = await import("file:///D:/boardui/tests/appearance/gallery.mjs");
+const { verifyPortals, verifyInputs } = await import("file:///D:/boardui/tests/appearance/interactions.mjs");
+for (const run of [verifyGallery, verifyPortals, verifyInputs]) {
+  await p.goto("http://127.0.0.1:3190/style-pilot/base");
+  console.log((await p.snapshot()).slice(0, 120));
+  await run(p);
+}
+```
+
+### 已验证范围
+
+- **静态检查**　7 项偏好测试通过。目录清单覆盖 45 个目录，包含传递依赖共 80 个源码文件，识别 126 个静态部件名和 69 个以 `--bui-` 开头的变量名，其中 Ant 样式声明 49 个。计数包括局部变量和就绪标志。脚本会检查遗漏样例、未匹配部件、循环引用、部分无单位值及缺少定义和回退的变量。
+- **核心矩阵**　BoardUI 与 Ant、浅色与深色、舒适与紧凑、LTR 与 RTL 共 16 组。每组检查 45 张样例卡的组件挂载、横向溢出、输入草稿、验证码方向、三个指示器和代表控件尺寸。按钮三档字号为 13、14、16px。720 次样例检查不代表逐个执行所有属性和交互组合。
+- **门户**　右键菜单、组合框、命令面板、抽屉、Popover、日期范围和颜色选择器在显示后切换风格，按 Esc 关闭并检查焦点返回。另测命令面板立即关闭和 Tooltip 键盘显示与关闭。长页切换时修正滚动锚定触发自动关闭的问题。日期范围按钮与弹层间距恢复为 4px。React Aria 在等待虚拟键盘时可能先挂载不可见节点，因此等待检查同时考虑初始裁剪状态。
+- **输入与反馈**　实测数字步进、搜索清除、四位验证码、提及候选选中、切换后撤销与重做，模拟拖放错误扩展名和合法文件，确认上传中切换后依次完成和复位。另测 Toast 双条堆叠、树节点收起、折叠面板展开与标签删除。没有上传真实文件。
+- **偏好和兼容**　两个标签页分别打开成员页与基础组件页，切换 Ant、跟随系统、模拟深色和减少动效，刷新确认生效，重置后另一页同步。受控优先级由单元测试验证。M1 表单与 M1b 成员交互和浅色响应式布局回归通过。无外观 Provider 的独立 BoardUI 和 Ant 样例均完成构建及浅深色检查，后续调整按钮组、浮层和样例后复测了主项目矩阵。
+- **生产开关**　开启和关闭试点的生产构建均通过。关闭后项目设置、基础组件与成员管理三个试点入口均返回 404，首页、登录页、组件页、仪表盘均返回 200，根节点未携带试点预设。
+- **边界**　本轮浏览器为 Windows ego-lite。未覆盖全部变体的逐像素对照、真实中文输入法、读屏软件、实体触屏设备、Safari、Firefox、独立受控宿主的完整 SSR 流程或外部安装器。真实应用设置、业务模板和 DataGrid 属于 M3。预算仍按原方案累计计算。

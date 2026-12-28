@@ -1,0 +1,136 @@
+"use client";
+
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
+import { ACCENT_HUES, ACCENT_SHADES, ACCENT_CHANGE_EVENT, rampFor } from "@/components/application/theme/accent";
+import { applyAppearance, captureAppearance } from "./apply";
+import { appearanceKey, readAppearance } from "./preferences";
+import { registerAppearance, type BoardUIAppearance } from "./compat";
+
+type Patch = Partial<BoardUIAppearance>;
+type Controls = {
+  value: BoardUIAppearance;
+  change: (patch: Patch) => void;
+  reset: () => void;
+};
+const Context = createContext<Controls | null>(null);
+
+export function useAppearance() {
+  const controls = useContext(Context);
+  if (!controls) throw new Error("useAppearance requires BoardUIProvider");
+  return controls;
+}
+
+interface Props {
+  children: ReactNode;
+  value?: Patch;
+  defaultValue?: Patch;
+  onChange?: (requested: BoardUIAppearance) => void;
+}
+
+const empty = {};
+function resolve(data: Patch, host: Patch = empty) {
+  return readAppearance(() => JSON.stringify(data), appearanceKey, ACCENT_HUES, {}, host).value;
+}
+
+export function BoardUIProvider({ children, value: host = empty, defaultValue = empty, onChange }: Props) {
+  const [value, setValue] = useState(() => resolve(defaultValue, host));
+  const [reduced, setReduced] = useState(false);
+  const local = useRef(value);
+  const controls = useRef({ host, defaultValue, onChange });
+  const active = useRef(value);
+
+  const reposition = useRef<number | undefined>(undefined);
+
+  function commit() {
+    const next = resolve(local.current, controls.current.host);
+    const root = document.documentElement;
+    if (next.preset === "ant" && !getComputedStyle(root).getPropertyValue("--bui-ant-ready").trim()) {
+      next.preset = "boardui";
+    }
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const previous = active.current;
+    const wasDark = root.classList.contains("dark");
+    if (JSON.stringify(previous) !== JSON.stringify(next)) {
+      active.current = next;
+      setValue(next);
+    }
+    setReduced(reduce || next.motion === "reduced");
+    applyAppearance(root, next, dark, ACCENT_SHADES, next.accent.kind === "default" ? null : rampFor(next.accent), reduce);
+    // Padding and preceding content can move a trigger without changing its
+    // content box. Refresh React Aria's position after React commits the layout.
+    if ((previous.preset !== next.preset || previous.density !== next.density || previous.fontSize !== next.fontSize)
+      && root.querySelector("[data-placement]")) {
+      if (reposition.current !== undefined) cancelAnimationFrame(reposition.current);
+      reposition.current = requestAnimationFrame(() => {
+        reposition.current = undefined;
+        window.dispatchEvent(new Event("resize"));
+      });
+    }
+    if (wasDark !== root.classList.contains("dark")) {
+      window.dispatchEvent(new CustomEvent("boardui:theme-change", { detail: wasDark ? "light" : "dark" }));
+    }
+    if (JSON.stringify(previous.accent) !== JSON.stringify(next.accent)) {
+      const selection = next.accent.kind === "default" ? null : next.accent;
+      window.dispatchEvent(new CustomEvent(ACCENT_CHANGE_EVENT, { detail: { selection } }));
+    }
+  }
+
+  function change(patch: Patch) {
+    const { host, onChange } = controls.current;
+    const requested = resolve({ ...active.current, ...patch });
+    const writable = { ...patch };
+    for (const field of Object.keys(host) as (keyof Patch)[]) {
+      if (host[field] !== undefined) delete writable[field];
+    }
+    if (Object.keys(writable).length) {
+      const next = resolve({ ...local.current, ...writable });
+      local.current = next;
+      commit();
+      const ramp = next.accent.kind === "custom" ? rampFor(next.accent) : undefined;
+      try { localStorage.setItem(appearanceKey, JSON.stringify({ ...next, ramp })); }
+      catch { /* The current tab keeps its in-memory snapshot. */ }
+    }
+    onChange?.(requested);
+  }
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const restore = window.restorePilotAppearance ?? captureAppearance(root, ACCENT_SHADES);
+    delete window.restorePilotAppearance;
+    const unregister = registerAppearance({ read: () => active.current, change });
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    function reload(event?: StorageEvent) {
+      if (event && event.key !== appearanceKey && event.key !== null) return;
+      local.current = readAppearance(k => localStorage.getItem(k), appearanceKey, ACCENT_HUES,
+        controls.current.defaultValue).value;
+      commit();
+    }
+    window.addEventListener("storage", reload);
+    scheme.addEventListener("change", commit);
+    motion.addEventListener("change", commit);
+    reload();
+    return () => {
+      window.removeEventListener("storage", reload);
+      scheme.removeEventListener("change", commit);
+      motion.removeEventListener("change", commit);
+      if (reposition.current !== undefined) cancelAnimationFrame(reposition.current);
+      unregister();
+      restore();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const previous = controls.current.host;
+    controls.current = { host, defaultValue, onChange };
+    if (previous !== host) commit();
+  }, [host, defaultValue, onChange]);
+
+  return (
+    <Context.Provider value={{ value, change, reset: () => change(resolve(controls.current.defaultValue)) }}>
+      <MotionConfig reducedMotion={reduced ? "always" : "user"}>{children}</MotionConfig>
+    </Context.Provider>
+  );
+}

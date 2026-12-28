@@ -30,7 +30,7 @@ export type SkeletonShape = "rect" | "text" | "circle";
 const styles = sortCx({
   block: "bui-skeleton block bg-text-primary/8",
   shape: {
-    rect: "rounded-xl",
+    rect: "rounded-[var(--bui-card-radius,var(--radius-xl))]",
     text: "rounded-md",
     circle: "rounded-full",
   },
@@ -52,11 +52,11 @@ export interface SkeletonProps {
 
 export function Skeleton({ shape = "rect", isLoaded = false, className, style, children }: SkeletonProps) {
   if (children === undefined) {
-    return <span aria-hidden className={cx(styles.block, "relative", styles.shape[shape], className)} style={style} />;
+    return <span data-slot="skeleton" aria-hidden className={cx(styles.block, "relative", styles.shape[shape], className)} style={style} />;
   }
 
   return (
-    <span className={cx("relative block", className)} style={style}>
+    <span data-slot="skeleton" className={cx("relative block", className)} style={style}>
       <span
         aria-hidden={!isLoaded || undefined}
         inert={!isLoaded}

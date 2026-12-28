@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useDirection } from "@/components/foundations/direction/direction";
 import type {
   ComponentType,
@@ -125,7 +127,7 @@ const STATUS_ICON: Record<NotificationStatus, IconComponent> = {
 const styles = sortCx({
   card: [
     "relative flex w-full items-start gap-3 overflow-hidden p-4 pe-11",
-    "rounded-2xl border border-border-button-default",
+    "rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default",
     "bg-background-primary-default shadow-dropdown",
   ].join(" "),
   visual: "relative flex size-10 shrink-0 items-center justify-center rounded-full",
@@ -219,8 +221,9 @@ export function Notification({
   const Icon = icon ?? STATUS_ICON[status];
   // A title with nothing under it sits level with the icon, and so does the close button.
   const titleOnly = !description && !actions?.length;
-  const hasIntro = introDelay !== undefined;
-  const introDelayMs = (introDelay ?? 0) * 1000;
+  const reduceMotion = useBoardMotion();
+  const hasIntro = !reduceMotion && introDelay !== undefined;
+  const introDelayMs = reduceMotion ? 0 : (introDelay ?? 0) * 1000;
   const timed = Boolean(autoDismissDuration && autoDismissDuration > 0);
 
   // The countdown bar runs as one native Web Animation so `paused` can hold
@@ -232,13 +235,13 @@ export function Notification({
 
   useEffect(() => {
     const element = barRef.current;
-    if (!timed || !element) return;
+    if (reduceMotion || !timed || !element) return;
     bar.current = element.animate(
       [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
       { duration: autoDismissDuration, delay: introDelayMs, easing: "linear", fill: "forwards" },
     );
     return () => bar.current?.cancel();
-  }, [timed, autoDismissDuration, introDelayMs]);
+  }, [reduceMotion, timed, autoDismissDuration, introDelayMs]);
 
   useEffect(() => {
     if (!timed || dismissed) return;
@@ -258,7 +261,7 @@ export function Notification({
   return (
     <AnimatePresence onExitComplete={onDismiss}>
       {!dismissed ? (
-        <motion.div
+        <motion.div data-slot="notification"
           ref={ref}
           role={role ?? (status === "error" ? "alert" : "status")}
           initial={
@@ -286,7 +289,7 @@ export function Notification({
             y: 8,
             scale: 0.96,
             filter: "blur(3px)",
-            transition: { duration: 0.18, ease: "easeOut" },
+            transition: { duration: reduceMotion ? 0 : 0.18, ease: "easeOut" },
           }}
           className={cx(styles.card, className)}
           {...props}
@@ -331,7 +334,7 @@ export function Notification({
             />
           ) : null}
 
-          {timed ? (
+          {timed && !reduceMotion ? (
             <span
               ref={barRef}
               aria-hidden
@@ -357,6 +360,7 @@ export function NotificationViewport({
   "aria-label": ariaLabel = "Notifications",
   ...props
 }: NotificationViewportProps) {
+  const reduceMotion = useBoardMotion();
   const direction = useDirection();
   const resolvedPosition = position ?? placement ?? "bottom-end";
   const mounted = useSyncExternalStore(
@@ -368,7 +372,7 @@ export function NotificationViewport({
   if (!mounted || typeof document === "undefined") return null;
 
   return createPortal(
-    <motion.div
+    <motion.div data-slot="notification-viewport"
       layoutRoot
       dir={direction}
       aria-label={ariaLabel}
@@ -382,7 +386,7 @@ export function NotificationViewport({
       <AnimatePresence initial={false} mode="popLayout">
         {Children.toArray(children).map((child, index) => (
           <motion.div
-            layout
+            layout={!reduceMotion}
             key={isValidElement(child) && child.key !== null ? child.key : index}
             className="pointer-events-auto w-full"
             transition={{

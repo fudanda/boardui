@@ -157,7 +157,7 @@ function DashTrack({
     if (count > 0) report(pitch > 0 ? Math.min(count - 1, Math.max(0, Math.round((x - DASH / 2) / pitch))) : 0);
   };
   const enter = (event: PointerEvent<HTMLDivElement>) => {
-    rising.current = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rising.current = document.documentElement.dataset.motion !== "reduced" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     mirrored.current = getComputedStyle(event.currentTarget).direction === "rtl";
     follow(event);
   };
@@ -228,7 +228,7 @@ export function Meter({
   const showValue = showValueLabel ?? label != null;
   const { minValue = 0, maxValue = 100 } = props;
   return (
-    <AriaMeter {...props} className={cx("flex w-full flex-col gap-1.5", className)}>
+    <AriaMeter data-slot="meter" {...props} className={cx("flex w-full flex-col gap-1.5", className)}>
       {({ percentage, valueText }) => (
         <>
           {label != null || showValue ? (

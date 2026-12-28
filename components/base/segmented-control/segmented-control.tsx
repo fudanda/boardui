@@ -85,14 +85,14 @@ export function SegmentedControl({ className, children, variant = "solid", ref, 
   };
 
   return (
-    <AriaToggleButtonGroup
+    <AriaToggleButtonGroup data-slot="segmented-control"
       ref={setRefs}
       selectionMode="single"
       disallowEmptySelection
       {...props}
       className={(state) =>
         cx(
-          "relative inline-flex items-start gap-0.5 rounded-2lg",
+          "relative inline-flex items-start gap-0.5 rounded-(--bui-control-radius)",
           variant === "solid" && "bg-segmented-control-background p-1",
           typeof className === "function" ? className(state) : className,
         )
@@ -100,7 +100,7 @@ export function SegmentedControl({ className, children, variant = "solid", ref, 
     >
       {variant === "solid" && thumb && (
         <span
-          aria-hidden
+          data-slot="segmented-indicator" aria-hidden
           className="pointer-events-none absolute left-0 top-0 rounded-md bg-segmented-control-selected-background shadow-2xs transition-[transform,width,height] duration-200 ease"
           style={{
             transform: `translate(${thumb.left}px, ${thumb.top}px)`,
@@ -126,12 +126,12 @@ export function SegmentedControlItem({
   ...props
 }: SegmentedControlItemProps) {
   return (
-    <AriaToggleButton
+    <AriaToggleButton data-slot="segmented-item"
       ref={ref}
       {...props}
       className={(state) =>
         cx(
-          "relative z-10 inline-flex cursor-pointer items-center justify-center rounded-md px-2.5 py-1 text-center whitespace-nowrap",
+          "relative z-10 inline-flex cursor-pointer items-center justify-center rounded-md px-2.5 py-[var(--bui-segment-py,0.25rem)] text-center whitespace-nowrap",
           "transition-colors duration-200 ease",
           "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
           state.isSelected

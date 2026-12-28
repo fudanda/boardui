@@ -3,6 +3,8 @@
 @import "./typography.css";
 @import "./tokens/controls.css";
 @import "./components/table.css";
+@import "./components/feedback.css";
+@import "./components/preferences.css";
 
 /* ---------------------------------------------------------------------------
  * Dark mode strategy

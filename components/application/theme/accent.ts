@@ -1,3 +1,4 @@
+import { appearanceOwner } from "@/components/foundations/appearance/compat";
 /**
  * Accent engine — the runtime half of the accent ramp in styles/theme.css.
  *
@@ -184,6 +185,7 @@ function isDefault(selection: AccentSelection | null): boolean {
 }
 
 export function applyAccent(selection: AccentSelection | null, source?: AccentChangeSource) {
+  if (appearanceOwner) return appearanceOwner.change({ accent: selection ?? { kind: "default" } });
   const root = document.documentElement;
   if (isDefault(selection)) {
     cachedSelection = null;
@@ -211,6 +213,7 @@ export function applyAccent(selection: AccentSelection | null, source?: AccentCh
  * <html>, and neither persists nor announces, since nothing changed.
  */
 export function restoreAccent() {
+  if (appearanceOwner) return;
   if (typeof document === "undefined") return;
   if (document.documentElement.hasAttribute("data-accent")) return;
   const selection = readStoredAccent();
@@ -219,6 +222,10 @@ export function restoreAccent() {
 }
 
 export function readStoredAccent(): AccentSelection | null {
+  if (appearanceOwner) {
+    const { accent } = appearanceOwner.read();
+    return accent.kind === "default" ? null : accent;
+  }
   try {
     const raw = localStorage.getItem(ACCENT_STORAGE_KEY);
     if (!raw) return null;
@@ -267,6 +274,7 @@ export function accentCssSnippet(selection: AccentSelection): string | null {
 let cachedSelection: AccentSelection | null | undefined;
 
 export function getAccentSelection(): AccentSelection | null {
+  if (appearanceOwner) return readStoredAccent();
   if (cachedSelection === undefined) cachedSelection = readStoredAccent();
   return cachedSelection;
 }

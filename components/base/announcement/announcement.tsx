@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -77,7 +79,7 @@ export interface AnnouncementProps
 const styles = sortCx({
   card: [
     "relative flex w-full flex-col items-start gap-3 p-3",
-    "rounded-xl border border-border-button-default bg-background-primary-default",
+    "rounded-[var(--bui-card-radius,var(--radius-xl))] border border-border-button-default bg-background-primary-default",
   ].join(" "),
   content: "flex w-full flex-col items-start gap-1",
   icon: "size-5 shrink-0 text-foreground-icon-secondary",
@@ -102,12 +104,13 @@ export function Announcement({
   ...props
 }: AnnouncementProps) {
   const [dismissed, setDismissed] = useState(false);
-  const hasIntro = introDelay !== undefined;
+  const reduceMotion = useBoardMotion();
+  const hasIntro = !reduceMotion && introDelay !== undefined;
 
   return (
     <AnimatePresence onExitComplete={onClose}>
       {!dismissed && (
-        <motion.div
+        <motion.div data-slot="announcement"
           ref={ref}
           initial={hasIntro ? { opacity: 0, y: 15, scale: 0.85, filter: "blur(6px)" } : false}
           animate={
@@ -125,7 +128,7 @@ export function Announcement({
             opacity: 0,
             scale: 0.85,
             filter: "blur(6px)",
-            transition: { duration: 0.25, ease: "easeInOut" },
+            transition: { duration: reduceMotion ? 0 : 0.25, ease: "easeInOut" },
           }}
           className={cx(styles.card, className)}
           {...props}

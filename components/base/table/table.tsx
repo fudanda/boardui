@@ -173,7 +173,8 @@ function useOverlayScrollbar(
   }, [rootRef, scrollerRef, trackRef, thumbRef, direction]);
 }
 
-export function Table({ size = "md", className, containerClassName, ref, ...props }: TableProps) {
+export function Table({ size: requestedSize, className, containerClassName, ref, ...props }: TableProps) {
+  const size = requestedSize ?? "md";
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -186,6 +187,7 @@ export function Table({ size = "md", className, containerClassName, ref, ...prop
         <AriaTable
           data-slot="table"
           data-size={size}
+          data-auto-size={requestedSize === undefined || undefined}
           ref={ref}
           {...props}
           className={cx("bui-table", size === "sm" && "bui-table-sm", className)}

@@ -13,6 +13,7 @@ import { SearchField } from "@/components/base/search-field/search-field";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Switch } from "@/components/base/switch/switch";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
+import { useAppearance } from "@/components/foundations/appearance/provider";
 import { cx } from "@/utils/cx";
 
 const roles = ["管理员", "编辑者", "观察者"];
@@ -89,7 +90,9 @@ export function MemberPilot() {
   const [filters, setFilters] = useState(defaults);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
-  const [compact, setCompact] = useState(false);
+  const { value } = useAppearance();
+  const [compactOverride, setCompact] = useState<boolean>();
+  const compact = compactOverride ?? (value.density === "compact");
   const [notice, setNotice] = useState("");
   const results = useRef<HTMLHeadingElement>(null);
 
@@ -162,7 +165,7 @@ export function MemberPilot() {
         </div>
       </div>
 
-      <Table aria-label="项目成员" size={compact ? "sm" : "md"}>
+      <Table aria-label="项目成员" size={compactOverride === undefined ? undefined : compact ? "sm" : "md"}>
         <TableHeader>
           <TableColumn id="member" isRowHeader>成员</TableColumn>
           <TableColumn id="team">团队</TableColumn>

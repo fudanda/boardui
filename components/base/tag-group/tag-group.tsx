@@ -69,7 +69,7 @@ export function TagGroup<T extends object>({
   ...props
 }: TagGroupProps<T>) {
   return (
-    <AriaTagGroup {...props} className={cx("flex flex-col items-start gap-1.5", className)}>
+    <AriaTagGroup data-slot="tag-group" {...props} className={cx("flex flex-col items-start gap-1.5", className)}>
       {label ? <Label>{label}</Label> : null}
       <SizeContext.Provider value={size}>
         <AriaTagList
@@ -98,13 +98,13 @@ export function Tag({ color = "neutral", icon: Icon, className, children, ...pro
   const size = useContext(SizeContext);
 
   return (
-    <AriaTag
+    <AriaTag data-slot="tag"
       {...props}
       textValue={props.textValue ?? (typeof children === "string" ? children : undefined)}
       className={({ isSelected, selectionMode, allowsRemoving, isHovered, isFocusVisible, isDisabled }) => {
         const allowsSelection = selectionMode !== "none";
         return cx(
-          "inline-flex max-w-full items-center gap-1 rounded-lg outline-none",
+          "inline-flex max-w-full items-center gap-1 rounded-[var(--bui-tag-radius,var(--radius-lg))] outline-none",
           "transition-[background-color,color,box-shadow,filter] duration-150 ease-out",
           size === "small" ? "h-6 px-1.5 text-caption-1-medium" : "h-7 px-2 text-body-medium",
           allowsRemoving && (size === "small" ? "pe-0.5" : "pe-1"),

@@ -162,7 +162,7 @@ export function Carousel({
     if (!track || !target) return;
     // `matchMedia` rather than a hook: this runs on click, so reading the
     // preference at that moment is both current and cheap.
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = document.documentElement.dataset.motion === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const left = scrollOffsetForItem(track.getBoundingClientRect(), target.getBoundingClientRect(), track.scrollLeft, direction, align);
     track.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
   };
@@ -173,6 +173,7 @@ export function Carousel({
       role="group"
       dir={direction}
       aria-roledescription="carousel"
+      data-slot="carousel"
       className={cx("flex w-full flex-col gap-4", className)}
       {...props}
     >
@@ -233,7 +234,7 @@ export function Carousel({
               aria-current={index === active}
               onClick={() => scrollToIndex(index)}
               className={cx(
-                "h-1.5 cursor-pointer rounded-full transition-all duration-200 ease-out",
+                "h-1.5 cursor-pointer rounded-[var(--bui-carousel-dot,9999px)] transition-all duration-200 ease-out",
                 index === active
                   ? "w-4 bg-text-primary"
                   : "w-1.5 bg-background-tertiary-default hover:bg-border-button-active",

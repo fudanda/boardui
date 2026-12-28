@@ -40,7 +40,7 @@ export function Breadcrumb({
   const items = Children.toArray(children).filter(isValidElement);
 
   return (
-    <nav
+    <nav data-slot="breadcrumb"
       ref={ref}
       aria-label={ariaLabel}
       className={cx(

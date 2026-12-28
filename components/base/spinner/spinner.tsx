@@ -97,7 +97,7 @@ export interface SpinnerProps {
 export function SpinnerGlyph({ size = "md", track = true, className }: Omit<SpinnerProps, "aria-label" | "aria-hidden">) {
   const { box, line } = SIZES[size];
   return (
-    <span
+    <span data-slot="spinner"
       aria-hidden
       className={cx("relative inline-flex shrink-0 text-accent-500", className)}
       style={{ width: box, height: box }}

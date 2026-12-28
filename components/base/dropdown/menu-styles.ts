@@ -22,7 +22,7 @@ export const MENU_POPOVER_WIDTH = "w-[266px]";
 /**
  * BoardUI's compact dropdown (the project board's and the chat's menus, and
  * the canvas editor's app menus): a 14px panel at 4px padding over
- * px-2 py-1.5 rows. Layered over `MENU_POPOVER_SURFACE` and `MENU_ITEM`; the
+ * px-2 py-[var(--bui-menu-py,0.375rem)] rows. Layered over `MENU_POPOVER_SURFACE` and `MENU_ITEM`; the
  * rows' 10px radius sits concentric 4px inside the panel's 14px.
  */
 export const MENU_POPOVER_COMPACT = "rounded-(--bui-menu-radius) p-1";

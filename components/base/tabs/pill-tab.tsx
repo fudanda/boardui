@@ -37,7 +37,7 @@ export type PillTabVariant = "blue" | "gray";
 const styles = sortCx({
   radius: {
     blue: "rounded-full",
-    gray: "rounded-2lg",
+    gray: "rounded-(--bui-control-radius)",
   },
   thumb: {
     blue: "bg-pill-tab-blue-selected-background",
@@ -114,14 +114,14 @@ export function PillTabList({ children, className, ref, ...props }: PillTabListP
   };
 
   return (
-    <div
+    <div data-slot="pill-list"
       ref={setRefs}
       role="group"
       className={cx("relative inline-flex items-center gap-1", className)}
       {...props}
     >
       {thumb && (
-        <span
+        <span data-slot="pill-indicator"
           aria-hidden
           className={cx(
             "pointer-events-none absolute left-0 top-0",
@@ -158,14 +158,14 @@ export function PillTab({
   className?: string;
 }) {
   return (
-    <button
+    <button data-slot="pill-tab"
       type="button"
       aria-pressed={isSelected}
       data-pill-selected={isSelected ? "" : undefined}
       data-pill-variant={variant}
       onClick={onSelect}
       className={cx(
-        "group relative z-10 flex shrink-0 cursor-pointer items-center gap-1 px-2 py-[5px]",
+        "group relative z-10 flex shrink-0 cursor-pointer items-center gap-1 px-2 py-[var(--bui-segment-py,5px)]",
         styles.radius[variant],
         "outline-none transition-colors duration-150 ease",
         "focus-visible:ring-2 focus-visible:ring-border-focus-ring",

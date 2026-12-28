@@ -115,8 +115,8 @@ export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; sho
   // square in sync with the fade instead of snapping to square immediately
   // while the color is still visible.
   return (
-    <div className={fullWidth ? "relative flex h-9 w-full justify-center" : "relative size-8"}>
-      <span
+    <div data-slot="calendar-day" data-edge={isEdge || undefined} data-in-range={isSelected && !isSingleDay || undefined} className={fullWidth ? "relative flex h-9 w-full justify-center" : "relative size-8"}>
+      <span data-slot="calendar-range"
         aria-hidden
         className={cx(
           "absolute inset-y-0 bg-date-range-background transition-[opacity,border-radius] duration-100 ease-out",
@@ -136,7 +136,7 @@ export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; sho
           isFocusVisible && "ring-2 ring-inset ring-border-focus-ring",
         )}
       >
-        <span
+        <span data-slot="calendar-edge"
           aria-hidden
           className={cx(
             "absolute inset-0 bg-date-range-edge-background transition-[opacity,border-radius] duration-100 ease-out",
@@ -146,7 +146,7 @@ export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; sho
             isEdge ? "opacity-100" : "opacity-0",
           )}
         />
-        <span
+        <span data-slot="calendar-label"
           className={cx(
             "relative text-body-medium text-text-primary",
             (isDisabled || isUnavailable) && "text-text-tertiary",
@@ -221,7 +221,7 @@ export function MonthPanel({
       className={cx(
         bare
           ? "w-[296px] shrink-0"
-          : "w-[326px] shrink-0 rounded-2xl bg-background-primary-default p-[15px] shadow-xs",
+          : "w-[326px] shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] bg-background-primary-default p-[15px] shadow-xs",
         fullWidth && "w-auto min-w-[280px] flex-1 shrink",
       )}
     >
@@ -321,7 +321,7 @@ export function DateChipInput({
         if (event.key === "Escape") setText(formatted);
       }}
       aria-label={label}
-      className="w-[104px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 py-2 text-body-medium text-text-primary shadow-xs outline-none transition-colors duration-100 ease-out focus-visible:border-border-button-active"
+      className="w-[104px] rounded-(--bui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-2 text-body-medium text-text-primary shadow-xs outline-none transition-colors duration-100 ease-out focus-visible:border-border-button-active"
     />
   );
 }
@@ -329,7 +329,7 @@ export function DateChipInput({
 /** Shared trigger-button chrome for both pickers (Figma's "Primary" button —
  *  calendar icon + formatted-value text, white surface, radius/2lg). */
 export const triggerButtonClassName = cx(
-  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-2lg border border-border-button-default bg-background-primary-default p-2 shadow-xs outline-none",
+  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-(--bui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-[var(--bui-date-py,0.5rem)] shadow-xs outline-none",
   "transition-[background-color,border-color,box-shadow] duration-150 ease",
   "hover:bg-background-primary-hover hover:border-border-button-hover",
   "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
@@ -340,7 +340,7 @@ export const triggerButtonClassName = cx(
  *  "Calendar component" surface) for both pickers. */
 export const popoverClassName = cx(
   // Above the modal layer (z-100), like the menu surfaces.
-  "z-110 origin-top rounded-3xl bg-background-secondary-default shadow-dropdown",
+  "z-110 origin-top rounded-(--bui-modal-radius) bg-background-secondary-default shadow-dropdown",
   "transition duration-150 ease-out",
   "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
   "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",

@@ -213,7 +213,7 @@ const caretAt = (offset: number): TextRange => ({ start: offset, end: offset });
 const defaultDescription = (token: Token) => token.type;
 
 const TOKEN_BASE =
-  "mx-px inline-flex max-w-full items-center gap-1 rounded-md px-1 align-bottom text-body-medium whitespace-nowrap select-none transition-shadow duration-150 data-[selected]:ring-2 data-[selected]:ring-border-focus-ring";
+  "mx-px inline-flex max-w-full items-center gap-1 rounded-[var(--bui-tag-radius,var(--radius-md))] px-1 align-bottom text-body-medium whitespace-nowrap select-none transition-shadow duration-150 data-[selected]:ring-2 data-[selected]:ring-border-focus-ring";
 // The grey chip wears the menu's highlighted-row fill: neutral-100 on light
 // cards, and a step lighter than the card in dark, never darker.
 const TOKEN_TONE = {
@@ -804,7 +804,7 @@ function TokenEditor({
   }, [elementRef, engine, hasTriggers, menuOpen]);
 
   return (
-    <div
+    <div data-slot="token-editor"
       ref={fieldRef as RefObject<HTMLDivElement>}
       role="textbox"
       aria-multiline={multiline}
@@ -944,7 +944,7 @@ function SuggestionMenu({
 
   const items = loaded.items;
   return (
-    <AriaPopover
+    <AriaPopover data-slot="token-menu"
       ref={popoverRef as RefObject<HTMLElement>}
       triggerRef={anchorRef}
       isOpen={isOpen}
@@ -982,11 +982,11 @@ function SuggestionMenu({
           className="flex max-h-72 min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain outline-none [scrollbar-width:thin]"
         >
           {(item: TokenSuggestion) => (
-            <AriaMenuItem
+            <AriaMenuItem data-slot="token-item"
               id={item.id}
               textValue={item.label}
               className={cx(
-                "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-[10px] px-2 py-1.5 text-start outline-none transition-colors duration-100 ease-out",
+                "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-2 py-[var(--bui-menu-py,0.375rem)] text-start outline-none transition-colors duration-100 ease-out",
                 "data-[focused]:bg-dropdown-item-hover-background",
                 "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
               )}

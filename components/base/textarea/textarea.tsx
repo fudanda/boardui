@@ -73,7 +73,7 @@ export interface TextareaBaseProps
 const textareaStyles = sortCx({
   field: [
     "relative flex w-full flex-col",
-    "rounded-2lg",
+    "rounded-[var(--bui-input-radius,var(--bui-control-radius))]",
     "bg-background-tertiary-default text-foreground-icon-tertiary",
     "ring-2 ring-inset ring-transparent",
     "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
@@ -82,7 +82,7 @@ const textareaStyles = sortCx({
   // Matches Input's insets, so a stacked input and textarea share one edge:
   // 8px shell + 4px on the control = 12px to the text (10px at `small`).
   fieldSize: {
-    medium: "p-2",
+    medium: "px-2 py-(--bui-control-py)",
     small: "px-1.5 py-2",
   },
 
@@ -157,9 +157,32 @@ export function TextareaBase({
   // so `onInput` handles keystrokes and this catches every other reason the
   // value moved (a controlled parent, a form reset, an autofill).
   useLayoutEffect(fit);
+  useLayoutEffect(() => {
+    const field = innerRef.current;
+    if (!field || !autoResize) return;
+    let width = field.clientWidth;
+    const sizeObserver = new ResizeObserver(() => {
+      if (width === field.clientWidth) return;
+      width = field.clientWidth;
+      fit();
+    });
+    sizeObserver.observe(field);
+    const preferences = new MutationObserver(fit);
+    preferences.observe(document.documentElement, {
+      attributes: true, attributeFilter: ["data-boardui-preset", "data-font-size", "data-density"],
+    });
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      sizeObserver.disconnect();
+      preferences.disconnect();
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
+  }, [autoResize, rows, maxRows]);
 
   return (
     <AriaGroup
+      data-slot="input-control"
+      data-auto-size={sizeProp === undefined && ctx.size === undefined || undefined}
       ref={groupRef}
       className={({ isFocusWithin, isHovered, isDisabled, isInvalid }) =>
         cx(
@@ -186,7 +209,7 @@ export function TextareaBase({
         )
       }
     >
-      <AriaTextArea
+      <AriaTextArea data-slot="textarea"
         ref={attachRef}
         rows={rows}
         {...textareaProps}

@@ -34,7 +34,7 @@ type IconComponent = ComponentType<{
 const styles = sortCx({
   group: [
     "inline-flex items-stretch isolate",
-    "rounded-2lg border border-border-button-group bg-background-primary-default shadow-xs",
+    "rounded-(--bui-control-radius) border border-border-button-group bg-background-primary-default shadow-xs",
     // Hairlines between items, outer corners rounded on the first/last item
     "divide-x divide-border-button-default overflow-hidden",
   ].join(" "),
@@ -49,17 +49,17 @@ const styles = sortCx({
   ].join(" "),
 
   size: {
-    medium: "h-[34px] px-3 text-body-medium",
-    small: "h-[30px] px-2.5 text-body-medium",
+    medium: "h-[calc(var(--bui-control-height-md)-2px)] px-[var(--bui-group-px,0.75rem)] text-body-medium",
+    small: "h-[calc(var(--bui-control-height-sm)-2px)] px-2.5 text-body-medium",
   },
 
   iconOnlySize: {
-    medium: "w-[34px] px-0",
-    small: "w-[30px] px-0",
+    medium: "w-[calc(var(--bui-control-height-md)-2px)] px-0",
+    small: "w-[calc(var(--bui-control-height-sm)-2px)] px-0",
   },
 
   icon: {
-    medium: "size-5 shrink-0",
+    medium: "size-[var(--bui-group-icon,1.25rem)] shrink-0",
     small: "size-[18px] shrink-0",
   },
 
@@ -77,9 +77,9 @@ export interface ButtonGroupProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-export function ButtonGroup({ size = "medium", children, className, ref, ...props }: ButtonGroupProps) {
+export function ButtonGroup({ size, children, className, ref, ...props }: ButtonGroupProps) {
   return (
-    <div ref={ref} role="group" data-size={size} className={cx(styles.group, className)} {...props}>
+    <div data-slot="button-group" ref={ref} role="group" data-size={size ?? "medium"} data-auto-size={size === undefined || undefined} className={cx(styles.group, className)} {...props}>
       {children}
     </div>
   );
@@ -100,7 +100,7 @@ export interface ButtonGroupItemProps
 }
 
 export function ButtonGroupItem({
-  size = "medium",
+  size: sizeProp,
   selected = false,
   iconOnly = false,
   leadingIcon: Leading,
@@ -111,8 +111,9 @@ export function ButtonGroupItem({
   ref,
   ...props
 }: ButtonGroupItemProps) {
+  const size = sizeProp ?? "medium";
   return (
-    <button
+    <button data-slot="button-group-item" data-auto-size={sizeProp === undefined || undefined}
       ref={ref}
       type={type}
       aria-pressed={selected || undefined}

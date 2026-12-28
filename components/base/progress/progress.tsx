@@ -73,9 +73,9 @@ function Sweep() {
         )}
       >
         <span className="absolute inset-0 rtl:-scale-x-100">
-          <span className="absolute -inset-y-[5px] right-[10px] left-0 rounded-full bg-linear-to-r from-transparent to-current opacity-30 blur-[5px]" />
-          <span className="absolute -inset-y-[1.5px] right-[4px] left-[25%] rounded-full bg-linear-to-r from-transparent to-current opacity-60 blur-[2px]" />
-          <span className="absolute inset-y-0 right-0 left-[35%] rounded-full bg-linear-to-r from-transparent to-current" />
+          <span className="absolute -inset-y-[5px] right-[10px] left-0 rounded-[var(--bui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current opacity-30 blur-[5px]" />
+          <span className="absolute -inset-y-[1.5px] right-[4px] left-[25%] rounded-[var(--bui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current opacity-60 blur-[2px]" />
+          <span className="absolute inset-y-0 right-0 left-[35%] rounded-[var(--bui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current" />
         </span>
       </span>
     </span>
@@ -98,13 +98,13 @@ export function ProgressTrack({ percentage, size = "md", isIndeterminate = false
   return (
     // The rail is File Upload's ring track colour, which keeps an edge on
     // every surface in both themes (chart-track matches dark cards).
-    <div className={cx("relative w-full rounded-full bg-border-button-default text-accent-500", styles.track[size], className)}>
+    <div data-slot="progress-track" className={cx("relative w-full rounded-[var(--bui-progress-radius,9999px)] bg-border-button-default text-accent-500", styles.track[size], className)}>
       {isIndeterminate ? (
         <Sweep />
       ) : (
-        <span className="absolute inset-0 overflow-hidden rounded-full">
+        <span className="absolute inset-0 overflow-hidden rounded-[var(--bui-progress-radius,9999px)]">
           <span
-            className={cx("absolute inset-0 rounded-full bg-current transition-[translate] duration-500 motion-reduce:transition-none", EASE)}
+            className={cx("absolute inset-0 rounded-[var(--bui-progress-radius,9999px)] bg-current transition-[translate] duration-500 motion-reduce:transition-none", EASE)}
             style={{ translate: `${(direction === "rtl" ? 1 : -1) * (100 - Math.min(100, Math.max(0, percentage)))}% 0` }}
           />
         </span>
@@ -125,7 +125,7 @@ export function ProgressBar({
   const showValue = showValueLabel ?? (label != null && !isIndeterminate);
 
   return (
-    <AriaProgressBar {...props} isIndeterminate={isIndeterminate} className={cx("flex w-full flex-col gap-1.5", className)}>
+    <AriaProgressBar data-slot="progress" {...props} isIndeterminate={isIndeterminate} className={cx("flex w-full flex-col gap-1.5", className)}>
       {({ percentage = 0, valueText }) => (
         <>
           {label != null || showValue ? (
@@ -164,7 +164,7 @@ export function ProgressCircle({ size = "md", isIndeterminate, className, ...pro
   const circumference = 2 * Math.PI * radius;
 
   return (
-    <AriaProgressBar {...props} isIndeterminate={isIndeterminate} className="inline-flex shrink-0">
+    <AriaProgressBar data-slot="progress-circle" {...props} isIndeterminate={isIndeterminate} className="inline-flex shrink-0">
       {({ percentage = 0 }) =>
         isIndeterminate ? (
           <SpinnerGlyph size={spinner as "sm" | "lg" | "xl"} className={className} />

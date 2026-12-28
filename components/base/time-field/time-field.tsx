@@ -59,14 +59,14 @@ export function TimeField<T extends TimeValue>({
   label,
   hint,
   tooltip,
-  size = "medium",
+  size,
   icon: Icon = RiTimeLine,
   className,
   fieldClassName,
   ...props
 }: TimeFieldProps<T>) {
   return (
-    <AriaTimeField {...props} className={cx("group flex w-full flex-col items-start gap-1", className)}>
+    <AriaTimeField data-slot="time-field" {...props} className={cx("group flex w-full flex-col items-start gap-1", className)}>
       {({ isInvalid }) => (
         <>
           {label ? (
@@ -76,6 +76,8 @@ export function TimeField<T extends TimeValue>({
           ) : null}
           <div className="relative w-full">
             <AriaDateInput
+              data-slot="input-control"
+              data-auto-size={size === undefined || undefined}
               className={(state) =>
                 cx(
                   inputFieldClassName(state, size),

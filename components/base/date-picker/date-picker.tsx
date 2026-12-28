@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
@@ -76,6 +78,7 @@ export function DatePicker({
   onOpenChange: controlledOnOpenChange,
 }: DatePickerProps) {
   const localize = useTemplateCopy();
+  const reduceMotion = useBoardMotion();
   const { locale } = useLocale();
   const ownTriggerRef = useRef<HTMLButtonElement>(null);
   const triggerRef = externalTriggerRef ?? ownTriggerRef;
@@ -132,7 +135,7 @@ export function DatePicker({
   return localize((
     <>
       {!isExternal && (
-        <button
+        <button data-slot="date-trigger"
           ref={ownTriggerRef}
           type="button"
           disabled={isDisabled}
@@ -145,7 +148,7 @@ export function DatePicker({
           </span>
         </button>
       )}
-      <Popover
+      <Popover data-slot="date-content"
         ref={popoverRef}
         triggerRef={triggerRef}
         isOpen={isOpen}
@@ -175,7 +178,7 @@ export function DatePicker({
                         initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -12 }}
-                        transition={{ duration: 0.25, ease: [0.34, 1.2, 0.64, 1] }}
+                        transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.34, 1.2, 0.64, 1] }}
                       >
                         <DateChipInput date={pendingValue} label="Date" onCommit={setPendingValue} />
                       </motion.div>

@@ -5,6 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 
+import { directories, inventory } from "./inventory.mjs";
+
+const gallery = process.argv.includes("--base");
 const ant = process.argv.includes("--ant");
 // Webpack's relative entry paths cannot cross Windows drive letters.
 const base = process.platform === "win32" ? dirname(process.cwd()) : tmpdir();
@@ -21,10 +24,14 @@ const files = [
   "components/foundations/direction/direction.tsx",
   "utils/cx.ts", "utils/directional-icon.ts", "utils/use-dismiss-on-outside-press.ts",
   "styles/core.css", "styles/theme.css", "styles/typography.css", "styles/tokens/controls.css",
-  "styles/components/table.css", "postcss.config.mjs", "tsconfig.json",
+  "styles/components/table.css", "styles/components/preferences.css", "styles/components/feedback.css", "postcss.config.mjs", "tsconfig.json",
 ];
 if (ant) files.push("styles/presets/ant/index.css");
-for (const file of files) {
+if (gallery) {
+  files.push("components/application/docs/base-gallery.tsx");
+  for (const dir of directories) files.push(...inventory(dir).files);
+}
+for (const file of new Set(files)) {
   mkdirSync(dirname(join(dir, file)), { recursive: true });
   copyFileSync(file, join(dir, file));
 }
@@ -42,7 +49,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <body><DirectionProvider locale="zh-CN">{children}</DirectionProvider></body>
   </html>;
 }`);
-writeFileSync(join(dir, "app/page.tsx"), `
+writeFileSync(join(dir, "app/page.tsx"), gallery ? `
+import { BaseGallery } from "@/components/application/docs/base-gallery";
+export default function Example() { return <main><BaseGallery /></main>; }
+` : `
 "use client";
 import { Button, buttonStyles } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";

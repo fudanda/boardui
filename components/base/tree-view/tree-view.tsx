@@ -1,8 +1,10 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useContext, useState } from "react";
 import type { ComponentProps, ComponentType, ContextType, KeyboardEventHandler, ReactNode, Ref } from "react";
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { RiArrowRightSLine, RiFileLine, RiFolder3Line, RiFolderOpenLine } from "@remixicon/react";
 import {
   Button as AriaButton,
@@ -43,7 +45,7 @@ export interface TreeViewProps<T extends object> extends AriaTreeProps<T> {
  * The tree grows with its content, leaving scrolling to the enclosing page.
  */
 export function TreeView<T extends object>({
-  size = "md",
+  size: requestedSize,
   showGuides = true,
   selectionMode = "single",
   renderEmptyState = () => "No items.",
@@ -52,6 +54,7 @@ export function TreeView<T extends object>({
   ref,
   ...props
 }: TreeViewProps<T>) {
+  const size = requestedSize ?? "md";
   const direction = useDirection();
   const parentRenderer = useContext(CollectionRendererContext);
   const renderer = parentRenderer === DefaultCollectionRenderer && !props.dragAndDropHooks
@@ -88,15 +91,16 @@ export function TreeView<T extends object>({
       }}
     >
       <CollectionRendererContext.Provider value={renderer}>
-        <AriaTree
+        <AriaTree data-slot="tree-view"
           {...props}
           ref={ref}
           selectionMode={selectionMode}
           data-size={size}
+          data-auto-size={requestedSize === undefined || undefined}
           data-show-guides={showGuides}
           renderEmptyState={renderEmptyState}
           className={(state) => cx(
-            "group/tree-view flex w-full min-w-0 flex-col rounded-3xl border border-border-button-default bg-background-primary-default p-2 outline-none",
+            "group/tree-view flex w-full min-w-0 flex-col rounded-(--bui-modal-radius) border border-border-button-default bg-background-primary-default p-2 outline-none",
             renderer === TREE_VIEW_RENDERER ? "gap-0" : "gap-0.5",
             "data-[empty]:px-4 data-[empty]:py-8 data-[empty]:text-center data-[empty]:text-body-regular data-[empty]:text-text-tertiary",
             "data-[focus-visible]:ring-2 data-[focus-visible]:ring-border-focus-ring",
@@ -141,7 +145,7 @@ export function TreeViewItem<T extends object = object>({
   const direction = useDirection();
 
   return (
-    <AriaTreeItem
+    <AriaTreeItem data-slot="tree-item"
       {...props}
       ref={ref}
       textValue={textValue}
@@ -150,7 +154,7 @@ export function TreeViewItem<T extends object = object>({
         ...(typeof style === "function" ? style(state) : style),
       })}
       className={(state) => cx(
-        "relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2 rounded-xl pe-2 text-body-regular text-text-primary outline-none",
+        "relative flex min-h-[var(--bui-tree-height,2.25rem)] min-w-0 cursor-pointer items-center gap-2 rounded-[var(--bui-menu-row-radius,var(--radius-xl))] pe-2 text-body-regular text-text-primary outline-none",
         "transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none",
         "group-data-[size=sm]/tree-view:min-h-8 group-data-[size=sm]/tree-view:text-body-2-regular",
         (state.isHovered || state.isPressed || state.isFocusVisible) && !state.isDisabled && MENU_ITEM_ACTIVE,
@@ -173,7 +177,7 @@ export function TreeViewItem<T extends object = object>({
               <TreeGuides state={state} id={id} level={level} expanded={hasChildItems && isExpanded} branchWidth={hasChildItems ? 12 : 16} direction={direction} />
               <span className="flex shrink-0 items-center gap-1">
                 {hasChildItems ? (
-                  <AriaButton
+                  <AriaButton data-slot="tree-disclosure"
                     slot="chevron"
                     isDisabled={isDisabled}
                     className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground-icon-tertiary outline-none transition-colors hover:text-foreground-icon-primary data-[focus-visible]:ring-2 data-[focus-visible]:ring-border-focus-ring"
@@ -294,7 +298,7 @@ function TreeGuides({ state, id, level, expanded, branchWidth, direction }: {
 
 function AnimatedTreeRow({ state, children }: { state: TreeState; children: ReactNode }) {
   const isPresent = useIsPresent();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useBoardMotion();
   const [lastPresentState, setLastPresentState] = useState(state);
   if (isPresent && lastPresentState !== state) setLastPresentState(state);
 

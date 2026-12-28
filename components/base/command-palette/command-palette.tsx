@@ -245,7 +245,7 @@ export function CommandPalette({
   });
 
   return (
-    <AriaModalOverlay
+    <AriaModalOverlay data-slot="command-overlay"
       isOpen={isOpen}
       onOpenChange={setOpen}
       isDismissable
@@ -265,10 +265,10 @@ export function CommandPalette({
           "motion-safe:data-[exiting]:translate-y-2 motion-safe:data-[exiting]:scale-[0.98] motion-safe:data-[exiting]:blur-[3px]",
         )}
       >
-        <AriaDialog
+        <AriaDialog data-slot="command-dialog"
           aria-label={label}
           className={cx(
-            "flex min-h-0 flex-1 flex-col overflow-clip rounded-2xl border border-border-button-default bg-background-primary-default shadow-sidebar outline-none",
+            "flex min-h-0 flex-1 flex-col overflow-clip rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default bg-background-primary-default shadow-sidebar outline-none",
             "[--color-kbd-background:var(--color-kbd-subtle-background)]",
             className,
           )}
@@ -316,7 +316,7 @@ export function CommandPalette({
                 <div ref={trackRef} className="absolute inset-x-0 top-0">
                   <div
                     ref={glowRef}
-                    className="absolute top-0 left-0 rounded-2lg bg-dropdown-item-hover-background opacity-0 transition-[transform,height,width,opacity] duration-150 ease-out motion-reduce:transition-none"
+                    className="absolute top-0 left-0 rounded-(--bui-menu-item-radius) bg-dropdown-item-hover-background opacity-0 transition-[transform,height,width,opacity] duration-150 ease-out motion-reduce:transition-none"
                   />
                 </div>
               </div>
@@ -389,12 +389,12 @@ export interface CommandPaletteItemProps extends Omit<AriaMenuItemProps, "childr
 
 export function CommandPaletteItem({ icon: Icon, description, shortcut, className, children, ...props }: CommandPaletteItemProps) {
   return (
-    <AriaMenuItem
+    <AriaMenuItem data-slot="command-item"
       {...props}
       textValue={props.textValue ?? (typeof children === "string" ? children : undefined)}
       className={cx(
         // The highlight is the palette's gliding layer behind the list, so rows stay transparent.
-        "flex w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-2lg px-2 py-1.5 text-start outline-none",
+        "flex w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-(--bui-menu-item-radius) px-2 py-[var(--bui-menu-py,0.375rem)] text-start outline-none",
         "transition-[opacity,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:translate-y-1",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,

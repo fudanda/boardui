@@ -37,7 +37,7 @@ export interface DateCalendarProps<T extends DateValue> extends Omit<AriaCalenda
 
 export function DateCalendar<T extends DateValue>({ showToday = true, fullWidth = false, className, ...props }: DateCalendarProps<T>) {
   return (
-    <AriaCalendar {...props} className={cx(fullWidth ? "flex w-full outline-none" : "inline-flex outline-none", className)}>
+    <AriaCalendar data-slot="calendar" {...props} className={cx(fullWidth ? "flex w-full outline-none" : "inline-flex outline-none", className)}>
       <MonthPanel offset={0} showPrev showNext showToday={showToday} fullWidth={fullWidth} />
     </AriaCalendar>
   );
@@ -62,7 +62,7 @@ export function DateRangeCalendar<T extends DateValue>({
   ...props
 }: DateRangeCalendarProps<T>) {
   return (
-    <AriaRangeCalendar
+    <AriaRangeCalendar data-slot="range-calendar"
       {...props}
       visibleDuration={{ months: visibleMonths }}
       className={cx(fullWidth ? "flex w-full outline-none" : "inline-flex outline-none", className)}

@@ -6,7 +6,7 @@ async function checkMatrix(p) {
     await p.keyboard.press("Alt+Shift+s");
     results.push(await p.evaluate(async () => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      await Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
+      await Promise.allSettled(document.getAnimations().filter(a => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
       const tracks = [...document.querySelectorAll("[data-matrix] [data-slot=switch-track]")];
       const errors = [];
       for (const track of tracks) {
@@ -35,7 +35,7 @@ async function checkMatrix(p) {
 export async function settle(p) {
   await p.evaluate(async () => {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    await Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
+    await Promise.allSettled(document.getAnimations().filter(a => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
   });
 }
 

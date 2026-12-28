@@ -69,7 +69,7 @@ const LONG_PRESS_SLOP = 10;
 
 const PANEL = [
   "z-110 flex min-w-52 max-w-[calc(100vw-32px)] flex-col overflow-hidden outline-none",
-  "rounded-[14px] border border-border-button-default bg-background-primary-default shadow-dropdown",
+  "rounded-(--bui-menu-radius) border border-border-button-default bg-background-primary-default shadow-dropdown",
   "origin-(--trigger-anchor-point) transition-[opacity,scale,filter] duration-150 ease-out",
   "data-[entering]:opacity-0 data-[exiting]:opacity-0",
   "motion-safe:data-[entering]:scale-95 motion-safe:data-[entering]:blur-[2px]",
@@ -288,7 +288,7 @@ export function ContextMenu<T extends object>({
 
   return (
     <RootMenuContext.Provider value={{ id, onAction, close }}>
-      <AriaPopover
+      <AriaPopover data-slot="context-menu"
         key={openCount}
         triggerRef={anchorRef}
         isOpen={isOpen}
@@ -327,7 +327,7 @@ export interface ContextMenuItemProps extends Omit<AriaMenuItemProps, "children"
  */
 export function ContextMenuItem({ icon: Icon, shortcut, variant = "default", className, children, ...props }: ContextMenuItemProps) {
   return (
-    <AriaMenuItem
+    <AriaMenuItem data-slot="context-item"
       {...props}
       textValue={props.textValue ?? (typeof children === "string" ? children : undefined)}
       className={({ isFocused, isOpen, isDisabled }) =>
@@ -384,7 +384,7 @@ export function ContextMenuSubmenu({ label, icon, textValue, isDisabled, classNa
       </ContextMenuItem>
       {/* 9px clears the parent's padding and border for a 4px gap; -5px lines
           the first row up with the row that opened it. */}
-      <AriaPopover dir={direction} offset={9} crossOffset={-5} data-context-menu={root?.id} className={cx(PANEL, className)}>
+      <AriaPopover data-slot="context-submenu" dir={direction} offset={9} crossOffset={-5} data-context-menu={root?.id} className={cx(PANEL, className)}>
         <MenuList onAction={root?.onAction} onClose={root?.close}>
           {children}
         </MenuList>

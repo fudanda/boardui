@@ -84,7 +84,7 @@ export interface TextFieldProps
 }
 
 export function TextField({
-  size = "medium",
+  size,
   fieldClassName,
   inputClassName,
   className,
@@ -96,7 +96,7 @@ export function TextField({
       <AriaTextField
         {...props}
         data-slot="input-field"
-        data-input-size={size}
+        data-input-size={size ?? "medium"}
         className={cx(
           "group flex h-max w-full flex-col items-start gap-1",
           className,
@@ -226,6 +226,7 @@ export function InputBase({
   return (
     <AriaGroup
       data-slot="input-control"
+      data-auto-size={sizeProp === undefined && ctx.size === undefined || undefined}
       ref={groupRef}
       className={(state) => cx(inputFieldClassName(state, size, hasAddon), ctx.fieldClassName, fieldClassName)}
     >

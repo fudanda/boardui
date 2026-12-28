@@ -126,14 +126,14 @@ export function Drawer({
   const side = placement === "start" || placement === "end";
 
   return (
-    <AriaModalOverlay
+    <AriaModalOverlay data-slot="drawer-overlay"
       {...props}
       dir={direction}
       isDismissable={isDismissable}
       className={cx(styles.overlay, edge.overlay, overlayClassName)}
     >
       <div aria-hidden className={styles.backdrop} />
-      <AriaModal className={cx(styles.modal, edge.modal, side && styles.size[size])}>
+      <AriaModal data-slot="drawer-panel" className={cx(styles.modal, edge.modal, side && styles.size[size])}>
         <ModalDialog aria-label={ariaLabel} className={cx(styles.dialog, className)}>
           {children}
         </ModalDialog>

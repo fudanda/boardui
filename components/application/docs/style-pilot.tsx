@@ -179,25 +179,30 @@ function StateSamples() {
   );
 }
 
-export function StylePilot({ children }: { children?: React.ReactNode }) {
+export function StylePilot({ children, gallery }: { children?: React.ReactNode; gallery?: boolean }) {
   const [rtl, setRtl] = useState(false);
   return (
     <DirectionProvider locale={rtl ? "ar" : "zh-CN"}>
       <main id="settings" className="min-h-screen bg-background-full px-4 py-8 text-text-primary sm:py-12">
         <div className={cx("mx-auto flex flex-col gap-6", children ? "max-w-6xl" : "max-w-4xl")}>
-          <header className="flex items-center gap-2 text-headline-medium">
+          <header className="flex flex-wrap items-center gap-2 text-headline-medium">
             <RiStackLine className="size-6 text-foreground-icon-primary" aria-hidden />
             BoardUI <span className="text-body-regular text-text-secondary">/ 设计风格试点</span>
-            <ButtonLink className="ms-auto" variant="secondary" size="small" href={children ? "/style-pilot" : "/style-pilot/members"}>
-              {children ? "项目设置" : "成员管理"}
-            </ButtonLink>
+            <div className="ms-auto flex items-center gap-2">
+              {children && <ButtonLink variant="secondary" size="small" href="/style-pilot">项目设置</ButtonLink>}
+              {(!children || gallery) && <ButtonLink variant="secondary" size="small" href="/style-pilot/members">成员管理</ButtonLink>}
+              {!gallery && <ButtonLink variant="secondary" size="small" href="/style-pilot/base">基础组件</ButtonLink>}
+            </div>
           </header>
           <div className={cx("grid grid-cols-1 items-start gap-5", children
             ? "lg:grid-cols-[minmax(0,1fr)_17rem]" : "md:grid-cols-[minmax(0,1fr)_18rem]")}>
             {children ?? <ProjectSettings />}
-            <aside className={cx("flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5",
-              children ? "lg:col-start-2 lg:row-start-1" : "row-start-1 md:col-start-2")}>
-              <h2 className="text-title-3-semibold">预览设置</h2>
+            <aside id="appearance" className={cx("flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5",
+              children ? "lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4" : "row-start-1 md:col-start-2")}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-title-3-semibold">预览设置</h2>
+                {gallery && <ButtonLink className="lg:hidden" href="#settings" size="small" variant="secondary">返回顶部</ButtonLink>}
+              </div>
               <PilotAppearance rtl={rtl} setRtl={setRtl} />
               {!children && <Input label="临时备注" defaultValue="BoardUI" hint="仅用于测试切换时的输入状态。" />}
             </aside>

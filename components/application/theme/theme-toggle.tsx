@@ -2,6 +2,7 @@
 
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
+import { appearanceOwner } from "@/components/foundations/appearance/compat";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
@@ -97,6 +98,7 @@ function storedTheme(): ThemeMode {
 
 export function applyTheme(theme: ThemeMode, { persist = true }: { persist?: boolean } = {}) {
   if (typeof document === "undefined") return;
+  if (appearanceOwner) return appearanceOwner.change({ mode: theme });
   document.documentElement.classList.toggle("dark", theme === "dark");
   if (persist) {
     try {
@@ -146,6 +148,7 @@ export async function applyThemeWithTransition(
     duration?: number;
   } = {},
 ) {
+  if (appearanceOwner) return applyTheme(theme);
   if (typeof document === "undefined" || currentTheme() === theme) return;
 
   const transitionDocument = document as ViewTransitionDocument;
@@ -190,7 +193,7 @@ function currentTheme(): ThemeMode {
 function subscribe(onStoreChange: () => void) {
   const onThemeChange = () => onStoreChange();
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== THEME_STORAGE_KEY) return;
+    if (appearanceOwner || event.key !== THEME_STORAGE_KEY) return;
     applyTheme(event.newValue === "dark" ? "dark" : "light", { persist: false });
   };
   window.addEventListener(THEME_CHANGE_EVENT, onThemeChange);

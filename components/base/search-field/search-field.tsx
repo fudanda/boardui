@@ -55,7 +55,7 @@ export function SearchField({
   label,
   hint,
   placeholder,
-  size = "medium",
+  size,
   shape = "pill",
   isLoading = false,
   icon: Icon = RiSearchLine,
@@ -86,7 +86,7 @@ export function SearchField({
   };
 
   return (
-    <AriaSearchField
+    <AriaSearchField data-slot="search-field"
       {...props}
       value={value}
       onChange={change}
