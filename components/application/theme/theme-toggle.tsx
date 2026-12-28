@@ -21,17 +21,20 @@ const THEME_TRANSITION_STYLE_ID = "boardui-theme-transition-style";
 
 type ThemeTransitionOrigin = { x: number; y: number };
 
-type ViewTransition = {
-  ready: Promise<void>;
-  finished: Promise<void>;
-};
+type ThemeTransition = { transition?: ViewTransition; style?: HTMLStyleElement };
+let activeThemeTransition: ThemeTransition | undefined;
 
-type ViewTransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => ViewTransition;
-};
+function clearThemeTransition() {
+  if (!activeThemeTransition) return;
+  activeThemeTransition.style?.remove();
+  document.documentElement.classList.remove("theme-transitioning");
+  activeThemeTransition = undefined;
+}
 
-let themeTransitionRunning = false;
-let themeRequest = 0;
+export function cancelThemeTransition() {
+  activeThemeTransition?.transition?.skipTransition();
+  clearThemeTransition();
+}
 
 function createBlurCircleMask() {
   const svg = [
@@ -58,29 +61,37 @@ function installThemeTransitionStyle(
   const finalMaskY = y - finalMaskSize / 2;
   const style = document.createElement("style");
   style.id = THEME_TRANSITION_STYLE_ID;
+  // Installed after the old snapshot. Keep the new page live for hit testing
+  // and cut an expanding, soft-edged hole in the old snapshot above it.
   style.textContent = `
-    ::view-transition-new(root) {
-      -webkit-mask-image: ${mask};
-      mask-image: ${mask};
-      -webkit-mask-repeat: no-repeat;
+    :root.theme-transitioning {
+      view-transition-name: none;
+    }
+
+    ::view-transition,
+    ::view-transition-group(root),
+    ::view-transition-image-pair(root),
+    ::view-transition-old(root) {
+      pointer-events: none;
+    }
+
+    :root::view-transition-old(root) {
+      mask-image: linear-gradient(white, white), ${mask};
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
       mask-repeat: no-repeat;
       animation: boardui-theme-mask-reveal ${duration}ms ${THEME_TRANSITION_EASING} both;
-      transform-origin: ${x}px ${y}px;
-      will-change: -webkit-mask-size, -webkit-mask-position, mask-size, mask-position;
+      will-change: mask-size, mask-position;
     }
 
     @keyframes boardui-theme-mask-reveal {
       from {
-        -webkit-mask-position: ${x}px ${y}px;
-        mask-position: ${x}px ${y}px;
-        -webkit-mask-size: 0px 0px;
-        mask-size: 0px 0px;
+        mask-position: 0 0, ${x}px ${y}px;
+        mask-size: 100% 100%, 0px 0px;
       }
       to {
-        -webkit-mask-position: ${finalMaskX}px ${finalMaskY}px;
-        mask-position: ${finalMaskX}px ${finalMaskY}px;
-        -webkit-mask-size: ${finalMaskSize}px ${finalMaskSize}px;
-        mask-size: ${finalMaskSize}px ${finalMaskSize}px;
+        mask-position: 0 0, ${finalMaskX}px ${finalMaskY}px;
+        mask-size: 100% 100%, ${finalMaskSize}px ${finalMaskSize}px;
       }
     }
   `;
@@ -150,7 +161,7 @@ export async function applyThemeWithTransition(
   } = {},
 ) {
   if (typeof document === "undefined") return;
-  const request = ++themeRequest;
+  cancelThemeTransition();
   const previous = appearanceOwner?.read().mode;
   if (currentTheme() === theme) {
     // Choosing the current system color explicitly leaves automatic mode.
@@ -158,16 +169,15 @@ export async function applyThemeWithTransition(
     return;
   }
 
-  const transitionDocument = document as ViewTransitionDocument;
   const reduceMotion = document.documentElement.dataset.motion === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!transitionDocument.startViewTransition || reduceMotion) {
+  if (!document.startViewTransition || reduceMotion) {
     applyTheme(theme);
     return;
   }
-  if (themeTransitionRunning) return applyTheme(theme);
+  const request: ThemeTransition = {};
   let applied = false;
   const commit = () => {
-    if (applied || request !== themeRequest || appearanceOwner?.read().mode !== previous) return;
+    if (applied || request !== activeThemeTransition || appearanceOwner?.read().mode !== previous) return;
     applied = true;
     applyTheme(theme);
   };
@@ -178,23 +188,21 @@ export async function applyThemeWithTransition(
     Math.max(y, window.innerHeight - y),
   );
 
-  themeTransitionRunning = true;
+  activeThemeTransition = request;
   document.documentElement.classList.add("theme-transitioning");
-  const transitionStyle = installThemeTransitionStyle({ x, y }, radius, duration);
   try {
-    const transition = transitionDocument.startViewTransition(() => {
+    request.transition = document.startViewTransition(() => {
+      if (request !== activeThemeTransition) return;
+      request.style = installThemeTransitionStyle({ x, y }, radius, duration);
       flushSync(commit);
     });
 
-    await transition.ready;
-    await transition.finished;
+    await Promise.all([request.transition.ready, request.transition.finished]);
   } catch {
     // If the browser aborts a transition mid-flight, the theme still changes.
     commit();
   } finally {
-    transitionStyle.remove();
-    document.documentElement.classList.remove("theme-transitioning");
-    themeTransitionRunning = false;
+    if (request === activeThemeTransition) clearThemeTransition();
   }
 }
 

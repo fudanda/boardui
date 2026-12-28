@@ -29,7 +29,6 @@ html[data-boardui-preset="ant"] {
   --bui-selected-bg: var(--bui-tint);
   --bui-panel-radius: 8px;
   --bui-card-radius: 6px;
-  --bui-menu-row-radius: 4px;
   --bui-tag-radius: 4px;
   --bui-progress-radius: 2px;
   --bui-date-py: 0.3125rem;
@@ -57,6 +56,7 @@ html[data-boardui-preset="ant"] {
   --bui-modal-shadow: var(--shadow-lg);
   --bui-tint: color-mix(in srgb, var(--bui-emphasis) 12%, var(--color-background-primary-default));
 }
+html[data-boardui-preset="ant"]:not([data-density="compact"]) { --bui-menu-py: 0.375rem; }
 html.dark[data-boardui-preset="ant"] {
   --bui-control-shadow: 0 0 transparent;
   --bui-tint: color-mix(in srgb, var(--bui-emphasis) 18%, var(--color-background-primary-default));
@@ -189,6 +189,14 @@ html.dark[data-boardui-preset="ant"] {
 }
 
 :where(html[data-boardui-preset="ant"]) {
+  & .bui-button-secondary:is(:hover, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background-color: var(--color-background-primary-default);
+    color: var(--bui-emphasis);
+    border-color: var(--bui-emphasis);
+  }
+  & .bui-button-secondary:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background-color: var(--bui-tint);
+  }
   & [data-slot="checkbox-control"], & [data-slot="radio-surface"] {
     --tw-shadow: 0 0 transparent;
     border-color: var(--bui-hairline);

@@ -39,7 +39,7 @@
 
 在 Dashboard 或聊天页面的侧边栏打开 **Settings → Appearance**。Design style 切换 BoardUI、Ant 和 Semi，Theme 选择 Light、Dark 或 System。Accent color 的 Default 只撤销指定的品牌色。Reset appearance 同时恢复风格、主题、品牌色、密度、字号与动效，保留各表格的局部覆盖。
 
-应用额外引入 [application.css](../components/application.css)，包含页面容器、导航、聊天、预览及单元格编辑器规则。独立分发应用模板时同时带上所用的样式和 hooks。基础组件仍可仅引入 core.css 和可选的预设入口。
+应用额外引入 [application.css](../components/application.css) 和 [appearance-preview.css](../components/appearance-preview.css)，分别用于应用布局与控件，以及外观页的缩略图。独立分发应用模板时同时带上所用的样式和 hooks。基础组件仍可仅引入 core.css 和可选的预设入口。
 
 [表格密度](../../components/foundations/appearance/table-density.ts)默认跟随文档根属性。局部设置只在当前实例有效，选择 Follow global 可恢复继承。DataGrid 的普通行高为 44px，紧凑为 36px，三个预设共用此规格。调整时同步核对虚拟窗口、滚动锚点、分页键及汇总行。布局变化保留编辑行，点击菜单引起的真实失焦仍会尝试提交。表格测试入口与实测边界见 [M3 记录](../../tests/appearance/README.md#m3)。
 
@@ -53,6 +53,19 @@
 - 继承既有品牌色阶、图表、状态色、复合排版、移动输入下限、无障碍和方向行为。虚拟表格沿用 44px 与 36px，客户表格按真实内容计算。小号选择器低于操作按钮的高度时，骨架仍与操作列对齐。
 - 试点用 Alt + Shift + S 按 BoardUI → Ant → Semi → BoardUI 循环。正常页面在外观设置里选择。切回其他风格时无需移除已加载的样式表。
 - 风格识别由 [presets.ts](presets.ts) 驱动。新增预设同时在应用根布局引入 CSS，以 `--bui-<id>-ready: 1` 标识可用，并补齐指标和独立验收。启动脚本和客户端均向内部偏好解析器传入 `presetIds`。宿主使用 Provider 或启动脚本时调用方式不变。
+
+## 三套风格的一致性
+
+设置里的三个预览共用现有单选组件。缩略图展示输入框和按钮的圆角、描边、填充及渐变，跟随当前明暗和品牌色。预览不挂载交互控件，也不会改变文档级外观。修改设计规范时同步调整 [预览样式](../components/appearance-preview.css)，实际控件规格仍由预设入口决定。
+
+| 项目 | BoardUI | Ant | Semi |
+|---|---|---|---|
+| Dashboard | 圆润面板、渐变图标和胶囊搜索 | 浅深模式各自的次级画布、带描边的主表面、实色图标 | 平面细边线、浅色图标底和填充式搜索 |
+| 统计及图表卡片圆角 | 16px | 8px | 6px |
+| 设置字号选择框默认高度 / 圆角 | 38px / 10px | 32px / 6px | 32px / 3px |
+| 客户表格操作按钮边长 | 32px | 28px | 24px |
+
+复用次操作样式时，包含 `buttonStyles.variant.secondary` 中的 `bui-button-secondary` 标记，这样下拉触发器和按钮共享悬停、展开与按压反馈。表格操作列最小高度维持 32px，骨架与对应小号按钮等大。下拉选项保留选中背景，键盘焦点独立绘制轮廓。默认 Select 的菜单项上下内边距分别为 6px，紧凑密度为 4px。
 
 ## 扩展与回退
 

@@ -125,9 +125,19 @@ export async function verifyTable(p) {
     for (const height of [normal, compact]) {
       await settle(p);
       assert.equal(await row(), height);
+      const actionSizes = () => p.evaluate(() => {
+        const actions = document.querySelector("[data-slot=data-table] tbody tr td:last-child");
+        return [...actions.querySelectorAll("button, [data-slot=skeleton]")].map(el =>
+          [el.offsetWidth, el.offsetHeight, getComputedStyle(el).borderRadius]);
+      });
+      const size = { boardui: 32, ant: 28, semi: 24 }[preset];
+      const radius = { boardui: "8px", ant: "4px", semi: "3px" }[preset];
+      const expected = Array(3).fill([size, size, radius]);
+      assert.deepEqual(await actionSizes(), expected);
       await p.click("text=显示加载骨架");
       await settle(p);
       assert.equal(await row(), height);
+      assert.deepEqual(await actionSizes(), expected);
       await p.click("text=显示加载骨架");
       await settle(p);
       await p.keyboard.press("Alt+Shift+d");

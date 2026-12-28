@@ -240,7 +240,7 @@ function StatHint({ label, hint }: { label: string; hint: string }) {
 function PlainStatCard({ stat }: { stat: Stat }) {
   const localize = useTemplateCopy();
   return localize((
-    <section className="flex h-[132px] min-w-0 flex-col items-start justify-between rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default p-4">
+    <section data-slot="stat-card" className="flex h-[132px] min-w-0 flex-col items-start justify-between rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default p-4">
       <span className="flex items-center rounded-md bg-stat-card-icon-background p-1.5">
         <stat.icon className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
       </span>
@@ -260,10 +260,10 @@ function PlainStatCard({ stat }: { stat: Stat }) {
 function FooterStatCard({ stat }: { stat: Stat }) {
   const localize = useTemplateCopy();
   return localize((
-    <section className="flex min-w-0 flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default p-2">
+    <section data-slot="stat-card" className="flex min-w-0 flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default p-2">
       {/* Icon tile + optional info glyph, both hanging from the same top inset */}
       <div className="flex w-full items-start justify-between gap-2.5 p-2">
-        <span
+        <span data-slot="stat-icon"
           className={cx(
             "flex size-10 shrink-0 items-center justify-center rounded-(--bui-menu-item-radius) bg-linear-to-b",
             TILE_TONES[stat.tone ?? "blue"],
@@ -283,7 +283,7 @@ function FooterStatCard({ stat }: { stat: Stat }) {
       </div>
 
       {/* Footer band: comparison caption + delta pill on an inner tile */}
-      <div className="mt-auto flex w-full items-center justify-between gap-2 rounded-(--bui-menu-item-radius) bg-background-inner-default py-1.5 pe-1.5 ps-2.5 shadow-card">
+      <div data-slot="stat-footer" className="mt-auto flex w-full items-center justify-between gap-2 rounded-(--bui-menu-item-radius) bg-background-inner-default py-1.5 pe-1.5 ps-2.5 shadow-card">
         <p className="truncate text-body-regular text-text-secondary">
           {stat.caption ?? "From last month"}
         </p>

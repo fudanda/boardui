@@ -27,7 +27,7 @@ import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-t
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
 import { StatusDot } from "@/components/base/badges/status-dot";
-import { Button } from "@/components/base/buttons/button";
+import { Button, buttonStyles } from "@/components/base/buttons/button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import {
   Dropdown,
@@ -280,14 +280,12 @@ function RowMoreMenu({ name }: { name: string }) {
         <DropdownTrigger
           aria-label={`More actions for ${name}`}
           className={cx(
-            "relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
-            "border border-border-button-default bg-background-primary-default text-foreground-icon-primary shadow-xs",
-            "transition-[background-color,border-color,box-shadow,color] duration-150 ease",
-            "hover:border-border-button-hover hover:bg-background-primary-hover",
+            buttonStyles.base, buttonStyles.size.small, buttonStyles.iconOnlySize.small, buttonStyles.variant.secondary,
+            "text-foreground-icon-primary transition-[background-color,border-color,box-shadow,color] duration-150 ease",
             isOpen && "border-border-button-active bg-background-primary-active",
           )}
         >
-          <RiMore2Fill className="size-[18px] shrink-0" aria-hidden />
+          <RiMore2Fill className={buttonStyles.icon.small} aria-hidden />
         </DropdownTrigger>
         <Tooltip size="md">More actions</Tooltip>
       </TooltipTrigger>
@@ -413,7 +411,7 @@ export function DataTableExample({
         enableSorting: false,
         header: "Actions",
         cell: ({ row }) => localize((
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex min-h-8 items-center justify-end gap-2.5">
             <RowActionButton icon={RiDeleteBin6Line} label="Delete" />
             <RowActionButton icon={RiEditLine} label="Edit" />
             <RowMoreMenu name={row.original.name} />
@@ -620,10 +618,10 @@ export function DataTableExample({
                   <Skeleton className={cx("rounded-md", size === "sm" ? "h-6" : "h-7", widths.priceWidth)} />
                 </TableCell>
                 <TableCell className={colWidths.actions}>
-                  <div className="flex items-center justify-end gap-2.5">
-                    <Skeleton className="size-8 rounded-lg" />
-                    <Skeleton className="size-8 rounded-lg" />
-                    <Skeleton className="size-8 rounded-lg" />
+                  <div className="flex min-h-8 items-center justify-end gap-2.5">
+                    <Skeleton className="size-(--bui-control-height-sm) rounded-(--bui-control-radius-sm)" />
+                    <Skeleton className="size-(--bui-control-height-sm) rounded-(--bui-control-radius-sm)" />
+                    <Skeleton className="size-(--bui-control-height-sm) rounded-(--bui-control-radius-sm)" />
                   </div>
                 </TableCell>
               </TableRow>
@@ -636,7 +634,7 @@ export function DataTableExample({
                   className={revealRows ? "transition-opacity duration-300 ease-out starting:opacity-0" : undefined}
                   style={
                     selected
-                      ? { backgroundColor: "var(--color-background-secondary-default)" }
+                      ? { backgroundColor: "var(--bui-selected-bg, var(--color-background-secondary-default))" }
                       : undefined
                   }
                 >

@@ -155,6 +155,7 @@ function NavItem({
       title={collapsed ? label : undefined}
       className={cx(
         "flex items-center justify-between overflow-hidden rounded-(--bui-menu-item-radius) p-2",
+        "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring",
         "transition-[width,background-color] duration-300 ease-in-out",
         collapsed ? "w-9" : "w-full",
         isSelected
@@ -1324,6 +1325,7 @@ function SidebarBody({
             {mobile && flat ? (
               <div
                 ref={searchFieldRef}
+                data-slot="sidebar-search"
                 inert={!hasSearch || undefined}
                 className={cx(
                   "flex h-9 items-center overflow-hidden rounded-full bg-background-tertiary-default transition-[width,box-shadow,opacity] duration-300 ease-in-out",
@@ -1422,6 +1424,7 @@ function SidebarBody({
             {searchActive && !collapsed ? (
               <div
                 ref={searchFieldRef}
+                data-slot="sidebar-search"
                 className="flex w-full items-center gap-2 rounded-full bg-background-tertiary-default py-2 pe-2.5 ps-2 ring-2 ring-inset ring-border-button-active transition-[background-color,box-shadow] duration-[var(--input-transition-ms)] ease"
               >
                 <RiSearchLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
@@ -1450,6 +1453,7 @@ function SidebarBody({
             ) : (
               <button
                 ref={searchTriggerRef}
+                data-slot="sidebar-search"
                 type="button"
                 aria-label="Quick Search"
                 title={collapsed ? "Quick Search" : undefined}

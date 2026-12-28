@@ -227,3 +227,44 @@ export async function verifyPilot(p) {
   await checkMatrix(p);
   console.log("Pilot keyboard, tabs, dimensions and nested overlays passed");
 }
+
+// Run on a fresh project form. A focused option must stay distinct from the saved value.
+export async function verifyMenuDensity(p) {
+  const button = async name => {
+    await p.snapshot({ scope: "full_page" });
+    await p.click('loc=role:button[name="' + name + '"]');
+    await settle(p);
+  };
+  await button("恢复默认外观");
+  for (const compact of [false, true]) {
+    if (compact) {
+      await p.snapshot({ scope: "full_page" });
+      await p.click('loc=role:button[name*="界面密度"]');
+      await p.snapshot();
+      await p.click('loc=role:option[name="紧凑"]');
+      await settle(p);
+    }
+    await button("设计师 默认角色");
+    await p.keyboard.press("ArrowDown");
+    await settle(p);
+    for (const id of presetIds) {
+      const result = await p.evaluate(() => {
+        const list = document.querySelector("[data-slot=select-list]");
+        const selected = list.querySelector('[aria-selected="true"]');
+        const focused = document.activeElement;
+        return [
+          document.documentElement.dataset.boarduiPreset,
+          selected.innerText, focused.innerText, getComputedStyle(focused).outlineStyle,
+          getComputedStyle(focused).paddingBlockStart,
+          getComputedStyle(selected).backgroundColor !== getComputedStyle(focused).backgroundColor,
+        ];
+      });
+      assert.deepEqual(result, [id, "设计师", "开发者", "solid", compact ? "4px" : "6px", true]);
+      await p.keyboard.press("Alt+Shift+s");
+      await settle(p);
+    }
+    await p.keyboard.press("Escape");
+    await settle(p);
+  }
+  await button("恢复默认外观");
+}

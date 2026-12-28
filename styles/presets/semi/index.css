@@ -73,13 +73,13 @@ html.dark[data-boardui-preset="semi"] {
 /* The editor's transparent surface and explicit geometry take precedence. */
 @layer utilities {
   :where(html[data-boardui-preset="semi"]) {
-    & :is([data-slot="button"][data-variant="secondary"], [data-slot="select-trigger"],
+    & :is(.bui-button-secondary, [data-slot="select-trigger"],
         [data-slot="input-control"]):where(:not([data-disabled], :disabled, [aria-disabled="true"])) {
       background-color: var(--bui-fill);
       border-color: transparent;
       &:is(:hover, [data-hovered]):where(:not([data-focus-within], [aria-expanded="true"], [data-focus-visible])) { background-color: var(--bui-fill-hover); }
     }
-    & [data-slot="button"][data-variant="secondary"]:not(:disabled, [aria-disabled="true"]):active {
+    & .bui-button-secondary:not(:disabled, [data-disabled], [aria-disabled="true"]):is(:active, [aria-expanded="true"]) {
       background-color: var(--bui-fill-active);
     }
     & [data-slot="input-control"][data-focus-within],
@@ -98,6 +98,12 @@ html.dark[data-boardui-preset="semi"] {
 }
 
 :where(html[data-boardui-preset="semi"]) {
+  & [data-slot="button-group"] { border-color: transparent; background-color: var(--bui-fill); }
+  & [data-slot="button-group-item"]:not([aria-pressed="true"], :disabled) {
+    background-color: transparent;
+    &:hover { background-color: var(--bui-fill-hover); }
+    &:active { background-color: var(--bui-fill-active); }
+  }
   & :is([data-slot="segmented-indicator"], [data-slot="segmented-item"], [data-slot="checkbox-control"],
       [data-slot="modal-close"]) { border-radius: var(--bui-control-radius); }
   & :is([data-slot="checkbox-control"], [data-slot="radio-surface"]) {

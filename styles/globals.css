@@ -1,5 +1,6 @@
 @import "./core.css";
 @import "./components/application.css";
+@import "./components/appearance-preview.css";
 
 /* The app loads Fontsource's unicode-range subsets in app/layout.tsx.
    Standalone consumers can supply their own Simplified Chinese family. */
@@ -9,7 +10,7 @@
 
 /* The next theme is revealed by ThemeToggle from the exact interaction point.
  * Native view-transition crossfades are disabled so only the soft circular
- * clip-path animation runs; unsupported browsers simply ignore these rules. */
+ * mask animation runs; unsupported browsers simply ignore these rules. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -61,9 +62,8 @@
 }
 
 /* Components often have their own hover/focus color transitions. Freeze them
- * while the browser captures the next theme so the expanding circle contains
- * the fully resolved new palette instead of a frame that is still fading from
- * the old one. This is what makes the click-origin reveal read clearly. */
+ * during the reveal so the live page shows the fully resolved new palette
+ * as soon as the old snapshot uncovers it. */
 .theme-transitioning,
 .theme-transitioning * {
   transition: none !important;

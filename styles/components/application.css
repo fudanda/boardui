@@ -15,11 +15,57 @@ html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {
   --bui-app-card: var(--bui-card-radius);
 }
 
-html[data-boardui-preset="semi"] {
-  & [data-slot="sidebar-item"], & [data-slot="settings-modal"] nav button {
-    border-radius: var(--bui-menu-item-radius);
+/* Let the shell's stationary scroll fade inherit the same ground as its content. */
+html[data-boardui-preset="ant"] {
+  --bui-app-card: var(--bui-panel-radius);
+  & [data-slot="app-shell"] {
+    --color-background-full: var(--color-background-secondary-default);
   }
-  & [data-slot="sidebar"] { --tw-shadow: 0 0 transparent; }
+  & :is([data-slot="stat-card"], [data-slot="orders-chart-card"], [data-slot="revenue-chart-card"],
+      [data-slot="settings-card"], [data-slot="sidebar"]) {
+    background-color: var(--color-background-primary-default);
+    box-shadow: inset 0 0 0 1px var(--color-border-button-default), var(--bui-control-shadow);
+  }
+  & [data-slot="sidebar"] { border-color: transparent; }
+  & [data-slot="stat-icon"] { background: var(--tw-gradient-to, var(--bui-solid)); }
+  & [data-slot="data-table"] { background-color: var(--color-background-primary-default); }
+  & [data-slot="stat-footer"] {
+    background-color: var(--color-background-secondary-default);
+    box-shadow: none;
+  }
+  & [data-slot="sidebar-search"] {
+    background-color: var(--color-background-primary-default);
+    border-radius: var(--bui-control-radius);
+    outline: 1px solid var(--color-border-button-default);
+    outline-offset: -1px;
+    &:is(:hover, :focus-within) { outline-color: var(--bui-emphasis); }
+  }
+}
+
+html[data-boardui-preset="semi"] {
+  & [data-slot="sidebar"] {
+    --tw-shadow: 0 0 transparent;
+    border-color: var(--color-separator-border);
+  }
+  & [data-slot="sidebar-search"] {
+    border-radius: var(--bui-control-radius);
+    background-color: var(--bui-fill);
+    &:hover { background-color: var(--bui-fill-hover); }
+  }
+  & :is([data-slot="stat-card"], [data-slot="orders-chart-card"], [data-slot="revenue-chart-card"]) {
+    background-color: var(--color-background-full);
+    box-shadow: inset 0 0 0 1px var(--color-border-button-default);
+  }
+  & [data-slot="stat-footer"] { background-color: var(--bui-fill); box-shadow: none; }
+  & [data-slot="stat-icon"] {
+    /* Keep each metric's assigned tone when replacing the decorative gradient. */
+    --stat-tone: var(--tw-gradient-to, var(--bui-emphasis));
+    background: color-mix(in srgb, var(--stat-tone) 12%, transparent);
+    & svg { color: color-mix(in srgb, var(--stat-tone) 70%, var(--color-text-primary)); }
+  }
+}
+
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {
   & [data-slot="data-grid"] [data-grid-cell][aria-selected="true"] {
     background-color: var(--bui-tint);
   }
@@ -35,7 +81,7 @@ html[data-boardui-preset] [data-slot="sidebar-item"][aria-current="page"] {
 
 html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="sidebar-item"][aria-current="page"] {
   background: var(--bui-tint);
-  box-shadow: none;
+  --tw-shadow: 0 0 transparent;
   & :is(svg, [data-slot="sidebar-label"]) { color: var(--bui-emphasis); }
 }
 
@@ -44,16 +90,15 @@ html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="s
   color: var(--bui-emphasis);
 }
 
-html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="theme-preview"] span { border-radius: 2px; }
 html[data-density="compact"] [data-slot="theme-preview"] [data-preview-nav] { gap: 1px; }
 
 html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="chat-send"] {
   background-color: var(--bui-solid);
 }
 
-html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="settings-appearance"] [aria-pressed="true"] {
+html[data-boardui-preset] [data-slot="settings-appearance"] [aria-pressed="true"] {
   color: var(--bui-emphasis);
-  background: var(--bui-tint);
+  background: var(--bui-tint, var(--color-tab-count-selected-background));
 }
 
 html[data-density="compact"] [data-slot="notification-center"] [data-notification] {

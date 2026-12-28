@@ -28,7 +28,7 @@ type IconComponent = ComponentType<{
 export function SettingsCard({ className, children }: { className?: string; children: ReactNode }) {
   const localize = useTemplateCopy();
   return localize((
-    <div
+    <div data-slot="settings-card"
       className={cx(
         "flex w-full flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default ps-3",
         className,

@@ -3,6 +3,7 @@
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { cx } from "@/utils/cx";
+import type { PresetId } from "@/styles/presets/presets";
 import type { ThemeChoice } from "./settings-appearance-data";
 
 /**
@@ -45,7 +46,7 @@ function AppDrawing({ tone }: { tone: typeof LIGHT }) {
           definite height to resolve against; widths and padding scale. */}
       <span data-preview-nav className={cx("flex w-[30%] flex-col gap-[3px] overflow-hidden rounded-[5px] p-[6%]", tone.panel)}>
         <span className={cx("block h-1 w-3/4 shrink-0 rounded-full", tone.line)} />
-        <span className="mt-px block h-1.5 w-full shrink-0 rounded-[2px] bg-accent-500" />
+        <span data-preview-selected className="mt-px block h-1.5 w-full shrink-0 rounded-[2px] bg-accent-500" />
         <span className={cx("block h-[3px] w-2/3 shrink-0 rounded-full", tone.faint)} />
         <span className={cx("block h-[3px] w-3/4 shrink-0 rounded-full", tone.faint)} />
         <span className={cx("block h-[3px] w-1/2 shrink-0 rounded-full", tone.faint)} />
@@ -68,6 +69,26 @@ function AppDrawing({ tone }: { tone: typeof LIGHT }) {
       </span>
     </span>
   ));
+}
+
+/** A decorative sample, never a second interactive form or a nested theme provider. */
+export function DesignStylePreview({ preset }: { preset: PresetId }) {
+  return (
+    <span aria-hidden data-slot="style-preview" data-style={preset}
+      className="flex h-20 w-full flex-col justify-center gap-2 overflow-hidden bg-background-primary-default px-2 @md:h-24 @md:px-4">
+      <span className="flex items-center justify-between gap-1">
+        <span className="h-1.5 w-2/5 rounded-full bg-text-primary/65" />
+        <span className="h-1 w-1/5 rounded-full bg-text-tertiary/40" />
+      </span>
+      <span data-preview-field className="flex items-center gap-1 px-1.5">
+        <span className="h-1 w-1/2 rounded-full bg-text-secondary/40" />
+      </span>
+      <span className="flex items-center justify-end gap-1">
+        <span data-preview-secondary className="w-1/4" />
+        <span data-preview-primary className="w-2/5" />
+      </span>
+    </span>
+  );
 }
 
 export function ThemePreview({ theme }: { theme: ThemeChoice }) {

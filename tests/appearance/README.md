@@ -142,9 +142,11 @@ for (const run of [verifyGallery, verifyPortals, verifyInputs]) {
 
 ```js
 const { verifyGrid, verifyTable } = await import("file:///D:/boardui/tests/appearance/grid.mjs");
-const { verifyApplication } = await import("file:///D:/boardui/tests/appearance/application.mjs");
+const { verifyApplication, verifyThemeInterruptions } = await import("file:///D:/boardui/tests/appearance/application.mjs");
 const origin = "http://127.0.0.1:3190";
 await verifyApplication(p, origin);
+// 桌面端启用正常动效，在每段圆形动画播放时点击下一项，最后检查 System 和动画清理。
+await verifyThemeInterruptions(p, origin);
 for (const run of [verifyGrid, verifyTable]) {
   await p.goto(origin + "/style-pilot/grid");
   await run(p);
@@ -200,3 +202,16 @@ for (const run of [verifyGrid, verifyTable]) {
 | 样式体积 | 按 M3 同样口径统计 `.next/static/chunks` 下的 CSS 文件，原始总量从 416087 字节增加到 424477 字节，增加 8390 字节。包含字体，不代表单页网络开销 |
 
 本轮未进行 Safari、Firefox、读屏软件、实体输入法、全量截图逐像素对比和真实后端验证。独立构建验证基础库，表格交互使用全站试点。Node 运行直接导入 TS 的脚本时提示项目未声明模块类型，脚本均可执行。
+
+<a id="style-review"></a>
+
+## 三套风格的预览与应用一致性
+
+2026-12-28，基于 `c7c8bfc`，Windows、Node 24.13、ego-lite 0.6.5.39，100% 缩放。规格见[预设说明](../../styles/presets/README.md)。本轮只调整 BoardUI、Ant、Semi。
+
+- `verifyApplication(p, origin)` 使用单选角色和名称定位风格。三套预览分别保留各自圆角。字号选择框按真实 Select 规格检查，其中 BoardUI 为 38px。三套风格分别设置深色、紧凑、大字号及减少动效，五个正式页面共 15 次偏好检查通过。Dashboard 统计图标保留四种色调，卡片和侧栏搜索随预设变化。
+- `verifyStylePicker(p, origin)` 从 Dashboard 的移动导航打开设置，在 390 × 844 和 320 × 844 下用方向键和空格切换。三项单行排列，选中唯一，焦点和根属性一致，页面与选项均无水平溢出。脚本会重置外观，请在独立测试端口执行。
+- 在新打开的 `/style-pilot` 运行 `verifyMenuDensity(p)`。默认和紧凑密度分别测得 6px、4px 纵向内边距。保持「设计师」选中，焦点移到「开发者」，切换三套风格后键盘焦点轮廓、不同底色和选中值都保留。
+- `verifyTable(p)` 追加检查每行三个操作按钮与加载骨架的宽高、圆角。三套风格下操作区最小高度均为 32px，按钮分别为 32px、28px、24px，行高和 M4 一致。成员筛选与编辑、万行虚拟表格草稿、选区、锚点和撤销回归通过。
+- 11 项单测、静态审计、类型检查、试点和默认生产构建通过。默认构建五个正式页面返回 200，四个试点页面返回 404。24 组基础矩阵和试点表单在首次构建通过。随后调整了统计图标、缩略图和操作菜单选中底色，重建后复测了应用、菜单、成员及表格。三个独立样例使用 `standalone.mjs --base`，分别不加参数、加 `--ant` 或 `--semi`。均通过构建及 1440 × 1050 浅色、舒适、LTR 下的 45 个目录检查。
+- 手机宽度通过浏览器模拟，未验证实体设备、其他浏览器、读屏软件和逐像素差异。预览仅展示代表性控件，不挂载独立外观 Provider。

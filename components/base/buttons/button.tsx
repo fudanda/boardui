@@ -148,8 +148,9 @@ const styles = sortCx({
       "disabled:text-foreground-disabled-danger disabled:shadow-none",
       "aria-disabled:text-foreground-disabled-danger aria-disabled:shadow-none",
     ].join(" "),
+    // Shared with non-Button triggers (dropdowns, table actions).
     secondary: [
-      "bg-background-primary-default text-text-primary",
+      "bui-button-secondary bg-background-primary-default text-text-primary",
       "border border-border-button-default shadow-(--bui-control-shadow)",
       "hover:bg-background-primary-hover  hover:border-border-button-hover",
       "active:bg-background-primary-active active:border-border-button-active",

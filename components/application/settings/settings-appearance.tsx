@@ -6,12 +6,13 @@ import { SettingsCard, SettingsRow, SettingsSectionLabel } from "./settings-rows
 import { Button } from "@/components/base/buttons/button";
 import { useOptionalAppearance } from "@/components/foundations/appearance/provider";
 import { presets } from "@/styles/presets/presets";
-import { applyAccent, type AccentHue } from "@/components/application/theme/accent";
+import { applyAccent, TAILWIND_RAMPS, type AccentHue } from "@/components/application/theme/accent";
 import { useAccentSelection } from "@/components/application/theme/use-accent-selection";
 import {
   THEME_CHANGE_EVENT,
   applyTheme,
   applyThemeWithTransition,
+  cancelThemeTransition,
   useThemeMode,
   type ThemeMode,
 } from "@/components/application/theme/theme-toggle";
@@ -22,7 +23,7 @@ import { Switch } from "@/components/base/switch/switch";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 import { cx } from "@/utils/cx";
 import { ACCENT_OPTIONS, FONT_SIZES, THEME_CHOICES, type ThemeChoice } from "./settings-appearance-data";
-import { ThemePreview } from "./settings-appearance-preview";
+import { DesignStylePreview, ThemePreview } from "./settings-appearance-preview";
 
 // Standalone legacy settings may be mounted without the application provider.
 const PREFERENCE_KEY = "boardui:theme-preference";
@@ -137,7 +138,7 @@ function ThemeTile({
               isFocusVisible
                 ? "ring-2 ring-border-focus-ring ring-offset-2 ring-offset-background-full"
                 : isSelected
-                  ? "ring-2 ring-accent-500"
+                  ? "ring-2 ring-border-focus-ring"
                   : cx("ring-1", isHovered ? "ring-border-button-hover" : "ring-border-button-default"),
             )}
           >
@@ -215,6 +216,7 @@ export function SettingsAppearance() {
   }, [managed, followsSystem]);
 
   const selectTheme = (next: ThemeChoice) => {
+    if (reduceMotion || (appearance && next === "system")) cancelThemeTransition();
     if (appearance && next === "system") return appearance.change({ mode: next });
     if (!appearance) writeFollowsSystem(next === "system");
     const mode = next === "system" ? deviceTheme() : next;
@@ -225,17 +227,30 @@ export function SettingsAppearance() {
   return localize((
     <div data-slot="settings-appearance" className="@container flex w-full flex-col gap-6">
       {appearance && (
-        <SettingsCard>
-          <AppearanceRow label="Design style" description="Applies across the app.">
-            <SegmentedControl className="max-w-full flex-wrap" aria-label="Design style" selectedKeys={[appearance.value.preset]}
-              onSelectionChange={keys => {
-                const preset = presets.find(item => keys.has(item.id));
-                if (preset) appearance.change({ preset: preset.id });
-              }}>
-              {presets.map(item => <SegmentedControlItem key={item.id} id={item.id}>{item.name}</SegmentedControlItem>)}
-            </SegmentedControl>
-          </AppearanceRow>
-        </SettingsCard>
+        <div className="flex flex-col gap-2">
+          <SettingsSectionLabel>Design style</SettingsSectionLabel>
+          <SegmentedControl variant="plain" className="grid w-full grid-cols-3 gap-2.5"
+            aria-label="Design style" selectedKeys={[appearance.value.preset]}
+            onSelectionChange={keys => {
+              const preset = presets.find(item => keys.has(item.id));
+              if (preset) appearance.change({ preset: preset.id });
+            }}>
+            {presets.map(({ id, name }) => (
+              <SegmentedControlItem key={id} id={id} className="group min-w-0 flex-col items-start gap-2 p-0">
+                <span className={cx(
+                  "block w-full overflow-hidden rounded-xl ring-1 ring-border-button-default",
+                  "group-hover:ring-border-button-hover group-data-[selected]:ring-2 group-data-[selected]:ring-border-focus-ring",
+                )}>
+                  <DesignStylePreview preset={id} />
+                </span>
+                <span className="flex w-full min-w-0 items-center justify-center gap-2 text-body-medium @md:justify-start @md:px-0.5">
+                  <span className="hidden @md:flex"><RadioDot size="sm" selected={appearance.value.preset === id} /></span>
+                  {name}
+                </span>
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
+        </div>
       )}
       {/* Theme */}
       <div className="flex w-full flex-col gap-2">
@@ -302,15 +317,14 @@ export function SettingsAppearance() {
                         isHovered && "scale-110",
                       )}
                       style={{
-                        background: `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
+                        background: appearance && appearance.value.preset !== "boardui" ? TAILWIND_RAMPS[option.id][500] : `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
                       }}
                     >
-                      <AccentGloss />
-                      {/* Selected: a 2px inner ring at 30% black, over the gloss. */}
+                      {(!appearance || appearance.value.preset === "boardui") && <AccentGloss />}
                       {isSelected && (
                         <span
                           aria-hidden
-                          className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_2px_rgb(0_0_0/0.30)]"
+                          className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-text-primary"
                         />
                       )}
                     </span>
@@ -355,7 +369,7 @@ export function SettingsAppearance() {
                 }
               }}
               className="shrink-0"
-              triggerClassName="h-8 w-auto gap-1 rounded-lg px-2 py-1.5"
+              triggerClassName="w-auto gap-1 px-2"
             >
               {FONT_SIZES.map((option) => (
                 <SelectItem key={option.id} id={option.id} textValue={option.label}>
