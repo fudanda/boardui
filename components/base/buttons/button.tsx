@@ -102,10 +102,12 @@ const styles = sortCx({
   ].join(" "),
 
   // Base shape per size (used when label is present OR medium icon-only).
+  // Fixed-height buttons are vertically centered by flex. Keep vertical
+  // padding stable so popover anchors resize their observed content box.
   size: {
-    medium: "h-9 rounded-2lg p-2 text-body-medium",
-    small:  "h-8 rounded-lg px-2 py-1.5 text-body-medium",
-    xs:     "h-6 rounded-sm px-2 text-caption-1-semibold",
+    medium: "h-(--bui-control-height-md) rounded-[var(--bui-button-radius,var(--bui-control-radius))] px-2 py-1.5 text-body-medium",
+    small:  "h-(--bui-control-height-sm) rounded-(--bui-control-radius-sm) px-2 py-1 text-body-medium",
+    xs:     "h-(--bui-control-height-xs) rounded-sm px-2 text-caption-1-semibold",
   },
 
   // Icon-only override:
@@ -118,9 +120,9 @@ const styles = sortCx({
   //   Every size also gets shrink-0: `overflow-hidden` drops the flex item's
   //   automatic min-width, so a crowded row would otherwise squash the square.
   iconOnlySize: {
-    medium: "size-9 p-0 shrink-0",   // hard 36×36, content-centered
-    small:  "size-8 p-0 shrink-0",   // hard 32×32, content-centered
-    xs:     "size-6 p-0 shrink-0",   // hard 24×24, content-centered
+    medium: "size-(--bui-control-height-md) p-0 shrink-0",
+    small:  "size-(--bui-control-height-sm) p-0 shrink-0",
+    xs:     "size-(--bui-control-height-xs) p-0 shrink-0",
   },
 
   icon: {
@@ -137,18 +139,18 @@ const styles = sortCx({
 
   variant: {
     primary: [
-      "bg-button-primary text-text-white shadow-xs",
+      "bg-button-primary text-text-white shadow-(--bui-control-shadow)",
       "disabled:text-button-primary-disabled-foreground disabled:shadow-none",
       "aria-disabled:text-button-primary-disabled-foreground aria-disabled:shadow-none",
     ].join(" "),
     danger: [
-      "bg-button-danger text-text-white shadow-xs",
+      "bg-button-danger text-text-white shadow-(--bui-control-shadow)",
       "disabled:text-foreground-disabled-danger disabled:shadow-none",
       "aria-disabled:text-foreground-disabled-danger aria-disabled:shadow-none",
     ].join(" "),
     secondary: [
       "bg-background-primary-default text-text-primary",
-      "border border-border-button-default shadow-xs",
+      "border border-border-button-default shadow-(--bui-control-shadow)",
       "hover:bg-background-primary-hover  hover:border-border-button-hover",
       "active:bg-background-primary-active active:border-border-button-active",
       "disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:text-text-tertiary disabled:shadow-none",
@@ -177,6 +179,9 @@ export function Button<P extends ButtonProps>({
 }: P & WithAccessibleName<P>) {
   return (
     <button
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
       ref={ref}
       type={type}
       className={cx(
@@ -188,12 +193,12 @@ export function Button<P extends ButtonProps>({
       )}
       {...props}
     >
-      {Leading ? <Leading className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
+      {Leading ? <Leading data-slot="button-leading-icon" className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
       {!iconOnly && children !== undefined && children !== null && (
-        <span className={styles.label[size]}>{children}</span>
+        <span data-slot="button-label" className={styles.label[size]}>{children}</span>
       )}
       {!iconOnly && Trailing ? (
-        <Trailing className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden />
+        <Trailing data-slot="button-trailing-icon" className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden />
       ) : null}
     </button>
   );
@@ -213,6 +218,9 @@ export function ButtonLink<P extends ButtonLinkProps>({
 }: P & WithAccessibleName<P>) {
   return (
     <a
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
       ref={ref}
       className={cx(
         styles.base,
@@ -223,12 +231,12 @@ export function ButtonLink<P extends ButtonLinkProps>({
       )}
       {...props}
     >
-      {Leading ? <Leading className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
+      {Leading ? <Leading data-slot="button-leading-icon" className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
       {!iconOnly && children !== undefined && children !== null && (
-        <span className={styles.label[size]}>{children}</span>
+        <span data-slot="button-label" className={styles.label[size]}>{children}</span>
       )}
       {!iconOnly && Trailing ? (
-        <Trailing className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden />
+        <Trailing data-slot="button-trailing-icon" className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden />
       ) : null}
     </a>
   );

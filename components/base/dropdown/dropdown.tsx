@@ -118,6 +118,7 @@ export function DropdownTrigger({ className, ...props }: ComponentProps<typeof A
   const context = useContext(DropdownContext);
   return (
     <AriaButton
+      data-slot="dropdown-trigger"
       ref={context?.triggerRef}
       {...props}
       className={cx(
@@ -159,6 +160,8 @@ export function DropdownPopover({
   const context = useContext(DropdownContext);
   return (
     <AriaPopover
+      data-slot="dropdown-content"
+      data-variant={variant}
       ref={context?.popoverRef}
       isNonModal
       placement={placement}
@@ -220,12 +223,14 @@ export function DropdownItem({ selected, onSelect, className, children }: Dropdo
   return (
     <button
       type="button"
+      data-slot="dropdown-item"
       aria-pressed={selected}
       onClick={onSelect}
       className={cx(
         MENU_ITEM,
         compact && MENU_ITEM_COMPACT,
         selected ? MENU_ITEM_ACTIVE : MENU_ITEM_INTERACTIVE,
+        "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring",
         className,
       )}
     >

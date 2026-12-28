@@ -32,6 +32,7 @@ export interface PaginationProps {
   siblingCount?: number;
   className?: string;
   /** Visible and accessible navigation labels for the application's locale. */
+  pageLabel?: (page: number) => string;
   previousLabel?: string;
   nextLabel?: string;
   "aria-label"?: string;
@@ -68,28 +69,30 @@ function paginationRange(
 
 // No transition on the cells: animating background/shadow/color makes the
 // previously-active number visibly fade out ("flicker") on every page change.
-const cell = "flex size-8 shrink-0 items-center justify-center rounded-lg text-body-medium";
+const cell = "flex size-(--bui-control-height-sm) shrink-0 items-center justify-center rounded-(--bui-control-radius-sm) text-body-medium";
 
 /** Below this nav width, Previous/Next drop their labels and siblingCount
  *  clamps to 0 — the full-label, full-sibling layout starts clipping
  *  somewhere around 380–420px depending on totalPages' digit count. */
 const COMPACT_WIDTH = 420;
 
-function useIsCompact() {
+function usePagerLayout(visible: boolean) {
   const ref = useRef<HTMLElement>(null);
-  const [isCompact, setIsCompact] = useState(false);
+  const [layout, setLayout] = useState<"full" | "compact" | "minimal">("full");
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
-      setIsCompact(entry.contentRect.width < COMPACT_WIDTH);
+      const width = entry.contentRect.width;
+      // Allow for five page cells plus two buttons, gaps and focus rings.
+      setLayout(width < 260 ? "minimal" : width < COMPACT_WIDTH ? "compact" : "full");
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [visible]);
 
-  return [ref, isCompact] as const;
+  return [ref, layout] as const;
 }
 
 export function Pagination({
@@ -98,20 +101,24 @@ export function Pagination({
   onChange,
   siblingCount = 1,
   className,
+  pageLabel = n => `Go to page ${n}`,
   previousLabel = "Previous",
   nextLabel = "Next",
   "aria-label": ariaLabel = "Pagination",
 }: PaginationProps) {
   const localize = useTemplateCopy();
-  const [navRef, isCompact] = useIsCompact();
+  const [navRef, layout] = usePagerLayout(totalPages > 1);
+  const isCompact = layout !== "full";
   if (totalPages <= 1) return null;
-  const pages = paginationRange(page, totalPages, isCompact ? 0 : siblingCount);
+  const pages = layout === "minimal" ? [page] : paginationRange(page, totalPages, isCompact ? 0 : siblingCount);
 
   return localize((
     <nav
+      data-slot="pagination"
+      data-layout={layout}
       ref={navRef}
       aria-label={ariaLabel}
-      className={cx("flex w-full items-center justify-between gap-2", className)}
+      className={cx("flex w-full flex-wrap items-center justify-between gap-2", className)}
     >
       <Button
         variant="secondary"
@@ -139,7 +146,8 @@ export function Pagination({
             <li key={item}>
               <button
                 type="button"
-                aria-label={`Go to page ${item}`}
+                data-slot="pagination-page"
+                aria-label={pageLabel(item)}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onChange(item)}
                 className={cx(

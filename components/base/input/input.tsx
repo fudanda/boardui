@@ -95,6 +95,7 @@ export function TextField({
     <TextFieldContext.Provider value={{ size, fieldClassName, inputClassName }}>
       <AriaTextField
         {...props}
+        data-slot="input-field"
         data-input-size={size}
         className={cx(
           "group flex h-max w-full flex-col items-start gap-1",
@@ -134,21 +135,21 @@ export interface InputBaseProps extends Omit<AriaInputProps, "size" | "className
 const inputStyles = sortCx({
   field: [
     "relative flex w-full items-center",
-    "rounded-2lg",
+    "rounded-[var(--bui-input-radius,var(--bui-control-radius))]",
     "bg-background-tertiary-default text-foreground-icon-tertiary",
     "ring-2 ring-inset ring-transparent",
     "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
   ].join(" "),
 
   fieldSize: {
-    medium: "p-2",                // 8px all sides → h auto = 36
-    small:  "h-8 px-1.5 py-2",    // 32 / 6 / 8
+    medium: "px-2 py-(--bui-control-py)",
+    small: "h-(--bui-control-height-sm) px-1.5 py-1",
   },
 
   // When a leadingAddon is present (Phone basic): tighten left padding.
   fieldWithAddonSize: {
-    medium: "h-9 ps-1 pe-2 py-2", // 36 / 4 / 8 / 8
-    small:  "h-8 ps-1 pe-1.5 py-2",
+    medium: "h-(--bui-control-height-md) ps-1 pe-2 py-(--bui-control-py)",
+    small: "h-(--bui-control-height-sm) ps-1 pe-1.5 py-1",
   },
 
   content: "flex w-full items-center gap-2 min-w-0",
@@ -224,6 +225,7 @@ export function InputBase({
 
   return (
     <AriaGroup
+      data-slot="input-control"
       ref={groupRef}
       className={(state) => cx(inputFieldClassName(state, size, hasAddon), ctx.fieldClassName, fieldClassName)}
     >
@@ -236,6 +238,7 @@ export function InputBase({
           ) : null}
           <AriaInput
             ref={ref}
+            data-slot="input-element"
             {...inputProps}
             // Align to the field's start even when email/URL values use LTR.
             className={cx(inputStyles.input, direction === "rtl" ? "pr-1 text-right" : "pl-1 text-left", ctx.inputClassName, className)}
@@ -316,6 +319,7 @@ export function Input({
         <>
           {label && (
             <Label
+              data-slot="input-label"
               isRequired={isRequired}
               isInvalid={isInvalid}
               tooltip={tooltip}
@@ -335,9 +339,9 @@ export function Input({
             fieldClassName={fieldClassName}
           />
           {isInvalid && errorMessage != null ? (
-            <AriaFieldError className={hintTextClassName(true)}>{errorMessage}</AriaFieldError>
+            <AriaFieldError data-slot="input-error" className={hintTextClassName(true)}>{errorMessage}</AriaFieldError>
           ) : (
-            hint && <HintText isInvalid={isInvalid}>{hint}</HintText>
+            hint && <HintText data-slot="input-description" isInvalid={isInvalid}>{hint}</HintText>
           )}
         </>
       )}

@@ -121,6 +121,7 @@ export function Select<T extends object>({
 
   return (
     <AriaSelect
+      data-slot="select"
       ref={ref}
       {...props}
       isOpen={isOpen}
@@ -131,22 +132,25 @@ export function Select<T extends object>({
         <>
           {label ? <Label isRequired={isRequired}>{label}</Label> : null}
           <AriaButton
+            data-slot="select-trigger"
+            data-size={size}
             ref={triggerRef}
             className={cx(
-              "flex w-full cursor-pointer items-center justify-between rounded-2lg",
-              "border border-border-button-default bg-background-primary-default shadow-xs",
+              "flex w-full cursor-pointer items-center justify-between rounded-(--bui-control-radius)",
+              "border border-border-button-default bg-background-primary-default shadow-(--bui-control-shadow)",
               "text-text-primary",
-              "transition-[background-color,border-color,box-shadow,padding,font-size] duration-200 ease",
+              "transition-[background-color,border-color,box-shadow,font-size] duration-200 ease",
               "hover:bg-background-primary-hover hover:border-border-button-hover",
               "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
               "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
               size === "sm"
-                ? "gap-1 px-[7px] py-1 text-body-2-medium"
-                : "gap-1.5 px-2.5 py-2 text-body-medium",
+                ? "gap-1 px-[7px] h-[var(--bui-select-height-sm,1.75rem)] text-body-2-medium"
+                : "gap-1.5 px-2.5 h-[var(--bui-select-height,2.375rem)] text-body-medium",
               triggerClassName,
             )}
           >
             <AriaSelectValue
+              data-slot="select-value"
               className={cx(
                 "flex min-w-0 items-center truncate",
                 size === "sm" ? "gap-1" : "gap-[5px]",
@@ -155,6 +159,7 @@ export function Select<T extends object>({
               {renderValue as never /* RAC accepts node or render-prop */}
             </AriaSelectValue>
             <ChevronDownSmall
+              data-slot="select-arrow"
               className={cx(
                 "shrink-0 text-text-secondary transition-transform duration-200 ease",
                 size === "sm" ? "size-3.5" : "size-4",
@@ -163,6 +168,7 @@ export function Select<T extends object>({
             />
           </AriaButton>
           <AriaPopover
+            data-slot="select-content"
             ref={popoverRef}
             isNonModal
             offset={4}
@@ -211,6 +217,7 @@ function SelectList<T extends object>({ items, children }: { items?: Iterable<T>
   return (
     <div className="relative flex min-h-0 flex-col">
       <AriaListBox
+        data-slot="select-list"
         ref={listRef}
         items={items}
         onScroll={fade.onScroll}
@@ -237,6 +244,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
   const { size, variant } = useContext(SelectStyleContext);
   return (
     <AriaListBoxItem
+      data-slot="select-item"
       {...props}
       className={(state) =>
         cx(
@@ -244,7 +252,8 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
           size === "sm"
             ? [MENU_ITEM_COMPACT, "text-body-2-medium"]
             : [variant === "compact" && MENU_ITEM_COMPACT, "text-body-medium"],
-          (state.isFocused || state.isSelected) && MENU_ITEM_ACTIVE,
+          state.isFocused && MENU_ITEM_ACTIVE,
+          state.isSelected && "bg-[var(--bui-selected-bg,var(--color-dropdown-item-hover-background))]",
           state.isDisabled && "cursor-not-allowed text-text-disabled",
           typeof className === "function" ? className(state) : className,
         )

@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 
+import "@fontsource-variable/noto-sans-sc";
 import "@/styles/globals.css";
 
 // BoardUI's type scale is set in Inter with the optical-size axis, so display
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Applies the stored theme before first paint, so a dark-mode visitor
             never sees a light flash. The key matches the theme toggle. */}
         <Script id="boardui-theme" strategy="beforeInteractive">
-          {`(function(){try{var dark=localStorage.getItem("boardui:theme")==="dark";document.documentElement.classList.toggle("dark",dark)}catch(e){document.documentElement.classList.remove("dark")}})();`}
+          {`(function(){if(document.documentElement.hasAttribute("data-boardui-preset"))return;try{var dark=localStorage.getItem("boardui:theme")==="dark";document.documentElement.classList.toggle("dark",dark)}catch(e){document.documentElement.classList.remove("dark")}})();`}
         </Script>
         <DirectionProvider locale="en-US">{children}</DirectionProvider>
       </body>

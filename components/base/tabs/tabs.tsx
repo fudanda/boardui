@@ -78,7 +78,9 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
     const measure = () => {
       const selected = el.querySelector<HTMLElement>("[role='tab'][data-selected]");
       if (selected) {
-        setUnderline({ left: selected.offsetLeft, width: selected.offsetWidth });
+        const left = selected.offsetLeft;
+        const width = selected.offsetWidth;
+        setUnderline(prev => prev?.left === left && prev.width === width ? prev : { left, width });
       }
     };
     measure();
@@ -89,7 +91,15 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
     observeTabs();
     const mo = new MutationObserver(() => { observeTabs(); measure(); });
     mo.observe(el, { attributes: true, childList: true, characterData: true, subtree: true, attributeFilter: ["data-selected"] });
+    // A gap-only preset change moves the tab without resizing any observed box.
+    const rootObserver = new MutationObserver(measure);
+    // React Aria also renders into a virtual collection document during hydration.
+    // The appearance attributes belong to the real page root.
+    rootObserver.observe(document.documentElement, {
+      attributes: true, attributeFilter: ["data-boardui-preset", "dir"],
+    });
     return () => {
+      rootObserver.disconnect();
       mo.disconnect();
       ro.disconnect();
     };
@@ -98,19 +108,21 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
   return (
     <div ref={wrapperRef} className="relative w-full">
       <AriaTabList
+        data-slot="tabs-list"
         ref={ref}
         {...props}
         className={(state) =>
           cx(
-            "flex w-full items-center gap-1 border-b border-separator-border",
+            "flex w-full items-center gap-(--bui-tab-gap) border-b border-separator-border",
             typeof className === "function" ? className(state) : className,
           )
         }
       />
       {underline && (
         <span
+          data-slot="tabs-indicator"
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-accent-600 transition-[transform,width] duration-200 ease"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-(--bui-tab-accent) transition-[transform,width] duration-200 ease"
           style={{
             transform: `translateX(${underline.left}px)`,
             width: underline.width,
@@ -133,11 +145,12 @@ export interface TabProps extends Omit<AriaTabProps, "children"> {
 export function Tab({ className, children, icon: Icon, count, ref, ...props }: TabProps) {
   return (
     <AriaTab
+      data-slot="tabs-tab"
       ref={ref}
       {...props}
       className={(state) =>
         cx(
-          "relative inline-flex cursor-pointer items-center gap-2.5 px-2.5 py-2 whitespace-nowrap",
+          "relative inline-flex cursor-pointer items-center gap-2.5 px-(--bui-tab-px) py-2 whitespace-nowrap",
           "outline-none transition-colors duration-150 ease",
           "focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-border-focus-ring",
           state.isDisabled && "cursor-not-allowed opacity-50",
@@ -151,7 +164,7 @@ export function Tab({ className, children, icon: Icon, count, ref, ...props }: T
             className={cx(
               "inline-flex items-center gap-1.5",
               isSelected
-                ? "text-body-medium text-accent-600"
+                ? "text-body-medium text-(color:--bui-tab-accent)"
                 : "text-body-regular text-text-primary",
             )}
           >
@@ -160,10 +173,11 @@ export function Tab({ className, children, icon: Icon, count, ref, ...props }: T
           </span>
           {count != null && (
             <span
+              data-slot="tabs-badge"
               className={cx(
                 "inline-flex items-center justify-center rounded-sm px-1 py-px text-caption-1-medium whitespace-nowrap",
                 isSelected
-                  ? "bg-tab-count-selected-background text-accent-600"
+                  ? "bg-tab-count-selected-background text-(color:--bui-tab-accent)"
                   : "bg-black/10 text-text-primary opacity-50",
               )}
             >
@@ -183,6 +197,7 @@ export interface TabPanelProps extends AriaTabPanelProps {
 export function TabPanel({ className, ref, ...props }: TabPanelProps) {
   return (
     <AriaTabPanel
+      data-slot="tabs-panel"
       ref={ref}
       {...props}
       className={(state) =>

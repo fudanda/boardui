@@ -26,7 +26,7 @@ export function DirectionProvider({ locale, ...props }: DirectionProviderProps) 
 
 function DirectionBoundary({ children, className, ...props }: Omit<DirectionProviderProps, "locale">) {
   const { locale, direction } = useLocale();
-  return <div {...props} lang={locale} dir={direction} className={cx("contents", className)}>{children}</div>;
+  return <div data-slot="direction-provider" {...props} lang={locale} dir={direction} className={cx("contents", className)}>{children}</div>;
 }
 
 /** Also works inside a React Aria I18nProvider. */

@@ -68,7 +68,7 @@ export type ModalSize = "sm" | "md" | "lg" | "xl";
 const styles = sortCx({
   overlay: "group/modal fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) items-center justify-center p-4 sm:p-6",
   backdrop: [
-    "absolute inset-0 bg-black/70",
+    "absolute inset-0 bg-(--bui-modal-backdrop)",
     "transition-opacity duration-300 ease-out",
     "group-data-[entering]/modal:opacity-0 group-data-[exiting]/modal:opacity-0",
   ].join(" "),
@@ -88,7 +88,7 @@ const styles = sortCx({
     "flex min-h-0 flex-col gap-2 overflow-clip py-4 outline-none",
     // Settings Modal's surface: page white in light mode, and in dark mode a
     // ground darker than the inputs and menus it holds, so they keep an edge.
-    "rounded-3xl border border-separator-border bg-background-full shadow-xs",
+    "rounded-(--bui-modal-radius) border border-separator-border bg-(--bui-modal-surface) shadow-(--bui-modal-shadow)",
   ].join(" "),
   size: {
     sm: "max-w-[400px]",
@@ -169,8 +169,8 @@ export function Modal({
 
   return (
     <AriaModalOverlay {...props} dir={direction} isDismissable={isDismissable} className={cx(styles.overlay, overlayClassName)}>
-      <div aria-hidden className={styles.backdrop} />
-      <AriaModal className={cx(styles.modal, styles.size[size])}>
+      <div data-slot="modal-backdrop" aria-hidden className={styles.backdrop} />
+      <AriaModal data-slot="modal-panel" className={cx(styles.modal, styles.size[size])}>
         <ModalDialog role={role} aria-label={ariaLabel} className={className}>
           {children}
         </ModalDialog>
@@ -201,6 +201,7 @@ export function ModalDialog({ role, "aria-label": ariaLabel, className, children
       role={role}
       aria-label={ariaLabel}
       aria-describedby={described ? descriptionId : undefined}
+      data-slot="modal-dialog"
       className={cx(styles.dialog, className)}
     >
       {(renderProps) => (
@@ -252,7 +253,7 @@ export function ModalHeader({
   }, [hasDescription, setDescribed]);
 
   return (
-    <div className={cx("flex shrink-0 items-start gap-3 px-4", className)}>
+    <div data-slot="modal-header" className={cx("flex shrink-0 items-start gap-3 px-(--bui-modal-padding)", className)}>
       <div className="flex min-w-0 flex-1 flex-col">
         {Icon ? (
           <span className={cx("mb-3 flex size-10 shrink-0 items-center justify-center rounded-full", styles.icon[tone])}>
@@ -273,7 +274,7 @@ export function ModalHeader({
         {children}
       </div>
       {showCloseButton ? (
-        <CloseButton size="sm" aria-label={closeLabel} onClick={close} className="mt-0.5 -me-1 shrink-0" />
+        <CloseButton data-slot="modal-close" size="sm" aria-label={closeLabel} onClick={close} className="mt-0.5 -me-1 shrink-0" />
       ) : null}
     </div>
   );
@@ -302,15 +303,16 @@ export function ModalBody({ className, children }: ModalBodyProps) {
     // auto-height one: a 0% basis against an indefinite height acts as auto.
     <div className="group/body relative flex min-h-0 flex-1 flex-col last:-mb-4">
       <div
+        data-slot="modal-body"
         onScroll={fade.onScroll}
         className={cx(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-1 text-body-regular text-text-secondary group-last/body:pb-4",
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--bui-modal-padding) py-1 text-body-regular text-text-secondary group-last/body:pb-4",
           className,
         )}
       >
         {children}
       </div>
-      <ScrollFade progress={fade.progress} surfaceClassName="from-background-full" />
+      <ScrollFade progress={fade.progress} surfaceClassName="from-(--bui-modal-surface)" />
     </div>
   );
 }

@@ -1,0 +1,63 @@
+// Build outside the repo so Tailwind can't discover utilities in the docs site.
+// Run from the repository root with Node 22+ and installed project dependencies.
+import { copyFileSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+const ant = process.argv.includes("--ant");
+// Webpack's relative entry paths cannot cross Windows drive letters.
+const base = process.platform === "win32" ? dirname(process.cwd()) : tmpdir();
+const dir = mkdtempSync(join(base, "boardui-standalone-"));
+const files = [
+  "components/base/buttons/button.tsx",
+  "components/base/input/input.tsx",
+  "components/base/input/label.tsx",
+  "components/base/input/hint-text.tsx",
+  "components/base/select/select.tsx",
+  "components/base/dropdown/menu-styles.ts",
+  "components/foundations/icons/chevrons.tsx",
+  "components/foundations/scroll-fade/scroll-fade.tsx",
+  "components/foundations/direction/direction.tsx",
+  "utils/cx.ts", "utils/directional-icon.ts", "utils/use-dismiss-on-outside-press.ts",
+  "styles/core.css", "styles/theme.css", "styles/typography.css", "styles/tokens/controls.css",
+  "styles/components/table.css", "postcss.config.mjs", "tsconfig.json",
+];
+if (ant) files.push("styles/presets/ant/index.css");
+for (const file of files) {
+  mkdirSync(dirname(join(dir, file)), { recursive: true });
+  copyFileSync(file, join(dir, file));
+}
+
+console.log("Standalone project:", dir);
+symlinkSync(join(process.cwd(), "node_modules"), join(dir, "node_modules"), "junction");
+writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "boardui-standalone", private: true }));
+mkdirSync(join(dir, "app"));
+writeFileSync(join(dir, "app/layout.tsx"), `
+import "@/styles/core.css";
+${ant ? 'import "@/styles/presets/ant/index.css";' : ""}
+import { DirectionProvider } from "@/components/foundations/direction/direction";
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <html lang="zh-CN" dir="ltr" ${ant ? 'data-boardui-preset="ant"' : ""}>
+    <body><DirectionProvider locale="zh-CN">{children}</DirectionProvider></body>
+  </html>;
+}`);
+writeFileSync(join(dir, "app/page.tsx"), `
+"use client";
+import { Button, buttonStyles } from "@/components/base/buttons/button";
+import { Input } from "@/components/base/input/input";
+import { Select, SelectItem } from "@/components/base/select/select";
+import { cx } from "@/utils/cx";
+export default function Example() {
+  return <main className="flex max-w-md flex-col gap-4 bg-background-full p-4">
+    <Button>保存</Button>
+    <span className={cx(buttonStyles.base, buttonStyles.size.medium, buttonStyles.variant.primary)}>共享样式</span>
+    <Button className="h-12 rounded-full">业务覆盖</Button>
+    <Input label="名称" isInvalid errorMessage="必填" />
+    <Select label="角色" defaultSelectedKey="author">
+      <SelectItem id="author">作者</SelectItem><SelectItem id="reader">读者</SelectItem>
+    </Select>
+  </main>;
+}`);
+const next = join(process.cwd(), "node_modules/next/dist/bin/next");
+execFileSync(process.execPath, [next, "build", "--webpack"], { cwd: dir, stdio: "inherit" });

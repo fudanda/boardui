@@ -5,10 +5,8 @@
  * text utility — `text-{name}` applies font-size + line-height + letter-spacing
  * + font-weight in one go.
  *
- * Family: Inter for the whole ramp. (The Figma export marks Large Title /
- * Regular as "Inter Display"; we map everything to Inter for consistency since
- * Inter ships a variable optical-size axis. Flag if a true Inter Display load
- * is needed.)
+ * Family: Inter by default, Noto Sans SC for Simplified Chinese. Both
+ * families use the same type scale and weights.
  *
  * Weight mapping (mirrors Figma variables — font/weight/*):
  *   Regular   = 400
@@ -19,6 +17,25 @@
  * Naming: `<family>-<weight>` in lowercase kebab — e.g. `text-body-medium`,
  * `text-title-1-semibold`, `text-caption-2-bold`.
  * --------------------------------------------------------------------------- */
+
+@layer base {
+  :root {
+    --bui-font-default: var(--font-inter, ui-sans-serif), var(--font-noto-sans-sc, "Noto Sans SC"),
+      system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --bui-font-zh-hans: var(--font-noto-sans-sc, "Noto Sans SC"), var(--font-inter, ui-sans-serif), sans-serif;
+  }
+
+  /* Sync inherited text and explicit font-sans utilities at each locale
+     boundary, including the document root used by React Aria portals. */
+  :where(html, [data-slot="direction-provider"]) {
+    --font-sans: var(--bui-font-default);
+    font-family: var(--font-sans);
+  }
+
+  :where(html, [data-slot="direction-provider"]):is(:lang(zh-Hans), :lang(zh-CN), :lang(zh-SG), [lang="zh" i]) {
+    --font-sans: var(--bui-font-zh-hans);
+  }
+}
 
 @theme {
   /* ===== Large Title — 64 / 80 ============================================= */

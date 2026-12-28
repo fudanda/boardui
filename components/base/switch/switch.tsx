@@ -36,37 +36,40 @@ import { cx, sortCx } from "@/utils/cx";
 export type SwitchSize = "sm" | "md" | "lg";
 export type SwitchShape = "pill" | "rectangle";
 
+// Anchor the selected thumb by its far edge. The resulting travel is track
+// width minus both insets and the actual thumb width, in either direction.
+const travel = "start-[calc(100%-var(--bui-switch-inset))] -translate-x-full rtl:translate-x-full";
 export const switchSizes = sortCx({
   sm: {
-    track: "h-4 w-7",
+    track: "h-4 w-7 [--bui-switch-inset:2px]",
     trackRadius: { pill: "rounded-full", rectangle: "rounded-[3px]" },
     onShadow: "shadow-[inset_0_1px_0_0_rgb(255_255_255/0.25),inset_0_0_0_0.5px_var(--color-accent-500)]",
     thumb: "size-3",
     thumbRadius: { pill: "rounded-full", rectangle: "rounded-[1px]" },
-    offset: "start-0.5 top-0.5",
-    travel: "translate-x-3 rtl:-translate-x-3",
+    offset: "start-(--bui-switch-inset) top-(--bui-switch-inset)",
+    travel,
     chip: "size-[5px] border-[0.25px] shadow-[0_2px_2px_0_rgb(0_0_0/0.03)]",
     chipRadius: { pill: "rounded-full", rectangle: "rounded-[0.5px]" },
   },
   md: {
-    track: "h-6 w-[42px]",
+    track: "h-[var(--bui-switch-height,24px)] w-[var(--bui-switch-width,42px)] [--bui-switch-inset:var(--bui-switch-inset-md,3px)]",
     trackRadius: { pill: "rounded-full", rectangle: "rounded-[4.5px]" },
     onShadow: "shadow-[inset_0_1.5px_0_0_rgb(255_255_255/0.25),inset_0_0_0_0.75px_var(--color-accent-500)]",
     thumb: "size-[18px]",
     thumbRadius: { pill: "rounded-full", rectangle: "rounded-[1.5px]" },
-    offset: "start-[3px] top-[3px]",
-    travel: "translate-x-[18px] rtl:-translate-x-[18px]",
+    offset: "start-(--bui-switch-inset) top-(--bui-switch-inset)",
+    travel,
     chip: "size-[7.5px] border-[0.375px] shadow-[0_3px_3px_0_rgb(0_0_0/0.03)]",
     chipRadius: { pill: "rounded-full", rectangle: "rounded-[0.75px]" },
   },
   lg: {
-    track: "h-8 w-14",
+    track: "h-8 w-14 [--bui-switch-inset:4px]",
     trackRadius: { pill: "rounded-full", rectangle: "rounded-md" },
     onShadow: "shadow-checkbox-selected",
     thumb: "size-6",
     thumbRadius: { pill: "rounded-full", rectangle: "rounded-xs" },
-    offset: "start-1 top-1",
-    travel: "translate-x-6 rtl:-translate-x-6",
+    offset: "start-(--bui-switch-inset) top-(--bui-switch-inset)",
+    travel,
     chip: "size-[10px] border-[0.5px] shadow-[0_4px_4px_0_rgb(0_0_0/0.03)]",
     chipRadius: { pill: "rounded-full", rectangle: "rounded-[1px]" },
   },
@@ -96,6 +99,10 @@ export function SwitchTrack({
   return (
     <span
       aria-hidden
+      data-slot="switch-track"
+      data-size={size}
+      data-shape={shape}
+      data-selected={state.isSelected || undefined}
       className={cx(
         "relative shrink-0 transition-colors duration-200 ease",
         s.track,
@@ -109,11 +116,12 @@ export function SwitchTrack({
     >
       {/* Thumb */}
       <span
+        data-slot="switch-thumb"
         className={cx(
           "absolute flex items-center justify-center",
           "bg-linear-to-b from-control-indicator-background from-[43.837%] to-control-indicator-background-subtle",
           "shadow-[0_3px_3px_0_rgb(0_0_0/0.03),0_0.75px_0_0_rgb(0_0_0/0.05)]",
-          "transition-transform duration-200 ease",
+          "transition-[inset-inline-start,translate] duration-200 ease",
           s.thumb,
           s.thumbRadius[shape],
           s.offset,
@@ -125,6 +133,7 @@ export function SwitchTrack({
             chip stays pixel-snapped/centred (no blurry 1px shift at sub-pixel
             sizes) and its drop shadow points down instead of up. */}
         <span
+          data-slot="switch-decoration"
           className={cx(
             "border-solid bg-linear-to-t from-[43.837%]",
             s.chip,
@@ -149,6 +158,7 @@ export interface SwitchProps extends Omit<AriaSwitchProps, "children"> {
 export function Switch({ className, children, size = "md", shape = "pill", ref, ...props }: SwitchProps) {
   return (
     <AriaSwitch
+      data-slot="switch"
       ref={ref}
       {...props}
       className={(state) =>
@@ -163,7 +173,7 @@ export function Switch({ className, children, size = "md", shape = "pill", ref, 
         <>
           <SwitchTrack state={state} size={size} shape={shape} />
           {children != null && children !== false && (
-            <span className="text-body-medium text-text-primary">{children}</span>
+            <span data-slot="switch-label" className="text-body-medium text-text-primary">{children}</span>
           )}
         </>
       )}

@@ -75,6 +75,7 @@ export function RadioDot({ selected = false, size = "sm", focusVisible = false, 
   return (
     <span
       aria-hidden
+      data-slot="radio-control"
       className={cx(
         "relative flex shrink-0 items-center justify-center rounded-full",
         s.dot,
@@ -84,6 +85,7 @@ export function RadioDot({ selected = false, size = "sm", focusVisible = false, 
     >
       {/* Default surface */}
       <span
+        data-slot="radio-surface"
         className={cx(
           "absolute inset-0 rounded-full border-border-checkbox-default bg-background-primary-default shadow-xs",
           "transition-opacity duration-200 ease",
@@ -93,6 +95,7 @@ export function RadioDot({ selected = false, size = "sm", focusVisible = false, 
       />
       {/* Selected gradient surface */}
       <span
+        data-slot="radio-selected"
         className={cx(
           "absolute inset-0 rounded-full",
           "transition-opacity duration-200 ease",
@@ -104,6 +107,7 @@ export function RadioDot({ selected = false, size = "sm", focusVisible = false, 
           land on subpixels) and no drop shadow — a downward shadow makes the
           dot read as sitting below center. */}
       <span
+        data-slot="radio-dot"
         className={cx(
           "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-control-indicator-background",
           "transition-[scale,opacity] duration-200 ease",
@@ -153,6 +157,7 @@ export function Radio({ className, children, size = "md", ref, ...props }: Radio
 
   return (
     <AriaRadio
+      data-slot="radio"
       ref={ref}
       {...props}
       className={(state) =>

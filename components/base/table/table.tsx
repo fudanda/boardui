@@ -11,6 +11,7 @@ import {
   TableHeader,
 } from "react-aria-components";
 import type { TableProps as AriaTableProps } from "react-aria-components";
+import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
 
 /**
@@ -21,7 +22,7 @@ import { cx } from "@/utils/cx";
  * *collection* components: React Aria introspects them at build time, so they
  * can't be wrapped in custom components without losing that behaviour. We
  * therefore re-export them as-is and apply BoardUI styling through scoped CSS
- * keyed on `.bui-table` (see styles/globals.css). Only the root `<Table>` is
+ * keyed on `.bui-table` (see styles/components/table.css). Only the root `<Table>` is
  * wrapped — to add the scroll container and the size flag.
  *
  * Sizes: `md` (h-16 rows) and `sm` (h-12 rows), set once via `data-size`.
@@ -69,6 +70,7 @@ function useOverlayScrollbar(
   trackRef: RefObject<HTMLDivElement | null>,
   thumbRef: RefObject<HTMLDivElement | null>,
 ) {
+  const direction = useDirection();
   useEffect(() => {
     const root = rootRef.current;
     const scroller = scrollerRef.current;
@@ -168,7 +170,7 @@ function useOverlayScrollbar(
       thumb.removeEventListener("pointercancel", endDrag);
       thumb.removeEventListener("lostpointercapture", endDrag);
     };
-  }, [rootRef, scrollerRef, trackRef, thumbRef]);
+  }, [rootRef, scrollerRef, trackRef, thumbRef, direction]);
 }
 
 export function Table({ size = "md", className, containerClassName, ref, ...props }: TableProps) {
@@ -182,6 +184,8 @@ export function Table({ size = "md", className, containerClassName, ref, ...prop
     <div ref={rootRef} className="group/table-scroll relative isolate w-full">
       <div ref={scrollerRef} className={cx("bui-table-scroller w-full overflow-x-auto", containerClassName)}>
         <AriaTable
+          data-slot="table"
+          data-size={size}
           ref={ref}
           {...props}
           className={cx("bui-table", size === "sm" && "bui-table-sm", className)}

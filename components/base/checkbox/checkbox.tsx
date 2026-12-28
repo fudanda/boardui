@@ -39,6 +39,7 @@ export function Checkbox({ className, children, size = "md", ref, ...props }: Ch
 
   return (
     <AriaCheckbox
+      data-slot="checkbox"
       ref={ref}
       {...props}
       className={(state) =>
