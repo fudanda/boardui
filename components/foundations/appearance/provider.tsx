@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { presetIds } from "@/styles/presets/presets";
 import { MotionConfig } from "motion/react";
 import { ACCENT_HUES, ACCENT_SHADES, ACCENT_CHANGE_EVENT, rampFor } from "@/components/application/theme/accent";
 import { applyAppearance, captureAppearance } from "./apply";
@@ -34,7 +35,7 @@ interface Props {
 
 const empty = {};
 function resolve(data: Patch, host: Patch = empty) {
-  return readAppearance(() => JSON.stringify(data), appearanceKey, ACCENT_HUES, {}, host).value;
+  return readAppearance(() => JSON.stringify(data), appearanceKey, ACCENT_HUES, presetIds, {}, host).value;
 }
 
 export function BoardUIProvider({ children, value: host = empty, defaultValue = empty, onChange }: Props) {
@@ -49,7 +50,7 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
   function commit() {
     const next = resolve(local.current, controls.current.host);
     const root = document.documentElement;
-    if (next.preset === "ant" && !getComputedStyle(root).getPropertyValue("--bui-ant-ready").trim()) {
+    if (next.preset !== "boardui" && getComputedStyle(root).getPropertyValue(`--bui-${next.preset}-ready`).trim() !== "1") {
       next.preset = "boardui";
     }
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -108,7 +109,7 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     function reload(event?: StorageEvent) {
       if (event && event.key !== appearanceKey && event.key !== null) return;
-      local.current = readAppearance(k => localStorage.getItem(k), appearanceKey, ACCENT_HUES,
+      local.current = readAppearance(k => localStorage.getItem(k), appearanceKey, ACCENT_HUES, presetIds,
         controls.current.defaultValue).value;
       commit();
     }

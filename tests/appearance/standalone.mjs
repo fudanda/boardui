@@ -1,3 +1,4 @@
+import { presets } from "../../styles/presets/presets.ts";
 // Build outside the repo so Tailwind can't discover utilities in the docs site.
 // Run from the repository root with Node 22+ and installed project dependencies.
 import { copyFileSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
@@ -9,7 +10,9 @@ import { dependencies, directories, inventory } from "./inventory.mjs";
 
 const tables = process.argv.includes("--tables");
 const gallery = process.argv.includes("--base");
-const ant = process.argv.includes("--ant");
+const selected = presets.filter(({ id }) => process.argv.includes("--" + id));
+if (selected.length > 1) throw new Error("Choose one standalone style");
+const preset = selected.find(({ id }) => id !== "boardui");
 // Webpack's relative entry paths cannot cross Windows drive letters.
 const base = process.platform === "win32" ? dirname(process.cwd()) : tmpdir();
 const dir = mkdtempSync(join(base, "boardui-standalone-"));
@@ -27,7 +30,7 @@ const files = [
   "styles/core.css", "styles/theme.css", "styles/typography.css", "styles/tokens/controls.css",
   "styles/components/table.css", "styles/components/preferences.css", "styles/components/feedback.css", "postcss.config.mjs", "tsconfig.json",
 ];
-if (ant) files.push("styles/presets/ant/index.css");
+if (preset) files.push(preset.entry);
 if (tables) {
   files.push("styles/components/application.css", ...dependencies([
     "components/application/docs/examples/data-grid-example.tsx",
@@ -49,10 +52,10 @@ mkdirSync(join(dir, "app"));
 writeFileSync(join(dir, "app/layout.tsx"), `
 import "@/styles/core.css";
 ${tables ? 'import "@/styles/components/application.css";' : ""}
-${ant ? 'import "@/styles/presets/ant/index.css";' : ""}
+${preset ? 'import "@/' + preset.entry + '";' : ""}
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="zh-CN" dir="ltr" ${ant ? 'data-boardui-preset="ant"' : ""}>
+  return <html lang="zh-CN" dir="ltr" ${preset ? 'data-boardui-preset="' + preset.id + '"' : ""}>
     <body><DirectionProvider locale="zh-CN">{children}</DirectionProvider></body>
   </html>;
 }`);

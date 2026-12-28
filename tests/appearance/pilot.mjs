@@ -1,8 +1,9 @@
+import { presetIds, nextPreset } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
 
 async function checkMatrix(p) {
   const results = [];
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < presetIds.length; i++) {
     await p.keyboard.press("Alt+Shift+s");
     results.push(await p.evaluate(async () => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -25,6 +26,7 @@ async function checkMatrix(p) {
         errors, icon: [icon.offsetWidth, icon.offsetHeight], inputs: [addon.offsetHeight, normal.offsetHeight] };
     }));
   }
+  assert.deepEqual(results.map(x => x.preset).sort(), [...presetIds].sort());
   console.log(results);
   for (const item of results) {
     if (item.count !== 24 || item.errors.length || item.icon[0] !== item.icon[1] || item.inputs[0] !== item.inputs[1])
@@ -40,7 +42,7 @@ export async function settle(p) {
 }
 
 async function checkColors(p) {
-  const report = await p.evaluate(() => {
+  const report = await p.evaluate(styles => {
     const root = document.documentElement;
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
@@ -64,7 +66,7 @@ async function checkColors(p) {
     const orig = root.style.getPropertyValue("--color-accent-500");
     const minima = { text: 100, focus: 100, hint: 100, tab: 100 };
     try {
-      for (const mode of [true, false]) for (const style of ["ant", "boardui"]) {
+      for (const mode of [true, false]) for (const style of styles) {
         root.classList.toggle("dark", mode);
         root.dataset.boarduiPreset = style;
         for (const accent of ["", "#ffff00", "#fefefe", "#010101"]) {
@@ -83,7 +85,7 @@ async function checkColors(p) {
       root.style.setProperty("--color-accent-500", orig);
       probe.remove();
     }
-  });
+  }, presetIds);
   console.log(report);
   assert.ok(report.text >= 4.5 && report.focus >= 3 && report.hint >= 4.5 && report.tab >= 4.5);
 }
@@ -170,7 +172,7 @@ export async function verifyPilot(p) {
     await p.keyboard.press("Alt+Shift+s");
     await settle(p);
     const after = await p.evaluate(() => document.documentElement.dataset.boarduiPreset);
-    assert.equal(after, before === "ant" ? "boardui" : "ant");
+    assert.equal(after, nextPreset(before));
   };
   async function click(name) {
     assert.ok((await p.snapshot({ scope: "full_page" })).includes(name), name);
@@ -212,7 +214,7 @@ export async function verifyPilot(p) {
   assert.ok((await p.snapshot()).includes("通知设置"));
   await p.click('loc=role:tab[name*="通知设置"]');
   await settle(p);
-  for (let n = 0; n < 2; n++) {
+  for (let n = 0; n < presetIds.length; n++) {
     await toggle();
     assert.ok(await p.evaluate(() => {
       const tab = document.querySelector('[role=tab][data-selected]').getBoundingClientRect();

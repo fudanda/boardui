@@ -1,3 +1,4 @@
+import { presets } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
 import { settle } from "./pilot.mjs";
 
@@ -19,11 +20,20 @@ async function close(p) {
 }
 
 export async function verifyApplication(p, origin) {
+  for (const preset of presets) {
+    await verifyPreset(p, origin, preset);
+  }
+}
+
+async function verifyPreset(p, origin, { id, name }) {
   await p.goto(origin + "/dashboard");
   await appearance(p);
   await p.click("text=Reset appearance");
   await settle(p);
-  await p.click('button[role=radio]:text-is("Ant")');
+  await p.snapshot();
+  await p.click('button[role=radio]:text-is("' + name + '")');
+  await settle(p);
+  assert.equal(await p.evaluate(() => document.querySelector('[aria-label="Design style"] [aria-checked=true]')?.innerText), name);
   await p.click("text=Dark");
   await p.waitForFunction(() => document.documentElement.matches("html.dark:not(.theme-transitioning)"));
   await p.click('[data-slot=settings-appearance] [role=radio]:text-is("Compact")');
@@ -49,7 +59,7 @@ export async function verifyApplication(p, origin) {
         content ? content.scrollWidth - content.clientWidth : 0,
       ];
     });
-    assert.deepEqual(route, ["ant", "compact", "reduced", "large", true, "en-US", 0, 0], path);
+    assert.deepEqual(route, [id, "compact", "reduced", "large", true, "en-US", 0, 0], path);
     console.log(path, route);
   }
   await p.goto(origin + "/dashboard");

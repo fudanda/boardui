@@ -21,11 +21,10 @@ export default function GridPilot() {
     // Capture before the spreadsheet editor stops propagation. Never intercept IME keys.
     function switchLayout(event: KeyboardEvent) {
       if (!event.altKey || !event.shiftKey || event.isComposing || event.repeat) return;
-      if (event.code !== "KeyD" && event.code !== "KeyS") return;
+      if (event.code !== "KeyD") return;
       event.preventDefault();
       event.stopPropagation();
-      if (event.code === "KeyD") change({ density: value.density === "compact" ? "comfortable" : "compact" });
-      else change({ preset: value.preset === "ant" ? "boardui" : "ant" });
+      change({ density: value.density === "compact" ? "comfortable" : "compact" });
     }
     window.addEventListener("keydown", switchLayout, true);
     return () => window.removeEventListener("keydown", switchLayout, true);

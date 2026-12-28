@@ -1,3 +1,4 @@
+import { presetIds } from "@/styles/presets/presets";
 import { applyAppearance, captureAppearance, type Ramp } from "./apply";
 import { readAppearance, type Appearance } from "./preferences";
 
@@ -12,12 +13,13 @@ declare global {
 export function appearanceBootstrap(key: string, shades: readonly number[], palettes: Record<string, Ramp>,
   defaults: Partial<Appearance> = {}, controlled: Partial<Appearance> = {}) {
   function start(read: typeof readAppearance, capture: typeof captureAppearance, apply: typeof applyAppearance,
-    storageKey: string, stops: number[], colors: Record<string, Ramp>, initial: Partial<Appearance>, host: Partial<Appearance>) {
+    storageKey: string, stops: number[], colors: Record<string, Ramp>, initial: Partial<Appearance>, host: Partial<Appearance>,
+    ids: typeof presetIds) {
     const root = document.documentElement;
     // This inline script may run before the host's deferred theme initializer.
     // Capture the same legacy mode the host would have selected on cold entry.
     window.restoreBoardUIAppearance = capture(root, stops);
-    const { value, cachedRamp } = read(k => localStorage.getItem(k), storageKey, Object.keys(colors), initial, host);
+    const { value, cachedRamp } = read(k => localStorage.getItem(k), storageKey, Object.keys(colors), ids, initial, host);
     const accent = value.accent;
     let ramp: Ramp | null = null;
     if (accent.kind === "preset") ramp = colors[accent.hue];
@@ -32,6 +34,6 @@ export function appearanceBootstrap(key: string, shades: readonly number[], pale
     apply(root, value, matchMedia("(prefers-color-scheme: dark)").matches, stops, ramp, matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
-  const args = JSON.stringify([key, shades, palettes, defaults, controlled]).replaceAll("<", "\\u003c");
+  const args = JSON.stringify([key, shades, palettes, defaults, controlled, presetIds]).replaceAll("<", "\\u003c");
   return `(${start})(${readAppearance},${captureAppearance},${applyAppearance},...${args});`;
 }

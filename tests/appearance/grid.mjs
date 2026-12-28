@@ -43,7 +43,7 @@ export async function verifyGrid(p) {
   });
   for (const [shortcut, preset, pitch, top] of [
     ["d", "boardui", 36, 3600], ["s", "ant", 36, 3600],
-    ["d", "ant", 44, 4400], ["s", "boardui", 44, 4400],
+    ["s", "semi", 36, 3600], ["d", "semi", 44, 4400], ["s", "boardui", 44, 4400],
   ]) {
     await key("Alt+Shift+" + shortcut);
     const s = await state();
@@ -103,7 +103,7 @@ export async function verifyGrid(p) {
   const selection = await sortedSelection();
   assert.equal(selection.length, 3);
   assert.equal(selection[0], "ascending");
-  for (const shortcut of ["s", "d", "s", "d"]) {
+  for (const shortcut of ["s", "d", "s", "d", "s"]) {
     await key("Alt+Shift+" + shortcut);
     assert.deepEqual(await sortedSelection(), selection);
     assert.equal((await state()).top, 0);
@@ -117,8 +117,11 @@ export async function verifyTable(p) {
   await p.click('loc=role:button[name="恢复默认外观"]');
   await settle(p);
   const row = () => p.evaluate(() => document.querySelector("[data-slot=data-table] tbody tr").offsetHeight);
-  for (const [preset, normal, compact] of [["boardui", 59, 45], ["ant", 45, 41]]) {
-    if (preset === "ant") await p.keyboard.press("Alt+Shift+s");
+  // The actions column is 32px even when the compact Select is only 24px.
+  for (const [preset, normal, compact] of [["boardui", 59, 45], ["ant", 45, 41], ["semi", 49, 45]]) {
+    if (preset !== "boardui") await p.keyboard.press("Alt+Shift+s");
+    await settle(p);
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), preset);
     for (const height of [normal, compact]) {
       await settle(p);
       assert.equal(await row(), height);

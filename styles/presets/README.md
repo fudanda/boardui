@@ -4,20 +4,21 @@
 
 ## 使用方式
 
-固定 BoardUI 的项目引入 `styles/core.css`，不要求设置根属性或挂载 Provider。沿用原有 Tailwind v4 扫描和路径别名配置。固定 Ant 或需要两套风格的项目按顺序加载以下入口。
+固定 BoardUI 的项目引入 `styles/core.css`，不要求设置根属性或挂载 Provider。沿用原有 Tailwind v4 扫描和路径别名配置。需要动态切换三套风格时，按顺序加载以下入口。固定 Ant 或 Semi 时，仅保留 core.css 和对应的预设入口。
 
 ```css
 @import "./styles/core.css";
 @import "./styles/presets/ant/index.css";
+@import "./styles/presets/semi/index.css";
 ```
 
-在 `html` 设置 `data-boardui-preset="ant"` 选用 Ant，设置 `boardui` 选用包含对比度调整的 BoardUI。静态页面用 `class="dark"` 控制深色，用 `data-density="compact"`、`data-font-size="large"`、`data-motion="reduced"` 调整表现。方向仍由文档语言、dir 与 DirectionProvider 共同指定。字体文件由宿主负责加载。
+在 `html` 设置 `data-boardui-preset="ant"` 选用 Ant，设置 `semi` 选用 Semi，设置 `boardui` 选用包含对比度调整的 BoardUI。静态页面用 `class="dark"` 控制深色，用 `data-density="compact"`、`data-font-size="large"`、`data-motion="reduced"` 调整表现。方向仍由文档语言、dir 与 DirectionProvider 共同指定。字体文件由宿主负责加载。
 
 动态页面参考[应用根布局](../../app/layout.tsx)和[外观设置](../../components/application/settings/settings-appearance.tsx)。每份文档只挂载一个 [BoardUIProvider](../../components/foundations/appearance/provider.tsx)，由它统一管理根属性与门户。由子组件调用 `useAppearance()` 取得 `value`、`change(patch)` 和 `reset()`。不支持同页局部嵌套预设。
 
 - `value` 支持逐字段受控。用户操作通过 `onChange` 提交完整候选值，宿主更新属性后生效。未受控字段按已保存值、`defaultValue`、内置默认值的顺序解析。
 - 最新键为 `boardui:appearance:v1`，缺失时先读取 M1 试点记录，再兼容旧主题与品牌键。旧记录不删除。显式蓝色与恢复预设默认分开处理。重置不会修改语言、方向和业务草稿。
-- 系统明暗只影响跟随系统模式。系统或用户任一要求减少动画时，实际根属性为 reduced。缺少 Ant 样式时，Provider 在挂载时退回 BoardUI。
+- 系统明暗只影响跟随系统模式。系统或用户任一要求减少动画时，实际根属性为 reduced。缺少所选预设的就绪标记时，Provider 在挂载时退回 BoardUI。
 - M3 在根布局执行 `appearanceBootstrap`，试点只额外设置简体中文。SSR 复用偏好解析时传入与 Provider 相同的初值和受控字段。普通路由和试点共用偏好，关闭试点开关不影响正式页面上的外观设置。
 
 ## 组件约定
@@ -36,11 +37,22 @@
 
 ## 应用模板
 
-在 Dashboard 或聊天页面的侧边栏打开 **Settings → Appearance**。Design style 切换 BoardUI 和 Ant，Theme 选择 Light、Dark 或 System。Accent color 的 Default 只撤销指定的品牌色。Reset appearance 同时恢复风格、主题、品牌色、密度、字号与动效，保留各表格的局部覆盖。
+在 Dashboard 或聊天页面的侧边栏打开 **Settings → Appearance**。Design style 切换 BoardUI、Ant 和 Semi，Theme 选择 Light、Dark 或 System。Accent color 的 Default 只撤销指定的品牌色。Reset appearance 同时恢复风格、主题、品牌色、密度、字号与动效，保留各表格的局部覆盖。
 
-应用额外引入 [application.css](../components/application.css)，包含页面容器、导航、聊天、预览及单元格编辑器规则。独立分发应用模板时同时带上所用的样式和 hooks。基础组件仍可仅引入 core.css 和可选的 Ant 入口。
+应用额外引入 [application.css](../components/application.css)，包含页面容器、导航、聊天、预览及单元格编辑器规则。独立分发应用模板时同时带上所用的样式和 hooks。基础组件仍可仅引入 core.css 和可选的预设入口。
 
-[表格密度](../../components/foundations/appearance/table-density.ts)默认跟随文档根属性。局部设置只在当前实例有效，选择 Follow global 可恢复继承。DataGrid 的普通行高为 44px，紧凑为 36px，两个预设共用此规格。调整时同步核对虚拟窗口、滚动锚点、分页键及汇总行。布局变化保留编辑行，点击菜单引起的真实失焦仍会尝试提交。表格测试入口与实测边界见 [M3 记录](../../tests/appearance/README.md#m3)。
+[表格密度](../../components/foundations/appearance/table-density.ts)默认跟随文档根属性。局部设置只在当前实例有效，选择 Follow global 可恢复继承。DataGrid 的普通行高为 44px，紧凑为 36px，三个预设共用此规格。调整时同步核对虚拟窗口、滚动锚点、分页键及汇总行。布局变化保留编辑行，点击菜单引起的真实失焦仍会尝试提交。表格测试入口与实测边界见 [M3 记录](../../tests/appearance/README.md#m3)。
+
+<a id="semi"></a>
+
+## Semi 预设
+
+参考 [Semi 默认主题 2.105.2](https://github.com/DouyinFE/semi-design/blob/v2.105.2/packages/semi-theme-default/scss/global.scss)、[按钮主题](https://semi.design/zh-CN/basic/button)和[输入框](https://semi.design/zh-CN/input/input)，核对日期为 2026-12-28。项目采用 Semi 的圆角层级与交互填充，保留 BoardUI 的组件结构、语义品牌蓝、字号与字体、受控行为和键盘约定。没有引入 Semi 运行时。
+
+- 普通控件高 32px，紧凑或显式 small 为 24px。控件、菜单和模态框圆角分别为 3、6 和 12px。主操作沿用实色强调，次操作及字段采用中性填充。明暗模式分别使用 5% / 9% / 13% 和 12% / 16% / 20% 的语义前景混色。文字、焦点、错误态和选中项继续使用 BoardUI 的对比度约束。
+- 继承既有品牌色阶、图表、状态色、复合排版、移动输入下限、无障碍和方向行为。虚拟表格沿用 44px 与 36px，客户表格按真实内容计算。小号选择器低于操作按钮的高度时，骨架仍与操作列对齐。
+- 试点用 Alt + Shift + S 按 BoardUI → Ant → Semi → BoardUI 循环。正常页面在外观设置里选择。切回其他风格时无需移除已加载的样式表。
+- 风格识别由 [presets.ts](presets.ts) 驱动。新增预设同时在应用根布局引入 CSS，以 `--bui-<id>-ready: 1` 标识可用，并补齐指标和独立验收。启动脚本和客户端均向内部偏好解析器传入 `presetIds`。宿主使用 Provider 或启动脚本时调用方式不变。
 
 ## 扩展与回退
 
@@ -48,4 +60,4 @@
 
 执行 `node tests/appearance/audit.mjs --json` 查看各目录的本地依赖、外部包、静态部件名、变体声明和变量继承关系。结果来自源码扫描，动态生成的类、状态组合与运行时值需要结合浏览器验证。
 
-回退固定预设时，移除 Ant 入口及对应文档属性。动态宿主同时移除首屏初始化和 Provider。组件源码与 core.css 的依赖应成套交付。正式构建不启用试点开关。
+回退固定预设时，移除对应预设入口及文档属性。动态宿主同时移除首屏初始化和 Provider。组件源码与 core.css 的依赖应成套交付。正式构建不启用试点开关。

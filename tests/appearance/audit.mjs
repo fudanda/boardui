@@ -1,3 +1,4 @@
+import { presets } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
 import { directories, inventory, read } from "./inventory.mjs";
 
@@ -24,30 +25,46 @@ for (const name of directories) {
   manifest[name] = { group: groups[name], slots: parts(own), variants, files, packages };
 }
 const source = [...all].map(read).join("\n");
-const ant = read("styles/presets/ant/index.css");
-const css = [...core.map(read), ant].join("\n");
 const slots = new Set(parts(source));
-for (const slot of parts(css)) assert.ok(slots.has(slot), "missing slot " + slot);
 const tokens = code => new Set(code.match(/--bui-[a-z0-9-]+/g));
-const overrides = new Set([...ant.matchAll(/(--bui-[\w-]+)\s*:/g)].map(m => m[1]));
-const defined = new Set([...css.matchAll(/(--bui-[\w-]+)\s*:/g)].map(m => m[1]));
-const graph = new Map();
-for (const [, name, value] of css.matchAll(/(--bui-[\w-]+):\s*([^;}]+)/g)) {
-  if (/^-?[\d.]+$/.test(value)) assert.ok(["0", "1"].includes(value), "unexpected unitless " + name);
-  graph.set(name, new Set([...(graph.get(name) ?? []), ...tokens(value)]));
-}
-function check(name, path = []) {
-  assert.ok(!path.includes(name), "cyclic reference " + [...path, name].join(" -> "));
-  for (const ref of graph.get(name) ?? []) check(ref, [...path, name]);
-}
+const definitions = code => new Set([...code.matchAll(/(--bui-[\w-]+)\s*:/g)].map(m => m[1]));
+const shared = core.map(read).join("\n");
+const layout = read("app/layout.tsx");
 const contract = {};
-for (const name of tokens(css + source)) {
-  check(name);
-  const fallback = (css + source).includes("var(" + name + ",");
-  const runtime = source.includes('"' + name + '"') || source.includes(name + ":");
-  assert.ok(defined.has(name) || fallback || runtime, "unknown token " + name);
-  contract[name] = { ant: overrides.has(name) ? "override" : "inherit", fallback, runtime };
+const counts = {};
+assert.equal(new Set(presets.map(p => p.id)).size, presets.length);
+
+// Audit every standalone combination. A different preset must never supply a missing token.
+for (const { id, entry } of presets) {
+  const extra = id === "boardui" ? "" : read(entry);
+  const overrides = definitions(extra);
+  if (id !== "boardui") {
+    assert.ok(layout.includes('import "@/' + entry + '"'), "missing application import " + entry);
+    assert.ok(extra.includes("--bui-" + id + "-ready: 1"), id + " missing readiness flag");
+    assert.ok(extra.includes('data-boardui-preset="' + id + '"'), id + " missing root scope");
+    counts[id + "Overrides"] = overrides.size;
+  }
+  const css = shared + "\n" + extra;
+  for (const slot of parts(css)) assert.ok(slots.has(slot), id + " missing slot " + slot);
+  const defined = definitions(css);
+  const graph = new Map();
+  for (const [, name, value] of css.matchAll(/(--bui-[\w-]+):\s*([^;}]+)/g)) {
+    if (/^-?[\d.]+$/.test(value)) assert.ok(["0", "1"].includes(value), "unexpected unitless " + name);
+    graph.set(name, new Set([...(graph.get(name) ?? []), ...tokens(value)]));
+  }
+  function check(name, path = []) {
+    assert.ok(!path.includes(name), id + " cyclic reference " + [...path, name].join(" -> "));
+    for (const ref of graph.get(name) ?? []) check(ref, [...path, name]);
+  }
+  for (const name of tokens(css + source)) {
+    check(name);
+    const fallback = (css + source).includes("var(" + name + ",");
+    const runtime = source.includes('"' + name + '"') || source.includes(name + ":");
+    assert.ok(defined.has(name) || fallback || runtime, id + " unknown token " + name);
+    contract[name] ??= { fallback, runtime };
+    contract[name][id] = overrides.has(name) ? "override" : "inherit";
+  }
 }
 if (process.argv.includes("--json")) console.log(JSON.stringify({ core, manifest, contract }, null, 2));
 else console.log({ directories: directories.length, files: all.size, slots: slots.size,
-  variables: Object.keys(contract).length, antOverrides: overrides.size });
+  variables: Object.keys(contract).length, ...counts });

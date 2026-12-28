@@ -9,6 +9,7 @@ import { DirectionProvider } from "@/components/foundations/direction/direction"
 import "@fontsource-variable/noto-sans-sc";
 import "@/styles/globals.css";
 import "@/styles/presets/ant/index.css";
+import "@/styles/presets/semi/index.css";
 
 // BoardUI's type scale is set in Inter with the optical-size axis, so display
 // sizes render in the display grade and body sizes in the text grade from one

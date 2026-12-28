@@ -9,10 +9,20 @@
 }
 [data-slot="grid-editor"] [data-slot="input-field"] { height: 100%; }
 
-html[data-boardui-preset="ant"] {
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {
   --bui-search-radius: var(--bui-control-radius);
   --bui-app-panel: var(--bui-panel-radius);
   --bui-app-card: var(--bui-card-radius);
+}
+
+html[data-boardui-preset="semi"] {
+  & [data-slot="sidebar-item"], & [data-slot="settings-modal"] nav button {
+    border-radius: var(--bui-menu-item-radius);
+  }
+  & [data-slot="sidebar"] { --tw-shadow: 0 0 transparent; }
+  & [data-slot="data-grid"] [data-grid-cell][aria-selected="true"] {
+    background-color: var(--bui-tint);
+  }
 }
 
 html[data-density="compact"] :is([data-slot="sidebar-item"], [data-slot="settings-modal"] nav button) {
@@ -23,25 +33,25 @@ html[data-boardui-preset] [data-slot="sidebar-item"][aria-current="page"] {
   background: var(--gradient-button-primary-default) var(--bui-solid);
 }
 
-html[data-boardui-preset="ant"] [data-slot="sidebar-item"][aria-current="page"] {
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="sidebar-item"][aria-current="page"] {
   background: var(--bui-tint);
   box-shadow: none;
   & :is(svg, [data-slot="sidebar-label"]) { color: var(--bui-emphasis); }
 }
 
-html[data-boardui-preset="ant"] [data-slot="settings-modal"] nav button[aria-current="page"] {
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="settings-modal"] nav button[aria-current="page"] {
   background: var(--bui-tint);
   color: var(--bui-emphasis);
 }
 
-html[data-boardui-preset="ant"] [data-slot="theme-preview"] span { border-radius: 2px; }
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="theme-preview"] span { border-radius: 2px; }
 html[data-density="compact"] [data-slot="theme-preview"] [data-preview-nav] { gap: 1px; }
 
-html[data-boardui-preset="ant"] [data-slot="chat-send"] {
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="chat-send"] {
   background-color: var(--bui-solid);
 }
 
-html[data-boardui-preset="ant"] [data-slot="settings-appearance"] [aria-pressed="true"] {
+html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) [data-slot="settings-appearance"] [aria-pressed="true"] {
   color: var(--bui-emphasis);
   background: var(--bui-tint);
 }

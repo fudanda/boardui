@@ -1,5 +1,7 @@
+import type { PresetId } from "@/styles/presets/presets";
+
 export type Appearance<Hue extends string = string> = {
-  preset: "boardui" | "ant";
+  preset: PresetId;
   mode: "light" | "dark" | "system";
   density: "comfortable" | "compact";
   fontSize: "small" | "default" | "large";
@@ -15,6 +17,7 @@ export function readAppearance<Hue extends string>(
   get: (key: string) => string | null,
   key: string,
   hues: readonly Hue[],
+  presetIds: readonly PresetId[],
   defaults: Partial<Appearance<Hue>> = {},
   controlled: Partial<Appearance<Hue>> = {},
 ) {
@@ -33,7 +36,7 @@ export function readAppearance<Hue extends string>(
     return fallback;
   };
   const value: Appearance<Hue> = {
-    preset: pick("preset", ["boardui", "ant"], "boardui"),
+    preset: pick("preset", presetIds, "boardui"),
     mode: pick("mode", ["light", "system", "dark"], "light"),
     density: pick("density", ["comfortable", "compact"], "comfortable"),
     fontSize: pick("fontSize", ["default", "small", "large"], "default"),

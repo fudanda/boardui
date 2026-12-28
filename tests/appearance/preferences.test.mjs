@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { appearanceKey, readAppearance } from "../../components/foundations/appearance/preferences.ts";
 import { applyAppearance, captureAppearance } from "../../components/foundations/appearance/apply.ts";
 
-const read = data => readAppearance(k => data[k] ?? null, appearanceKey, ["blue", "yellow"]).value;
+import { presetIds, nextPreset } from "../../styles/presets/presets.ts";
+
+const read = data => readAppearance(k => data[k] ?? null, appearanceKey, ["blue", "yellow"], presetIds).value;
 const defaults = { preset: "boardui", mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
 
 test("missing, malformed and denied storage", () => {
   assert.deepEqual(read({}), defaults);
   assert.deepEqual(read({ [appearanceKey]: "{", "boardui:theme": "dark" }), defaults);
-  assert.deepEqual(readAppearance(() => { throw Error("blocked"); }, appearanceKey, []).value, defaults);
+  assert.deepEqual(readAppearance(() => { throw Error("blocked"); }, appearanceKey, [], presetIds).value, defaults);
 });
 test("legacy system preference wins over previously resolved mode", () => {
   const prefs = read({ "boardui:theme": "light", "boardui:theme-preference": "system",
@@ -57,7 +59,7 @@ test("leaving the pilot restores host preferences without touching unrelated sty
 
 test("controlled fields win, broken fields fall back independently", () => {
   const saved = JSON.stringify({ preset: "ant", density: "compact", fontSize: "giant", motion: "reduced" });
-  const { value } = readAppearance(() => saved, appearanceKey, [], { fontSize: "large" }, { preset: "boardui" });
+  const { value } = readAppearance(() => saved, appearanceKey, [], presetIds, { fontSize: "large" }, { preset: "boardui" });
   assert.deepEqual(value, { ...defaults, fontSize: "large", density: "compact", motion: "reduced" });
 });
 test("M1 migration is read only until the first write and reset wins", () => {
@@ -65,4 +67,16 @@ test("M1 migration is read only until the first write and reset wins", () => {
   assert.equal(read(old).preset, "ant");
   assert.deepEqual(read({ ...old, [appearanceKey]: JSON.stringify(defaults) }), defaults);
   assert.deepEqual(read({ ...old, [appearanceKey]: "!" }), defaults);
+});
+
+test("registered presets round-trip through storage, host control and the keyboard cycle", () => {
+  assert.deepEqual(presetIds, ["boardui", "ant", "semi"]);
+  for (const [index, preset] of presetIds.entries()) {
+    const stored = JSON.stringify({ ...defaults, preset, mode: "dark" });
+    assert.equal(read({ [appearanceKey]: stored }).preset, preset);
+    const next = nextPreset(preset);
+    assert.equal(next, presetIds[(index + 1) % presetIds.length]);
+    const { value } = readAppearance(() => stored, appearanceKey, [], presetIds, {}, { preset: next });
+    assert.deepEqual(value, { ...defaults, preset: next, mode: "dark" });
+  }
 });

@@ -1,3 +1,4 @@
+import { presetIds } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
 import { settle } from "./pilot.mjs";
 
@@ -30,7 +31,7 @@ export async function verifyMembers(p) {
   assert.ok(await height() < normal);
   await click("[data-slot=dropdown-trigger]");
   const layouts = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i <= presetIds.length; i++) {
     if (i) await toggle();
     const layout = await p.evaluate(() => {
       const trigger = document.querySelector("[data-slot=dropdown-trigger]").getBoundingClientRect();
@@ -43,8 +44,8 @@ export async function verifyMembers(p) {
     assert.deepEqual(layout.slice(3), ["全部角色", true]);
     layouts.push(layout);
   }
-  assert.notEqual(layouts[0][0], layouts[1][0]);
-  assert.deepEqual(layouts[0], layouts[2]);
+  assert.equal(new Set(layouts.map(row => row[0])).size, presetIds.length);
+  assert.deepEqual(layouts[0], layouts.at(-1));
   await click(button("管理员"));
   await status("11 位成员 · 第 1 / 2 页");
   await focused("[data-slot=dropdown-trigger]");
@@ -121,8 +122,17 @@ export async function verifyMemberLayout(p) {
           .map(v => v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
         return .2126 * r + .7152 * g + .0722 * b;
       }
+      // Semi uses a translucent fill. Composite the ancestor surfaces before sampling text.
+      const surfaces = [];
+      for (let node = search; node; node = node.parentElement) {
+        surfaces.unshift(getComputedStyle(node).backgroundColor);
+      }
+      for (const color of surfaces) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+      }
+      const bg = luminance("transparent");
       const text = luminance(getComputedStyle(search, "::placeholder").color);
-      const bg = luminance(getComputedStyle(search.closest("[data-slot=input-control]")).backgroundColor);
       return {
         preset: document.documentElement.dataset.boarduiPreset,
         dark: document.documentElement.classList.contains("dark"),
@@ -149,7 +159,7 @@ export async function verifyMemberLayout(p) {
       assert.equal((await inspect()).layout, layout);
     }
     for (const rtl of [false, true]) {
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < presetIds.length; i++) {
         const result = await inspect();
         console.log({ rtl, ...result });
         assert.deepEqual(result.edge, [rtl, !rtl]);

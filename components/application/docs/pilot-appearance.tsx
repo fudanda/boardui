@@ -6,7 +6,7 @@ import { Select, SelectItem } from "@/components/base/select/select";
 import { Switch } from "@/components/base/switch/switch";
 import { useAppearance } from "@/components/foundations/appearance/provider";
 import { ACCENT_HUES as hues } from "@/components/application/theme/accent";
-import { presets } from "@/styles/presets/presets";
+import { nextPreset, presets } from "@/styles/presets/presets";
 
 export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: boolean) => void }) {
   const { value, change, reset } = useAppearance();
@@ -24,12 +24,13 @@ export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: b
     const toggle = (event: KeyboardEvent) => {
       if (event.altKey && event.shiftKey && event.code === "KeyS" && !event.repeat && !event.isComposing) {
         event.preventDefault();
-        change({ preset: value.preset === "ant" ? "boardui" : "ant" });
+        event.stopPropagation();
+        change({ preset: nextPreset(value.preset) });
       }
     };
-    window.addEventListener("keydown", toggle);
+    window.addEventListener("keydown", toggle, true);
     return () => {
-      window.removeEventListener("keydown", toggle);
+      window.removeEventListener("keydown", toggle, true);
     };
   }, [change, value]);
 
@@ -37,9 +38,9 @@ export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: b
     value.accent.kind === "preset" ? value.accent.hue : "default";
   return (
     <>
-      <div className="flex gap-2" role="group" aria-label="设计风格">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="设计风格">
         {presets.map(({ id, name }) => (
-          <Button key={id} className="flex-1" aria-pressed={id === value.preset}
+          <Button key={id} className="flex-1 px-1" aria-pressed={id === value.preset}
             variant={id === value.preset ? "primary" : "secondary"} onClick={() => change({ preset: id })}>
             {name}
           </Button>

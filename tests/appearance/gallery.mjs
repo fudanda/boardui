@@ -1,3 +1,4 @@
+import { presets } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
 import { settle } from "./pilot.mjs";
 import { directories } from "./inventory.mjs";
@@ -57,15 +58,17 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
   assert.equal(sample.pageOverflow, false);
   assert.equal(sample.flow, "ltr");
   assert.deepEqual([sample.preset, sample.density, sample.rtl, sample.dark], [preset, density, rtl, dark]);
-  const ant = preset === "ant";
-  const md = ant ? 32 : 36;
-  const sm = ant ? 28 : 32;
+  const { md, sm, radius, rows } = {
+    boardui: { md: 36, sm: 32, radius: "10px", rows: [41, 33] },
+    ant: { md: 32, sm: 28, radius: "6px", rows: [33, 29] },
+    semi: { md: 32, sm: 24, radius: "3px", rows: [37, 33] },
+  }[preset];
   const compact = density === "compact";
   const auto = compact ? sm : md;
-  assert.deepEqual(sample.sizes, [auto, md, sm, auto, auto, auto, !ant && !compact ? 38 : auto, auto, auto]);
-  assert.equal(sample.radius, ant ? "6px" : "10px");
-  assert.equal(sample.gradient, !ant);
-  assert.equal(sample.rows, ant ? (compact ? 29 : 33) : (compact ? 33 : 41));
+  assert.deepEqual(sample.sizes, [auto, md, sm, auto, auto, auto, preset === "boardui" && !compact ? 38 : auto, auto, auto]);
+  assert.equal(sample.radius, radius);
+  assert.equal(sample.gradient, preset === "boardui");
+  assert.equal(sample.rows, rows[Number(compact)]);
   return sample;
 }
 
@@ -82,8 +85,8 @@ export async function verifyGallery(p) {
       if (dark || density === "compact") await pick(p, "界面密度", density === "compact" ? "紧凑" : "舒适");
       for (const rtl of [false, true]) {
         if (rtl) await click(p, "text=从右向左布局");
-        for (const preset of ["boardui", "ant"]) {
-          await click(p, 'loc=role:button[name="' + (preset === "ant" ? "Ant" : "BoardUI") + '"]');
+        for (const { id: preset, name } of presets) {
+          await click(p, 'loc=role:button[name="' + name + '"]');
           const result = await checkGallery(p, { preset, density, rtl, dark });
           assert.equal(result.input, "周报草稿");
           surfaces.add(result.foreground);
