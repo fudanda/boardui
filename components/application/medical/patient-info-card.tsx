@@ -32,9 +32,9 @@ const DETAILS: Detail[] = [
 export function PatientInfoCard({ className }: { className?: string } = {}) {
   const localize = useTemplateCopy();
   return localize((
-    <section
+    <section data-slot="patient-info-card"
       className={cx(
-        "flex h-[330px] w-full min-w-0 flex-col items-center gap-[15px] rounded-[20px] bg-background-secondary-default px-2.5 pt-6 pb-2.5",
+        "flex min-h-[330px] w-full min-w-0 flex-col items-center gap-[15px] rounded-[var(--bui-app-panel,20px)] bg-background-secondary-default px-2.5 pt-6 pb-2.5",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function PatientInfoCard({ className }: { className?: string } = {}) {
         {DETAILS.map((detail) => (
           <div
             key={detail.label}
-            className="flex w-full items-center justify-between rounded-2lg bg-background-inner-default px-2.5 py-2"
+            className="flex w-full flex-wrap items-center justify-between gap-x-2 rounded-(--bui-menu-item-radius) bg-background-inner-default px-2.5 py-2"
           >
             <div className="flex items-center gap-1.5">
               <detail.icon className="size-4 shrink-0 text-text-secondary" aria-hidden />
@@ -62,7 +62,7 @@ export function PatientInfoCard({ className }: { className?: string } = {}) {
                 {detail.label}
               </span>
             </div>
-            <span className="text-body-medium whitespace-nowrap text-text-primary">{detail.value}</span>
+            <span className="text-body-medium text-text-primary">{detail.value}</span>
           </div>
         ))}
       </div>

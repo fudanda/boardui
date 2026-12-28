@@ -1,5 +1,7 @@
 "use client";
 
+import { tableDensities, useTableDensity } from "@/components/foundations/appearance/table-density";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useMemo, useState } from "react";
@@ -323,7 +325,8 @@ export function DataTableExample({
   const [productFilter, setProductFilter] = useState("all");
   const [regionFilter, setRegionFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [size, setSize] = useState<TableSize>("md");
+  const { density, setDensity, compact } = useTableDensity();
+  const size: TableSize = compact ? "sm" : "md";
   const avatarSize = size === "sm" ? "xs" : "sm";
   // Rows fade in once data replaces the placeholders, and only then: paging
   // through loaded data stays instant.
@@ -450,10 +453,10 @@ export function DataTableExample({
 
   return localize((
     <div className="flex w-full flex-col items-center gap-5">
-    <section
+    <section data-slot="data-table"
       aria-busy={isLoading || undefined}
       className={cx(
-        "flex w-full flex-col rounded-2xl border border-border-table pt-2",
+        "flex w-full flex-col rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-table pt-2",
         totalPages > 1 ? "pb-3" : "pb-0",
       )}
     >
@@ -535,7 +538,7 @@ export function DataTableExample({
               setQuery(e.target.value);
               resetPage();
             }}
-            fieldClassName="min-w-[153px] flex-1 rounded-full bg-background-secondary-default sm:w-[153px] sm:min-w-0 sm:flex-none"
+            fieldClassName="min-w-[153px] flex-1 rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default sm:w-[153px] sm:min-w-0 sm:flex-none"
             className="text-body-medium"
           />
         </div>
@@ -605,7 +608,7 @@ export function DataTableExample({
                   </div>
                 </TableCell>
                 <TableCell className={colWidths.purchase}>
-                  <Skeleton className={cx("rounded-2lg", size === "sm" ? "h-7 w-[132px]" : "h-[38px] w-[142px]")} />
+                  <Skeleton className={cx("rounded-(--bui-control-radius)", size === "sm" ? "h-[var(--bui-select-height-sm,1.75rem)] w-[132px]" : "h-[var(--bui-select-height,2.375rem)] w-[142px]")} />
                 </TableCell>
                 <TableCell className={colWidths.status}>
                   <Skeleton className={cx("h-6 rounded-md", widths.statusWidth)} />
@@ -667,14 +670,14 @@ export function DataTableExample({
       {showSizeToggle && (
         <SegmentedControl
           aria-label="Table density"
-          selectedKeys={new Set([size])}
-          onSelectionChange={(keys) => {
-            const next = [...keys][0];
-            if (next) setSize(next as TableSize);
+          className="max-w-full flex-wrap"
+          selectedKeys={[density]}
+          onSelectionChange={keys => {
+            const item = tableDensities.find(option => keys.has(option.id));
+            if (item) setDensity(item.id);
           }}
         >
-          <SegmentedControlItem id="md">Normal</SegmentedControlItem>
-          <SegmentedControlItem id="sm">Compact</SegmentedControlItem>
+          {tableDensities.map(item => <SegmentedControlItem key={item.id} id={item.id}>{item.label}</SegmentedControlItem>)}
         </SegmentedControl>
       )}
     </div>

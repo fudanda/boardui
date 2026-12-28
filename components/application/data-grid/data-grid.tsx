@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { RiArrowDownLine, RiArrowGoBackLine, RiArrowGoForwardLine, RiArrowUpLine, RiCheckLine, RiDeleteBinLine, RiDownload2Line, RiFileCopyLine, RiFilter3Line, RiLayoutColumnLine, RiLayoutRowLine, RiSearchLine } from "@remixicon/react";
 import { Focusable } from "react-aria-components";
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { Button, buttonStyles } from "@/components/base/buttons/button";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
@@ -15,7 +15,9 @@ import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmen
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
-import { applyGridEdits, columnLetter, parseGridClipboard, parseGridValue, serializeGridRows } from "./data-grid-utils";
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+import { tableDensities, useTableDensity } from "@/components/foundations/appearance/table-density";
+import { anchoredScrollTop, applyGridEdits, columnLetter, parseGridClipboard, parseGridValue, serializeGridRows } from "./data-grid-utils";
 import type { GridCell, GridEdit } from "./data-grid-utils";
 
 export interface DataGridColumn<T> {
@@ -77,7 +79,7 @@ function GridAction({ label, icon, disabled, onClick }: { label: string; icon: t
 
 function GridToolbarContent({ children }: { children: ReactNode }) {
   const isPresent = useIsPresent();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBoardMotion();
   return <motion.div
     data-grid-toolbar-content
     aria-hidden={!isPresent}
@@ -143,16 +145,20 @@ function GridEditor<T>({ column, row, autoFocus = true, onCommit, onCancel }: {
   function finish(move?: number) {
     if (column.type === "select") { onCommit(String(row[column.key] ?? ""), move); return; }
     if (finished.current) return;
-    finished.current = onCommit(value, move);
+    // Moving to the next cell focuses the grid synchronously and fires blur.
+    // Block that re-entry but allow another try after validation fails.
+    finished.current = true;
+    if (!onCommit(value, move)) finished.current = false;
   }
   function keyDown(event: KeyboardEvent) {
     event.stopPropagation();
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") { event.preventDefault(); finished.current = true; onCancel(); }
     else if (event.key === "Enter" && column.type !== "select") { event.preventDefault(); finish(event.shiftKey ? -1 : 1); }
     else if (event.key === "Tab") { event.preventDefault(); finish(event.shiftKey ? -2 : 2); }
   }
   return (
-    <div className="h-full w-full" onKeyDown={keyDown} onPointerDown={(event) => event.stopPropagation()}>
+    <div data-slot="grid-editor" className="h-full w-full" onKeyDown={keyDown} onPointerDown={(event) => event.stopPropagation()}>
       {column.type === "select" ? (
         <Select aria-label={`Edit ${column.header}`} selectedKey={String(row[column.key] ?? "")} autoFocus={autoFocus} size="sm" className="h-full" popoverClassName="p-1" triggerClassName="h-full rounded-none border-0 bg-transparent px-2.5 text-body-regular shadow-none hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0" onSelectionChange={(key) => {
           if (key !== null) { finished.current = true; onCommit(String(key)); }
@@ -160,7 +166,7 @@ function GridEditor<T>({ column, row, autoFocus = true, onCommit, onCancel }: {
           {(column.options ?? []).map((option) => <SelectItem key={option} id={option} className="text-body-regular">{option}</SelectItem>)}
         </Select>
       ) : (
-        <Input ref={input} aria-label={`Edit ${column.header}`} value={value} onChange={setValue} type={column.type === "number" ? "number" : "text"} onBlur={() => finish()} className="h-full" fieldClassName="h-full rounded-none bg-transparent px-1.5 ring-0" />
+        <Input ref={input} aria-label={`Edit ${column.header}`} value={value} onChange={setValue} type={column.type === "number" ? "number" : "text"} onBlur={() => finish()} className="h-full" fieldClassName="h-full rounded-none bg-transparent px-1.5 py-0 ring-0" />
       )}
     </div>
   );
@@ -172,7 +178,7 @@ export function DataGrid<T extends object>({
   exportFileName = "data-grid.csv", emptyState = "No matching rows. Try another search or clear your filters.",
 }: DataGridProps<T>) {
   const direction = useDirection();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBoardMotion();
   const id = useId();
   const gridRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -183,8 +189,10 @@ export function DataGrid<T extends object>({
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [widths, setWidths] = useState<Record<string, number>>({});
   const [sort, setSort] = useState<{ key: string; descending: boolean } | null>(null);
-  const [compact, setCompact] = useState(false);
-  const [scrollTop, setScrollTop] = useState(0);
+  const { density, setDensity, compact } = useTableDensity();
+  const rowHeight = compact ? 36 : 44;
+  const [view, setView] = useState<{ top: number; pitch: number; rowId?: string }>({ top: 0, pitch: rowHeight });
+  const [viewportHeight, setViewportHeight] = useState(height);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [range, setRange] = useState<Range | null>(() => {
     if (!data.length || !columns.length) return null;
@@ -196,11 +204,13 @@ export function DataGrid<T extends object>({
   const [history, setHistory] = useState<{ undo: GridTransaction<T>[]; redo: GridTransaction<T>[] }>({ undo: [], redo: [] });
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const rowHeight = compact ? 36 : 44;
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
-    const observer = new ResizeObserver(([entry]) => setViewportWidth(entry.contentRect.width));
+    const observer = new ResizeObserver(([entry]) => {
+      setViewportWidth(entry.contentRect.width);
+      setViewportHeight(body.clientHeight);
+    });
     observer.observe(body);
     return () => observer.disconnect();
   }, []);
@@ -233,8 +243,32 @@ export function DataGrid<T extends object>({
   const freezeFirstColumn = viewportWidth === 0 || viewportWidth >= GUTTER + (columnWidths[0] ?? 0) + 96;
   const totalWidth = GUTTER + columnWidths.reduce((sum, width) => sum + width, 0);
   const rowStyle: CSSProperties = { gridTemplateColumns: `${GUTTER}px ${columnWidths.map((width) => `${width}px`).join(" ")}`, width: totalWidth, minWidth: "100%" };
+  // Derive the next window before rendering. Applying the old scrollTop to
+  // smaller rows, even for one commit, can unmount a live IME session.
+  const scrollTop = view.pitch === rowHeight ? view.top : anchoredScrollTop(view, rowIndices, rowHeight, viewportHeight);
+  function recordScroll(top: number) {
+    const row = rows[Math.floor(top / rowHeight)];
+    const rowId = row && getRowId(row);
+    setView(current => current.top === top && current.pitch === rowHeight && current.rowId === rowId
+      ? current : { top, pitch: rowHeight, rowId });
+  }
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    if (view.pitch !== rowHeight) body.scrollTop = scrollTop;
+    // Sorting, filtering and edits can replace the first visible record even
+    // when scrollTop is unchanged and the browser emits no scroll event.
+    recordScroll(body.scrollTop);
+  }, [rows, rowHeight, view.pitch, scrollTop]);
+
   const firstRow = Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN);
   const lastRow = Math.min(rows.length, Math.ceil((scrollTop + height) / rowHeight) + OVERSCAN);
+  const renderIndices = Array.from({ length: Math.max(0, lastRow - firstRow) }, (_, i) => firstRow + i);
+  const pinned = editing && rowIndices.get(editing.rowId);
+  if (pinned != null) {
+    if (pinned < firstRow) renderIndices.unshift(pinned);
+    else if (pinned >= lastRow) renderIndices.push(pinned);
+  }
   const filterCount = Object.keys(filters).length;
   const visibleSelected = rows.reduce((count, row) => count + Number(selectedRows.has(getRowId(row))), 0);
   const filterColumns = columns.filter((column) => column.filterable || column.type === "select");
@@ -266,7 +300,7 @@ export function DataGrid<T extends object>({
 
   function resetScroll() {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
-    setScrollTop(0);
+    setView({ top: 0, pitch: rowHeight });
     setEditing(null);
     setErrorMessage("");
   }
@@ -378,8 +412,8 @@ export function DataGrid<T extends object>({
     else if (event.key === "ArrowDown") r++;
     else if (event.key === "ArrowLeft") c += direction === "rtl" ? 1 : -1;
     else if (event.key === "ArrowRight") c += direction === "rtl" ? -1 : 1;
-    else if (event.key === "PageDown") r += Math.floor(height / rowHeight);
-    else if (event.key === "PageUp") r -= Math.floor(height / rowHeight);
+    else if (event.key === "PageDown") r += Math.max(1, Math.floor(height / rowHeight));
+    else if (event.key === "PageUp") r -= Math.max(1, Math.floor(height / rowHeight));
     else if (event.key === "Home") { c = 0; if (command) r = 0; }
     else if (event.key === "End") { c = visibleColumns.length - 1; if (command) r = rows.length - 1; }
     else return;
@@ -455,7 +489,7 @@ export function DataGrid<T extends object>({
   const cellClass = (c: number) => cx("relative isolate flex min-w-0 items-center border-e border-border-table px-3 text-body-regular text-text-primary", c === 0 && freezeFirstColumn && "sticky z-10 bg-background-primary-default");
 
   return (
-    <div dir={direction} data-data-grid className={cx("w-full min-w-0 overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default", className)}>
+    <div dir={direction} data-data-grid data-slot="data-grid" data-row-height={rowHeight} className={cx("w-full min-w-0 overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default bg-background-primary-default", className)}>
       <div data-grid-toolbar className="grid border-b border-border-table px-2 py-[7px]">
         <AnimatePresence initial={false}>
         {visibleSelected > 0 ? <GridToolbarContent key="selection">
@@ -496,12 +530,20 @@ export function DataGrid<T extends object>({
             <Dropdown>
               <GridMenuTrigger label="Row density" icon={RiLayoutRowLine} />
               <DropdownPopover aria-label="Row density" className="w-48 p-1" dialogClassName="gap-0.5">
-                <DropdownGroup>{[false, true].map((dense) => <DropdownItem key={String(dense)} className={compactMenuItem} selected={compact === dense} onSelect={() => { setCompact(dense); resetScroll(); }}><span className="flex-1">{dense ? "Compact" : "Comfortable"}</span>{compact === dense && <RiCheckLine className="size-4" aria-hidden />}</DropdownItem>)}</DropdownGroup>
+                <DropdownGroup>
+                  {tableDensities.map(item => (
+                    <DropdownItem key={item.id} className={compactMenuItem} selected={density === item.id}
+                      onSelect={() => setDensity(item.id)}>
+                      <span className="flex-1">{item.label}</span>
+                      {density === item.id && <RiCheckLine className="size-4" aria-hidden />}
+                    </DropdownItem>
+                  ))}
+                </DropdownGroup>
               </DropdownPopover>
             </Dropdown>
             <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiDownload2Line} aria-label="Export" disabled={!rows.length} onClick={exportCsv} /></Focusable><Tooltip>Export</Tooltip></TooltipTrigger>
           </div>
-          <Input aria-label={`Search ${label}`} placeholder="Search" leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-full bg-background-secondary-default ring-0" />
+          <Input aria-label={`Search ${label}`} placeholder="Search" leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default ring-0" />
         </GridToolbarContent>}
         </AnimatePresence>
       </div>
@@ -532,14 +574,14 @@ export function DataGrid<T extends object>({
           </div>
         </div>
         <div className="relative">
-          <motion.div layoutScroll ref={bodyRef} data-grid-scroll role="rowgroup" style={{ height }} onScroll={(event) => {
-            const body = event.currentTarget; setScrollTop(body.scrollTop);
+          <motion.div layoutScroll ref={bodyRef} data-grid-scroll role="rowgroup" style={{ height, overflowAnchor: "none" }} onScroll={(event) => {
+            const body = event.currentTarget; recordScroll(body.scrollTop);
             if (headerRef.current) headerRef.current.scrollLeft = body.scrollLeft;
             if (summaryRef.current) summaryRef.current.scrollLeft = body.scrollLeft;
           }} className="overflow-auto overscroll-contain [scrollbar-width:thin]">
             <div className="relative" style={{ height: rows.length ? rows.length * rowHeight : height, width: totalWidth, minWidth: "100%" }}>
-              {rows.slice(firstRow, lastRow).map((row, index) => {
-                const r = firstRow + index, rowId = getRowId(row), rowSelected = selectedRows.has(rowId);
+              {renderIndices.map(r => {
+                const row = rows[r], rowId = getRowId(row), rowSelected = selectedRows.has(rowId);
                 return (
                   <div key={rowId} role="row" aria-rowindex={r + 2} aria-selected={rowSelected} className="group/row absolute inset-x-0 grid border-b border-border-table" style={{ ...rowStyle, top: r * rowHeight, height: rowHeight }}>
                     <div role="gridcell" aria-colindex={1} className={cx("sticky start-0 z-20 flex items-center justify-center border-e border-border-table bg-background-primary-default text-caption-1-regular text-text-tertiary", rowSelected && "bg-background-secondary-default")}>
@@ -574,7 +616,7 @@ export function DataGrid<T extends object>({
         </div>
       </div>
       <div ref={summaryRef} data-grid-summaries className="overflow-hidden border-t border-border-table">
-        <div className="grid h-11" style={rowStyle}>
+        <div className="grid" style={{ ...rowStyle, height: rowHeight }}>
           <div className="sticky start-0 z-20 border-e border-border-table bg-background-primary-default" />
           {visibleColumns.map((column, c) => {
             const summary = summaries[column.key];

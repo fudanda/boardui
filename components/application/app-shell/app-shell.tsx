@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import {
@@ -109,12 +110,13 @@ export function AppShell({
   columnClassName?: string;
 }) {
   const localize = useTemplateCopy();
+  const fade = useScrollFade();
   const [navOpen, setNavOpen] = useState(false);
   const items = starterNav(useStarterBase());
   const selected = useStarterSelected();
 
   return localize((
-    <div
+    <div data-slot="app-shell"
       className={cx(
         "relative flex h-dvh w-full gap-4 overflow-hidden bg-background-full p-3 lg:gap-6 lg:pe-6",
         className,
@@ -143,8 +145,8 @@ export function AppShell({
         </div>
       )}
 
-      <main className="relative flex min-h-0 min-w-0 flex-1 justify-center overflow-x-hidden overflow-y-auto bg-background-full sm:pt-3">
-        <div className={cx("flex w-full max-w-[1300px] flex-col gap-2.5", columnClassName)}>
+      <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full sm:pt-3">
+        <div className={cx("flex w-full min-w-0 max-w-[1300px] flex-col gap-2.5", columnClassName)}>
           <header className="flex w-full flex-col gap-2">
             <Breadcrumb>
               <BreadcrumbItem href="#">
@@ -170,7 +172,7 @@ export function AppShell({
                   onClick={() => setNavOpen((open) => !open)}
                   className="lg:hidden"
                 />
-                <h1 className="px-1 text-title-2-medium whitespace-nowrap text-text-primary">
+                <h1 className="px-1 text-title-2-medium text-text-primary">
                   {heading}
                 </h1>
               </div>
@@ -189,10 +191,16 @@ export function AppShell({
               </div>
             </div>
           </header>
-          <div className="flex w-full flex-col gap-4 pb-4">{children}</div>
+          <div className="relative min-h-0 flex-1">
+            <div data-slot="shell-content" className="h-full overflow-x-hidden overflow-y-auto [scrollbar-width:thin]"
+              onScroll={fade.onScroll}>
+              <div className="flex w-full flex-col gap-4 pb-4">{children}</div>
+            </div>
+            <ScrollFade progress={fade.progress} surfaceClassName="from-background-full" />
+          </div>
         </div>
       </main>
-      <ProOfferCard />
+      {!navOpen && <ProOfferCard />}
     </div>
   ));
 }

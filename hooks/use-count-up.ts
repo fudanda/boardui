@@ -1,5 +1,6 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
 import { useEffect, useRef, useState } from "react";
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -10,10 +11,16 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
  * animate when the dataset or the hovered point changes.
  */
 export function useCountUp(target: number, duration = 320) {
+  const reduced = useBoardMotion();
   const [display, setDisplay] = useState(target);
   const fromRef = useRef(target);
 
   useEffect(() => {
+    if (reduced || duration <= 0) {
+      fromRef.current = target;
+      setDisplay(target);
+      return;
+    }
     const from = fromRef.current;
     if (from === target) return;
     const start = performance.now();
@@ -30,7 +37,7 @@ export function useCountUp(target: number, duration = 320) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
+  }, [target, duration, reduced]);
 
   return display;
 }

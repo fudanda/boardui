@@ -85,7 +85,7 @@ export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
           <div
             className={cx(
               "grid w-full grid-cols-1 gap-x-5 gap-y-3 sm:gap-5",
-              section.wide ? "xl:grid-cols-[repeat(2,472px)]" : "sm:grid-cols-2 xl:grid-cols-[repeat(3,304px)]",
+              section.wide ? "xl:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3",
             )}
           >
             {section.entries.filter(hasImage).map((entry) => (
@@ -184,7 +184,7 @@ function CatalogCard({ entry }: { entry: Entry }) {
   const localize = useTemplateCopy();
   if (entry.status !== "shipped") {
     return localize((
-      <div className="flex flex-col gap-1 rounded-2lg border border-dashed border-border-button-default p-4">
+      <div className="flex flex-col gap-1 rounded-(--bui-menu-item-radius) border border-dashed border-border-button-default p-4">
         <div className="flex items-center gap-2">
           <span className="text-body-medium text-text-tertiary">{entry.name}</span>
           <Tag>Soon</Tag>
@@ -199,7 +199,7 @@ function CatalogCard({ entry }: { entry: Entry }) {
       target="_blank"
       rel="noreferrer"
       className={cx(
-        "group relative flex flex-col gap-1 rounded-2lg border border-border-button-default bg-background-primary-default p-4",
+        "group relative flex flex-col gap-1 rounded-(--bui-menu-item-radius) border border-border-button-default bg-background-primary-default p-4",
         "transition-[background-color,box-shadow] duration-150 ease",
         "hover:bg-background-primary-hover hover:shadow-xs",
         "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2",

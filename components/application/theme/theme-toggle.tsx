@@ -31,6 +31,7 @@ type ViewTransitionDocument = Document & {
 };
 
 let themeTransitionRunning = false;
+let themeRequest = 0;
 
 function createBlurCircleMask() {
   const svg = [
@@ -148,16 +149,28 @@ export async function applyThemeWithTransition(
     duration?: number;
   } = {},
 ) {
-  if (appearanceOwner) return applyTheme(theme);
-  if (typeof document === "undefined" || currentTheme() === theme) return;
+  if (typeof document === "undefined") return;
+  const request = ++themeRequest;
+  const previous = appearanceOwner?.read().mode;
+  if (currentTheme() === theme) {
+    // Choosing the current system color explicitly leaves automatic mode.
+    if (previous === "system") applyTheme(theme);
+    return;
+  }
 
   const transitionDocument = document as ViewTransitionDocument;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = document.documentElement.dataset.motion === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!transitionDocument.startViewTransition || reduceMotion) {
     applyTheme(theme);
     return;
   }
-  if (themeTransitionRunning) return;
+  if (themeTransitionRunning) return applyTheme(theme);
+  let applied = false;
+  const commit = () => {
+    if (applied || request !== themeRequest || appearanceOwner?.read().mode !== previous) return;
+    applied = true;
+    applyTheme(theme);
+  };
 
   const { x, y } = normalizedOrigin(origin, element);
   const radius = Math.hypot(
@@ -170,14 +183,14 @@ export async function applyThemeWithTransition(
   const transitionStyle = installThemeTransitionStyle({ x, y }, radius, duration);
   try {
     const transition = transitionDocument.startViewTransition(() => {
-      flushSync(() => applyTheme(theme));
+      flushSync(commit);
     });
 
     await transition.ready;
     await transition.finished;
   } catch {
     // If the browser aborts a transition mid-flight, the theme still changes.
-    if (currentTheme() !== theme) applyTheme(theme);
+    commit();
   } finally {
     transitionStyle.remove();
     document.documentElement.classList.remove("theme-transitioning");
@@ -242,7 +255,7 @@ export function ThemeToggle({
   // Makes the component self-contained in customer projects. BoardUI itself
   // also runs the same lookup before hydration to avoid a first-paint flash.
   useEffect(() => {
-    applyTheme(storedTheme(), { persist: false });
+    if (!appearanceOwner) applyTheme(storedTheme(), { persist: false });
   }, []);
 
   if (

@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -180,17 +182,17 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
   const [step, setStep] = useState(-1);
   const feedRef = useRef<HTMLDivElement>(null);
   const leaving = week !== shown;
+  const reduce = useBoardMotion();
 
   useEffect(() => {
     if (week === shown) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = setTimeout(() => {
       setShown(week);
       feedRef.current?.scrollTo({ top: 0 });
       setScrolled(false);
     }, reduce ? 0 : LEAVE_MS);
     return () => clearTimeout(timer);
-  }, [week, shown]);
+  }, [week, shown, reduce]);
 
   const { alerts, count } = useMemo(() => weekAlerts(shown), [shown]);
   const { count: weekCount } = useMemo(() => weekAlerts(week), [week]);
@@ -207,13 +209,13 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
   };
 
   return localize((
-    <section
+    <section data-slot="important-alerts-card"
       className={cx(
         // The 1px border matches the card's own bg — invisible as a line,
         // but content clips at the padding box (inside the border), so the
         // white alert rows stop 1px shy of the rounded edge instead of
         // touching it when scrolled to the bottom.
-        "flex h-[330px] w-full min-w-0 flex-col gap-4 overflow-hidden rounded-[20px] border border-background-secondary-default bg-background-secondary-default px-2.5 pt-2.5",
+        "flex h-[330px] w-full min-w-0 flex-col gap-4 overflow-hidden rounded-[var(--bui-app-panel,20px)] border border-background-secondary-default bg-background-secondary-default px-2.5 pt-2.5",
         className,
       )}
     >
@@ -247,7 +249,7 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
               key={`${shown}-${alert.title}`}
               style={{ transitionDelay: leaving ? "0ms" : `${index * 50}ms` }}
               className={cx(
-                "relative flex w-full shrink-0 flex-col gap-2 rounded-2lg bg-background-inner-default p-2.5",
+                "relative flex w-full shrink-0 flex-col gap-2 rounded-(--bui-menu-item-radius) bg-background-inner-default p-2.5",
                 "transition-[opacity,translate,filter] ease-out",
                 "starting:opacity-0 motion-safe:starting:translate-x-(--alert-in) motion-safe:starting:blur-[2px]",
                 leaving

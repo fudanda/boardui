@@ -41,13 +41,13 @@ export function ProPromptCard({
 }) {
   const localize = useTemplateCopy();
   return localize((
-    <motion.aside
+    <motion.aside data-slot="pro-offer"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: 1.2, ease: "easeOut" }}
       aria-label={ariaLabel}
       className={cx(
-        "fixed inset-x-3 bottom-3 z-60 flex w-auto flex-col items-start gap-3 overflow-hidden rounded-2xl border border-border-button-white bg-background-secondary-default p-4 shadow-waitlist sm:inset-x-auto sm:start-3 sm:w-[280px]",
+        "fixed inset-x-3 bottom-3 z-60 flex w-auto flex-col items-start gap-3 overflow-hidden rounded-[var(--bui-app-card,var(--radius-2xl))] border border-border-button-white bg-background-secondary-default p-4 shadow-waitlist sm:inset-x-auto sm:start-3 sm:w-[280px]",
         className,
       )}
     >

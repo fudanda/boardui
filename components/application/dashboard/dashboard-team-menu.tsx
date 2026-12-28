@@ -117,7 +117,7 @@ function Collapsible({ collapsed, children }: { collapsed: boolean; children: Re
 function TeamMenuItem({ icon: Icon, label, badge, isSelected, href, onSelect }: MenuRow & { onSelect: () => void }) {
   const localize = useTemplateCopy();
   const className = cx(
-    "flex w-full cursor-pointer items-center gap-2.5 rounded-2lg px-2 py-1.5 text-start outline-none transition-colors",
+    "flex w-full cursor-pointer items-center gap-2.5 rounded-(--bui-menu-item-radius) px-2 py-1.5 text-start outline-none transition-colors",
     isSelected
       ? "bg-background-primary-hover"
       : "hover:bg-background-primary-hover focus-visible:bg-background-primary-hover",
@@ -263,7 +263,7 @@ export function DashboardTeamMenu({
         className={cx(
           "w-[265px] max-w-[calc(100vw-32px)] overflow-y-auto",
           isRow ? "origin-top-left" : "origin-bottom-left",
-          "rounded-[14px] border border-border-button-default bg-background-primary-default p-1 shadow-dropdown",
+          "rounded-(--bui-menu-radius) border border-border-button-default bg-background-primary-default p-1 shadow-dropdown",
           "transition duration-150 ease-out",
           "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
           "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
@@ -291,7 +291,7 @@ export function DashboardTeamMenu({
                 onSelect={() => setIsOpen(false)}
               >
                 {showThemeToggle && group.id === "personal" && (
-                  <div className="flex w-full items-center justify-between gap-2.5 rounded-2lg px-2 py-0.5">
+                  <div className="flex w-full items-center justify-between gap-2.5 rounded-(--bui-menu-item-radius) px-2 py-0.5">
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <RiPaletteLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
                       <span className="truncate text-body-medium text-text-primary">Appearance</span>

@@ -44,7 +44,7 @@ function makeRows(count: number): Renewal[] {
   });
 }
 
-export function DataGridExample({ rowCount = 10000, height = 396, showTitle = true }: { rowCount?: number; height?: number; showTitle?: boolean }) {
+export function DataGridExample({ rowCount = 10000, height = 396, showTitle = true, onEdit }: { onEdit?: () => void; rowCount?: number; height?: number; showTitle?: boolean }) {
   const [data, setData] = useState(() => makeRows(rowCount));
   const [resetKey, setResetKey] = useState(0);
   const [changed, setChanged] = useState(false);
@@ -54,7 +54,7 @@ export function DataGridExample({ rowCount = 10000, height = 396, showTitle = tr
         <h3 className="text-headline-medium text-text-primary">Renewals</h3>
         <Button variant="secondary" size="small" leadingIcon={RiRestartLine} disabled={!changed} onClick={() => { setData(makeRows(rowCount)); setResetKey((key) => key + 1); setChanged(false); }}>Reset</Button>
       </div>}
-      <DataGrid key={resetKey} aria-label="Renewals" data={data} columns={COLUMNS} getRowId={getRowId} onDataChange={(next) => { setData(next); setChanged(true); }} height={height} exportFileName="renewals.csv" />
+      <DataGrid key={resetKey} aria-label="Renewals" data={data} columns={COLUMNS} getRowId={getRowId} onDataChange={(next) => { setData(next); setChanged(true); onEdit?.(); }} height={height} exportFileName="renewals.csv" />
     </div>
   );
 }

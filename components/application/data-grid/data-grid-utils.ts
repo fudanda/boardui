@@ -67,3 +67,14 @@ export function serializeGridRows(rows: readonly (readonly unknown[])[], separat
     return text.includes(separator) || /["\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   }).join(separator)).join("\r\n");
 }
+
+/** Keep the first visible row and its pixel offset when the row pitch changes. */
+export function anchoredScrollTop(
+  previous: { top: number; pitch: number; rowId?: string },
+  indices: ReadonlyMap<string, number>, pitch: number, viewport: number,
+) {
+  const index = previous.rowId === undefined ? undefined : indices.get(previous.rowId);
+  const first = index ?? Math.floor(previous.top / previous.pitch);
+  const offset = Math.min(previous.top % previous.pitch, pitch - 1);
+  return Math.max(0, Math.min(first * pitch + offset, indices.size * pitch - viewport));
+}

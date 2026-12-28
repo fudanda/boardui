@@ -1,5 +1,6 @@
 "use client";
 
+import { restoreAccent } from "@/components/application/theme/accent";
 import { useDirection } from "@/components/foundations/direction/direction";
 import {
   useCallback,
@@ -31,7 +32,6 @@ import {
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 import { cx } from "@/utils/cx";
-import { restoreAccent } from "@/components/application/theme/accent";
 import { SettingsAppearance } from "./settings-appearance";
 import { SettingsBilling } from "./settings-billing";
 import { SettingsDesktop } from "./settings-desktop";
@@ -182,18 +182,11 @@ export function SettingsModal({
   // Every page is built in; Marketplace only exists once its pane is passed in.
   const hasPage = (id: SettingsPage) => id !== "marketplace" || marketplace != null;
 
-  // The Appearance page's accent pick is stored. Putting it back here, where
-  // the modal mounts (closed), keeps the component self-contained in customer
-  // projects. BoardUI itself also does it before first paint, to avoid a flash.
-  useEffect(() => {
-    restoreAccent();
-  }, []);
-
-  // Mount/visible two-phase state so both the enter and the exit play the
-  // full fade + blur + scale transition before the DOM goes away.
+  // Legacy standalone hosts lack the root bootstrap. Managed hosts skip this read.
+  useEffect(() => { restoreAccent(); }, []);
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
-  const unmountTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   // "Saved" toast — floats half-out of the panel's bottom edge for ~2s
@@ -224,37 +217,51 @@ export function SettingsModal({
   };
 
   useEffect(() => {
+    let frame: number | undefined;
     if (isOpen) {
-      if (unmountTimer.current) clearTimeout(unmountTimer.current);
-      // Marketplace without its pane falls back to General.
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the open transition resets the page (pre-existing pattern)
       setPage(hasPage(defaultPage) ? defaultPage : "general");
       resetFade();
       setMounted(true);
-      // Double rAF: the panel must commit its hidden state before the
-      // transition to visible starts, or the browser skips the animation.
-      requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)));
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setVisible(true));
+      });
     } else {
       setVisible(false);
       setSavedPhase("hidden");
-      unmountTimer.current = setTimeout(() => setMounted(false), 320);
     }
     return () => {
-      if (unmountTimer.current) clearTimeout(unmountTimer.current);
+      if (frame !== undefined) cancelAnimationFrame(frame);
       if (savedTimer.current) clearTimeout(savedTimer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- defaultPage only matters at the open transition
   }, [isOpen]);
 
-  // Escape closes; focus moves into the dialog on open.
+  // Wait only for this wrapper, including cancelled and zero-duration exits.
+  useEffect(() => {
+    if (isOpen || visible || !mounted) return;
+    let cancelled = false;
+    const pending = shellRef.current?.getAnimations?.().map(animation => animation.finished) ?? [];
+    void Promise.allSettled(pending).then(() => {
+      if (!cancelled) setMounted(false);
+    });
+    return () => { cancelled = true; };
+  }, [isOpen, visible, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const previous = document.activeElement;
+    panelRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, [mounted]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !event.defaultPrevented) onClose();
     };
-    document.addEventListener("keydown", onKeyDown);
-    panelRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
   if (!mounted || typeof document === "undefined") return null;
@@ -294,7 +301,7 @@ export function SettingsModal({
   const stacked = page !== "general" && page !== "profile" && page !== "tools" && page !== "storage";
 
   return createPortal(
-    <div dir={direction} className="fixed inset-0 z-100 flex items-center justify-center p-4" role="presentation">
+    <div data-slot="settings-modal" dir={direction} className="fixed inset-0 z-100 flex items-center justify-center p-4" role="presentation">
       {/* Backdrop — dark-mode modal reference uses black at 70%. */}
       <button
         type="button"
@@ -302,7 +309,7 @@ export function SettingsModal({
         tabIndex={-1}
         onClick={onClose}
         className={cx(
-          "absolute inset-0 cursor-default bg-black/70 transition-opacity duration-300 ease-out",
+          "absolute inset-0 cursor-default bg-(--bui-modal-backdrop) transition-opacity duration-300 ease-out",
           visible ? "opacity-100" : "opacity-0",
         )}
       />
@@ -310,7 +317,7 @@ export function SettingsModal({
       {/* Animated wrapper — carries the open/close transition for the panel
           AND the saved toast, which straddles the panel's bottom edge and so
           must live outside the panel's overflow-clip. */}
-      <div
+      <div ref={shellRef}
         className={cx(
           "relative",
           // Kept light on purpose: an 8px blur over the full 871×614 panel
@@ -334,7 +341,7 @@ export function SettingsModal({
           // by the inner scroller made the browser scroll-reveal it through
           // the panel too — shifting the whole modal content up with no way
           // back. clip forbids scrolling outright.
-          "overflow-clip rounded-3xl bg-background-full shadow-xs outline-none",
+          "overflow-clip rounded-(--bui-modal-radius) bg-(--bui-modal-surface) shadow-(--bui-modal-shadow) outline-none",
         )}
       >
         {/* Nav rail — the board-team dropdown group/item recipe */}
@@ -358,7 +365,7 @@ export function SettingsModal({
                       aria-current={selected ? "page" : undefined}
                       onClick={() => selectPage(item.page)}
                       className={cx(
-                        "flex w-full cursor-pointer items-center gap-2 rounded-2lg p-2 text-start",
+                        "flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) p-2 text-start",
                         "outline-none transition-colors duration-150 ease focus-visible:ring-2 focus-visible:ring-border-focus-ring",
                         selected
                           ? "bg-background-secondary-hover"
@@ -412,12 +419,12 @@ export function SettingsModal({
           </div>
           <div className="relative min-h-0 flex-1">
             {/* Keyed by page: every switch starts at the top. */}
-            <div key={page} className="h-full overflow-y-auto px-4 pb-8 sm:px-8" onScroll={fade.onScroll}>
+            <div key={page} className="h-full overflow-y-auto px-3 pb-8 sm:px-8" onScroll={fade.onScroll}>
               {stacked ? <div className="flex w-full flex-col gap-6">{pageBody}</div> : pageBody}
             </div>
             {/* Progressive top fade: blur layers plus a wash of the panel's
                 own surface, easing in over the first 24px scrolled. */}
-            <ScrollFade progress={fade.progress} surfaceClassName="from-background-full" />
+            <ScrollFade progress={fade.progress} surfaceClassName="from-(--bui-modal-surface)" />
           </div>
           </>}
         </div>

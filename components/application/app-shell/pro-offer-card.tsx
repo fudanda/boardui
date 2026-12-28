@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useState } from "react";
@@ -12,7 +14,6 @@ import { ButtonLink } from "@/components/base/buttons/button";
 
 const DISMISSED_KEY = "boardui:pro-offer-dismissed";
 const PRICING_URL = "https://www.boardui.com/#pricing";
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /**
  * The one mention of Pro inside the starter: the same card the Pro templates
@@ -23,7 +24,7 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 export function ProOfferCard() {
   const localize = useTemplateCopy();
   const [open, setOpen] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useBoardMotion();
   const theme = useThemeMode();
 
   useEffect(() => {
@@ -33,7 +34,6 @@ export function ProOfferCard() {
     } catch {
       setOpen(true);
     }
-    setReduceMotion(window.matchMedia(REDUCED_MOTION_QUERY).matches);
   }, []);
 
   if (!open) return null;
@@ -49,7 +49,7 @@ export function ProOfferCard() {
 
   return localize((
     <ProPromptCard
-      title="Buy once. Build forever."
+      className="sm:start-auto sm:end-3"      title="Buy once. Build forever."
       description="20 full-page templates and 30 Pro components, 17 of them chart cards. One payment. Keep the code forever, with Pro updates for one year or forever."
       backdropHeight={TEMPLATE_PRO_RAYS.height}
       backdrop={

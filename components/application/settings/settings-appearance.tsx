@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Radio as AriaRadio } from "react-aria-components";
 import { SettingsCard, SettingsRow, SettingsSectionLabel } from "./settings-rows";
-import { DEFAULT_ACCENT_HUE, applyAccent, type AccentHue } from "@/components/application/theme/accent";
+import { Button } from "@/components/base/buttons/button";
+import { useOptionalAppearance } from "@/components/foundations/appearance/provider";
+import { presets } from "@/styles/presets/presets";
+import { applyAccent, type AccentHue } from "@/components/application/theme/accent";
 import { useAccentSelection } from "@/components/application/theme/use-accent-selection";
 import {
   THEME_CHANGE_EVENT,
@@ -21,32 +24,10 @@ import { cx } from "@/utils/cx";
 import { ACCENT_OPTIONS, FONT_SIZES, THEME_CHOICES, type ThemeChoice } from "./settings-appearance-data";
 import { ThemePreview } from "./settings-appearance-preview";
 
-/**
- * The settings modal's "Appearance" page. Renders under the modal's title
- * row and scroll region, on the modal's 24px section rhythm.
- *
- *   Theme         Light, Dark and System tiles, each a drawing of the app in
- *                 that theme. Picking one switches the theme for real, through
- *                 the sidebar ThemeToggle's own `applyThemeWithTransition`
- *                 (instant when Reduce motion is on). System follows the
- *                 device while this page is open, and remembers the choice.
- *   Accent color  swatches. Picking one re-tints the app for real through
- *                 the accent engine (`applyAccent`), which also remembers
- *                 it; the theme tiles are drawn in the accent, so they
- *                 follow. An accent set elsewhere that is not one of the
- *                 swatches (a custom color) leaves none selected.
- *   Interface     density, font size, reduce motion, tooltips.
- *
- * The root is an `@container`: rows with a wide control stack the label over
- * it below 448px, which is the modal's content width on a phone.
- */
-
-/* ------------------------------------------------- "System" preference */
-
-// The ThemeToggle stores only light or dark. Following the device is this
-// page's extra: kept under its own key, with an in-memory fallback when
-// storage is blocked so the choice still holds for the visit.
+// Standalone legacy settings may be mounted without the application provider.
 const PREFERENCE_KEY = "boardui:theme-preference";
+const noSubscription = () => () => {};
+const noPreference = () => false;
 const PREFERENCE_EVENT = "boardui:theme-preference-change";
 let followsSystemFallback = false;
 
@@ -184,17 +165,22 @@ function ThemeTile({
 export function SettingsAppearance() {
   const localize = useTemplateCopy();
   const theme = useThemeMode();
-  const followsSystem = useSyncExternalStore(subscribeFollowsSystem, readFollowsSystem, () => false);
-  const choice: ThemeChoice = followsSystem ? "system" : theme;
+  const appearance = useOptionalAppearance();
+  const managed = !!appearance;
+  const legacySystem = useSyncExternalStore(managed ? noSubscription : subscribeFollowsSystem, managed ? noPreference : readFollowsSystem, noPreference);
+  const followsSystem = appearance ? appearance.value.mode === "system" : legacySystem;
+  const choice: ThemeChoice = appearance?.value.mode ?? (followsSystem ? "system" : theme);
   const deviceIsDark = theme === "dark";
 
-  const accentSelection = useAccentSelection();
-  // No selection is the default hue; a custom color matches no swatch.
-  const accent =
-    accentSelection == null ? DEFAULT_ACCENT_HUE : accentSelection.kind === "preset" ? accentSelection.hue : null;
-  const [density, setDensity] = useState("comfortable");
-  const [fontSize, setFontSize] = useState("default");
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const storedAccent = useAccentSelection();
+  const color = appearance?.value.accent ?? storedAccent;
+  const accent = color?.kind === "preset" ? color.hue : null;
+  const [localDensity, setDensity] = useState("comfortable");
+  const [localFont, setFontSize] = useState("default");
+  const [localReduce, setReduceMotion] = useState(false);
+  const density = appearance?.value.density ?? localDensity;
+  const fontSize = appearance?.value.fontSize ?? localFont;
+  const reduceMotion = appearance ? appearance.value.motion === "reduced" : localReduce;
   const [tooltips, setTooltips] = useState(true);
 
   const tiles = useRef<Partial<Record<ThemeChoice, HTMLLabelElement | null>>>({});
@@ -205,14 +191,15 @@ export function SettingsAppearance() {
   // Read off the document, not `theme`: on a hydrating render that is still
   // the server's "light".
   useEffect(() => {
+    if (managed) return;
     const shown: ThemeMode = document.documentElement.classList.contains("dark") ? "dark" : "light";
     if (readFollowsSystem() && shown !== deviceTheme()) writeFollowsSystem(false);
-  }, []);
+  }, [managed]);
 
   // While following the device: track its changes, and let go as soon as
   // something else sets a theme that does not match it.
   useEffect(() => {
-    if (!followsSystem) return;
+    if (managed || !followsSystem) return;
     const media = window.matchMedia(DARK_QUERY);
     const follow = () => applyTheme(media.matches ? "dark" : "light");
     const onThemeChange = (event: Event) => {
@@ -225,17 +212,31 @@ export function SettingsAppearance() {
       media.removeEventListener("change", follow);
       window.removeEventListener(THEME_CHANGE_EVENT, onThemeChange);
     };
-  }, [followsSystem]);
+  }, [managed, followsSystem]);
 
   const selectTheme = (next: ThemeChoice) => {
-    writeFollowsSystem(next === "system");
+    if (appearance && next === "system") return appearance.change({ mode: next });
+    if (!appearance) writeFollowsSystem(next === "system");
     const mode = next === "system" ? deviceTheme() : next;
     if (reduceMotion) applyTheme(mode);
     else void applyThemeWithTransition(mode, { element: tiles.current[next] ?? null });
   };
 
   return localize((
-    <div className="@container flex w-full flex-col gap-6">
+    <div data-slot="settings-appearance" className="@container flex w-full flex-col gap-6">
+      {appearance && (
+        <SettingsCard>
+          <AppearanceRow label="Design style" description="Applies across the app.">
+            <SegmentedControl className="max-w-full flex-wrap" aria-label="Design style" selectedKeys={[appearance.value.preset]}
+              onSelectionChange={keys => {
+                const preset = presets.find(item => keys.has(item.id));
+                if (preset) appearance.change({ preset: preset.id });
+              }}>
+              {presets.map(item => <SegmentedControlItem key={item.id} id={item.id}>{item.name}</SegmentedControlItem>)}
+            </SegmentedControl>
+          </AppearanceRow>
+        </SettingsCard>
+      )}
       {/* Theme */}
       <div className="flex w-full flex-col gap-2">
         <div className="flex w-full flex-col gap-0.5">
@@ -272,48 +273,52 @@ export function SettingsAppearance() {
           card), rather than "Accent color" over a row named "Accent". */}
       <SettingsCard>
         <AppearanceRow label="Accent color" description="Used for selection, focus and primary buttons.">
-          <RadioGroup
-            aria-label="Accent color"
-            orientation="horizontal"
-            value={accent}
-            onChange={(hue) => applyAccent({ kind: "preset", hue: hue as AccentHue }, "settings_modal")}
-            // On a phone the row is ~250px: 28px cells with no gap keep
-            // all eight on one line (down to a 375px screen).
-            className="flex-row flex-wrap gap-0 @md:gap-1"
-          >
-            {ACCENT_OPTIONS.map((option) => (
-              <AriaRadio
-                key={option.id}
-                value={option.id}
-                aria-label={option.label}
-                className="flex size-7 cursor-pointer items-center justify-center rounded-full outline-none @md:size-8"
-              >
-                {({ isSelected, isFocusVisible, isHovered }) => (
-                  <span
-                    className={cx(
-                      "relative block size-[22px] overflow-hidden rounded-full @md:size-[26px]",
-                      "transition-[box-shadow,scale] duration-150 ease-out",
-                      isFocusVisible &&
-                        "ring-2 ring-border-focus-ring ring-offset-2 ring-offset-background-secondary-default",
-                      isHovered && "scale-110",
-                    )}
-                    style={{
-                      background: `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
-                    }}
-                  >
-                    <AccentGloss />
-                    {/* Selected: a 2px inner ring at 30% black, over the gloss. */}
-                    {isSelected && (
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_2px_rgb(0_0_0/0.30)]"
-                      />
-                    )}
-                  </span>
-                )}
-              </AriaRadio>
-            ))}
-          </RadioGroup>
+          <div className="flex flex-wrap items-center gap-1">
+            {appearance && <Button size="small" variant="secondary" aria-pressed={color?.kind === "default"}
+              onClick={() => appearance.change({ accent: { kind: "default" } })}>Default</Button>}
+            <RadioGroup
+              aria-label="Accent color"
+              orientation="horizontal"
+              value={accent}
+              onChange={(hue) => applyAccent({ kind: "preset", hue: hue as AccentHue }, "settings_modal")}
+              // On a phone the row is ~250px: 28px cells with no gap keep
+              // all eight on one line (down to a 375px screen).
+              className="flex-row flex-wrap gap-0 @md:gap-1"
+            >
+              {ACCENT_OPTIONS.map((option) => (
+                <AriaRadio
+                  key={option.id}
+                  value={option.id}
+                  aria-label={option.label}
+                  className="flex size-7 cursor-pointer items-center justify-center rounded-full outline-none @md:size-8"
+                >
+                  {({ isSelected, isFocusVisible, isHovered }) => (
+                    <span
+                      className={cx(
+                        "relative block size-[22px] overflow-hidden rounded-full @md:size-[26px]",
+                        "transition-[box-shadow,scale] duration-150 ease-out",
+                        isFocusVisible &&
+                          "ring-2 ring-border-focus-ring ring-offset-2 ring-offset-background-secondary-default",
+                        isHovered && "scale-110",
+                      )}
+                      style={{
+                        background: `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
+                      }}
+                    >
+                      <AccentGloss />
+                      {/* Selected: a 2px inner ring at 30% black, over the gloss. */}
+                      {isSelected && (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_2px_rgb(0_0_0/0.30)]"
+                        />
+                      )}
+                    </span>
+                  )}
+                </AriaRadio>
+              ))}
+            </RadioGroup>
+          </div>
         </AppearanceRow>
       </SettingsCard>
 
@@ -323,11 +328,15 @@ export function SettingsAppearance() {
         <SettingsCard>
           <AppearanceRow label="Density" description="Compact fits more rows into tables and lists.">
             <SegmentedControl
+              className="max-w-full flex-wrap"
               aria-label="Interface density"
               selectedKeys={new Set([density])}
               onSelectionChange={(keys) => {
                 const next = [...keys][0];
-                if (next) setDensity(String(next));
+                if (next === "compact" || next === "comfortable") {
+                  if (appearance) appearance.change({ density: next });
+                  else setDensity(next);
+                }
               }}
             >
               <SegmentedControlItem id="comfortable">Comfortable</SegmentedControlItem>
@@ -339,7 +348,12 @@ export function SettingsAppearance() {
             <Select
               aria-label="Font size"
               selectedKey={fontSize}
-              onSelectionChange={(key) => key != null && setFontSize(String(key))}
+              onSelectionChange={key => {
+                if (key === "small" || key === "default" || key === "large") {
+                  if (appearance) appearance.change({ fontSize: key });
+                  else setFontSize(key);
+                }
+              }}
               className="shrink-0"
               triggerClassName="h-8 w-auto gap-1 rounded-lg px-2 py-1.5"
             >
@@ -351,12 +365,14 @@ export function SettingsAppearance() {
             </Select>
           </SettingsRow>
           <SettingsRow label="Reduce motion" description="Switch themes and open panels without animation.">
-            <Switch aria-label="Reduce motion" isSelected={reduceMotion} onChange={setReduceMotion} />
+            <Switch aria-label="Reduce motion" isSelected={reduceMotion} onChange={on => appearance
+              ? appearance.change({ motion: on ? "reduced" : "normal" }) : setReduceMotion(on)} />
           </SettingsRow>
           <SettingsRow label="Show tooltips" description="Name icon buttons when you hover them.">
             <Switch aria-label="Show tooltips" isSelected={tooltips} onChange={setTooltips} />
           </SettingsRow>
         </SettingsCard>
+        {appearance && <Button className="self-start" variant="secondary" onClick={appearance.reset}>Reset appearance</Button>}
       </div>
     </div>
   ));

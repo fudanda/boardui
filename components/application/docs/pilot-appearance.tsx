@@ -14,6 +14,10 @@ export function PilotAppearance({ rtl, setRtl }: { rtl: boolean; setRtl: (rtl: b
     const root = document.documentElement;
     root.dir = rtl ? "rtl" : "ltr";
     root.lang = rtl ? "ar" : "zh-CN";
+    return () => {
+      root.dir = "ltr";
+      root.lang = "en-US";
+    };
   }, [rtl]);
 
   useLayoutEffect(() => {

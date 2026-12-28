@@ -369,7 +369,7 @@ export function AgentChat({
   );
 
   return localize((
-    <div
+    <div data-slot="agent-chat"
       className={cx(
         "relative flex w-full gap-4 overflow-hidden bg-background-full p-3",
         contained ? "h-[var(--template-preview-height)]" : "h-dvh",
@@ -401,7 +401,7 @@ export function AgentChat({
       )}
 
       <div className="relative flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
-        <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-background-secondary-default">
+        <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] bg-background-secondary-default">
             <header
               className={cx(
                 "absolute inset-x-0 top-0 z-10 flex h-12 items-center gap-2 border-b px-4 pt-[7px] transition-colors",
@@ -569,7 +569,7 @@ function SetupNotice({ onSkip }: { onSkip: () => void }) {
   const localize = useTemplateCopy();
   return localize((
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-      <div className="flex max-w-md flex-col gap-3 rounded-2xl bg-background-primary-default p-6 shadow-card">
+      <div className="flex max-w-md flex-col gap-3 rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default p-6 shadow-card">
         <h2 className="text-headline-medium text-text-primary">Add an API key to start</h2>
         <p className="text-body-regular text-text-secondary">
           The chat is wired up and ready. It needs a model provider key before it can answer.

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+import { motion } from "motion/react";
 import { AgentThinking } from "@/components/application/agent-thinking/agent-thinking";
 import { cx } from "@/utils/cx";
 
@@ -339,7 +340,7 @@ export function WorkingRow({
 
 /** Reads `prefers-reduced-motion` once for a whole log. */
 export function useLogMotion() {
-  return useReducedMotion() ?? false;
+  return useBoardMotion();
 }
 
 /**

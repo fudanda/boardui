@@ -15,8 +15,12 @@ type Controls = {
 };
 const Context = createContext<Controls | null>(null);
 
+export function useOptionalAppearance() {
+  return useContext(Context);
+}
+
 export function useAppearance() {
-  const controls = useContext(Context);
+  const controls = useOptionalAppearance();
   if (!controls) throw new Error("useAppearance requires BoardUIProvider");
   return controls;
 }
@@ -97,8 +101,8 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const restore = window.restorePilotAppearance ?? captureAppearance(root, ACCENT_SHADES);
-    delete window.restorePilotAppearance;
+    const restore = window.restoreBoardUIAppearance ?? captureAppearance(root, ACCENT_SHADES);
+    delete window.restoreBoardUIAppearance;
     const unregister = registerAppearance({ read: () => active.current, change });
     const scheme = matchMedia("(prefers-color-scheme: dark)");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");

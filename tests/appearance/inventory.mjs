@@ -13,7 +13,11 @@ const cache = new Map();
 // or on modules pulled in by unrelated pages in the main application.
 export function inventory(name) {
   const dir = "components/base/" + name;
-  const local = new Set(readdirSync(join(root, dir)).filter(x => /\.tsx?$/.test(x)).map(x => dir + "/" + x));
+  return dependencies(readdirSync(join(root, dir)).filter(x => /\.tsx?$/.test(x)).map(x => dir + "/" + x));
+}
+
+export function dependencies(entries) {
+  const local = new Set(entries);
   const packages = new Set();
   for (const file of local) {
     if (!cache.has(file)) cache.set(file, ts.preProcessFile(read(file), true, true).importedFiles);

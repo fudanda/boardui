@@ -149,11 +149,12 @@ function NavItem({
             }
           : undefined
       }
+      data-slot="sidebar-item"
       aria-current={isSelected ? "page" : undefined}
       aria-label={label}
       title={collapsed ? label : undefined}
       className={cx(
-        "flex items-center justify-between overflow-hidden rounded-2lg p-2",
+        "flex items-center justify-between overflow-hidden rounded-(--bui-menu-item-radius) p-2",
         "transition-[width,background-color] duration-300 ease-in-out",
         collapsed ? "w-9" : "w-full",
         isSelected
@@ -163,14 +164,14 @@ function NavItem({
     >
       <span className="flex min-w-0 items-center gap-2">
         <Icon
-          className={cx("size-5 shrink-0", isSelected ? "text-white" : "text-foreground-icon-secondary")}
+          className={cx("size-5 shrink-0", isSelected ? "text-text-white" : "text-foreground-icon-secondary")}
           aria-hidden
         />
         <Collapsible collapsed={collapsed}>
-          <span
+          <span data-slot="sidebar-label"
             className={cx(
               "text-body-medium whitespace-nowrap",
-              isSelected ? "text-white" : "text-text-secondary",
+              isSelected ? "text-text-white" : "text-text-secondary",
             )}
           >
             {label}
@@ -442,13 +443,14 @@ function NavFolder({
     <div className="flex w-full flex-col">
       <button
         type="button"
+        data-slot="sidebar-item"
         aria-expanded={open}
         aria-controls={groupId}
         aria-label={item.label}
         title={collapsed ? item.label : undefined}
         onClick={() => setOpen(!ownOpen)}
         className={cx(
-          "flex cursor-pointer items-center gap-2 overflow-hidden rounded-2lg p-2 text-start outline-none",
+          "flex cursor-pointer items-center gap-2 overflow-hidden rounded-(--bui-menu-item-radius) p-2 text-start outline-none",
           "transition-[width,background-color] duration-300 ease-in-out hover:bg-background-secondary-hover",
           "focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset",
           collapsed ? "w-9" : "w-full",
@@ -487,7 +489,7 @@ function NavFolder({
                     : undefined
                 }
                 className={cx(
-                  "flex w-full items-center gap-2.5 rounded-2lg py-[5px] pe-2 ps-9 transition-colors duration-150",
+                  "flex w-full items-center gap-2.5 rounded-(--bui-menu-item-radius) py-[5px] pe-2 ps-9 transition-colors duration-150",
                   isCurrent(child) ? "bg-background-secondary-hover" : "hover:bg-background-secondary-hover",
                 )}
               >
@@ -1213,14 +1215,14 @@ function SidebarBody({
   );
 
   return localize((
-    <aside
+    <aside data-slot="sidebar"
       className={cx(
         "flex h-full shrink-0 flex-col justify-between overflow-hidden",
         // 6px from the panel's outer edge to the tab row: the 1px border and
         // 5px of padding, or 6px of padding where there is no border.
         flat
           ? "bg-background-full p-1.5"
-          : "rounded-3xl border border-border-button-white bg-background-secondary-default p-[5px] shadow-sidebar",
+          : "rounded-[var(--bui-app-panel,var(--radius-3xl))] border border-border-button-white bg-background-secondary-default p-[5px] shadow-sidebar",
         "transition-[width] duration-300 ease-in-out",
         // Collapsed rail keeps the 60px spec: those 6px and the content's own
         // 6px on each side leave an exactly 36px column, so the w-9 (36px)

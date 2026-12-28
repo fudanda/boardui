@@ -97,7 +97,7 @@ export function WeekRangePill({
   return localize((
     <div
       className={cx(
-        "flex h-8 min-w-[151px] shrink-0 items-center justify-between gap-1 rounded-2lg border border-border-button-default bg-background-primary-default px-1 py-1 shadow-xs",
+        "flex h-8 min-w-[151px] shrink-0 items-center justify-between gap-1 rounded-(--bui-menu-item-radius) border border-border-button-default bg-background-primary-default px-1 py-1 shadow-xs",
         className,
       )}
     >

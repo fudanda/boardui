@@ -43,7 +43,7 @@ function AppDrawing({ tone }: { tone: typeof LIGHT }) {
       {/* Sidebar */}
       {/* Vertical gaps are fixed pixels: a percentage row gap needs a
           definite height to resolve against; widths and padding scale. */}
-      <span className={cx("flex w-[30%] flex-col gap-[3px] overflow-hidden rounded-[5px] p-[6%]", tone.panel)}>
+      <span data-preview-nav className={cx("flex w-[30%] flex-col gap-[3px] overflow-hidden rounded-[5px] p-[6%]", tone.panel)}>
         <span className={cx("block h-1 w-3/4 shrink-0 rounded-full", tone.line)} />
         <span className="mt-px block h-1.5 w-full shrink-0 rounded-[2px] bg-accent-500" />
         <span className={cx("block h-[3px] w-2/3 shrink-0 rounded-full", tone.faint)} />
@@ -76,7 +76,7 @@ export function ThemePreview({ theme }: { theme: ThemeChoice }) {
   const showDark = theme !== "light";
   const split = theme === "system";
   return localize((
-    <span aria-hidden className="absolute inset-0 block">
+    <span data-slot="theme-preview" aria-hidden className="absolute inset-0 block">
       {showLight && <AppDrawing tone={LIGHT} />}
       {showDark && (
         <span

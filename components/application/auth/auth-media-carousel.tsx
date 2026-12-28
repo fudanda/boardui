@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useEffect, useState } from "react";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
@@ -42,7 +44,6 @@ import { cx } from "@/utils/cx";
  * Honouring `prefers-reduced-motion` means holding on the first slide.
  */
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** Card state: shrunk to a rounded tile, and the size it rides in at. */
 const CARD_SCALE = 0.82;
@@ -95,10 +96,14 @@ export function AuthMediaCarousel({
   const [phase, setPhase] = useState<Phase>("idle");
   const inlineSign = useDirection() === "rtl" ? -1 : 1;
   const count = slides.length;
+  const reduceMotion = useBoardMotion();
 
   useEffect(() => {
     if (count < 2) return;
-    if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
+    if (reduceMotion) {
+      setPhase("idle");
+      return;
+    }
 
     // `enter` is only a re-labelling: the outgoing slide is dropped and the
     // incoming one takes position 0 at the size it was already drawn at, so it
@@ -116,7 +121,7 @@ export function AuthMediaCarousel({
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [phase, count, interval]);
+  }, [phase, count, interval, reduceMotion]);
 
   return (
     <div

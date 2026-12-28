@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { directories, inventory } from "./inventory.mjs";
+import { dependencies, directories, inventory } from "./inventory.mjs";
 
+const tables = process.argv.includes("--tables");
 const gallery = process.argv.includes("--base");
 const ant = process.argv.includes("--ant");
 // Webpack's relative entry paths cannot cross Windows drive letters.
@@ -27,7 +28,12 @@ const files = [
   "styles/components/table.css", "styles/components/preferences.css", "styles/components/feedback.css", "postcss.config.mjs", "tsconfig.json",
 ];
 if (ant) files.push("styles/presets/ant/index.css");
-if (gallery) {
+if (tables) {
+  files.push("styles/components/application.css", ...dependencies([
+    "components/application/docs/examples/data-grid-example.tsx",
+    "components/application/data-table/data-table.tsx",
+  ]).files);
+} else if (gallery) {
   files.push("components/application/docs/base-gallery.tsx");
   for (const dir of directories) files.push(...inventory(dir).files);
 }
@@ -42,6 +48,7 @@ writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "boardui-standal
 mkdirSync(join(dir, "app"));
 writeFileSync(join(dir, "app/layout.tsx"), `
 import "@/styles/core.css";
+${tables ? 'import "@/styles/components/application.css";' : ""}
 ${ant ? 'import "@/styles/presets/ant/index.css";' : ""}
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -49,7 +56,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <body><DirectionProvider locale="zh-CN">{children}</DirectionProvider></body>
   </html>;
 }`);
-writeFileSync(join(dir, "app/page.tsx"), gallery ? `
+writeFileSync(join(dir, "app/page.tsx"), tables ? `
+import { DataGridExample } from "@/components/application/docs/examples/data-grid-example";
+import { DataTableExample } from "@/components/application/data-table/data-table";
+export default function Example() {
+  return <main><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+}
+` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";
 export default function Example() { return <main><BaseGallery /></main>; }
 ` : `

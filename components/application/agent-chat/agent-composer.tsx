@@ -65,7 +65,7 @@ export function AgentComposer({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       onSubmit();
     }
@@ -79,7 +79,7 @@ export function AgentComposer({
             both themes (white on neutral-100 in light, neutral-800 on
             neutral-900 in dark), so a single token works without a dark
             override. Its controls then step back down to secondary. */}
-        <form
+        <form data-slot="chat-composer"
           onSubmit={submit}
           className={cx(
             "flex h-[52px] w-full items-center gap-2.5 rounded-full p-2",
@@ -143,9 +143,10 @@ export function AgentComposer({
             ) : (
               <button
                 type="submit"
+                data-slot="chat-send"
                 aria-label="Send message"
                 disabled={value.trim().length === 0}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-button-primary text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-[var(--bui-app-card,9999px)] bg-button-primary text-text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RiArrowUpLine className="size-5" aria-hidden />
               </button>

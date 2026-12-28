@@ -3,7 +3,8 @@
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { RiCheckLine, RiFileCopyLine, RiVolumeMuteLine, RiVolumeUpLine } from "@remixicon/react";
-import { motion, useReducedMotion } from "motion/react";
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+import { motion } from "motion/react";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { cx } from "@/utils/cx";
@@ -35,7 +36,7 @@ export function AgentMessage({ role, text, streaming = false, at }: AgentMessage
 
   if (role === "user") {
     return localize((
-      <p className="ms-auto flex w-fit max-w-[75%] flex-col rounded-2xl bg-background-primary-default px-3 py-[11px] text-start text-body-regular break-words whitespace-pre-wrap text-text-primary shadow-card">
+      <p className="ms-auto flex w-fit max-w-[75%] flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default px-3 py-[11px] text-start text-body-regular break-words whitespace-pre-wrap text-text-primary shadow-card">
         {text}
       </p>
     ));
@@ -65,7 +66,7 @@ export function AgentMessage({ role, text, streaming = false, at }: AgentMessage
  */
 export function StreamedText({ text, paragraphs = false }: { text: string; paragraphs?: boolean }) {
   const localize = useTemplateCopy();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useBoardMotion();
   const lines = useMemo(() => text.split(paragraphs ? /\n\s*\n/ : "\n").filter((line) => line.trim() !== ""), [text, paragraphs]);
 
   return localize((

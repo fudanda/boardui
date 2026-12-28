@@ -113,9 +113,9 @@ export function RevenueChartCard({
   const yMax = Math.max(...data.map((d) => Math.max(d.current, d.previous)));
 
   return (
-    <section
+    <section data-slot="revenue-chart-card"
       className={cx(
-        "flex h-[344px] min-w-0 flex-1 flex-col gap-6 rounded-2xl bg-background-secondary-default px-4 pt-4 pb-3",
+        "flex h-[344px] min-w-0 flex-1 flex-col gap-6 rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default px-4 pt-4 pb-3",
         className,
       )}
     >

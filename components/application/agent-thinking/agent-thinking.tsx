@@ -1,5 +1,7 @@
 "use client";
 
+import { useBoardMotion } from "@/components/foundations/appearance/motion";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useState } from "react";
@@ -92,17 +94,18 @@ function dotOpacities(variant: "wave" | "spin", phase: number) {
 
 function DotsIndicator({ variant }: { variant: "wave" | "spin" }) {
   const localize = useTemplateCopy();
+  const reduceMotion = useBoardMotion();
   const [opacities, setOpacities] = useState<number[]>(DOTS_SEED);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduceMotion) return;
     let phase = 0;
     const id = window.setInterval(() => {
       phase = (phase + DOTS_PHASE_STEP) % 1;
       setOpacities(dotOpacities(variant, phase));
     }, DOTS_TICK_MS);
     return () => window.clearInterval(id);
-  }, [variant]);
+  }, [variant, reduceMotion]);
 
   return localize((
     <span

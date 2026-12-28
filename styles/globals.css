@@ -1,4 +1,5 @@
 @import "./core.css";
+@import "./components/application.css";
 
 /* The app loads Fontsource's unicode-range subsets in app/layout.tsx.
    Standalone consumers can supply their own Simplified Chinese family. */

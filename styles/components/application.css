@@ -1,0 +1,62 @@
+/* The spreadsheet owns its cell geometry, including while a theme is active. */
+[data-slot="grid-editor"] :is([data-slot="input-control"], [data-slot="select-trigger"]) {
+  background: transparent;
+  box-shadow: none;
+  border-width: 0;
+  border-radius: 0;
+  height: 100%;
+  padding-block: 0;
+}
+[data-slot="grid-editor"] [data-slot="input-field"] { height: 100%; }
+
+html[data-boardui-preset="ant"] {
+  --bui-search-radius: var(--bui-control-radius);
+  --bui-app-panel: var(--bui-panel-radius);
+  --bui-app-card: var(--bui-card-radius);
+}
+
+html[data-density="compact"] :is([data-slot="sidebar-item"], [data-slot="settings-modal"] nav button) {
+  padding-block: 0.375rem;
+}
+
+html[data-boardui-preset] [data-slot="sidebar-item"][aria-current="page"] {
+  background: var(--gradient-button-primary-default) var(--bui-solid);
+}
+
+html[data-boardui-preset="ant"] [data-slot="sidebar-item"][aria-current="page"] {
+  background: var(--bui-tint);
+  box-shadow: none;
+  & :is(svg, [data-slot="sidebar-label"]) { color: var(--bui-emphasis); }
+}
+
+html[data-boardui-preset="ant"] [data-slot="settings-modal"] nav button[aria-current="page"] {
+  background: var(--bui-tint);
+  color: var(--bui-emphasis);
+}
+
+html[data-boardui-preset="ant"] [data-slot="theme-preview"] span { border-radius: 2px; }
+html[data-density="compact"] [data-slot="theme-preview"] [data-preview-nav] { gap: 1px; }
+
+html[data-boardui-preset="ant"] [data-slot="chat-send"] {
+  background-color: var(--bui-solid);
+}
+
+html[data-boardui-preset="ant"] [data-slot="settings-appearance"] [aria-pressed="true"] {
+  color: var(--bui-emphasis);
+  background: var(--bui-tint);
+}
+
+html[data-density="compact"] [data-slot="notification-center"] [data-notification] {
+  padding-block: 0.5rem;
+}
+
+/* Secondary copy on cards, toolbars and dark tables needs readable contrast. */
+html[data-boardui-preset] :is([data-slot="app-shell"], [data-slot="settings-modal"],
+  [data-slot="notification-center"], [data-slot="sidebar"], [data-slot="agent-chat"],
+  [data-slot="auth-card"], [data-slot="data-grid"], [data-slot="data-table"]) {
+  --color-text-tertiary: var(--color-text-secondary);
+}
+
+html[data-boardui-preset] [data-grid-highlight] {
+  --tw-ring-color: var(--color-border-focus-ring);
+}

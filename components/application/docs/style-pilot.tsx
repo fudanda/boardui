@@ -188,7 +188,8 @@ export function StylePilot({ children, gallery }: { children?: React.ReactNode; 
           <header className="flex flex-wrap items-center gap-2 text-headline-medium">
             <RiStackLine className="size-6 text-foreground-icon-primary" aria-hidden />
             BoardUI <span className="text-body-regular text-text-secondary">/ 设计风格试点</span>
-            <div className="ms-auto flex items-center gap-2">
+            <div className="ms-auto flex flex-wrap items-center gap-2">
+              <ButtonLink variant="secondary" size="small" href="/style-pilot/grid">数据表格</ButtonLink>
               {children && <ButtonLink variant="secondary" size="small" href="/style-pilot">项目设置</ButtonLink>}
               {(!children || gallery) && <ButtonLink variant="secondary" size="small" href="/style-pilot/members">成员管理</ButtonLink>}
               {!gallery && <ButtonLink variant="secondary" size="small" href="/style-pilot/base">基础组件</ButtonLink>}

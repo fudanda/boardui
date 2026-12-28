@@ -13,12 +13,12 @@
 
 在 `html` 设置 `data-boardui-preset="ant"` 选用 Ant，设置 `boardui` 选用包含对比度调整的 BoardUI。静态页面用 `class="dark"` 控制深色，用 `data-density="compact"`、`data-font-size="large"`、`data-motion="reduced"` 调整表现。方向仍由文档语言、dir 与 DirectionProvider 共同指定。字体文件由宿主负责加载。
 
-动态页面参考 [试点布局](../../app/style-pilot/layout.tsx) 和 [预览设置](../../components/application/docs/pilot-appearance.tsx)。每份文档只挂载一个 [BoardUIProvider](../../components/foundations/appearance/provider.tsx)，由它统一管理根属性与门户。由子组件调用 `useAppearance()` 取得 `value`、`change(patch)` 和 `reset()`。不支持同页局部嵌套预设。
+动态页面参考[应用根布局](../../app/layout.tsx)和[外观设置](../../components/application/settings/settings-appearance.tsx)。每份文档只挂载一个 [BoardUIProvider](../../components/foundations/appearance/provider.tsx)，由它统一管理根属性与门户。由子组件调用 `useAppearance()` 取得 `value`、`change(patch)` 和 `reset()`。不支持同页局部嵌套预设。
 
 - `value` 支持逐字段受控。用户操作通过 `onChange` 提交完整候选值，宿主更新属性后生效。未受控字段按已保存值、`defaultValue`、内置默认值的顺序解析。
 - 最新键为 `boardui:appearance:v1`，缺失时先读取 M1 试点记录，再兼容旧主题与品牌键。旧记录不删除。显式蓝色与恢复预设默认分开处理。重置不会修改语言、方向和业务草稿。
 - 系统明暗只影响跟随系统模式。系统或用户任一要求减少动画时，实际根属性为 reduced。缺少 Ant 样式时，Provider 在挂载时退回 BoardUI。
-- 试点的首屏脚本预设简体中文，独立宿主需按自身语言决定启动逻辑。SSR 复用偏好解析时传入与 Provider 相同的初值和受控字段。此阶段普通应用路由沿用原有入口。
+- M3 在根布局执行 `appearanceBootstrap`，试点只额外设置简体中文。SSR 复用偏好解析时传入与 Provider 相同的初值和受控字段。普通路由和试点共用偏好，关闭试点开关不影响正式页面上的外观设置。
 
 ## 组件约定
 
@@ -29,10 +29,18 @@
 | C | 菜单表面、行与选中态分开。选择器保持受控值，组合框保留多选和分组。打开菜单时避免浏览器滚动锚定干扰，尺寸改变后通知 React Aria 更新定位 |
 | D | 弹窗、抽屉、提示框及 body 下的通知沿用原有焦点和关闭机制。Toast 复用 Notification。快速关闭保护依赖 React Aria 1.23 的初始裁剪样式，升级时重跑门户用例 |
 | E | 日期范围保留起止与中间状态，颜色值和验证码方向独立。提及输入沿用编辑模型，文件示例只模拟上传 |
-| F | 普通表格仍导出原集合组件。密度支持默认行距和树行高，分页按容器计算。虚拟表格留在 M3 |
+| F | 普通表格仍导出原集合组件。密度支持默认行距和树行高，分页按容器计算。DataGrid 与 DataTable 可分别覆盖全局密度 |
 | G | 内容组件按需使用面板、标签、进度条和菜单变量。语义状态、第三方标志、真实内容色不统一改成强调色 |
 
 紧凑密度只缩减声明支持的默认规格。普通按钮的 BoardUI 舒适和紧凑高度分别为 36px、32px，Ant 分别为 32px、28px。无障碍移动端输入保留 16px 下限。字号步长作用于复合排版工具，不修改根 rem。
+
+## 应用模板
+
+在 Dashboard 或聊天页面的侧边栏打开 **Settings → Appearance**。Design style 切换 BoardUI 和 Ant，Theme 选择 Light、Dark 或 System。Accent color 的 Default 只撤销指定的品牌色。Reset appearance 同时恢复风格、主题、品牌色、密度、字号与动效，保留各表格的局部覆盖。
+
+应用额外引入 [application.css](../components/application.css)，包含页面容器、导航、聊天、预览及单元格编辑器规则。独立分发应用模板时同时带上所用的样式和 hooks。基础组件仍可仅引入 core.css 和可选的 Ant 入口。
+
+[表格密度](../../components/foundations/appearance/table-density.ts)默认跟随文档根属性。局部设置只在当前实例有效，选择 Follow global 可恢复继承。DataGrid 的普通行高为 44px，紧凑为 36px，两个预设共用此规格。调整时同步核对虚拟窗口、滚动锚点、分页键及汇总行。布局变化保留编辑行，点击菜单引起的真实失焦仍会尝试提交。表格测试入口与实测边界见 [M3 记录](../../tests/appearance/README.md#m3)。
 
 ## 扩展与回退
 

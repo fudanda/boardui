@@ -1,6 +1,6 @@
 # BoardUI 多设计风格验收记录
 
-M1、M1b 见[方案第 7 节](../../BoardUI多设计风格改造方案.md#pilot)，M2 见[基础组件验收](#m2)。基线为 `33a5796` 的组件源码，先搭建同一份表单，再改共享样式。记录环境为 Windows、Node 24.13、Next 16.4.6、React Aria Components 1.23.0、ego-lite 0.6.5.39。仓库未锁定依赖版本，复测时先记录实际安装版本。
+M1、M1b 见[方案第 7 节](../../BoardUI多设计风格改造方案.md#pilot)，M2 见[基础组件验收](#m2)，M3 见[应用与真实表格](#m3)。基线为 `33a5796` 的组件源码，先搭建同一份表单，再改共享样式。记录环境为 Windows、Node 24.13、Next 16.4.6、React Aria Components 1.23.0、ego-lite 0.6.5.39。仓库未锁定依赖版本，复测时先记录实际安装版本。
 
 ## 运行
 
@@ -127,3 +127,47 @@ for (const run of [verifyGallery, verifyPortals, verifyInputs]) {
 - **偏好和兼容**　两个标签页分别打开成员页与基础组件页，切换 Ant、跟随系统、模拟深色和减少动效，刷新确认生效，重置后另一页同步。受控优先级由单元测试验证。M1 表单与 M1b 成员交互和浅色响应式布局回归通过。无外观 Provider 的独立 BoardUI 和 Ant 样例均完成构建及浅深色检查，后续调整按钮组、浮层和样例后复测了主项目矩阵。
 - **生产开关**　开启和关闭试点的生产构建均通过。关闭后项目设置、基础组件与成员管理三个试点入口均返回 404，首页、登录页、组件页、仪表盘均返回 200，根节点未携带试点预设。
 - **边界**　本轮浏览器为 Windows ego-lite。未覆盖全部变体的逐像素对照、真实中文输入法、读屏软件、实体触屏设备、Safari、Firefox、独立受控宿主的完整 SSR 流程或外部安装器。真实应用设置、业务模板和 DataGrid 属于 M3。预算仍按原方案累计计算。
+
+<a id="m3"></a>
+## M3 应用与真实表格
+
+从 `23dd4d1` 开始。见[预设与接入](../../styles/presets/README.md)和[原方案第 9 节](../../BoardUI多设计风格改造方案.md#apps)。M3 将外观管理移至应用根布局，原有验收记录中“普通页面无预设”的判断只适用于 M1 和 M2。默认生产构建的普通页面也应有预设。
+
+### 使用与复测
+
+- [Dashboard](http://127.0.0.1:3187/dashboard) 的 Settings → Appearance 是正式入口。窄屏先展开导航。
+- [表格与应用卡片](http://127.0.0.1:3187/style-pilot/grid) 上方是 10,000 行、396px 视口的可编辑表格，中间为真实客户表格和加载开关，下方为病人资料、提醒和通知样例。Alt + Shift + D 切换全局密度，Alt + Shift + S 切换预设。快捷键限试点，输入法合成中忽略。
+- 在项目根目录执行 `npm run typecheck`、`node --test tests/appearance/preferences.test.mjs tests/appearance/grid.test.mjs` 和 `node tests/appearance/audit.mjs`。下一步使用开启试点的生产构建，关闭试点后重新构建以检查访问边界。
+- 以下脚本会通过 UI 重置外观，使用隔离端口和测试样例。应用回归在桌面视口执行。使用 ego-browser 时，在已有测试空间中使用同一页 p。
+
+```js
+const { verifyGrid, verifyTable } = await import("file:///D:/boardui/tests/appearance/grid.mjs");
+const { verifyApplication } = await import("file:///D:/boardui/tests/appearance/application.mjs");
+const origin = "http://127.0.0.1:3190";
+await verifyApplication(p, origin);
+for (const run of [verifyGrid, verifyTable]) {
+  await p.goto(origin + "/style-pilot/grid");
+  await run(p);
+}
+```
+
+### 数据与交互
+
+| 场景 | Windows ego-lite 实测 |
+| --- | --- |
+| 虚拟窗口 | 首行索引 100，编辑索引 104。44px → 36px → 44px 的滚动位置为 4400 → 3600 → 4400px。跨风格保留原输入节点、文本、焦点和选区，数据变更为 0，撤销按钮禁用。滚出预渲染范围再返回也保留编辑行 |
+| 提交与历史 | 修复 Enter 移动焦点时同步触发 blur 导致的重复提交。保存一次后只新增一次变更，撤销一次恢复原文且历史清空。空文本校验错误在切换后保留，Escape 取消不写数据。点击密度菜单产生真实失焦并仅提交一次 |
+| 键盘与输入法 | PageDown、PageUp、Ctrl+End、Ctrl+Home 和局部覆盖恢复通过。通过 Chromium 模拟中文组合输入，另一标签页切换密度后仍为同一节点，未提前结束组合，提交候选词后按 Enter 才写入一次 |
+| 客户表格 | 舒适、紧凑行高分别为 BoardUI 59px、45px，Ant 45px、41px。各自的加载骨架与真实行一致，切换局部密度不影响另一张表 |
+| 应用与路由 | 从 Dashboard 选择 Ant、深色、紧凑、大字号和减少动效。刷新后设置保持，关闭后焦点恢复。1280px 下 Dashboard、组件目录、登录、注册与聊天均恢复偏好。组件目录从固定宽度改为等分列，消除 19px 内容区溢出。演示聊天切换预设保留未发送草稿 |
+| 其他模板 | 医疗和通知三张卡片在表格试点挂载并检查宽度。图表系列、状态颜色、产品插画与标志保留原有语义。聊天发送按钮继承主题，输入区和加载描边保留同一胶囊轮廓 |
+| 排序与选区 | 排序回到顶部时曾错误地使用旧列表第一行的 ID，下一次更改密度会滚至索引 5625。现按新列表更新锚点。按 Account 升序后选择两行，反复切换密度和预设，保持排序、两行选区及 0px 滚动位置，没有额外变更 |
+
+### 构建与交付
+
+- M1 表单、M1b 成员管理、M2 基础组件 16 组核心矩阵和 M3 数据表格均已复测。M3 默认生产构建下，四个试点路由均为 404，五个普通页面均为 200。应用加载统一根属性，恢复默认后取 BoardUI。
+- 390 × 844 模拟视口从移动导航进入 Settings → Appearance，弹窗、正文和四组控件无横向溢出。Dashboard 滚动 0 → 48 → 0px，渐隐层透明度为 0 → 1 → 0，标题位置不变。控制台仅对一次 Dashboard 加载及切换抽样，未捕获错误或水合失败。
+- 用 `node tests/appearance/standalone.mjs --tables` 和 `node tests/appearance/standalone.mjs --tables --ant` 生成独立样例。两者通过 Webpack 构建，未挂载外观 Provider，实测编辑、切换两种表格的局部密度。表格独立复制时带上 `styles/components/application.css`、`table-density.ts` 和清单生成器解析出的依赖。
+- 对比同一工作区的默认生产构建，`.next/static/chunks` 下四个 CSS 文件的原始字节总数从 413419 提高到 416087，增加 2668 字节。此数包含字体声明，按整个输出目录相加，不代表单页网络增量。Ant 入口现在由应用根布局加载，普通页面也会使用。
+- 本轮工作未接入外部账号、后端或聊天模型。组合输入使用 Chromium 协议模拟，未验证实体输入法、其他浏览器、读屏软件或外部安装器。表格节点保留以 DOM 引用核对，未采集 React Profiler、逐帧布局及全量像素差异数据。医疗卡片仅用项目演示数据检查渲染。未统计真实人工工时。
+- 复测时如果旧开发进程仍返回早期主题脚本，重启对应开发服务，检查 Dashboard 中存在 Design style。排序修复后重跑了默认构建和本地表格脚本。独立样例及开启试点的生产构建在最后一次锚点修复之前完成。
