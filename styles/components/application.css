@@ -37,6 +37,7 @@ html[data-boardui-preset="ant"] {
     --color-background-full: var(--color-background-secondary-default);
   }
   & :is([data-slot="stat-card"], [data-slot="orders-chart-card"], [data-slot="revenue-chart-card"],
+      [data-slot="earnings-chart-card"], [data-slot="recent-hires"], [data-slot="activity-card"],
       [data-slot="settings-card"], [data-slot="sidebar"]) {
     background-color: var(--color-background-primary-default);
     box-shadow: inset 0 0 0 1px var(--color-border-button-default), var(--bui-control-shadow);
@@ -70,7 +71,8 @@ html[data-boardui-preset="semi"] {
     background-color: var(--bui-fill);
     &:hover:not(:focus-within) { background-color: var(--bui-fill-hover); }
   }
-  & :is([data-slot="stat-card"], [data-slot="orders-chart-card"], [data-slot="revenue-chart-card"]) {
+  & :is([data-slot="stat-card"], [data-slot="orders-chart-card"], [data-slot="revenue-chart-card"],
+      [data-slot="earnings-chart-card"], [data-slot="recent-hires"], [data-slot="activity-card"]) {
     background-color: var(--color-background-full);
     box-shadow: inset 0 0 0 1px var(--color-border-button-default);
   }

@@ -57,6 +57,10 @@ import type { TableSize } from "@/components/base/table/table";
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { ChevronSortDown } from "@/components/foundations/icons/chevrons";
 import { cx } from "@/utils/cx";
+import {
+  createCustomers, defaultFilters, filterCustomers, PRICE_BUCKETS, PRODUCTS, REGIONS,
+  type Customer, type CustomerFilters,
+} from "./customer-data";
 
 /**
  * Advanced Data Table - the react-aria `Table` primitive rendered from a
@@ -71,67 +75,6 @@ import { cx } from "@/utils/cx";
  * height and nothing moves when the data arrives. The rows then fade in.
  */
 
-type StatusColor = "lime" | "yellow" | "rose" | "cyan";
-type Status = { label: string; color: StatusColor };
-
-const STATUSES: Status[] = [
-  { label: "Shipped", color: "lime" },
-  { label: "Delivery waiting", color: "yellow" },
-  { label: "Delivery failed", color: "rose" },
-  { label: "Confirmed", color: "cyan" },
-];
-
-const PRODUCTS = ["Sneakers", "Backpack", "Smart watch", "Headphones", "Sunglasses", "Wallet"];
-const REGIONS = ["North America", "Europe", "Asia", "Oceania"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const PRICE_BUCKETS: { id: string; label: string; test: (p: number) => boolean }[] = [
-  { id: "all", label: "All prices", test: () => true },
-  { id: "under-100", label: "Under $100", test: (p) => p < 100 },
-  { id: "100-500", label: "$100 – $500", test: (p) => p >= 100 && p <= 500 },
-  { id: "500-1000", label: "$500 – $1,000", test: (p) => p > 500 && p <= 1000 },
-  { id: "over-1000", label: "Over $1,000", test: (p) => p > 1000 },
-];
-
-type Customer = {
-  id: string;
-  name: string;
-  avatar?: string;
-  initialsColor: "neutral" | "blue";
-  purchase: "completed" | "waiting" | "processing";
-  status: Status;
-  product: string;
-  region: string;
-  price: number;
-  updated: string;
-  updatedTs: number;
-};
-
-const PHOTO_PEOPLE: { name: string; avatar: string }[] = [
-  { name: "John Clarkson", avatar: "/avatars/john-clarkson.webp" },
-  { name: "Aspen Lubin", avatar: "/avatars/aspen-lubin.webp" },
-  { name: "Michael Ekstrom", avatar: "/avatars/michael-ekstrom.webp" },
-  { name: "Kianna Vaccaro", avatar: "/avatars/kianna-vaccaro.webp" },
-  { name: "Livia Saris", avatar: "/avatars/livia-saris.webp" },
-  { name: "Jaydon Aminoff", avatar: "/avatars/jaydon-aminoff.webp" },
-  { name: "Maria Lubin", avatar: "/avatars/maria-lubin.webp" },
-  { name: "Ann Press", avatar: "/avatars/ann-press.webp" },
-];
-
-const FIRST_NAMES = ["Marcus", "Cheyenne", "Alfredo", "Talan", "Roger", "Cristofer", "Emery", "Kadin", "Nolan", "Ruben", "Skylar", "Hanna", "Corey", "Miracle", "Zaire", "Cooper", "Leilani", "Alena", "Terry", "Jaxson"];
-const LAST_NAMES = ["Culhane", "Herwitz", "Septimus", "Bergson", "Curtis", "Vetrovs", "Rhiel", "Dokidis", "Kenter", "Stanton", "Baptista", "Workman", "Torff", "Calzoni", "Rosser", "Geidt", "Bator", "Vaccaro", "Lipshutz", "Botosh"];
-
-function makeRng(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 function formatPrice(n: number) {
   return n >= 1000 ? `$${Math.floor(n / 1000)}.${String(n % 1000).padStart(3, "0")}` : `$${n}`;
 }
@@ -145,39 +88,44 @@ function initialsOf(name: string) {
     .toUpperCase();
 }
 
-const CUSTOMERS: Customer[] = (() => {
-  const rng = makeRng(42);
-  const pick = <T,>(arr: T[]) => arr[Math.floor(rng() * arr.length)];
-  return Array.from({ length: 48 }, (_, i) => {
-    const status = pick(STATUSES);
-    const purchase: Customer["purchase"] =
-      rng() < 0.24
-        ? "processing"
-        : status.label === "Shipped" || status.label === "Confirmed"
-          ? "completed"
-          : "waiting";
-    const price = 20 + Math.floor(rng() * 3980);
-    const monthIdx = Math.floor(rng() * 12);
-    const day = 1 + Math.floor(rng() * 28);
-    const updated = `${MONTHS[monthIdx]} ${String(day).padStart(2, "0")}, 2026`;
-    const updatedTs = new Date(2026, monthIdx, day).getTime();
-    const base = {
-      id: String(i),
-      purchase,
-      status,
-      product: pick(PRODUCTS),
-      region: pick(REGIONS),
-      price,
-      updated,
-      updatedTs,
-    };
-    if (i < PHOTO_PEOPLE.length) {
-      return { ...base, name: PHOTO_PEOPLE[i].name, avatar: PHOTO_PEOPLE[i].avatar, initialsColor: "neutral" as const };
-    }
-    const name = `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
-    return { ...base, name, initialsColor: rng() > 0.5 ? ("blue" as const) : ("neutral" as const) };
-  });
-})();
+const CUSTOMERS = createCustomers(48);
+
+export interface CustomerTableModel {
+  rows: Customer[];
+  filters: CustomerFilters;
+  onFiltersChange: (filters: CustomerFilters) => void;
+  onPurchase: (id: string, purchase: Customer["purchase"]) => void;
+  onView: (customer: Customer) => void;
+}
+
+export function CustomerFilterFields({ filters, onChange, stacked = false }: {
+  filters: CustomerFilters;
+  onChange: (filters: CustomerFilters) => void;
+  stacked?: boolean;
+}) {
+  const inputs = [
+    { key: "price", label: "Price", options: PRICE_BUCKETS },
+    { key: "product", label: "Product", options: [{ id: "all", label: "All products" }, ...PRODUCTS.map(id => ({ id, label: id }))] },
+    { key: "region", label: "Region", options: [{ id: "all", label: "All regions" }, ...REGIONS.map(id => ({ id, label: id }))] },
+  ] as const;
+  return (
+    <>
+      {inputs.map(({ key, label, options }) => (
+        <Select key={key} aria-label={"Filter by " + key} label={stacked ? label : undefined}
+          className="shrink-0" popoverClassName="min-w-40" triggerClassName={stacked ? "w-full justify-between" : undefined}
+          selectedKey={filters[key]} onSelectionChange={value => onChange({ ...filters, [key]: String(value) })}>
+          {options.map(option => (
+            <SelectItem key={option.id} id={option.id} textValue={option.label}>{option.label}</SelectItem>
+          ))}
+        </Select>
+      ))}
+      <InputBase aria-label="Search customers" placeholder="Search customers" leadingIcon={RiSearchLine}
+        value={filters.query} onChange={event => onChange({ ...filters, query: event.target.value })}
+        fieldClassName={stacked ? "w-full" : "min-w-[153px] flex-1 rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default sm:w-48 sm:min-w-0 sm:flex-none"}
+        className="text-body-medium" />
+    </>
+  );
+}
 
 const PER_PAGE = 8;
 
@@ -198,8 +146,10 @@ function PurchaseSelect({
   value,
   name,
   size = "md",
+  onUpdate,
 }: {
   value: Customer["purchase"];
+  onUpdate?: (purchase: Customer["purchase"]) => void;
   name: string;
   size?: SelectSize;
 }) {
@@ -207,7 +157,10 @@ function PurchaseSelect({
   return localize((
     <Select
       aria-label={`Purchase status for ${name}`}
-      defaultSelectedKey={value}
+      {...(onUpdate ? { selectedKey: value } : { defaultSelectedKey: value })}
+      onSelectionChange={key => {
+        if (key === "completed" || key === "processing" || key === "waiting") onUpdate?.(key);
+      }}
       size={size}
       className={size === "sm" ? "w-[132px]" : "w-[142px]"}
     >
@@ -307,7 +260,10 @@ export function DataTableExample({
   showSizeToggle = true,
   pageSize = PER_PAGE,
   isLoading = false,
+  model,
 }: {
+  /** Optional controlled query and actions for the dashboard. */
+  model?: CustomerTableModel;
   /** Show the Normal / Compact density control below the table. */
   showSizeToggle?: boolean;
   /** Rows per page - the landing collage shows the 5-row crop from Figma. */
@@ -317,12 +273,12 @@ export function DataTableExample({
 } = {}) {
   const localize = useTemplateCopy();
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ "1": true, "2": true });
+  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>(model ? {} : { "1": true, "2": true });
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
-  const [priceFilter, setPriceFilter] = useState("all");
-  const [productFilter, setProductFilter] = useState("all");
-  const [regionFilter, setRegionFilter] = useState("all");
-  const [query, setQuery] = useState("");
+  const [localFilters, setLocalFilters] = useState(defaultFilters);
+  const filters = model?.filters ?? localFilters;
+  const setFilters = model?.onFiltersChange ?? setLocalFilters;
+  const { onPurchase, onView } = model ?? {};
   const { density, setDensity, compact } = useTableDensity();
   const size: TableSize = compact ? "sm" : "md";
   const avatarSize = size === "sm" ? "xs" : "sm";
@@ -335,17 +291,14 @@ export function DataTableExample({
     setRevealRows(!isLoading);
   }
 
-  const data = useMemo(() => {
-    const bucket = PRICE_BUCKETS.find((b) => b.id === priceFilter) ?? PRICE_BUCKETS[0];
-    const q = query.trim().toLowerCase();
-    return CUSTOMERS.filter(
-      (c) =>
-        bucket.test(c.price) &&
-        (productFilter === "all" || c.product === productFilter) &&
-        (regionFilter === "all" || c.region === regionFilter) &&
-        (q === "" || c.name.toLowerCase().includes(q)),
-    );
-  }, [priceFilter, productFilter, regionFilter, query]);
+  const externalRows = model?.rows;
+  const data = useMemo(() => externalRows ?? filterCustomers(CUSTOMERS, filters), [externalRows, filters]);
+  const [previousFilters, setPreviousFilters] = useState(filters);
+  if (previousFilters !== filters) {
+    setPreviousFilters(filters);
+    setPagination({ pageIndex: 0, pageSize });
+    setRowSelection({});
+  }
 
   const columns = useMemo<ColumnDef<Customer>[]>(
     () => [
@@ -377,7 +330,8 @@ export function DataTableExample({
         enableSorting: false,
         header: "Purchase",
         cell: ({ row }) => localize((
-          <PurchaseSelect value={row.original.purchase} name={row.original.name} size={size} />
+          <PurchaseSelect value={row.original.purchase} name={row.original.name} size={size}
+            onUpdate={onPurchase ? value => onPurchase(row.original.id, value) : undefined} />
         )),
       },
       {
@@ -402,7 +356,7 @@ export function DataTableExample({
         header: "Price",
         cell: ({ row }) => localize((
           <Chip variant={size === "sm" ? "caption" : "subtle"} color="gray">
-            {formatPrice(row.original.price)}
+            {onView ? "$" + row.original.price.toLocaleString("en-US") : formatPrice(row.original.price)}
           </Chip>
         )),
       },
@@ -410,7 +364,10 @@ export function DataTableExample({
         id: "actions",
         enableSorting: false,
         header: "Actions",
-        cell: ({ row }) => localize((
+        cell: ({ row }) => onView ? (
+          <Button variant="secondary" size="small" aria-label={"View " + row.original.name}
+            onClick={() => onView(row.original)}>Details</Button>
+        ) : localize((
           <div className="flex min-h-8 items-center justify-end gap-2.5">
             <RowActionButton icon={RiDeleteBin6Line} label="Delete" />
             <RowActionButton icon={RiEditLine} label="Edit" />
@@ -419,7 +376,7 @@ export function DataTableExample({
         )),
       },
     ],
-    [avatarSize, size, localize],
+    [avatarSize, size, localize, onView, onPurchase],
   );
 
   const table = useReactTable({
@@ -434,9 +391,9 @@ export function DataTableExample({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     enableRowSelection: true,
+    autoResetPageIndex: !model,
   });
 
-  const resetPage = () => table.setPageIndex(0);
   const headers = table.getHeaderGroups()[0].headers;
   const rows = table.getRowModel().rows;
   const totalPages = table.getPageCount();
@@ -467,78 +424,13 @@ export function DataTableExample({
               <Skeleton shape="text" className="h-3.5 w-24" />
             </span>
           ) : (
-            <p className="text-body-medium whitespace-nowrap text-text-primary">
-              {data.length.toLocaleString()} customers
+            <p role="status" className="text-body-medium whitespace-nowrap text-text-primary">
+              {data.length.toLocaleString("en-US")} {data.length === 1 ? "customer" : "customers"}
             </p>
           )}
         </div>
-        <div className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-2.5 overflow-x-auto px-3 sm:mx-0 sm:w-auto sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0">
-          <Select
-            aria-label="Filter by price"
-            className="shrink-0"
-            popoverClassName="min-w-40"
-            selectedKey={priceFilter}
-            onSelectionChange={(k) => {
-              setPriceFilter(String(k));
-              resetPage();
-            }}
-          >
-            {PRICE_BUCKETS.map((b) => (
-              <SelectItem key={b.id} id={b.id} textValue={b.label}>
-                {b.label}
-              </SelectItem>
-            ))}
-          </Select>
-          <Select
-            aria-label="Filter by product"
-            className="shrink-0"
-            popoverClassName="min-w-40"
-            selectedKey={productFilter}
-            onSelectionChange={(k) => {
-              setProductFilter(String(k));
-              resetPage();
-            }}
-          >
-            <SelectItem id="all" textValue="All products">
-              All products
-            </SelectItem>
-            {PRODUCTS.map((p) => (
-              <SelectItem key={p} id={p} textValue={p}>
-                {p}
-              </SelectItem>
-            ))}
-          </Select>
-          <Select
-            aria-label="Filter by region"
-            className="shrink-0"
-            popoverClassName="min-w-40"
-            selectedKey={regionFilter}
-            onSelectionChange={(k) => {
-              setRegionFilter(String(k));
-              resetPage();
-            }}
-          >
-            <SelectItem id="all" textValue="All regions">
-              All regions
-            </SelectItem>
-            {REGIONS.map((r) => (
-              <SelectItem key={r} id={r} textValue={r}>
-                {r}
-              </SelectItem>
-            ))}
-          </Select>
-          <InputBase
-            aria-label="Search customers"
-            placeholder="Search"
-            leadingIcon={RiSearchLine}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              resetPage();
-            }}
-            fieldClassName="min-w-[153px] flex-1 rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default sm:w-[153px] sm:min-w-0 sm:flex-none"
-            className="text-body-medium"
-          />
+        <div data-slot="customer-filters" className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-2.5 overflow-x-auto px-3 sm:mx-0 sm:w-auto sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0">
+          <CustomerFilterFields filters={filters} onChange={setFilters} />
         </div>
       </div>
 
@@ -589,8 +481,9 @@ export function DataTableExample({
           </TableHeader>
           <TableBody
             renderEmptyState={() => (
-              <div className="flex h-40 items-center justify-center text-body-medium text-text-tertiary">
+              <div className="flex h-40 flex-col items-center justify-center gap-2 text-body-medium text-text-tertiary">
                 No customers match your filters.
+                <Button size="small" variant="secondary" onClick={() => setFilters(defaultFilters)}>Clear filters</Button>
               </div>
             )}
           >

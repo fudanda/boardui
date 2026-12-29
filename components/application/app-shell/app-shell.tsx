@@ -8,7 +8,6 @@ import {
   RiChatAiLine,
   RiCloseLine,
   RiDashboardLine,
-  RiFilter3Fill,
   RiGroupLine,
   RiLayoutGridLine,
   RiLoginBoxLine,
@@ -17,7 +16,7 @@ import {
 } from "@remixicon/react";
 import type { ComponentType } from "react";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
   DashboardSidebar,
@@ -96,6 +95,7 @@ export function AppShell({
   heading = title,
   icon: Icon = RiDashboardLine,
   actions,
+  filterAction,
   showOffer = true,
   children,
   className,
@@ -109,6 +109,7 @@ export function AppShell({
   icon?: IconComponent;
   /** Header actions on the right; the Pro dashboard's set by default, `null` for none. */
   actions?: ReactNode;
+  filterAction?: ReactNode;
   showOffer?: boolean;
   children: ReactNode;
   className?: string;
@@ -118,6 +119,20 @@ export function AppShell({
   const localize = useTemplateCopy();
   const fade = useScrollFade();
   const [navOpen, setNavOpen] = useState(false);
+  const navTrigger = useRef<HTMLButtonElement>(null);
+  const mobileNav = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!navOpen) return;
+    const trigger = navTrigger.current;
+    mobileNav.current?.focus({ preventScroll: true });
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const dismiss = () => { if (desktop.matches) setNavOpen(false); };
+    desktop.addEventListener("change", dismiss);
+    return () => {
+      desktop.removeEventListener("change", dismiss);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [navOpen]);
   const base = useStarterBase();
   const items = starterNav(base);
   const supportHref = `${base}/settings/support`;
@@ -134,12 +149,21 @@ export function AppShell({
 
       {/* Below lg the sidebar rides in as an overlay drawer. */}
       {navOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div ref={mobileNav} role="dialog" aria-label="Navigation" aria-modal="true" tabIndex={-1}
+          className="fixed inset-0 z-50 flex outline-none lg:hidden"
+          onKeyDown={event => {
+            // Settings and menus use portals. Let those layers handle their own Escape.
+            if (event.key === "Escape" && !event.defaultPrevented && event.currentTarget.contains(event.target as Node)) {
+              event.preventDefault();
+              setNavOpen(false);
+            }
+          }}>
           <button
             type="button"
             aria-label="Close navigation"
+            tabIndex={-1}
             onClick={() => setNavOpen(false)}
-            className="absolute inset-0 cursor-pointer bg-black/40"
+            className="absolute inset-0 cursor-pointer bg-(--bui-modal-backdrop)"
           />
           <div className="relative flex h-full p-3">
             <DashboardSidebar
@@ -154,7 +178,7 @@ export function AppShell({
         </div>
       )}
 
-      <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full sm:pt-3">
+      <main inert={navOpen} className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full sm:pt-3">
         <div className={cx("flex w-full min-w-0 max-w-[1300px] flex-col gap-2.5", columnClassName)}>
           <header className="flex w-full flex-col gap-2">
             <Breadcrumb>
@@ -177,7 +201,10 @@ export function AppShell({
                   iconOnly
                   leadingIcon={navOpen ? RiCloseLine : RiMenuLine}
                   size="medium"
+                  ref={navTrigger}
                   aria-label="Open navigation"
+                  aria-haspopup="dialog"
+                  aria-expanded={navOpen}
                   onClick={() => setNavOpen((open) => !open)}
                   className="lg:hidden"
                 />
@@ -189,10 +216,8 @@ export function AppShell({
                 {actions !== undefined ? actions : (
                   <>
                     <NotificationBell />
-                    <Button variant="secondary" size="medium" leadingIcon={RiFilter3Fill}>
-                      Filters
-                    </Button>
-                    <ButtonLink href={`${supportHref}#new`} variant="primary" size="medium" leadingIcon={RiAddFill}>
+                    {filterAction}
+                    <ButtonLink href={`${supportHref}#new`} aria-label="Create ticket" variant="primary" size="medium" leadingIcon={RiAddFill}>
                       Create ticket
                     </ButtonLink>
                   </>

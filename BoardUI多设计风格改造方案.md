@@ -782,3 +782,28 @@ M5.1 评估的首个业务模板。参考 [People 公开演示](https://www.boar
 **指标口径**　按未筛选的[示例数据](components/application/support/sample-tickets.ts)统计。未解决数包含等待本人回复的请求。已解决统计全部已解决工单，示例没有可靠的跨月时间戳。满意度为已解决且已评价工单中的好评占比，无评价显示横线。变化值与固定的演示基期比较，满意度变化单位为百分点。
 
 **接入边界**　数据仅保存在页面内，刷新恢复初始样例。没有创建真实工单、外发消息、上传诊断或订阅监控。生产接入需按工作区鉴权，使用服务端工单 ID、时间戳、幂等发送和状态版本校验，再对接客服、监控、通知和评价接口。未引入新的依赖或存储键。见 [M5.3 验收记录](tests/appearance/README.md#m53)。
+
+## 19. M5.4 Home Dashboard 后台首页与收益图表
+
+沿用 `/dashboard`。对应 M5.1 清单第 108 项 [Home Dashboard](https://www.boardui.com/templates/dashboard) 和第 86 项 [Earnings Chart](https://www.boardui.com/components/earnings-chart-card)。参考公开演示的信息组织和交互，使用仓库已有的 React Aria、Recharts、TanStack Table 和 BoardUI 组件实现。保留原有的独立收入图、订单图和客户表示例。
+
+| 模块 | 实施内容 |
+| --- | --- |
+| [路由](app/dashboard/page.tsx) 与 [首页](components/application/dashboard/home-dashboard.tsx) | 首页管理周期、已应用筛选、客户状态和详情。顶部 Filters 在弹窗内编辑草稿，Apply filters 提交，取消丢弃草稿。表格内筛选立即生效。两处共用筛选字段 |
+| [AppShell](components/application/app-shell/app-shell.tsx) | 保留搜索、通知和新建工单入口。通过 `filterAction` 注入首页筛选及客户表定位按钮。移动导航保留设置弹窗的独立挂载方式，打开时禁用主内容区。Esc 逐层关闭并返回焦点，切回桌面时收起侧栏 |
+| [收益与收入](components/application/dashboard/earnings-chart-card.tsx) | 收益柱图带底轨、描边和金额动画，收入采用渐变面积图。鼠标悬停或使用方向键、Home、End 查看分项，移出或 Esc 返回合计。无成交时显示空态。保留金额动画，关闭重绘时的几何动画，避免缩窄时裁掉末柱 |
+| [团队与指标](components/application/dashboard/home-cards.tsx) | 最近入职成员按团队独立筛选，每页 4 人。客户活跃热图按 UTC 星期和小时分组。客户总数、已完成、处理中、等待中四项指标与客户表使用同一批数据 |
+| [客户表](components/application/data-table/data-table.tsx) 与 [筛选逻辑](components/application/data-table/customer-data.ts) | 按姓名搜索，按价格、产品、地区组合筛选，支持排序、分页、详情和修改购买状态。筛选或切换周期后回到第一页，修改状态时保留当前页。空结果可清除筛选 |
+| [响应式布局](components/application/dashboard/home.module.css) 与 [预设样式](styles/components/application.css) | BoardUI、Ant、Semi 共用语义色和组件变量。按内容区宽度切换图表单双列及指标列数。客户表在窄容器内分行，保留排序、购买状态、价格和详情操作 |
+
+**[统计口径](components/application/dashboard/dashboard-data.ts)**　使用 1,100 条可复现的演示记录，每条代表一位客户的一笔购买，以更新时间归入周期。周期、搜索和筛选会同时影响图表、热图、指标和客户表。排序、勾选和翻页仅影响表格。最近入职成员独立于客户数据。
+
+| 周期 | 当前范围 | 对比范围 | 默认客户数 |
+| --- | --- | --- | ---: |
+| Weekly | 2026 年 12 月 21～27 日，按天 | 前一周 | 28 |
+| Monthly | 2026 年 1～12 月，按月 | 2025 年 | 270 |
+| Yearly | 2022～2026 年，按年 | 2017～2021 年 | 718 |
+
+Revenue 只累计已完成的购买。Earned so far 按每笔扣除 15% 演示费用后四舍五入至整美元再求和。对比期使用相同筛选，基期为零且当期有值显示 New，两期均为零显示 0%。默认月视图收入为 $214,838，收益为 $182,617。
+
+**接入边界**　购买状态仅在当前页面内变更，刷新恢复样例。没有新增依赖、存储键或后端写入。接入业务时需明确订单与客户去重规则、入账时间与时区、币种精度、手续费和退款口径。使用服务端按相同条件返回全量聚合与分页明细，避免仅汇总当前页。见 [M5.4 验收记录](tests/appearance/README.md#m54)。

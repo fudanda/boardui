@@ -1,0 +1,131 @@
+"use client";
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import { RiFilter3Fill, RiGroupLine, RiHomeLine } from "@remixicon/react";
+import { AppShell } from "@/components/application/app-shell/app-shell";
+import { CustomerFilterFields, DataTableExample } from "@/components/application/data-table/data-table";
+import {
+  createCustomers, defaultFilters, filterCustomers, type Customer, type CustomerFilters,
+} from "@/components/application/data-table/customer-data";
+import { Button } from "@/components/base/buttons/button";
+import { Modal, ModalBody, ModalFooter, ModalHeader, ModalTrigger } from "@/components/base/modal/modal";
+import { dashboardCustomers, dashboardReport, ranges, type Period } from "./dashboard-data";
+import { EarningsChartCard, PeriodPicker, type PeriodControl } from "./earnings-chart-card";
+import { ActivityCard, CustomerMetrics, RecentHires } from "./home-cards";
+import styles from "./home.module.css";
+
+const customers = dashboardCustomers(createCustomers(1100));
+
+function DashboardFilters({ filters, setFilters, period, onPeriod }: PeriodControl & {
+  filters: CustomerFilters;
+  setFilters: (filters: CustomerFilters) => void;
+}) {
+  const [draft, setDraft] = useState(filters);
+  const [range, setRange] = useState(period);
+  const active = Object.entries(filters).filter(([key, value]) => value !== defaultFilters[key as keyof CustomerFilters]).length;
+  return (
+    <ModalTrigger onOpenChange={open => {
+      if (open) {
+        setDraft(filters);
+        setRange(period);
+      }
+    }}>
+      <Button variant="secondary" leadingIcon={RiFilter3Fill}>Filters{active > 0 && " (" + active + ")"}</Button>
+      <Modal size="sm">
+        {({ close }) => (
+          <form className="flex min-h-0 flex-col gap-2" onSubmit={event => {
+            event.preventDefault();
+            setFilters(draft);
+            onPeriod(range);
+            close();
+          }}>
+            <ModalHeader title="Dashboard filters" description="Apply to sales, customer activity and the customer table." />
+            <ModalBody>
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <PeriodPicker label="Reporting period" period={range} onPeriod={setRange} />
+                  <span className="text-caption-1-medium text-text-secondary">{ranges[range].label}</span>
+                </div>
+                <CustomerFilterFields stacked filters={draft} onChange={setDraft} />
+              </div>
+            </ModalBody>
+            <ModalFooter>
+              <Button variant="ghost" onClick={() => { setRange("Monthly"); setDraft(defaultFilters); }}>Reset</Button>
+              <Button variant="secondary" onClick={close}>Cancel</Button>
+              <Button type="submit">Apply filters</Button>
+            </ModalFooter>
+          </form>
+        )}
+      </Modal>
+    </ModalTrigger>
+  );
+}
+
+function CustomerDetails({ customer, close }: { customer: Customer; close: () => void }) {
+  const details = [
+    ["Product", customer.product], ["Region", customer.region], ["Purchase", customer.purchase],
+    ["Delivery", customer.status.label], ["Last updated", customer.updated],
+    ["Price", "$" + customer.price.toLocaleString("en-US")],
+  ];
+  return (
+    <Modal size="sm" isOpen onOpenChange={open => { if (!open) close(); }}>
+      <ModalHeader title={customer.name} description={"Customer #" + customer.id} />
+      <ModalBody>
+        <dl className="flex flex-col gap-3">
+          {details.map(([label, value]) => (
+            <div key={label} className="flex flex-wrap justify-between gap-2">
+              <dt className="text-body-regular text-text-secondary">{label}</dt>
+              <dd className="text-body-medium text-text-primary">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </ModalBody>
+      <ModalFooter><Button onClick={close}>Done</Button></ModalFooter>
+    </Modal>
+  );
+}
+
+export function HomeDashboard() {
+  const [rows, setRows] = useState(customers);
+  const [period, setPeriod] = useState<Period>("Monthly");
+  const [filters, setFilters] = useState(defaultFilters);
+  const [detail, setDetail] = useState<Customer>();
+  const results = useRef<HTMLDivElement>(null);
+  const report = useMemo(() => dashboardReport(filterCustomers(rows, filters), period), [rows, filters, period]);
+  const update = useCallback((id: string, purchase: Customer["purchase"]) => {
+    setRows(previous => previous.map(row => row.id === id ? { ...row, purchase } : row));
+  }, []);
+  const periods = { period, onPeriod: setPeriod };
+
+  return (
+    <AppShell title="Home" heading="Welcome Mertcan" icon={RiHomeLine} showOffer={false} className={styles.shell}
+      filterAction={
+        <>
+          <Button leadingIcon={RiGroupLine} iconOnly variant="secondary" aria-label="Jump to customers"
+            onClick={() => {
+              results.current?.focus({ preventScroll: true });
+              results.current?.scrollIntoView({ block: "start" });
+            }} />
+          <DashboardFilters {...periods} filters={filters} setFilters={setFilters} />
+        </>
+      }>
+      <div className={styles.overview}>
+        <RecentHires />
+        <EarningsChartCard {...periods} data={report.earnings} />
+      </div>
+      <div className={styles.trends}>
+        <EarningsChartCard {...periods} data={report.revenue} metric="revenue" />
+        <ActivityCard {...periods} activity={report.activity} />
+      </div>
+      <CustomerMetrics totals={report.totals} period={period} />
+      <div ref={results} role="region" aria-label="Customer results" tabIndex={-1}
+        className="min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring">
+        <DataTableExample key={period} model={{ rows: report.rows, filters, onFiltersChange: setFilters, onPurchase: update, onView: setDetail }} />
+      </div>
+      <p className="text-caption-1-medium text-text-secondary">
+        Demo data · {ranges[period].label} · Purchases and filters reset on refresh.
+      </p>
+      {detail && <CustomerDetails customer={detail} close={() => setDetail(undefined)} />}
+    </AppShell>
+  );
+}
