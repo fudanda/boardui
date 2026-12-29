@@ -25,6 +25,7 @@ html[data-boardui-preset] {
   --bui-solid: oklch(from var(--color-accent-500) 48% min(c, .19) h);
   --bui-boardui-action: linear-gradient(var(--bui-solid), oklch(from var(--bui-solid) 44% c h));
   --bui-emphasis: var(--bui-solid);
+  --bui-track-active: var(--bui-solid);
   --bui-table-heading: var(--color-text-secondary);
   --bui-hairline: color-mix(in srgb, var(--color-text-primary) 48%, var(--color-background-primary-default));
   --color-text-secondary: var(--color-neutral-600);
@@ -44,6 +45,8 @@ html.dark[data-boardui-preset] {
   --color-text-secondary: var(--color-neutral-300);
   --color-text-error-primary: var(--color-red-300);
   --bui-emphasis: oklch(from var(--color-accent-500) 80% min(c, .14) h);
+  /* Keep the track distinct from both the dark rail and the light thumb. */
+  --bui-track-active: oklch(from var(--color-accent-500) 62% min(c, .16) h);
 }
 
 /* Opted-in pilot surfaces retain the gradient, with readable stops. The

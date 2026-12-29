@@ -46,6 +46,7 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
       overflow: cards.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.dataset.example),
       indicatorErrors,
       radius: getComputedStyle(button).borderRadius,
+      treeRadius: getComputedStyle($("[data-slot=tree-item]")).borderRadius,
       gradient: getComputedStyle(button).backgroundImage !== "none",
       sizes: [button, $("[data-example=buttons] button:nth-child(2)"), $("[data-example=buttons] button:nth-child(3)"),
         $("[data-example=input] [data-slot=input-control]"), $("[data-example=number-field] [data-slot=input-control]"),
@@ -89,6 +90,7 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
   assert.equal(sample.progress, { boardui: 6, ant: 8, semi: 4 }[preset]);
   assert.equal(sample.otpWidth, sample.details[6]);
   assert.equal(sample.radius, radius);
+  assert.equal(sample.treeRadius, { boardui: "12px", ant: "4px", semi: "3px" }[preset]);
   assert.equal(sample.gradient, preset === "boardui");
   assert.equal(sample.rows, rows[Number(compact)]);
   assert.deepEqual(sample.weights, {

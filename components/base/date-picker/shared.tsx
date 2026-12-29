@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useSyncExternalStore, type ReactNode } from "react";
 import {
   Button as RACButton,
   CalendarCell,
@@ -14,7 +14,33 @@ import {
 } from "react-aria-components";
 import type { CalendarCellRenderProps } from "react-aria-components";
 import { CalendarDate, endOfWeek, getLocalTimeZone, isSameDay, startOfWeek } from "@internationalized/date";
+import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { cx } from "@/utils/cx";
+
+// Reserve space for the 814px two-month layout, portal gutters and scrollbar.
+const compactQuery = "(width < 880px)";
+function subscribeCompact(notify: () => void) {
+  const media = window.matchMedia(compactQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+export function useCompactCalendar() {
+  return useSyncExternalStore(subscribeCompact, () => window.matchMedia(compactQuery).matches, () => false);
+}
+
+/** React Aria sets the available height on the positioned popover. */
+export function DateScrollArea({ children }: { children: ReactNode }) {
+  const fade = useScrollFade();
+  return (
+    <div className="relative flex max-h-[inherit] flex-col overflow-clip rounded-[inherit]">
+      <div data-slot="date-scroll" onScroll={fade.onScroll} className="overflow-y-auto overscroll-contain scroll-pt-6">
+        {children}
+      </div>
+      <ScrollFade progress={fade.progress} surfaceClassName="from-background-secondary-default" />
+    </div>
+  );
+}
 
 /**
  * Shared building blocks for the base/date-picker family — `DateRangePicker`
@@ -130,7 +156,7 @@ export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; sho
       <div
         className={cx(
           "relative flex items-center justify-center rounded-lg outline-none",
-          fullWidth ? "size-9" : "size-8",
+          fullWidth ? "size-9 max-w-full" : "size-8",
           !isSelected && isHovered && "bg-background-secondary-hover",
           "transition-colors duration-100 ease-out",
           isFocusVisible && "ring-2 ring-inset ring-border-focus-ring",
@@ -176,7 +202,8 @@ export function MonthPanel({
   bare = false,
   hideHeader = false,
   showToday = false,
-  fullWidth = false,
+  compact = false,
+  fullWidth = compact,
 }: {
   offset: number;
   showPrev?: boolean;
@@ -196,6 +223,8 @@ export function MonthPanel({
    *  the day cells grow to 36px, and the range band runs unbroken across
    *  each week. Off, the panel keeps its fixed 326px. */
   fullWidth?: boolean;
+  /** Fit seven columns inside a narrow picker, including the scroll gutter. */
+  compact?: boolean;
 }) {
   const { locale } = useLocale();
   // Works inside either a RangeCalendar (DateRangePicker) or a plain Calendar
@@ -223,15 +252,16 @@ export function MonthPanel({
           ? "w-[296px] shrink-0"
           : "w-[326px] shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] bg-background-primary-default p-[15px] shadow-xs",
         fullWidth && "w-auto min-w-[280px] flex-1 shrink",
+        compact && "min-w-0 p-2",
       )}
     >
-      <div className="flex flex-col gap-5">
+      <div className={cx("flex flex-col", compact ? "gap-2" : "gap-5")}>
         {!hideHeader && (
           <div className="flex items-center justify-between">
             {showPrev ? (
               <RACButton
                 slot="previous"
-                className="flex size-4 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover"
+                className={cx(monthNavigationClassName, compact && "size-8")}
               >
                 <ChevronLeft16 />
               </RACButton>
@@ -242,7 +272,7 @@ export function MonthPanel({
             {showNext ? (
               <RACButton
                 slot="next"
-                className="flex size-4 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover"
+                className={cx(monthNavigationClassName, compact && "size-8")}
               >
                 <ChevronRight16 />
               </RACButton>
@@ -326,8 +356,8 @@ export function DateChipInput({
   );
 }
 
-/** Shared trigger-button chrome for both pickers (Figma's "Primary" button —
- *  calendar icon + formatted-value text, white surface, radius/2lg). */
+const monthNavigationClassName = "flex size-4 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring";
+
 export const triggerButtonClassName = cx(
   "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-(--bui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-[var(--bui-date-py,0.5rem)] shadow-xs outline-none",
   "transition-[background-color,border-color,box-shadow] duration-150 ease",
@@ -345,3 +375,16 @@ export const popoverClassName = cx(
   "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
   "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
 );
+
+// A trigger halfway down the screen leaves too little space on either side.
+// Override only the compact portal's inline anchor geometry.
+export function pickerPopoverClassName(compact: boolean) {
+  return cx(
+    popoverClassName,
+    "max-w-[calc(100%_-_24px)]",
+    compact && [
+      "fixed! inset-x-0! top-1/2! bottom-auto! mx-auto -translate-y-1/2 origin-center",
+      "w-[342px] max-h-[calc(100dvh_-_24px)]! shadow-[0_0_0_100vmax_var(--bui-modal-backdrop)]",
+    ],
+  );
+}

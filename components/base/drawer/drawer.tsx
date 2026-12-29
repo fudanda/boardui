@@ -100,7 +100,7 @@ const styles = sortCx({
 export interface DrawerProps extends Omit<ModalOverlayProps, "children" | "className" | "style"> {
   /** The edge the panel slides in from. `start` and `end` follow the reading direction. */
   placement?: DrawerPlacement;
-  /** Width of a start or end drawer: 320, 400 (default), or 600px. */
+  /** Explicit widths stay at 320, 400 or 600px. Omit to use the preset width. */
   size?: DrawerSize;
   /** Accessible name when the content has no DrawerHeader title. */
   "aria-label"?: string;
@@ -113,7 +113,7 @@ export interface DrawerProps extends Omit<ModalOverlayProps, "children" | "class
 
 export function Drawer({
   placement = "end",
-  size = "md",
+  size,
   "aria-label": ariaLabel,
   className,
   overlayClassName,
@@ -135,7 +135,10 @@ export function Drawer({
       className={cx(styles.overlay, edge.overlay, overlayClassName)}
     >
       <div aria-hidden className={styles.backdrop} />
-      <AriaModal data-slot="drawer-panel" className={cx(styles.modal, edge.modal, side && styles.size[size])}>
+      <AriaModal
+        data-slot="drawer-panel"
+        className={cx(styles.modal, edge.modal, side && (size ? styles.size[size] : "max-w-[var(--bui-drawer-width,400px)]"))}
+      >
         <ModalDialog aria-label={ariaLabel} className={cx(styles.dialog, className)}>
           {children}
         </ModalDialog>

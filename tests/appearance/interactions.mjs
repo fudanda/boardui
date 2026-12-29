@@ -20,6 +20,111 @@ async function dismiss(p, slot) {
   await settle(p);
 }
 
+// Run on a fresh /style-pilot/base. Measure the actual controls, not just the
+// page width: modal scroll lock can hide overflow without fixing the content.
+export async function verifyResponsivePickers(p) {
+  const click = async target => {
+    await p.snapshot({ scope: "full_page" });
+    await p.click(target);
+    await settle(p);
+  };
+  const resize = async (width, height = 844) => {
+    await p.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await settle(p);
+  };
+  const reset = 'role:button[name="恢复默认外观"]';
+  const open = async slot => {
+    const selector = "[data-slot=" + slot + "]";
+    await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }), selector);
+    await click(selector);
+    await waitForPortal(p, "date-content");
+  };
+  await click(reset);
+  try {
+    for (const large of [false, true]) {
+      if (large) {
+        await click('role:button[name*="字号"]');
+        await click('role:option[name="大"]');
+      }
+      for (const rtl of [false, true]) {
+        if (rtl !== await p.evaluate(() => document.documentElement.dir === "rtl")) await click("text=从右向左布局");
+        for (const preset of ["BoardUI", "Ant", "Semi"]) {
+          await click('role:button[name="' + preset + '"]');
+          for (const width of [390, 360, 320]) {
+            await resize(width);
+            const failures = await p.evaluate(() => {
+              const root = document.documentElement;
+              const errors = root.scrollWidth > root.clientWidth ? ["page"] : [];
+              for (const name of ["combobox", "date-trigger", "date-range-trigger"]) {
+                const el = document.querySelector("[data-slot=" + name + "]");
+                const box = el.getBoundingClientRect();
+                const host = el.parentElement.getBoundingClientRect();
+                if (box.left < host.left - 1 || box.right > host.right + 1 || el.scrollWidth > el.clientWidth + 1) errors.push(name);
+              }
+              return errors;
+            });
+            assert.deepEqual(failures, [], JSON.stringify({ preset, width, rtl, large, failures }));
+          }
+          for (const slot of ["date-trigger", "date-range-trigger"]) {
+            await open(slot);
+            const bounds = await p.evaluate(() => {
+              const scroller = document.querySelector("[data-slot=date-scroll]");
+              const panel = scroller.getBoundingClientRect();
+              const controls = [...scroller.querySelectorAll("button, input, [role=grid]")].filter(el => el.offsetWidth > 1);
+              return {
+                months: scroller.querySelectorAll("[role=grid]").length,
+                actions: controls.filter(el => ["Cancel", "Apply"].includes(el.innerText)).length,
+                clipped: controls.filter(el => {
+                  const b = el.getBoundingClientRect();
+                  return b.left < panel.left - 1 || b.right > panel.right + 1 ||
+                    b.top < panel.top - 1 || b.bottom > panel.bottom + 1;
+                }).map(el => el.innerText || el.tagName),
+                fits: panel.left >= 0 && panel.right <= innerWidth && panel.top >= 0 && panel.bottom <= innerHeight &&
+                  scroller.scrollWidth <= scroller.clientWidth + 1,
+              };
+            });
+            assert.deepEqual(bounds, { months: 1, actions: 2, clipped: [], fits: true },
+              JSON.stringify({ preset, rtl, large, slot, bounds }));
+            await dismiss(p, "date-content");
+            assert.equal(await p.evaluate(() => document.activeElement.dataset.slot), slot);
+          }
+          await resize(1440, 1050);
+        }
+      }
+    }
+
+    // A compact calendar must page by one month and keep the first endpoint.
+    await click("text=从右向左布局");
+    await click(reset);
+    await resize(320, 640);
+    await open("date-range-trigger");
+    await click('role:button[name*="3月30日"]');
+    await click("[data-slot=date-scroll] button[slot=next]");
+    await click('role:button[name*="4月3日"]');
+    assert.deepEqual(await p.evaluate(() =>
+      [...document.querySelectorAll("[data-slot=date-scroll] input")].map(el => el.value)),
+    ["30/03/2026", "03/04/2026"]);
+    await click('role:button[name="Apply"]');
+    const label = () => p.evaluate(() => document.querySelector("[data-slot=date-range-trigger]").getAttribute("aria-label"));
+    const committed = await label();
+    assert.equal(committed, "2026年3月30日 - 2026年4月3日");
+    await open("date-range-trigger");
+    await click("[data-slot=date-scroll] summary");
+    await click('role:button[name="Today"]');
+    await click('role:button[name="Cancel"]');
+    assert.equal(await label(), committed);
+    await resize(1440, 1050);
+    await open("date-range-trigger");
+    assert.equal(await p.evaluate(() => document.querySelectorAll("[data-slot=date-scroll] [role=grid]").length), 2);
+    await dismiss(p, "date-content");
+  } finally {
+    await p.keyboard.press("Escape");
+    await resize(1440, 1050);
+    if (await p.evaluate(() => document.documentElement.dir === "rtl")) await click("text=从右向左布局");
+    await click(reset);
+  }
+}
+
 // Exercise real portals and keyboard focus on the isolated base pilot.
 export async function verifyPanels(p) {
   const click = async selector => {
@@ -51,6 +156,8 @@ export async function verifyPanels(p) {
               id: document.documentElement.dataset.boarduiPreset,
               radius: getComputedStyle(dialog).borderRadius,
               padding: getComputedStyle(dialog).paddingTop,
+              inset: getComputedStyle(footer).paddingInlineStart,
+              width: Math.round(box.width),
               gap: getComputedStyle(footer).gap,
               direction: getComputedStyle(dialog).direction,
               sides: overlay && [box.left - overlay.left, overlay.right - box.right,
@@ -67,6 +174,9 @@ export async function verifyPanels(p) {
           const gap = docked ? 0 : width < 640 ? 8 : 12;
           assert.equal(panel.radius, docked ? "0px" : { boardui: "24px", ant: "8px", semi: "12px" }[id]);
           assert.equal(panel.padding, { boardui: "16px", ant: "20px", semi: "24px" }[id]);
+          assert.equal(panel.inset, modal && id === "ant" ? "24px" : panel.padding);
+          if (modal && width === 1440) assert.equal(panel.width, 400); // Explicit sm
+          if (side && width === 1440) assert.equal(panel.width, { boardui: 400, ant: 378, semi: 448 }[id]);
           assert.equal(panel.gap, id === "semi" ? "12px" : "8px");
           if (side) {
             assert.deepEqual(panel.sides.slice(2), [gap, gap]);

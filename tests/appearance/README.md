@@ -243,3 +243,43 @@ for (const run of [verifyGrid, verifyTable]) {
 - **窄屏补测**　在 390 × 844 下通过 CDP 模拟上、右、下、左分别为 32、6、20、5px 的安全区。三套侧向抽屉均高 792px，BoardUI 两侧至少留 8px，Ant、Semi 贴齐安全区。验证码输入字号均为 16px。
 - **表格回归**　`verifyTable` 和 `verifyGrid` 通过，覆盖骨架、局部密度、编辑草稿、校验、撤销、键盘导航和滚动锚点。DataGrid 开发页仍可观察到第一批记录的 React Aria 焦点警告，未调整虚拟表格实现。
 - **边界**　窄屏为浏览器模拟，未做实体设备、其他浏览器、读屏软件或官网逐像素差异验证。对比度抽样仅覆盖列出的颜色和角色。
+
+<a id="m43"></a>
+
+## M4.3 响应式和视觉修复验收
+
+基线 `a3c9559`，2026-12-29。见[改造范围](../../BoardUI多设计风格改造方案.md#m43)、[尺寸和色彩约定](../../styles/presets/README.md#m43)。Windows、ego-lite 0.6.6.28、Node 24.13.0、Next.js 16.4.6。试点验收用独立本机开发端口，正式页面回归使用默认生产构建。
+
+### 复测步骤
+
+在已打开的 ego-browser 任务页运行。以下示例使用 3234，按实际本地端口调整。每个函数前重新加载试点路由，以还原样例内的选择和编辑状态。
+
+```js
+const base = "http://127.0.0.1:3234";
+const tests = "file:///D:/boardui/tests/appearance/";
+const { verifyResponsivePickers, verifyPanels, verifyPortals, verifyInputs } = await import(tests + "interactions.mjs");
+const { verifyGallery, verifyControlFeedback, verifyFieldStates } = await import(tests + "gallery.mjs");
+const { verifyPilot, verifyMenuDensity } = await import(tests + "pilot.mjs");
+await p.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
+for (const run of [verifyResponsivePickers, verifyGallery, verifyControlFeedback, verifyFieldStates, verifyPanels, verifyPortals, verifyInputs]) {
+  await p.goto(base + "/style-pilot/base");
+  await p.snapshot({ scope: "full_page" });
+  await run(p);
+}
+for (const run of [verifyPilot, verifyMenuDensity]) {
+  await p.goto(base + "/style-pilot");
+  await p.snapshot({ scope: "full_page" });
+  await run(p);
+}
+```
+
+### 覆盖与结果
+
+- **V-01**　新增 `verifyResponsivePickers`。320×844 下，3 套风格 × 默认和大字号 × LTR 与 RTL × 单日和范围，共 24 次打开。网格、前后翻月、输入、取消和确认均在面板内，Esc 后焦点归还。320×640 选择 3 月 30 日，翻月选 4 月 3 日，确认后再点 Today 和取消，仍为原区间。恢复 1440×1050 后显示双月。
+- **V-01 补测**　大字号使用 CDP 触摸模拟分别在 320 和 390 宽度打开三套范围日历，面板宽度为 281 和 342，翻月键可用。另查 Semi 的 768 宽度，以及 BoardUI 的 320×480 短屏。展开快捷日期后可以纵向滚动到确认操作，横向溢出为 0，滚回顶部渐隐透明度恢复为 0。880 宽度恢复桌面布局。
+- **V-02、V-03**　3 套风格 × 320、360、390 × 两档字号 × 两种方向的 36 组样本通过。检查日期入口与多选框相对父容器的左右边界及页面滚动宽度。320 下另测新增周舟，再按 Backspace，保留林知夏。
+- **V-04**　暗色默认品牌下，实际已选轨道和开关背景从 RGB(4,84,198) 调整至 RGB(72,132,229)，相邻轨道和卡片为 RGB(38,38,38)，对比度从 2.23∶1 提升至 4.11∶1。明暗模式抽测默认、黄、近白、近黑、绿和品红，Ant、Semi 轨道色与两种背景的最小值约 3.83∶1，主按钮与白字最低 4.64∶1。
+- **V-05、V-06**　24 组桌面组合均覆盖 45 个目录。另测两档密度 Select 选中行圆角与焦点。四向抽屉和居中弹窗 45 组检查通过，含左右方向、窄屏、默认侧抽屉宽度、显式小号弹窗和水平内距。
+- **交互与边界**　门户、键盘输入、表格和 DataGrid 回归通过。开发模式 DataGrid 仍出现已有的 React Aria Focusable 警告。未做实体设备、其他浏览器引擎或读屏软件验证，未重新构建三套独立样例。
+- **工程验证**　11 项单测和 TypeScript 检查通过。静态审计覆盖 45 个目录、80 个文件、130 个部件名、91 个变量。默认配置的 Next.js webpack 生产构建通过。
+- **正式页面**　本地生产服务的 `verifyApplication` 通过三套预设各五个路由的偏好和宽度检查。仪表盘、组件目录、登录、注册和聊天页面的页面及主内容水平溢出均为 0。`verifyThemeInterruptions` 主题连点和 `verifyStylePicker` 320、390 宽度风格选择均通过。

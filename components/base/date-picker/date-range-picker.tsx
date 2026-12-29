@@ -27,9 +27,11 @@ import { Button } from "@/components/base/buttons/button";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 import {
   DateChipInput,
+  DateScrollArea,
   MonthPanel,
   formatTriggerDate,
-  popoverClassName,
+  pickerPopoverClassName,
+  useCompactCalendar,
   triggerButtonClassName,
 } from "@/components/base/date-picker/shared";
 import { cx } from "@/utils/cx";
@@ -40,7 +42,7 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  *
  * A dual-month date range picker: trigger button opens a popover with a
  * quick-select sidebar, two adjacent months (react-aria's
- * `visibleDuration={{ months: 2 }}`), and a footer with read-only date chips,
+ * `visibleDuration={{ months: 2 }}`), and a footer with editable date chips,
  * a "N days selected" pill, and Cancel/Apply.
  *
  * Two deliberate departures from the raw Figma frame:
@@ -114,24 +116,26 @@ function isPresetActive(value: DateRangeValue | null, range: DateRangeValue) {
 }
 
 function QuickSelect({
+  compact,
   value,
   onSelect,
 }: {
   value: DateRangeValue | null;
+  compact: boolean;
   onSelect: (range: DateRangeValue) => void;
 }) {
   const localize = useTemplateCopy();
   const presets = useQuickSelectPresets();
 
-  return localize((
-    <div className="flex w-[118px] shrink-0 flex-col gap-1.5">
+  const options = (
+    <div className={cx("gap-1.5", compact ? "grid grid-cols-2" : "flex w-[118px] flex-col")}>
       {presets.map((preset) => (
         <button
           key={preset.label}
           type="button"
           onClick={() => onSelect(preset.range)}
           className={cx(
-            "w-full cursor-pointer rounded-2lg px-2 py-1.5 text-start text-body-medium text-text-primary transition-colors duration-150 ease",
+            "w-full cursor-pointer rounded-2lg px-2 py-1.5 text-start text-body-medium text-text-primary outline-none transition-colors duration-150 ease focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             isPresetActive(value, preset.range)
               ? "bg-background-tertiary-default"
               : "hover:bg-background-secondary-hover",
@@ -141,16 +145,26 @@ function QuickSelect({
         </button>
       ))}
     </div>
-  ));
+  );
+  return localize(compact ? (
+    <details className="px-2">
+      <summary className="cursor-pointer rounded-md py-1.5 text-body-medium text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+        Quick select
+      </summary>
+      {options}
+    </details>
+  ) : options);
 }
 
 function Footer({
+  compact,
   value,
   onChange,
   onCancel,
   onApply,
 }: {
   value: DateRangeValue | null;
+  compact: boolean;
   onChange: (value: DateRangeValue) => void;
   onCancel: () => void;
   onApply: () => void;
@@ -158,8 +172,8 @@ function Footer({
   const localize = useTemplateCopy();
   const reduceMotion = useBoardMotion();
   return localize((
-    <div className="flex items-center justify-between pt-3 pe-4">
-      <div className="flex items-center gap-2.5">
+    <div className={cx("flex flex-wrap items-center justify-between gap-y-2 pt-3", compact ? "px-1" : "pe-4")}>
+      <div className="flex min-w-0 items-center gap-2.5">
         <AnimatePresence>
           {value && (
             <motion.div
@@ -168,9 +182,9 @@ function Footer({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.34, 1.2, 0.64, 1] }}
-              className="flex items-center gap-2.5"
+              className="flex min-w-0 flex-wrap items-center gap-2.5"
             >
-              <div className="flex items-center gap-[5px]">
+              <div className="flex flex-wrap items-center gap-[5px]">
                 <DateChipInput
                   date={value.start}
                   label="Start date"
@@ -194,7 +208,7 @@ function Footer({
           )}
         </AnimatePresence>
       </div>
-      <div className="flex items-center gap-2.5">
+      <div className="ms-auto flex flex-wrap items-center gap-2.5">
         <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
@@ -218,6 +232,7 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const localize = useTemplateCopy();
   const { locale } = useLocale();
+  const compact = useCompactCalendar();
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState<DateRangeValue | null>(defaultValue);
   const committedValue = isControlled ? (value ?? null) : internalValue;
@@ -232,9 +247,18 @@ export function DateRangePicker({
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
-  useDismissOnOutsidePress(isOpen, () => setIsOpen(false), [triggerRef, popoverRef]);
+  useDismissOnOutsidePress(isOpen && !compact, () => setIsOpen(false), [triggerRef, popoverRef]);
   // Pressing the trigger while open closes the popover instead of reopening
   const allowOpenChange = useTriggerToggle(isOpen, triggerRef);
+
+  const label = committedValue
+    ? [committedValue.start, committedValue.end].map(date => formatTriggerDate(date, locale)).join(" - ")
+    : placeholder;
+  const shortLabel = committedValue && compact
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "short" }).formatRange(
+        committedValue.start.toDate(getLocalTimeZone()), committedValue.end.toDate(getLocalTimeZone()),
+      )
+    : label;
 
   return localize((
     <DialogTrigger
@@ -245,50 +269,67 @@ export function DateRangePicker({
         setIsOpen(open);
       }}
     >
-      <AriaButton data-slot="date-range-trigger" ref={triggerRef} isDisabled={isDisabled} className={cx(triggerButtonClassName, className)}>
+      <AriaButton
+        aria-label={label}
+        data-slot="date-range-trigger"
+        ref={triggerRef}
+        isDisabled={isDisabled}
+        className={cx(triggerButtonClassName, "min-w-0 max-w-full shrink", className)}
+      >
         <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-        <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
-          {committedValue ? `${formatTriggerDate(committedValue.start, locale)} - ${formatTriggerDate(committedValue.end, locale)}` : placeholder}
+        <span className="truncate px-1 text-body-medium text-text-primary">
+          {shortLabel}
         </span>
       </AriaButton>
-      <Popover data-slot="date-content" ref={popoverRef} offset={4} placement="bottom end" isNonModal className={cx(popoverClassName, calendarClassName)}>
-        <Dialog aria-label={ariaLabel} className="outline-none">
-          {({ close }) => (
-            <RangeCalendar
-              aria-label={ariaLabel}
-              visibleDuration={{ months: 2 }}
-              value={pendingValue}
-              onChange={setPendingValue}
-            >
-              <div className="flex gap-3">
-                <div className="pt-4 ps-4">
-                  <QuickSelect
-                    value={pendingValue}
-                    onSelect={(range) => setPendingValue(range)}
-                  />
-                </div>
-                <div className="flex flex-col pt-2 pe-2 pb-3">
-                  <div className="flex gap-2">
-                    <MonthPanel offset={0} showPrev />
-                    <MonthPanel offset={1} showNext />
+      <Popover
+        data-slot="date-content"
+        ref={popoverRef}
+        offset={4}
+        placement="bottom end"
+        isNonModal={!compact}
+        className={cx(pickerPopoverClassName(compact), calendarClassName)}
+      >
+        <DateScrollArea>
+          <Dialog aria-label={ariaLabel} className="outline-none">
+            {({ close }) => (
+              <RangeCalendar
+                aria-label={ariaLabel}
+                visibleDuration={{ months: compact ? 1 : 2 }}
+                value={pendingValue}
+                onChange={setPendingValue}
+              >
+                <div className={cx("flex", compact ? "flex-col px-2 pt-1" : "gap-3")}>
+                  <div className={compact ? undefined : "pt-4 ps-4"}>
+                    <QuickSelect
+                      compact={compact}
+                      value={pendingValue}
+                      onSelect={setPendingValue}
+                    />
                   </div>
-                  <Footer
-                    value={pendingValue}
-                    onChange={setPendingValue}
-                    onCancel={() => {
-                      setPendingValue(committedValue);
-                      close();
-                    }}
-                    onApply={() => {
-                      commit(pendingValue);
-                      close();
-                    }}
-                  />
+                  <div className={cx("flex min-w-0 flex-col pb-3", !compact && "pt-2 pe-2")}>
+                    <div className="flex gap-2">
+                      <MonthPanel offset={0} showPrev showNext={compact} compact={compact} />
+                      {!compact && <MonthPanel offset={1} showNext />}
+                    </div>
+                    <Footer
+                      compact={compact}
+                      value={pendingValue}
+                      onChange={setPendingValue}
+                      onCancel={() => {
+                        setPendingValue(committedValue);
+                        close();
+                      }}
+                      onApply={() => {
+                        commit(pendingValue);
+                        close();
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
-            </RangeCalendar>
-          )}
-        </Dialog>
+              </RangeCalendar>
+            )}
+          </Dialog>
+        </DateScrollArea>
       </Popover>
     </DialogTrigger>
   ));

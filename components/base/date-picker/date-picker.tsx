@@ -13,9 +13,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/base/buttons/button";
 import {
   DateChipInput,
+  DateScrollArea,
   MonthPanel,
   formatTriggerDate,
-  popoverClassName,
+  pickerPopoverClassName,
+  useCompactCalendar,
   triggerButtonClassName,
 } from "@/components/base/date-picker/shared";
 import { cx } from "@/utils/cx";
@@ -80,6 +82,7 @@ export function DatePicker({
   const localize = useTemplateCopy();
   const reduceMotion = useBoardMotion();
   const { locale } = useLocale();
+  const compact = useCompactCalendar();
   const ownTriggerRef = useRef<HTMLButtonElement>(null);
   const triggerRef = externalTriggerRef ?? ownTriggerRef;
   const isExternal = externalTriggerRef !== undefined;
@@ -130,7 +133,7 @@ export function DatePicker({
     setIsOpen(open);
   };
 
-  useDismissOnOutsidePress(isOpen, () => setIsOpen(false), [triggerRef, popoverRef]);
+  useDismissOnOutsidePress(isOpen && !compact, () => setIsOpen(false), [triggerRef, popoverRef]);
 
   return localize((
     <>
@@ -142,10 +145,10 @@ export function DatePicker({
           type="button"
           disabled={isDisabled}
           onClick={() => openChange(!isOpen)}
-          className={cx(triggerButtonClassName, className)}
+          className={cx(triggerButtonClassName, "min-w-0 max-w-full shrink", className)}
         >
           <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-          <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
+          <span className="truncate px-1 text-body-medium text-text-primary">
             {committedValue ? formatTriggerDate(committedValue, locale) : "Select date"}
           </span>
         </button>
@@ -157,54 +160,56 @@ export function DatePicker({
         onOpenChange={openChange}
         offset={4}
         placement="bottom end"
-        isNonModal
-        className={popoverClassName}
+        isNonModal={!compact}
+        className={pickerPopoverClassName(compact)}
       >
-        <Dialog aria-label={ariaLabel} className="outline-none">
-          <Calendar
-            key={openKey}
-            aria-label={ariaLabel}
-            value={pendingValue}
-            onChange={setPendingValue}
-            minValue={minValue}
-            maxValue={maxValue}
-          >
-            <div className="flex flex-col pt-2 pe-2 pb-3 ps-2">
-              <MonthPanel offset={0} showPrev showNext />
-              <div className="flex items-center justify-between pt-3 pe-4 ps-4">
-                <div>
-                  <AnimatePresence>
-                    {pendingValue && (
-                      <motion.div
-                        key="date-summary"
-                        initial={{ opacity: 0, y: -12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -12 }}
-                        transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.34, 1.2, 0.64, 1] }}
-                      >
-                        <DateChipInput date={pendingValue} label="Date" onCommit={setPendingValue} />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setPendingValue(committedValue);
-                      setIsOpen(false);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button onClick={() => commit(pendingValue)} disabled={!pendingValue || outOfRange}>
-                    Apply
-                  </Button>
+        <DateScrollArea>
+          <Dialog aria-label={ariaLabel} className="outline-none">
+            <Calendar
+              key={openKey}
+              aria-label={ariaLabel}
+              value={pendingValue}
+              onChange={setPendingValue}
+              minValue={minValue}
+              maxValue={maxValue}
+            >
+              <div className="flex flex-col pt-2 pe-2 pb-3 ps-2">
+                <MonthPanel offset={0} showPrev showNext compact={compact} />
+                <div className={cx("flex flex-wrap items-center justify-between gap-y-2 pt-3", compact ? "px-1" : "px-4")}>
+                  <div>
+                    <AnimatePresence>
+                      {pendingValue && (
+                        <motion.div
+                          key="date-summary"
+                          initial={{ opacity: 0, y: -12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -12 }}
+                          transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.34, 1.2, 0.64, 1] }}
+                        >
+                          <DateChipInput date={pendingValue} label="Date" onCommit={setPendingValue} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  <div className="ms-auto flex flex-wrap items-center gap-2.5">
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setPendingValue(committedValue);
+                        setIsOpen(false);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button onClick={() => commit(pendingValue)} disabled={!pendingValue || outOfRange}>
+                      Apply
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Calendar>
-        </Dialog>
+            </Calendar>
+          </Dialog>
+        </DateScrollArea>
       </Popover>
     </>
   ));

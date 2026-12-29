@@ -64,7 +64,7 @@ async function checkColors(p) {
     const preset = root.dataset.boarduiPreset;
     const dark = root.classList.contains("dark");
     const orig = root.style.getPropertyValue("--color-accent-500");
-    const minima = { text: 100, focus: 100, hint: 100, tab: 100, action: 100, secondary: 100 };
+    const minima = { text: 100, focus: 100, hint: 100, tab: 100, action: 100, secondary: 100, track: 100 };
     try {
       for (const mode of [true, false]) for (const style of styles) {
         root.classList.toggle("dark", mode);
@@ -77,6 +77,9 @@ async function checkColors(p) {
           minima.hint = Math.min(minima.hint, contrast(sample("--color-text-secondary"), surface));
           minima.tab = Math.min(minima.tab, contrast(sample("--bui-tab-accent"), surface));
           if (style !== "boardui") {
+            const track = sample("--bui-track-active");
+            minima.track = Math.min(minima.track, contrast(track, surface),
+              contrast(track, sample("--color-background-tertiary-default")));
             for (const state of ["default", "hover", "active"]) {
               minima.action = Math.min(minima.action, contrast(sample("--bui-primary-" + state), sample("--color-text-white")));
             }
@@ -95,6 +98,7 @@ async function checkColors(p) {
   console.log(report);
   assert.ok(report.text >= 4.5 && report.focus >= 3 && report.hint >= 4.5 && report.tab >= 4.5);
   assert.ok(report.action >= 4.5 && report.secondary >= 4.5);
+  assert.ok(report.track >= 3, JSON.stringify(report));
 }
 
 async function checkMinimal(p) {
@@ -267,12 +271,14 @@ export async function verifyMenuDensity(p) {
           focused.offsetHeight, getComputedStyle(focused).paddingInlineStart,
           getComputedStyle(focused).fontWeight, getComputedStyle(selected).fontWeight,
           getComputedStyle(selected).backgroundColor !== getComputedStyle(focused).backgroundColor,
+          getComputedStyle(selected).borderRadius,
         ];
       });
       const height = compact ? 28 : id === "semi" ? 36 : 32;
       assert.deepEqual(result, [id, "设计师", "开发者", "solid", height,
         compact || id === "boardui" ? "8px" : "12px",
-        id === "boardui" ? "500" : "400", id === "boardui" ? "500" : "600", true]);
+        id === "boardui" ? "500" : "400", id === "boardui" ? "500" : "600", true,
+        { boardui: "10px", ant: "4px", semi: "0px" }[id]]);
       await p.keyboard.press("Alt+Shift+s");
       await settle(p);
     }

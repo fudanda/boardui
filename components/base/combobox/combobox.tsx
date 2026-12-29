@@ -161,7 +161,7 @@ export function ComboBox<T extends object, M extends ComboBoxSelectionMode = "si
         // Free text has nowhere to go among tags, and React Aria would empty
         // the selection when the field blurs with unmatched text in it.
         allowsCustomValue={isMultiple ? false : props.allowsCustomValue}
-        className={cx("group flex flex-col gap-1", className)}
+        className={cx("group flex min-w-0 max-w-full flex-col gap-1", className)}
         onOpenChange={(isOpen, trigger) => {
           // Each opening starts the list at the top, so the fade starts hidden.
           if (isOpen) fade.reset();
