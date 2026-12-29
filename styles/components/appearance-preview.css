@@ -1,22 +1,24 @@
 /* Miniatures use the current accent and mode, but keep each candidate's
    shape and surface treatment stable as the selected preset changes. */
 [data-slot="style-preview"] {
+  /* Do not inherit currentColor from the selected radio. */
+  color: var(--color-text-primary);
   --preview-radius: 3px;
   --preview-fill: var(--color-background-primary-default);
   --preview-line: var(--bui-hairline);
   --preview-shadow: none;
-  --preview-action: var(--bui-solid);
+  --preview-action: var(--bui-ant-action);
 
   &[data-style="boardui"] {
-    --preview-radius: 6px;
-    --preview-fill: color-mix(in srgb, var(--color-text-primary) 10%, var(--color-background-primary-default));
-    --preview-line: var(--color-border-button-default);
+    --preview-radius: 5px;
+    --preview-fill: var(--color-background-tertiary-default);
     --preview-shadow: var(--shadow-xs);
-    --preview-action: linear-gradient(var(--bui-solid), color-mix(in srgb, var(--bui-solid) 80%, var(--color-black)));
+    --preview-action: var(--bui-boardui-action);
   }
   &[data-style="semi"] {
     --preview-radius: 2px;
-    --preview-fill: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
+    --preview-fill: var(--bui-semi-field);
+    --preview-action: var(--bui-semi-action);
     --preview-line: transparent;
   }
   & :is([data-preview-field], [data-preview-secondary], [data-preview-primary]) {
@@ -28,11 +30,15 @@
     background: var(--preview-fill);
     border: 1px solid var(--preview-line);
   }
-  & [data-preview-primary] { background: var(--preview-action); }
+  & [data-preview-primary] { background: var(--preview-action); border-color: transparent; }
   &[data-style="boardui"] [data-preview-secondary] {
     background: var(--color-background-primary-default);
+    border-color: var(--color-border-button-default);
   }
-  &[data-style="boardui"] [data-preview-field] { height: 1.25rem; }
+  &[data-style="semi"] [data-preview-secondary] { background: var(--bui-semi-secondary); }
+  &[data-style="boardui"] :is([data-preview-field], [data-preview-secondary], [data-preview-primary]) {
+    height: 1.125rem;
+  }
 }
 
 html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {

@@ -136,7 +136,7 @@ export function AccordionItem({
         >
           {Icon ? <Icon className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden /> : null}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-headline-medium text-text-primary">{title}</span>
+            <span data-slot="accordion-title" className="text-headline-medium text-text-primary">{title}</span>
             {description ? <span className="text-body-regular text-text-secondary">{description}</span> : null}
           </span>
           <Indicator

@@ -67,7 +67,8 @@ export function SegmentedControl({ className, children, variant = "solid", ref, 
     };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    // Presets can change just the inset, leaving the content box unchanged.
+    ro.observe(el, { box: "border-box" });
     const observeItems = () => el.querySelectorAll("button").forEach(item => ro.observe(item));
     observeItems();
     const mo = new MutationObserver(() => { observeItems(); measure(); });
@@ -93,7 +94,7 @@ export function SegmentedControl({ className, children, variant = "solid", ref, 
       className={(state) =>
         cx(
           "relative inline-flex items-start gap-0.5 rounded-(--bui-control-radius)",
-          variant === "solid" && "bg-segmented-control-background p-1",
+          variant === "solid" && "bg-segmented-control-background p-[var(--bui-segment-inset,0.25rem)]",
           typeof className === "function" ? className(state) : className,
         )
       }

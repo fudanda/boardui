@@ -36,7 +36,7 @@ const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const styles = sortCx({
   track: {
     sm: "h-1",
-    md: "h-1.5",
+    md: "h-[var(--bui-progress-height,0.375rem)]",
     lg: "h-2",
   },
   ring: {

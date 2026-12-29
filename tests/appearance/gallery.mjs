@@ -29,7 +29,10 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
     ]) {
       const a = $('[data-slot="' + indicator + '"]').getBoundingClientRect();
       const b = $(selected).getBoundingClientRect();
-      if (Math.abs(a.left - b.left) > 1 || Math.abs(a.width - b.width) > 1) indicatorErrors.push(indicator);
+      if (Math.abs(a.left - b.left) > 1 || Math.abs(a.width - b.width) > 1 ||
+        (indicator === "segmented-indicator" && (Math.abs(a.top - b.top) > 1 || Math.abs(a.height - b.height) > 1))) {
+        indicatorErrors.push(indicator);
+      }
     }
     const button = $("[data-example=buttons] button");
     const track = $("[data-example=switch] [data-slot=switch-track]");
@@ -54,6 +57,10 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
       switchSize: [track.offsetWidth, track.offsetHeight, track.querySelector("[data-slot=switch-thumb]").offsetWidth],
       pager: [page.offsetWidth, page.offsetHeight, $("[data-slot=pagination] button").offsetHeight],
       tabHeight: $("[data-slot=tabs-tab]").offsetHeight,
+      details: ["slider-rail", "slider-fill", "slider-thumb", "slider-dot", "accordion-trigger",
+        "segmented-control", "otp-digit", "tag", "chip"].map(slot => $("[data-slot=" + slot + "]").offsetHeight),
+      progress: $("[data-slot=progress] [data-slot=progress-track]").offsetHeight,
+      otpWidth: $("[data-slot=otp-digit]").offsetWidth,
       pageOverflow: root.scrollWidth > root.clientWidth,
       foreground: getComputedStyle($("[data-example=buttons]")).backgroundColor,
       input: $("[data-example=input] input").value,
@@ -72,7 +79,15 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
   }[preset];
   const compact = density === "compact";
   const auto = compact ? sm : md;
-  assert.deepEqual(sample.sizes, [auto, md, sm, auto, auto, auto, preset === "boardui" && !compact ? 38 : auto, auto, auto]);
+  const tree = preset === "boardui" ? auto : preset === "semi" && !compact ? 28 : 24;
+  assert.deepEqual(sample.sizes, [auto, md, sm, auto, auto, auto, preset === "boardui" && !compact ? 38 : auto, tree, auto]);
+  assert.deepEqual(sample.details, {
+    boardui: [6, 6, 20, 8, 50, compact ? 32 : 36, 48, 28, 24],
+    ant: [4, 4, 24, 10, 46, compact ? 28 : 32, 32, 24, 22],
+    semi: [4, 4, 24, 8, 36, compact ? 28 : 32, 32, 24, 20],
+  }[preset]);
+  assert.equal(sample.progress, { boardui: 6, ant: 8, semi: 4 }[preset]);
+  assert.equal(sample.otpWidth, sample.details[6]);
   assert.equal(sample.radius, radius);
   assert.equal(sample.gradient, preset === "boardui");
   assert.equal(sample.rows, rows[Number(compact)]);
@@ -87,6 +102,51 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
 
 // Compare real interactive states, including focus while the pointer stays
 // over the field. The ring colour must still come from the error token.
+export async function verifyControlFeedback(p) {
+  const reset = 'role:button[name="恢复默认外观"]';
+  await click(p, reset);
+  for (const { id, name } of presets) {
+    await click(p, 'role:button[name="' + name + '"]');
+    for (const label of ["Value", "Minimum", "Maximum"]) {
+      const slider = `[data-slot=slider-thumb] input[aria-label="${label}"]`;
+      const value = () => p.evaluate(sel => Number(document.querySelector(sel).value), slider);
+      await p.focus(slider);
+      const before = await value();
+      await p.keyboard.press("ArrowRight");
+      await settle(p);
+      assert.ok(await value() > before, id + " " + label);
+      await p.keyboard.press("ArrowLeft");
+      await settle(p);
+      assert.equal(await value(), before);
+    }
+    const feedback = () => p.evaluate(() => {
+      const button = document.querySelector("[data-example=buttons] [data-variant=primary]");
+      const secondary = document.querySelector("[data-example=buttons] [data-variant=secondary]");
+      const css = getComputedStyle(button);
+      const hover = getComputedStyle(button, "::before");
+      return {
+        motion: hover.transitionDuration,
+        normal: css.backgroundColor,
+        secondary: getComputedStyle(secondary).backgroundColor,
+        hover: hover.backgroundColor,
+        opacity: hover.opacity,
+      };
+    });
+    const base = await feedback();
+    assert.equal(base.motion, { boardui: "0.15s", ant: "0.2s", semi: "0s" }[id]);
+    assert.notEqual(base.normal, base.secondary);
+    await p.hover("[data-example=buttons] button >> nth=0");
+    await settle(p);
+    const hover = await feedback();
+    assert.equal(hover.opacity, "1");
+    if (id !== "boardui") assert.notEqual(hover.hover, base.normal);
+    await click(p, "text=减少动效");
+    assert.equal((await feedback()).motion, "0s");
+    await click(p, "text=减少动效");
+  }
+  await click(p, reset);
+}
+
 async function verifySemiTriggers(p, fill, hoverFill) {
   for (const slot of ["select-trigger", "date-trigger", "date-range-trigger"]) {
     const selector = `[data-slot="${slot}"]`;

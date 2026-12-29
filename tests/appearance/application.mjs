@@ -20,9 +20,21 @@ async function close(p) {
 }
 
 export async function verifyApplication(p, origin) {
+  let baseline;
   for (const preset of presets) {
-    await verifyPreset(p, origin, preset);
+    const previews = await verifyPreset(p, origin, preset);
+    baseline ??= previews;
+    assert.deepEqual(previews, baseline, "candidate previews changed under " + preset.id);
   }
+}
+
+async function previewStyles(p) {
+  return p.evaluate(() => [...document.querySelectorAll("[data-slot=style-preview]")].map(card =>
+    ["field", "primary", "secondary"].map(part => {
+      const el = card.querySelector("[data-preview-" + part + "]");
+      const css = getComputedStyle(el);
+      return [el.offsetHeight, css.borderRadius, css.backgroundColor, css.backgroundImage, css.borderColor, css.boxShadow];
+    })));
 }
 
 // Use real pointer hits during the reveal. Waiting for idle between taps
@@ -90,12 +102,17 @@ async function verifyPreset(p, origin, { id, name }) {
     };
   });
   assert.deepEqual(style, {
-    id, count: presets.length, radii: ["6px", "3px", "2px"], overflow: false,
+    id, count: presets.length, radii: ["5px", "3px", "2px"], overflow: false,
     fieldRadius: { boardui: "10px", ant: "6px", semi: "3px" }[id],
     fieldHeight: id === "boardui" ? 38 : 32,
   });
+  const light = await previewStyles(p);
+  assert.deepEqual(light.map(parts => parts[0][0]), [18, 16, 16]);
   await p.click("text=Dark");
   await p.waitForFunction(() => document.documentElement.matches("html.dark:not(.theme-transitioning)"));
+  await settle(p);
+  const dark = await previewStyles(p);
+  assert.notDeepEqual(light, dark);
   await p.click('[data-slot=settings-appearance] [role=radio]:text-is("Compact")');
   await p.click('[data-slot=settings-appearance] button[aria-label="Font size"]');
   await p.snapshot();
@@ -126,6 +143,7 @@ async function verifyPreset(p, origin, { id, name }) {
         return {
           radius: css("stat-card").borderRadius,
           search: css("sidebar-search").borderRadius,
+          height: css("sidebar-search").height,
           colors: new Set([...document.querySelectorAll("[data-slot=stat-icon]")].map(el => {
             const style = getComputedStyle(el);
             return [style.backgroundImage, style.backgroundColor].join(" ");
@@ -133,8 +151,20 @@ async function verifyPreset(p, origin, { id, name }) {
         };
       });
       assert.equal(dashboard.radius, { boardui: "16px", ant: "8px", semi: "6px" }[id]);
-      if (id !== "boardui") assert.equal(dashboard.search, style.fieldRadius);
+      if (id !== "boardui") {
+        assert.equal(dashboard.search, style.fieldRadius);
+        assert.equal(dashboard.height, "32px");
+      }
       assert.equal(dashboard.colors, 4);
+      await p.click('button[aria-label="Quick Search"]');
+      await p.waitForSelector('[data-slot=sidebar-search] input');
+      await settle(p);
+      const active = await p.evaluate(() => {
+        const search = document.querySelector("[data-slot=sidebar-search]");
+        return [getComputedStyle(search).height, search.contains(document.activeElement)];
+      });
+      assert.deepEqual(active, [dashboard.height, true]);
+      await p.keyboard.press("Escape");
     }
     console.log(path, route);
   }
@@ -144,6 +174,7 @@ async function verifyPreset(p, origin, { id, name }) {
   await settle(p);
   await close(p);
   assert.equal(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), "boardui");
+  return { light, dark };
 }
 
 // Isolated origin only. Exercise the same picker at phone widths and with a keyboard.

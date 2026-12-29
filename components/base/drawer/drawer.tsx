@@ -33,8 +33,8 @@ import { cx, sortCx } from "@/utils/cx";
  *     </Drawer>
  *   </DrawerTrigger>
  *
- * The panel floats 12px inside the viewport (8px on phones) at radius/3xl,
- * the same surface as Modal and the floating sidebar. `start` and `end`
+ * Panels float by default. A preset can dock side panels while retaining
+ * the viewport's safe-area insets. `start` and `end`
  * follow the reading direction, so an end drawer opens from the left in RTL.
  *
  * Motion: the panel slides in from past its edge and sharpens from a 4px
@@ -47,7 +47,7 @@ export type DrawerPlacement = "start" | "end" | "top" | "bottom";
 export type DrawerSize = "sm" | "md" | "lg";
 
 const styles = sortCx({
-  overlay: "group/drawer fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) p-2 sm:p-3",
+  overlay: "group/drawer fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) [--drawer-gap:0.5rem] sm:[--drawer-gap:0.75rem]",
   backdrop: [
     "absolute inset-0 bg-black/40",
     "transition-opacity duration-300 ease-out",
@@ -128,6 +128,8 @@ export function Drawer({
   return (
     <AriaModalOverlay data-slot="drawer-overlay"
       {...props}
+      data-side={side || undefined}
+      data-edge={placement}
       dir={direction}
       isDismissable={isDismissable}
       className={cx(styles.overlay, edge.overlay, overlayClassName)}

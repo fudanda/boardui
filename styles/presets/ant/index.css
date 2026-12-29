@@ -1,7 +1,11 @@
 @reference "../../typography.css";
 
 /* Optional entry. Load after core.css, including for static, provider-free use. */
-:root { --bui-ant-ready: 1; }
+:root {
+  --bui-ant-ready: 1;
+  --bui-ant-action: oklch(from var(--color-accent-500) 51% min(c, .19) h);
+}
+html.dark { --bui-ant-action: oklch(from var(--color-accent-500) 47% min(c, .17) h); }
 html[data-boardui-preset="ant"] {
   --bui-control-height-md: 2rem;
   --bui-control-height-sm: 1.75rem;
@@ -10,9 +14,11 @@ html[data-boardui-preset="ant"] {
   --bui-control-py: 0.375rem;
   --bui-control-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
   --bui-button-press: none;
-  --bui-primary-default: var(--bui-solid);
-  --bui-primary-hover: oklch(from var(--bui-solid) 53% c h);
-  --bui-primary-active: oklch(from var(--bui-solid) 41% c h);
+  --bui-button-release-ms: 0ms;
+  --button-transition-ms: 200ms;
+  --bui-primary-default: var(--bui-ant-action);
+  --bui-primary-hover: oklch(from var(--bui-ant-action) calc(l + .03) c h);
+  --bui-primary-active: oklch(from var(--bui-ant-action) calc(l - .07) c h);
   --bui-danger-default: oklch(from var(--color-text-error-primary) 49% c h);
   --bui-danger-hover: oklch(from var(--color-text-error-primary) 53% c h);
   --bui-danger-active: oklch(from var(--color-text-error-primary) 42% c h);
@@ -34,7 +40,12 @@ html[data-boardui-preset="ant"] {
   --bui-tag-radius: 4px;
   --bui-progress-radius: 2px;
   --bui-date-py: 0.3125rem;
-  --bui-tree-height: 2rem;
+  --bui-tree-height: 1.5rem;
+  --bui-tree-height-sm: 1.5rem;
+  --bui-segment-inset: 0.125rem;
+  --bui-otp-size: 2rem;
+  --bui-tag-height: 1.5rem;
+  --bui-chip-py: 0.0625rem;
   --bui-menu-radius: 8px;
   --bui-menu-surface-radius: 8px;
   --bui-table-heading: var(--color-text-primary);
@@ -55,6 +66,7 @@ html[data-boardui-preset="ant"] {
   --bui-modal-radius: 8px;
   --bui-modal-surface: var(--color-background-primary-default);
   --bui-modal-padding: 1.25rem;
+  --bui-modal-py: 1.25rem;
   --bui-modal-shadow: var(--shadow-lg);
   --bui-tint: color-mix(in srgb, var(--bui-emphasis) 12%, var(--color-background-primary-default));
 }
@@ -176,7 +188,31 @@ html[data-boardui-preset="ant"][data-density="compact"] {
     background-image: none;
     background-color: var(--bui-solid);
   }
-  & [data-slot="slider-thumb"] { border-color: var(--bui-emphasis); }
+  /* The 10px visual thumb lives inside a 24px draggable focus target. */
+  & [data-slot="slider-thumb"] {
+    width: 1.5rem;
+    height: 1.5rem;
+    background: transparent;
+    border-color: transparent;
+    --tw-shadow: 0 0 transparent;
+    & [data-slot="slider-dot"] {
+      width: 0.625rem;
+      height: 0.625rem;
+      border: 2px solid var(--bui-emphasis);
+      background: var(--color-background-primary-default);
+      box-shadow: none;
+    }
+    &:is([data-hovered], [data-dragging], [data-focus-visible]) [data-slot="slider-dot"] {
+      box-shadow: 0 0 0 4px var(--bui-tint);
+    }
+  }
+  & [data-slot="progress"] { --bui-progress-height: 0.5rem; }
+  & [data-slot="tree-item"] { margin-block: 0.125rem; }
+  & [data-slot="accordion-trigger"] { padding-block: 0.75rem; }
+  & [data-slot="accordion-title"] { @apply text-body-regular; line-height: 1.375rem; }
+  @media (min-width: 640px) {
+    & [data-slot="otp-digit"] { @apply text-body-regular; }
+  }
   & [data-slot="segmented-item"][data-selected] { color: var(--bui-emphasis); }
   & :is([data-slot="context-menu"], [data-slot="context-submenu"], [data-slot="drawer-panel"],
         [data-slot="popover"], [data-slot="date-content"], [data-slot="combobox-content"],
@@ -225,13 +261,15 @@ html[data-boardui-preset="ant"][data-density="compact"] {
 :where(html[data-boardui-preset="ant"]) [data-slot="modal-backdrop"] {
   @media (prefers-reduced-motion: no-preference) { transition-duration: 150ms; }
 }
-:where(html[data-boardui-preset="ant"]) [data-slot="modal-dialog"] {
+:where(html[data-boardui-preset="ant"]) [data-slot="modal-close"] {
+  border-radius: var(--bui-control-radius-sm);
+}
+:where(html[data-boardui-preset="ant"]) [data-slot="drawer-overlay"][data-side] {
+  --drawer-gap: 0px;
+  & [data-slot="modal-dialog"] { border-radius: 0; border-width: 0; }
   & [data-slot="modal-header"] {
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--color-separator-border);
-  }
-  & [data-slot="modal-close"] {
-    border-radius: var(--bui-control-radius-sm);
   }
   & [data-slot="modal-footer"] {
     padding-top: 0.75rem;

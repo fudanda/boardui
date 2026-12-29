@@ -25,7 +25,7 @@ html[data-density="compact"] {
     --bui-table-px: var(--bui-table-sm-px, 0.625rem);
   }
   & [data-slot="tree-view"][data-auto-size] {
-    --bui-tree-height: var(--bui-control-height-sm);
+    --bui-tree-height: var(--bui-tree-height-sm, var(--bui-control-height-sm));
   }
   --bui-card-py: 0.5rem;
   --bui-menu-py: 0.25rem;
@@ -62,7 +62,8 @@ html[data-motion="reduced"] [data-slot]::after {
   scroll-behavior: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  html :is([data-slot], [data-slot] *) {
+  html :is([data-slot], [data-slot] *),
+  html [data-slot]::before, html [data-slot]::after {
     transition-duration: 0s;
     animation-duration: 0.01ms;
     animation-iteration-count: 1;

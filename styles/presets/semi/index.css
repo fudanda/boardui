@@ -1,7 +1,17 @@
 /* Optional, self-contained entry after core.css. No Ant stylesheet required. */
 @reference "../../typography.css";
 
-:root { --bui-semi-ready: 1; }
+:root {
+  --bui-semi-ready: 1;
+  --bui-semi-action: oklch(from var(--color-accent-500) 50% min(c, .19) h);
+  --bui-semi-field: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  --bui-semi-secondary: color-mix(in srgb, var(--bui-emphasis) 9%, var(--color-background-primary-default));
+}
+html.dark {
+  --bui-semi-action: oklch(from var(--color-accent-500) 54% min(c, .16) h);
+  --bui-semi-field: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  --bui-semi-secondary: color-mix(in srgb, var(--bui-emphasis) 14%, var(--color-background-primary-default));
+}
 
 html[data-boardui-preset="semi"] {
   --bui-control-height-md: 2rem;
@@ -11,9 +21,16 @@ html[data-boardui-preset="semi"] {
   --bui-control-radius-sm: var(--bui-control-radius);
   --bui-control-shadow: 0 0 transparent;
   --bui-button-press: none;
+  --bui-button-release-ms: 0ms;
+  --button-transition-ms: 0ms;
   --bui-select-height: var(--bui-control-height-md);
   --bui-select-height-sm: var(--bui-control-height-sm);
-  --bui-tree-height: var(--bui-control-height-md);
+  --bui-tree-height: 1.75rem;
+  --bui-tree-height-sm: 1.5rem;
+  --bui-segment-inset: 0.125rem;
+  --bui-otp-size: 2rem;
+  --bui-tag-height: 1.5rem;
+  --bui-chip-py: 0px;
   --bui-date-py: 0.3125rem;
   --bui-tag-radius: var(--bui-control-radius);
   --bui-panel-radius: 6px;
@@ -32,6 +49,8 @@ html[data-boardui-preset="semi"] {
   --bui-modal-backdrop: color-mix(in srgb, var(--color-black) 40%, transparent);
   --bui-modal-shadow: var(--shadow-lg);
   --bui-modal-padding: 1.5rem;
+  --bui-modal-py: 1.5rem;
+  --bui-modal-gap: 0.75rem;
   --bui-table-heading: var(--color-text-secondary);
   --bui-table-header-py: 0.5rem;
   --bui-table-row-py: 1rem;
@@ -42,14 +61,14 @@ html[data-boardui-preset="semi"] {
 
   /* Neutral fills sit on the actual surface. Keep semantic action colors
      independent of the contrast of a custom accent. */
-  --bui-fill: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  --bui-fill: var(--bui-semi-field);
   --bui-fill-hover: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
   --bui-fill-active: color-mix(in srgb, var(--color-text-primary) 13%, transparent);
-  --bui-tint: color-mix(in srgb, var(--bui-emphasis) 9%, var(--color-background-primary-default));
+  --bui-tint: var(--bui-semi-secondary);
   --bui-selected-bg: var(--bui-tint);
-  --bui-primary-default: var(--bui-solid);
-  --bui-primary-hover: color-mix(in srgb, var(--bui-solid) 90%, var(--color-black));
-  --bui-primary-active: color-mix(in srgb, var(--bui-solid) 78%, var(--color-black));
+  --bui-primary-default: var(--bui-semi-action);
+  --bui-primary-hover: color-mix(in srgb, var(--bui-semi-action) 90%, var(--color-black));
+  --bui-primary-active: color-mix(in srgb, var(--bui-semi-action) 78%, var(--color-black));
   --bui-danger-default: color-mix(in srgb, var(--color-text-error-primary) 65%, var(--color-black));
   --bui-danger-hover: color-mix(in srgb, var(--bui-danger-default) 90%, var(--color-black));
   --bui-danger-active: color-mix(in srgb, var(--bui-danger-default) 78%, var(--color-black));
@@ -73,13 +92,25 @@ html[data-boardui-preset="semi"]:not([data-density="compact"]) {
 }
 
 html.dark[data-boardui-preset="semi"] {
-  --bui-fill: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   --bui-fill-hover: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
   --bui-fill-active: color-mix(in srgb, var(--color-text-primary) 20%, transparent);
-  --bui-tint: color-mix(in srgb, var(--bui-emphasis) 14%, var(--color-background-primary-default));
 }
 
 :where(html[data-boardui-preset="semi"]) {
+  /* Reserve tinted actions for secondary Buttons. Fields and menu triggers
+     can share the secondary utility without acquiring action colors. */
+  & [data-slot="button"][data-variant="secondary"]:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background-color: var(--bui-tint);
+    color: var(--bui-emphasis);
+    &:hover {
+      color: color-mix(in srgb, var(--bui-emphasis) 90%, var(--color-text-primary));
+      background-color: color-mix(in srgb, var(--bui-emphasis) 5%, var(--bui-tint));
+    }
+    &:active {
+      color: color-mix(in srgb, var(--bui-emphasis) 80%, var(--color-text-primary));
+      background-color: color-mix(in srgb, var(--bui-emphasis) 9%, var(--bui-tint));
+    }
+  }
   & :is([data-slot="button"], [data-slot="button-group-item"], [data-slot="dropdown-trigger"]).text-body-medium,
   & [data-slot="tabs-tab"][data-selected] [data-slot="tabs-label"] {
     @apply text-body-semibold;
@@ -107,6 +138,14 @@ html.dark[data-boardui-preset="semi"] {
   & .bui-table:not(.bui-table-sm) td { @apply text-body-regular; }
   & .bui-table.bui-table-sm th { @apply text-body-2-semibold; }
   & .bui-table.bui-table-sm td { @apply text-body-2-regular; }
+}
+
+:where(html[data-boardui-preset="semi"]) [data-slot="drawer-overlay"][data-side] {
+  --drawer-gap: 0px;
+  & [data-slot="modal-dialog"] { border-radius: 0; border-width: 0; }
+}
+:where(html[data-boardui-preset="semi"]) [data-slot="modal-footer"] {
+  gap: 0.75rem;
 }
 
 /* The editor's transparent surface and explicit geometry take precedence. */
@@ -144,6 +183,18 @@ html.dark[data-boardui-preset="semi"] {
 }
 
 :where(html[data-boardui-preset="semi"]) {
+  & :is([data-slot="slider-rail"], [data-slot="slider-fill"]) { height: 0.25rem; box-shadow: none; }
+  & [data-slot="slider-thumb"] {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-color: var(--bui-hairline);
+  }
+  & [data-slot="progress"] { --bui-progress-height: 0.25rem; }
+  & [data-slot="accordion-trigger"] { padding-block: 0.5rem; }
+  & [data-slot="accordion-title"] { @apply text-body-semibold; }
+  @media (min-width: 640px) {
+    & [data-slot="otp-digit"] { @apply text-body-medium; }
+  }
   & [data-slot="button-group"] { border-color: transparent; background-color: var(--bui-fill); }
   & [data-slot="button-group-item"]:not([aria-pressed="true"], :disabled) {
     background-color: transparent;

@@ -64,18 +64,24 @@ async function checkColors(p) {
     const preset = root.dataset.boarduiPreset;
     const dark = root.classList.contains("dark");
     const orig = root.style.getPropertyValue("--color-accent-500");
-    const minima = { text: 100, focus: 100, hint: 100, tab: 100 };
+    const minima = { text: 100, focus: 100, hint: 100, tab: 100, action: 100, secondary: 100 };
     try {
       for (const mode of [true, false]) for (const style of styles) {
         root.classList.toggle("dark", mode);
         root.dataset.boarduiPreset = style;
-        for (const accent of ["", "#ffff00", "#fefefe", "#010101"]) {
+        for (const accent of ["", "#ffff00", "#fefefe", "#010101", "#00ff00", "#ff00ff"]) {
           root.style.setProperty("--color-accent-500", accent);
           const surface = sample("--color-background-primary-default");
           minima.text = Math.min(minima.text, contrast(sample("--bui-solid"), sample("--color-text-white")));
           minima.focus = Math.min(minima.focus, contrast(sample("--color-border-focus-ring"), surface));
           minima.hint = Math.min(minima.hint, contrast(sample("--color-text-secondary"), surface));
           minima.tab = Math.min(minima.tab, contrast(sample("--bui-tab-accent"), surface));
+          if (style !== "boardui") {
+            for (const state of ["default", "hover", "active"]) {
+              minima.action = Math.min(minima.action, contrast(sample("--bui-primary-" + state), sample("--color-text-white")));
+            }
+            minima.secondary = Math.min(minima.secondary, contrast(sample("--bui-emphasis"), sample("--bui-tint")));
+          }
         }
       }
       return minima;
@@ -88,6 +94,7 @@ async function checkColors(p) {
   }, presetIds);
   console.log(report);
   assert.ok(report.text >= 4.5 && report.focus >= 3 && report.hint >= 4.5 && report.tab >= 4.5);
+  assert.ok(report.action >= 4.5 && report.secondary >= 4.5);
 }
 
 async function checkMinimal(p) {

@@ -156,7 +156,7 @@ export function TreeViewItem<T extends object = object>({
       className={(state) => cx(
         "relative flex min-h-[var(--bui-tree-height,2.25rem)] min-w-0 cursor-pointer items-center gap-2 rounded-[var(--bui-menu-row-radius,var(--radius-xl))] pe-2 text-body-regular text-text-primary outline-none",
         "transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none",
-        "group-data-[size=sm]/tree-view:min-h-8 group-data-[size=sm]/tree-view:text-body-2-regular",
+        "group-data-[size=sm]/tree-view:min-h-[var(--bui-tree-height-sm,2rem)] group-data-[size=sm]/tree-view:text-body-2-regular",
         (state.isHovered || state.isPressed || state.isFocusVisible) && !state.isDisabled && MENU_ITEM_ACTIVE,
         state.isSelected && MENU_ITEM_ACTIVE,
         state.isFocusVisible && "ring-2 ring-inset ring-border-focus-ring",

@@ -109,9 +109,9 @@ node tests/appearance/standalone.mjs --base --ant
 动态验收使用开启试点的构建与独立测试端口，避免重置个人偏好。使用 ego-browser 时，先创建任务空间，取其页面为 p。目录按本机路径调整。使用桌面视口，保持系统正常动画和 100% 缩放。先运行矩阵以恢复默认偏好，再分别打开新文档运行交互用例。
 
 ```js
-const { verifyGallery, verifyFieldStates } = await import("file:///D:/boardui/tests/appearance/gallery.mjs");
-const { verifyPortals, verifyInputs } = await import("file:///D:/boardui/tests/appearance/interactions.mjs");
-for (const run of [verifyGallery, verifyFieldStates, verifyPortals, verifyInputs]) {
+const { verifyGallery, verifyFieldStates, verifyControlFeedback } = await import("file:///D:/boardui/tests/appearance/gallery.mjs");
+const { verifyPortals, verifyInputs, verifyPanels } = await import("file:///D:/boardui/tests/appearance/interactions.mjs");
+for (const run of [verifyGallery, verifyFieldStates, verifyControlFeedback, verifyPanels, verifyPortals, verifyInputs]) {
   await p.goto("http://127.0.0.1:3190/style-pilot/base");
   console.log((await p.snapshot()).slice(0, 120));
   await run(p);
@@ -228,3 +228,18 @@ for (const run of [verifyGrid, verifyTable]) {
 - **正式构建**　`verifyApplication` 通过三套风格各五个页面的偏好和溢出检查。`verifyThemeInterruptions` 快速切换与 `verifyStylePicker` 的 320px、390px 模拟窄屏检查通过。
 - **独立接入**　分别用 `standalone.mjs --base --ant`、`standalone.mjs --base --semi` 构建。两者均在 1440 × 1050、浅色、舒适、LTR 下通过 `checkGallery` 的 45 个目录检查。本次未重建独立 BoardUI 样例。
 - **工程检查**　11 项单测、类型检查、默认生产构建和静态审计通过。审计覆盖 80 个源码文件、128 个静态部件名和 75 个变量名。未做其他浏览器、实体移动设备、读屏软件或官网截图逐像素比较。
+
+<a id="m42b"></a>
+
+## M4.2 第二批精细化验收
+
+2026-12-29，基线 `f0985b0`，Windows、ego-lite 0.6.6.28。参见[实施范围](../../BoardUI多设计风格改造方案.md#m42b)和[控件规格](../../styles/presets/README.md#m42b)。试点开发服务与生产构建使用不同本机端口，重置操作仅在测试来源执行。
+
+- **B1**　`verifyPanels` 在 1440 × 1050 的 LTR、RTL 和 320 × 640 的 LTR 下分别打开四向抽屉与居中弹窗。每个浮层保持打开并循环三套风格，45 组位置、外观、焦点和溢出检查通过。Escape 关闭后归还触发器焦点。以实际遮罩为参照，排除 React Aria 锁定滚动时保留的滚动条宽度。
+- **B2**　`verifyGallery` 通过 24 组矩阵，每组 45 个目录。新增滑块内外尺寸、进度条、树行、手风琴、实底分段、验证码和标签断言。切换风格曾导致分段指示器偏移 2px，改用边框盒监听后横纵位置均通过。单值及范围两端键盘调节、验证码输入、树节点折叠、标签移除及门户交互通过。
+- **B3**　`verifyPilot` 在浅深模式下检查默认、黄、近白、近黑、绿和品红色。Ant、Semi 主按钮默认、悬停、按压对应颜色变量与白字最低对比度为 4.64∶1，强调色与选中底色最低为 4.88∶1。`verifyControlFeedback` 另测真实悬停、减少动效和滑块键盘操作，`verifyFieldStates` 表单及弹窗标题通过。
+- **B4**　生产构建 `verifyApplication` 通过 15 组页面偏好与溢出检查。对比每次切换后所有缩略图内三类元素的高度、圆角、背景、描边与阴影，浅深模式分别一致。仪表盘四种图标底色、搜索展开高度与焦点、320px 和 390px 的风格选择、快速中断主题切换均通过。
+- **工程与独立接入**　类型检查、11 项单测、生产构建与静态审计通过，审计覆盖 80 个文件、129 个静态部件名、89 个变量名。使用 `standalone.mjs --base` 分别不加参数、加 `--ant` 或 `--semi`，三份独立样例均通过构建及浅色、舒适、LTR 下的 45 个目录检查。
+- **窄屏补测**　在 390 × 844 下通过 CDP 模拟上、右、下、左分别为 32、6、20、5px 的安全区。三套侧向抽屉均高 792px，BoardUI 两侧至少留 8px，Ant、Semi 贴齐安全区。验证码输入字号均为 16px。
+- **表格回归**　`verifyTable` 和 `verifyGrid` 通过，覆盖骨架、局部密度、编辑草稿、校验、撤销、键盘导航和滚动锚点。DataGrid 开发页仍可观察到第一批记录的 React Aria 焦点警告，未调整虚拟表格实现。
+- **边界**　窄屏为浏览器模拟，未做实体设备、其他浏览器、读屏软件或官网逐像素差异验证。对比度抽样仅覆盖列出的颜色和角色。

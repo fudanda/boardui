@@ -21,14 +21,14 @@ import { Counter } from "@/components/base/badges/counter";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
 import { DateRangePicker } from "@/components/base/date-picker/date-range-picker";
 import { Divider } from "@/components/base/divider/divider";
-import { DrawerTrigger, Drawer, DrawerHeader, DrawerBody } from "@/components/base/drawer/drawer";
+import { DrawerTrigger, Drawer, DrawerHeader, DrawerBody, DrawerFooter } from "@/components/base/drawer/drawer";
 import { Dropdown, DropdownTrigger, DropdownPopover, DropdownItem } from "@/components/base/dropdown/dropdown";
 import { FileUpload } from "@/components/base/file-upload/file-upload";
 import { Input } from "@/components/base/input/input";
 import { InputOtp } from "@/components/base/input-otp/input-otp";
 import { Kbd } from "@/components/base/kbd/kbd";
 import { Meter } from "@/components/base/meter/meter";
-import { ModalTrigger, Modal, ModalHeader, ModalBody } from "@/components/base/modal/modal";
+import { ModalTrigger, Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/base/modal/modal";
 import { Notification } from "@/components/base/notification/notification";
 import { NumberField } from "@/components/base/number-field/number-field";
 import { Pagination } from "@/components/base/pagination/pagination";
@@ -220,16 +220,37 @@ export function BaseGallery() {
           <Sample name="modal" title="对话框">
             <ModalTrigger>
               <Button>查看详情</Button>
-              <Modal size="sm"><ModalHeader title="项目详情" closeLabel="关闭" /><ModalBody>已完成初审。</ModalBody></Modal>
+              <Modal size="sm">
+                {({ close }) => (
+                  <>
+                    <ModalHeader title="项目详情" closeLabel="关闭" />
+                    <ModalBody>已完成初审。</ModalBody>
+                    <ModalFooter>
+                      <Button variant="secondary" onClick={close}>取消</Button>
+                      <Button onClick={close}>确认</Button>
+                    </ModalFooter>
+                  </>
+                )}
+              </Modal>
             </ModalTrigger>
           </Sample>
           <Sample name="drawer" title="抽屉">
-            <DrawerTrigger>
-              <Button variant="secondary">打开侧栏</Button>
-              <Drawer aria-label="成员列表"><DrawerHeader title="成员列表" closeLabel="关闭" />
-                <DrawerBody>{people.map(name => <p key={name} className="py-2 text-body-medium">{name}</p>)}</DrawerBody>
-              </Drawer>
-            </DrawerTrigger>
+            <div className="flex flex-wrap gap-2">
+              {([["end", "打开侧栏"], ["start", "起始侧"], ["top", "顶部"], ["bottom", "底部"]] as const).map(([edge, label]) => (
+                <DrawerTrigger key={edge}>
+                  <Button variant="secondary" data-open-edge={edge}>{label}</Button>
+                  <Drawer placement={edge}>
+                    {({ close }) => (
+                      <>
+                        <DrawerHeader title="成员列表" closeLabel="关闭" />
+                        <DrawerBody>{people.map(name => <p key={name} className="py-2 text-body-medium">{name}</p>)}</DrawerBody>
+                        <DrawerFooter><Button onClick={close}>完成</Button></DrawerFooter>
+                      </>
+                    )}
+                  </Drawer>
+                </DrawerTrigger>
+              ))}
+            </div>
           </Sample>
           <Sample name="popover" title="气泡卡片">
             <PopoverTrigger>

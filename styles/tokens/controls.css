@@ -23,6 +23,7 @@
    separately so even near-white and near-black picks have a visible focus. */
 html[data-boardui-preset] {
   --bui-solid: oklch(from var(--color-accent-500) 48% min(c, .19) h);
+  --bui-boardui-action: linear-gradient(var(--bui-solid), oklch(from var(--bui-solid) 44% c h));
   --bui-emphasis: var(--bui-solid);
   --bui-table-heading: var(--color-text-secondary);
   --bui-hairline: color-mix(in srgb, var(--color-text-primary) 48%, var(--color-background-primary-default));
@@ -52,7 +53,7 @@ html[data-boardui-preset="boardui"] {
   --gradient-button-danger-default: linear-gradient(var(--bui-danger), oklch(from var(--bui-danger) 43% c h));
   --gradient-button-danger-hover: linear-gradient(oklch(from var(--bui-danger) 53% c h), var(--bui-danger));
   --gradient-button-danger-active: linear-gradient(var(--bui-danger), oklch(from var(--bui-danger) 38% c h));
-  --gradient-button-primary-default: linear-gradient(var(--bui-solid), oklch(from var(--bui-solid) 44% c h));
+  --gradient-button-primary-default: var(--bui-boardui-action);
   --gradient-button-primary-hover: linear-gradient(oklch(from var(--bui-solid) 53% c h), var(--bui-solid));
   --gradient-button-primary-active: linear-gradient(var(--bui-solid), oklch(from var(--bui-solid) 38% c h));
 }
@@ -98,4 +99,14 @@ html[data-boardui-preset="boardui"] :is([data-slot="select-item"], [data-slot="c
 
 [data-slot="switch-decoration"] {
   display: var(--bui-switch-decoration, block);
+}
+
+@layer components {
+  [data-slot="drawer-overlay"] {
+    /* Safe-area insets are physical, including in RTL. */
+    padding: max(env(safe-area-inset-top, 0px), var(--drawer-gap))
+      max(env(safe-area-inset-right, 0px), var(--drawer-gap))
+      max(env(safe-area-inset-bottom, 0px), var(--drawer-gap))
+      max(env(safe-area-inset-left, 0px), var(--drawer-gap));
+  }
 }

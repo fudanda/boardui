@@ -13,6 +13,21 @@ html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {
   --bui-search-radius: var(--bui-control-radius);
   --bui-app-panel: var(--bui-panel-radius);
   --bui-app-card: var(--bui-card-radius);
+  /* Keep a stable box when the sidebar switches from trigger to input. */
+  & [data-slot="sidebar-search"]:not([inert]) {
+    height: var(--bui-control-height-md);
+    padding-block: 0;
+    &:focus-within {
+      --tw-ring-color: var(--bui-emphasis);
+      --tw-ring-shadow: inset 0 0 0 1px var(--tw-ring-color);
+    }
+  }
+}
+
+/* Soften captions only on the light KPI surfaces, keeping dense tables
+   and form descriptions on the stronger secondary token. */
+html[data-boardui-preset="boardui"]:not(.dark) [data-slot="stat-card"] {
+  --color-text-secondary: color-mix(in srgb, var(--color-neutral-500) 80%, var(--color-neutral-600));
 }
 
 /* Let the shell's stationary scroll fade inherit the same ground as its content. */
@@ -27,7 +42,10 @@ html[data-boardui-preset="ant"] {
     box-shadow: inset 0 0 0 1px var(--color-border-button-default), var(--bui-control-shadow);
   }
   & [data-slot="sidebar"] { border-color: transparent; }
-  & [data-slot="stat-icon"] { background: var(--tw-gradient-to, var(--bui-solid)); }
+  & [data-slot="stat-icon"] {
+    --stat-tone: var(--tw-gradient-to, var(--bui-solid));
+    background: oklch(from var(--stat-tone) min(l, .61) c h);
+  }
   & [data-slot="data-table"] { background-color: var(--color-background-primary-default); }
   & [data-slot="stat-footer"] {
     background-color: var(--color-background-secondary-default);
@@ -50,7 +68,7 @@ html[data-boardui-preset="semi"] {
   & [data-slot="sidebar-search"] {
     border-radius: var(--bui-control-radius);
     background-color: var(--bui-fill);
-    &:hover { background-color: var(--bui-fill-hover); }
+    &:hover:not(:focus-within) { background-color: var(--bui-fill-hover); }
   }
   & :is([data-slot="stat-card"], [data-slot="orders-chart-card"], [data-slot="revenue-chart-card"]) {
     background-color: var(--color-background-full);
@@ -60,9 +78,13 @@ html[data-boardui-preset="semi"] {
   & [data-slot="stat-icon"] {
     /* Keep each metric's assigned tone when replacing the decorative gradient. */
     --stat-tone: var(--tw-gradient-to, var(--bui-emphasis));
-    background: color-mix(in srgb, var(--stat-tone) 12%, transparent);
-    & svg { color: color-mix(in srgb, var(--stat-tone) 70%, var(--color-text-primary)); }
+    background: color-mix(in srgb, var(--stat-tone) 14%, transparent);
+    & svg { color: oklch(from var(--stat-tone) 49% min(c, .17) h); }
   }
+}
+
+html.dark[data-boardui-preset="semi"] [data-slot="stat-icon"] svg {
+  color: oklch(from var(--stat-tone) 81% min(c, .14) h);
 }
 
 html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {

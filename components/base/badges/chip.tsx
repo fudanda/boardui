@@ -52,7 +52,7 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 const styles = sortCx({
   base: "inline-flex items-center justify-center rounded-[var(--bui-tag-radius,var(--radius-md))] px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 ease",
   variant: {
-    bold: "py-0.5 text-body-medium",
+    bold: "py-[var(--bui-chip-py,0.125rem)] text-body-medium",
     subtle: "py-1 text-body-medium",
     caption: "py-1 text-caption-1-medium",
   },

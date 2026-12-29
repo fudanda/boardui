@@ -83,9 +83,8 @@ const styles = sortCx({
     // overflow-CLIP, not hidden: a hidden box is still programmatically
     // scrollable, so focusing a field clipped by the body's scroller could
     // scroll the whole panel instead (see Settings Modal).
-    // 16px all round (the header, body and footer carry the matching px-4),
-    // and 8px between the three: content starts 12px under the title's line.
-    "flex min-h-0 flex-col gap-2 overflow-clip py-4 outline-none",
+    // BoardUI defaults to 16px insets and an 8px gap between sections.
+    "flex min-h-0 flex-col gap-[var(--bui-modal-gap,0.5rem)] overflow-clip py-[var(--bui-modal-py,1rem)] outline-none",
     // Settings Modal's surface: page white in light mode, and in dark mode a
     // ground darker than the inputs and menus it holds, so they keep an edge.
     "rounded-(--bui-modal-radius) border border-separator-border bg-(--bui-modal-surface) shadow-(--bui-modal-shadow)",
@@ -290,21 +289,20 @@ export interface ModalBodyProps {
  * in place and a progressive blur softening the top edge once scrolled.
  *
  * With no footer after it, the body is the last thing in the panel, and the
- * panel's 16px bottom padding moves inside the scroller: a long list then
- * scrolls right to the panel's edge instead of being cut off 16px short of
- * it, and still rests 16px clear of the edge at its end.
+ * panel's bottom padding moves inside the scroller so a long list can
+ * scroll to the panel's edge and still rest clear of it at the end.
  */
 export function ModalBody({ className, children }: ModalBodyProps) {
   const fade = useScrollFade();
   return (
     // flex-1 fills a full-height panel (Drawer) and is inert in an
     // auto-height one: a 0% basis against an indefinite height acts as auto.
-    <div className="group/body relative flex min-h-0 flex-1 flex-col last:-mb-4">
+    <div className="group/body relative flex min-h-0 flex-1 flex-col last:-mb-[var(--bui-modal-py,1rem)]">
       <div
         data-slot="modal-body"
         onScroll={fade.onScroll}
         className={cx(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--bui-modal-padding) py-1 text-body-regular text-text-secondary group-last/body:pb-4",
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--bui-modal-padding) py-1 text-body-regular text-text-secondary group-last/body:pb-[var(--bui-modal-py,1rem)]",
           className,
         )}
       >

@@ -20,6 +20,76 @@ async function dismiss(p, slot) {
   await settle(p);
 }
 
+// Exercise real portals and keyboard focus on the isolated base pilot.
+export async function verifyPanels(p) {
+  const click = async selector => {
+    await p.snapshot({ scope: "full_page" });
+    await p.click(selector);
+    await settle(p);
+  };
+  const reset = 'role:button[name="恢复默认外观"]';
+  await click(reset);
+  await click("text=减少动效");
+  try {
+    for (const [width, height, rtl] of [[1440, 1050, false], [1440, 1050, true], [320, 640, false]]) {
+      await p.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+      if (rtl !== await p.evaluate(() => document.documentElement.dir === "rtl")) await click("text=从右向左布局");
+      for (const edge of ["start", "end", "top", "bottom", "modal"]) {
+        const modal = edge === "modal";
+        const slot = modal ? "modal-panel" : "drawer-panel";
+        const trigger = modal ? "[data-example=modal] button" : "[data-open-edge=" + edge + "]";
+        await click(trigger);
+        for (const id of ["boardui", "ant", "semi"]) {
+          await waitForPortal(p, slot);
+          const panel = await p.evaluate(() => {
+            const dialog = document.querySelector("[data-slot=modal-dialog]");
+            const box = dialog.getBoundingClientRect();
+            // React Aria reserves a stable scrollbar gutter when locking the page.
+            const overlay = dialog.closest("[data-slot=drawer-overlay]")?.getBoundingClientRect();
+            const footer = dialog.querySelector("[data-slot=modal-footer]");
+            return {
+              id: document.documentElement.dataset.boarduiPreset,
+              radius: getComputedStyle(dialog).borderRadius,
+              padding: getComputedStyle(dialog).paddingTop,
+              gap: getComputedStyle(footer).gap,
+              direction: getComputedStyle(dialog).direction,
+              sides: overlay && [box.left - overlay.left, overlay.right - box.right,
+                box.top - overlay.top, overlay.bottom - box.bottom].map(Math.round),
+              overflow: dialog.scrollWidth > dialog.clientWidth || footer.scrollWidth > footer.clientWidth,
+              trapped: dialog.contains(document.activeElement),
+            };
+          });
+          assert.equal(panel.id, id);
+          assert.equal(panel.direction, rtl ? "rtl" : "ltr");
+          assert.ok(panel.trapped && !panel.overflow, JSON.stringify(panel));
+          const side = edge === "start" || edge === "end";
+          const docked = side && id !== "boardui";
+          const gap = docked ? 0 : width < 640 ? 8 : 12;
+          assert.equal(panel.radius, docked ? "0px" : { boardui: "24px", ant: "8px", semi: "12px" }[id]);
+          assert.equal(panel.padding, { boardui: "16px", ant: "20px", semi: "24px" }[id]);
+          assert.equal(panel.gap, id === "semi" ? "12px" : "8px");
+          if (side) {
+            assert.deepEqual(panel.sides.slice(2), [gap, gap]);
+            assert.equal(panel.sides[Number((edge === "end") !== rtl)], gap);
+          } else if (!modal) {
+            assert.equal(panel.sides[edge === "top" ? 2 : 3], gap);
+            assert.deepEqual(panel.sides.slice(0, 2), [gap, gap]);
+          }
+          await p.keyboard.press("Alt+Shift+s");
+          await settle(p);
+        }
+        await dismiss(p, slot);
+        assert.ok(await p.evaluate(sel => document.activeElement.matches(sel), trigger), "focus " + edge);
+      }
+    }
+  } finally {
+    await p.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
+    await p.keyboard.press("Escape");
+    await settle(p);
+    await click(reset);
+  }
+}
+
 export async function verifyPortals(p) {
   await p.snapshot({ scope: "full_page" });
   await p.click("[data-example=command-palette] button");
@@ -28,7 +98,7 @@ export async function verifyPortals(p) {
     ["context-menu", "button", "context-menu", "Shift+F10"],
     ["combobox", '[aria-label="显示建议"]', "combobox-content"],
     ["command-palette", "button", "command-dialog"],
-    ["drawer", "button", "drawer-panel"],
+    ["drawer", "[data-open-edge=end]", "drawer-panel"],
     ["popover", "button", "popover"],
     ["date-picker", "[data-slot=date-range-trigger]", "date-content", "Enter"],
     ["color-picker", "button", "color-picker"],

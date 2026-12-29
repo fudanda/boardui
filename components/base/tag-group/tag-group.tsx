@@ -106,7 +106,7 @@ export function Tag({ color = "neutral", icon: Icon, className, children, ...pro
         return cx(
           "inline-flex max-w-full items-center gap-1 rounded-[var(--bui-tag-radius,var(--radius-lg))] outline-none",
           "transition-[background-color,color,box-shadow,filter] duration-150 ease-out",
-          size === "small" ? "h-6 px-1.5 text-caption-1-medium" : "h-7 px-2 text-body-medium",
+          size === "small" ? "h-6 px-1.5 text-caption-1-medium" : "h-[var(--bui-tag-height,1.75rem)] px-2 text-body-medium",
           allowsRemoving && (size === "small" ? "pe-0.5" : "pe-1"),
           isSelected ? "bg-accent-500 text-white" : CHIP_COLORS[color],
           allowsSelection ? "cursor-pointer" : "cursor-default",

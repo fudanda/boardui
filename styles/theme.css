@@ -965,11 +965,11 @@
     border-color var(--button-transition-ms) ease,
     box-shadow var(--button-transition-ms) ease,
     color var(--button-transition-ms) ease,
-    transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
+    transform var(--bui-button-release-ms, 420ms) cubic-bezier(0.4, 0, 0.2, 1);
 
   &:active:not(:disabled):not([aria-disabled="true"]) {
     transform: var(--bui-button-press, scale(0.98));
-    transition-duration: 150ms, 150ms, 150ms, 150ms, 220ms;
+    transition-duration: var(--button-transition-ms), var(--button-transition-ms), var(--button-transition-ms), var(--button-transition-ms), var(--bui-button-release-ms, 220ms);
   }
 
   &:disabled,
