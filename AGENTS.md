@@ -45,3 +45,11 @@ This project uses BoardUI (React + Tailwind CSS v4, source-owned components unde
 
 When unsure about a token, a component's API, or working example code, ask the BoardUI MCP server: `get_theme`, `get_component`, `get_usage_examples`.
 <!-- boardui:rules:end -->
+
+## Git 自动提交与推送
+
+- 在本仓库完成用户要求的代码、测试、配置或文档修改后，主动执行相关检查。检查通过后，在本次任务结束前自动提交并推送，无需用户另发指令或再次确认。
+- 优先使用用户指定的分支，否则推送到 `origin` 上与当前开发分支同名的分支。多设计风格开发沿用 `feat/multi-design-styles`。不要自行合并到主分支、强制推送或部署。
+- 提交前核对工作区、暂存区和待推送的提交。只纳入本次任务相关的改动，保留其他改动和已有暂存状态。提交说明用中文概括变更，涉及里程碑时标明编号。
+- 只读分析、没有改动或任务中止时不自动提交或推送。用户明确要求暂不提交、暂不推送或仅本地处理时，按当次要求执行。
+- 推送后核对远端分支的提交哈希，向用户报告分支、提交链接或短哈希和检查结果。若检查失败、分支冲突或推送受阻，保留工作，说明阻塞原因和实际提交、推送状态。
