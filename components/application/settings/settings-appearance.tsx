@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { Radio as AriaRadio } from "react-aria-components";
 import { SettingsCard, SettingsRow, SettingsSectionLabel } from "./settings-rows";
 import { Button } from "@/components/base/buttons/button";
+import { NavigationLayoutPicker } from "@/components/application/dashboard/navigation-layout-picker";
 import { useOptionalAppearance } from "@/components/foundations/appearance/provider";
 import { presets } from "@/styles/presets/presets";
 import { applyAccent, TAILWIND_RAMPS, type AccentHue } from "@/components/application/theme/accent";
@@ -250,6 +251,16 @@ export function SettingsAppearance() {
               </SegmentedControlItem>
             ))}
           </SegmentedControl>
+        </div>
+      )}
+      {appearance && (
+        <div className="flex w-full min-w-0 flex-col gap-2">
+          <SettingsSectionLabel>Navigation layout</SettingsSectionLabel>
+          <NavigationLayoutPicker label="Global navigation layout" value={appearance.value.navigationLayout}
+            onChange={navigationLayout => appearance.change({ navigationLayout })} />
+          <p className="px-3 text-body-2-regular text-text-tertiary">
+            Applies across the workspace. On smaller screens, navigation opens in a drawer.
+          </p>
         </div>
       )}
       {/* Theme */}

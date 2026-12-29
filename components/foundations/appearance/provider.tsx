@@ -65,7 +65,8 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
     applyAppearance(root, next, dark, ACCENT_SHADES, next.accent.kind === "default" ? null : rampFor(next.accent), reduce);
     // Padding and preceding content can move a trigger without changing its
     // content box. Refresh React Aria's position after React commits the layout.
-    if ((previous.preset !== next.preset || previous.density !== next.density || previous.fontSize !== next.fontSize)
+    if ((previous.preset !== next.preset || previous.density !== next.density || previous.fontSize !== next.fontSize ||
+      previous.navigationLayout !== next.navigationLayout || previous.navigationCollapsed !== next.navigationCollapsed)
       && root.querySelector("[data-placement]")) {
       if (reposition.current !== undefined) cancelAnimationFrame(reposition.current);
       reposition.current = requestAnimationFrame(() => {

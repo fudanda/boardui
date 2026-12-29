@@ -3,7 +3,6 @@
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useChat } from "@ai-sdk/react";
-import { RiCloseLine, RiMenuLine } from "@remixicon/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 
 import { Button } from "@/components/base/buttons/button";
@@ -18,9 +17,7 @@ import {
 import { AgentMessage } from "@/components/application/agent-chat/agent-chat-message";
 import { AgentComposer } from "@/components/application/agent-chat/agent-composer";
 import { AgentThinking } from "@/components/application/agent-thinking/agent-thinking";
-import { starterNav, useStarterBase } from "@/components/application/app-shell/app-shell";
-import { ProOfferCard } from "@/components/application/app-shell/pro-offer-card";
-import { DashboardSidebar } from "@/components/application/dashboard/dashboard-sidebar";
+import { StarterFrame } from "@/components/application/app-shell/starter-frame";
 import { cx } from "@/utils/cx";
 
 /**
@@ -78,11 +75,6 @@ export function AgentChat({
   const localize = useTemplateCopy();
   const [probe, setProbe] = useState<Probe>({ status: "checking", provider: null, label: null, model: null });
   const [input, setInput] = useState("");
-  const [navOpen, setNavOpen] = useState(false);
-  // The sidebar links only to pages the starter has; see app-shell.
-  const base = useStarterBase();
-  const navItems = starterNav(base);
-  const supportHref = `${base}/settings/support`;
   const [threads, setThreads] = useState<StoredThread[]>([]);
   // Empty until the mount effect assigns one: an id generated during render
   // would differ between server and client and break hydration.
@@ -370,39 +362,8 @@ export function AgentChat({
     [busy, activeId, allThreads, keepLiveThread, toggleUnread, setMessages],
   );
 
-  return localize((
-    <div data-slot="agent-chat"
-      className={cx(
-        "relative flex w-full gap-4 overflow-hidden bg-background-full p-3",
-        contained ? "h-[var(--template-preview-height)]" : "h-dvh",
-        className,
-      )}
-    >
-      <DashboardSidebar items={navItems} selected="chat" supportHref={supportHref} className="hidden lg:flex" />
-
-      {/* Below lg the sidebar rides in as an overlay drawer. The Pro template
-          pushes the workspace across instead; this is the plain version. */}
-      {navOpen && (
-        <div className={cx(contained ? "absolute" : "fixed", "inset-0 z-50 flex lg:hidden")}>
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setNavOpen(false)}
-            className="absolute inset-0 cursor-pointer bg-black/40"
-          />
-          <div className="relative flex h-full p-3">
-            <DashboardSidebar
-              mobile
-              items={navItems}
-              supportHref={supportHref}
-              selected="chat"
-              onClose={() => setNavOpen(false)}
-              className="flex"
-            />
-          </div>
-        </div>
-      )}
-
+  return <StarterFrame chat contained={contained} className={className}>
+    {trigger => localize((
       <div className="relative flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
         <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] bg-background-secondary-default">
             <header
@@ -426,15 +387,7 @@ export function AgentChat({
                   : "border-transparent",
               )}
             >
-              <Button
-                variant="secondary"
-                iconOnly
-                leadingIcon={navOpen ? RiCloseLine : RiMenuLine}
-                size="small"
-                aria-label="Open navigation"
-                onClick={() => setNavOpen((open) => !open)}
-                className="lg:hidden"
-              />
+              {trigger}
               <span
                 ref={titleRef}
                 className="min-w-0 shrink truncate text-headline-medium text-text-primary"
@@ -529,10 +482,8 @@ export function AgentChat({
           />
         )}
       </div>
-      {/* Fixed to the viewport, so not inside the docs preview frame. */}
-      {!contained && <ProOfferCard />}
-    </div>
-  ));
+    ))}
+  </StarterFrame>;
 }
 
 function EmptyState({ onPick, demo = false }: { onPick: (text: string) => void; demo?: boolean }) {

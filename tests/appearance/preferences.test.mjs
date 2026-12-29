@@ -6,7 +6,19 @@ import { applyAppearance, captureAppearance } from "../../components/foundations
 import { presetIds, nextPreset } from "../../styles/presets/presets.ts";
 
 const read = data => readAppearance(k => data[k] ?? null, appearanceKey, ["blue", "yellow"], presetIds).value;
-const defaults = { preset: "boardui", mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
+const defaults = { preset: "boardui", navigationLayout: "vertical", navigationCollapsed: false, mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
+
+test("all navigation layouts round-trip and invalid values preserve independent preferences", () => {
+  for (const navigationLayout of ["vertical", "horizontal", "mixed", "double", "grouped"]) {
+    const prefs = { ...defaults, preset: "semi", mode: "dark", navigationLayout, navigationCollapsed: true };
+    assert.deepEqual(read({ [appearanceKey]: JSON.stringify(prefs) }), prefs);
+  }
+  const invalid = { preset: "ant", navigationLayout: "top", navigationCollapsed: "false" };
+  assert.deepEqual(read({ [appearanceKey]: JSON.stringify(invalid) }), { ...defaults, preset: "ant" });
+  const { value } = readAppearance(() => JSON.stringify({ navigationLayout: "double" }), appearanceKey, [], presetIds,
+    {}, { navigationLayout: "grouped", navigationCollapsed: true });
+  assert.deepEqual(value, { ...defaults, navigationLayout: "grouped", navigationCollapsed: true });
+});
 
 test("missing, malformed and denied storage", () => {
   assert.deepEqual(read({}), defaults);

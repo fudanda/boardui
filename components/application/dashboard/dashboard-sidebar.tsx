@@ -1081,14 +1081,16 @@ function SectionRows({ items, sections, selected, collapsed, query, secondaryMat
 }
 
 /** Render the sidebar's navigation inside a header popover, without the panel chrome. */
-export function DashboardSidebarMenu({ items, sections, selected, onItemSelect }: {
+export function DashboardSidebarMenu({ items, sections, selected, onItemSelect, query = "" }: {
+  query?: string;
   items: DashboardNavItem[];
   sections?: DashboardNavSection[];
   selected?: string;
   onItemSelect?: PickRow;
 }) {
   return <NavPickContext value={{ onItemSelect, onSubItemSelect: onItemSelect }}>
-    <SectionRows items={items} sections={sections} selected={selected ?? ""} collapsed={false} query="" secondaryMatch />
+    <SectionRows items={items} sections={sections} selected={selected ?? ""} collapsed={false}
+      query={query.trim().toLocaleLowerCase()} secondaryMatch={!query.trim()} />
   </NavPickContext>;
 }
 
@@ -1106,6 +1108,8 @@ export interface DashboardSidebarProps {
   label?: string;
   /** Override the support destination for a local selection. */
   onSupportSelect?: () => boolean | void;
+  /** A shell can keep Settings open across changes to the navigation layout. */
+  onSettingsSelect?: () => void;
   /** Rendered inside the mobile drawer: always expanded, close button instead of collapse. */
   mobile?: boolean;
   onClose?: () => void;
@@ -1153,7 +1157,7 @@ export interface DashboardSidebarProps {
 export function DashboardSidebar(props: DashboardSidebarProps = {}) {
   const base = useTeamSettingsBase();
   const pathname = usePathname();
-  const settings = props.items?.find(item => item.key === "team-settings")?.href;
+  const settings = props.teamMenuLinks?.Billing ?? props.items?.find(item => item.key === "team-settings")?.href;
   const current = settings && TEAM_SETTINGS_PAGES.find(item => pathname === settings + item.path);
   const page = TEAM_SETTINGS_PAGES.find((item) => item.menuLabel === props.teamMenuSelected);
   return (
@@ -1177,7 +1181,8 @@ function SidebarPanel(props: DashboardSidebarProps) {
   );
 }
 
-function SidebarScroll({ embedded, flat, selected, collapsed, searching, children }: {
+function SidebarScroll({ embedded, flat, selected, collapsed, searching, children, pinHeader }: {
+  pinHeader?: boolean;
   embedded: boolean;
   flat: boolean;
   selected: string;
@@ -1199,6 +1204,7 @@ function SidebarScroll({ embedded, flat, selected, collapsed, searching, childre
     else if (row.top < bounds.top + 24) panel.scrollTop += row.top - bounds.top - 24;
   }, [embedded, selected, collapsed, searching]);
 
+  if (pinHeader) return <div className="flex min-h-0 w-full flex-col">{children}</div>;
   const body = <div ref={ref} onScroll={embedded ? fade.onScroll : undefined}
     className="-m-[5px] flex min-h-0 w-[calc(100%+10px)] flex-col overflow-y-auto p-[5px] [scrollbar-width:none]">
     {children}
@@ -1218,6 +1224,7 @@ function SidebarBody({
   searchShortcut = true,
   label,
   onSupportSelect,
+  onSettingsSelect,
   mobile = false,
   onClose,
   fluid = false,
@@ -1305,6 +1312,37 @@ function SidebarBody({
     return () => window.removeEventListener("keydown", onShortcut);
   }, [activateSearch, hasSearch, searchShortcut]);
 
+  // Bare tabs borrow the header's space, so they must scroll as a single panel.
+  const pinHeader = !!onItemSelect && !tabs?.some(tab => tab.header === "none");
+  const scroll = { embedded: !!onItemSelect, flat, selected, collapsed, searching: searchActive };
+  const navigation = (
+    <nav className={cx("mt-3 flex w-full shrink-0 flex-col", !tabs && "gap-1")}>
+      {tabs ? (
+        <NavTabPanels
+          query={normalizedQuery}
+          selected={selected}
+          collapsed={collapsed}
+          secondaryMatch={secondaryMatch}
+          besideControl={!(mobile && flat)}
+          // Up past the search and its 12px (where there is one) and
+          // the 12px over it, onto the top row's line, centred on it:
+          // the collapse control stays exactly where every tab has
+          // it, so a 36px row on the 32px line starts 2px above it.
+          // The rail drops those rows for such a tab instead.
+          bareLift={collapsed ? 0 : ((mobile && flat ? 36 : 32) + 36) / 2 + 12 + (flat ? 0 : 48)}
+        />
+      ) : (
+        <SectionRows
+          items={items}
+          sections={sections}
+          query={normalizedQuery}
+          selected={selected}
+          collapsed={collapsed}
+          secondaryMatch={secondaryMatch}
+        />
+      )}
+    </nav>
+  );
   const teamOnTop = header === "team";
   // Support and Settings, drawn once over the team card and once without it.
   const secondaryNav = (
@@ -1324,7 +1362,7 @@ function SidebarBody({
           icon={RiSettings4Line}
           label="Settings"
           collapsed={collapsed}
-          onClick={() => setSettingsOpen(true)}
+          onClick={onSettingsSelect ?? (() => setSettingsOpen(true))}
         />
       )}
     </nav>
@@ -1359,7 +1397,7 @@ function SidebarBody({
         onSubItemSelect: onSubItemSelect ?? onItemSelect,
         expand: onItemSelect ? () => setCollapsed(false) : undefined,
       }}>
-      <SidebarScroll embedded={!!onItemSelect} flat={flat} selected={selected} collapsed={collapsed} searching={searchActive}>
+      <SidebarScroll {...scroll} pinHeader={pinHeader}>
         {/* The tab row, at the very top and as wide as the panel's inset allows. */}
         {tabs && <NavTabList folded={collapsed} />}
 
@@ -1367,14 +1405,14 @@ function SidebarBody({
             under the tab row make its 12px to the profile row; with no tab
             row (or the rail's folded one) the same 6px puts the profile row
             12px from the panel's edge. */}
-        <div className="flex w-full flex-col px-1.5 pt-1.5">
+        <div className={cx("flex w-full flex-col px-1.5 pt-1.5", pinHeader && "min-h-0")}>
           {/* The open tab's menu (the user's, the team's or none) and the
               collapse control. Nothing here changes size with the tab: on a
               switch the menus and the search only fade, and a tab with no
               header shows its rows over this space (`bareLift`). */}
           <div
             className={cx(
-              "flex w-full transition-[gap] duration-300 ease-in-out",
+              "flex w-full shrink-0 transition-[gap] duration-300 ease-in-out",
               collapsed
                 ? "flex-col-reverse items-start justify-center gap-2.5"
                 : cx("flex-row items-center justify-between", mobile && flat ? "h-9" : "h-8"),
@@ -1528,7 +1566,7 @@ function SidebarBody({
             )}
           </div>
 
-          <div className="flex w-full flex-col">
+          <div className={cx("flex w-full flex-col", pinHeader && "min-h-0")}>
             {/* Quick search, 12px under the top row. On a tab that has no
                 search it fades and keeps its place, under that tab's rows;
                 the rail, which cannot switch tabs, drops it. */}
@@ -1603,32 +1641,7 @@ function SidebarBody({
 
             {/* Primary nav: rows as wide as the content, 236px in the panel,
                 12px under what is over them. */}
-            <nav className={cx("mt-3 flex w-full flex-col", !tabs && "gap-1")}>
-              {tabs ? (
-                <NavTabPanels
-                  query={normalizedQuery}
-                  selected={selected}
-                  collapsed={collapsed}
-                  secondaryMatch={secondaryMatch}
-                  besideControl={!(mobile && flat)}
-                  // Up past the search and its 12px (where there is one) and
-                  // the 12px over it, onto the top row's line, centred on it:
-                  // the collapse control stays exactly where every tab has
-                  // it, so a 36px row on the 32px line starts 2px above it.
-                  // The rail drops those rows for such a tab instead.
-                  bareLift={collapsed ? 0 : ((mobile && flat ? 36 : 32) + 36) / 2 + 12 + (flat ? 0 : 48)}
-                />
-              ) : (
-                <SectionRows
-                  items={items}
-                  sections={sections}
-                  query={normalizedQuery}
-                  selected={selected}
-                  collapsed={collapsed}
-                  secondaryMatch={secondaryMatch}
-                />
-              )}
-            </nav>
+            {pinHeader ? <SidebarScroll {...scroll}>{navigation}</SidebarScroll> : navigation}
           </div>
         </div>
       </SidebarScroll>
@@ -1674,14 +1687,14 @@ function SidebarBody({
         )}
       </div>
 
-      <SettingsModal
+      {!onSettingsSelect && <SettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         planArtSrc="/templates/settings-plan-art.webp"
         // With team routes wired, the modal's Billing page links to the same
         // Billing route as the team menu; without them the link is left out.
         billingHref={teamMenuLinks?.Billing}
-      />
+      />}
     </aside>
   ));
 }

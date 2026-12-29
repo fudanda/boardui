@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RiArrowDownSLine, RiArrowRightSLine, RiMenuLine } from "@remixicon/react";
-import { Button, ButtonLink } from "@/components/base/buttons/button";
+import Link from "next/link";
+import { Button } from "@/components/base/buttons/button";
 import { Drawer, DrawerHeader } from "@/components/base/drawer/drawer";
 import { Dropdown, DropdownPopover, DropdownTrigger } from "@/components/base/dropdown/dropdown";
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
@@ -49,7 +50,7 @@ type MenuState = {
   choose: (key: string) => boolean;
 };
 
-function ScrollArea({ children, className }: { children: ReactNode; className?: string }) {
+export function ScrollArea({ children, className }: { children: ReactNode; className?: string }) {
   const fade = useScrollFade();
   return <div className={cx("relative min-h-0 min-w-0 flex-1", className)}>
     <div className="h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]" onScroll={fade.onScroll}>
@@ -71,7 +72,7 @@ function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuStat
     </DropdownTrigger>
     <DropdownPopover aria-label={group.label} className="w-[260px]" placement="bottom start">
       <ScrollArea className="flex-auto">
-        <div className="flex max-h-80 flex-col gap-1 pe-1">
+        <div className="flex max-h-80 flex-col gap-1 pe-1 [&>*]:shrink-0">
           <DashboardSidebarMenu items={group.items} sections={group.sections} selected={state.selected?.key}
             onItemSelect={key => { setOpen(false); return state.choose(key); }} />
         </div>
@@ -81,7 +82,7 @@ function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuStat
 }
 
 /** In split layouts each primary control leads to the first page of its section. */
-function PrimaryNav({ state, mode, label }: { state: MenuState; mode: NavLayout; label: string }) {
+export function PrimaryNav({ state, mode, label }: { state: MenuState; mode: NavLayout; label: string }) {
   const rail = mode === "double";
   const nav = <nav aria-label={label} className={cx("flex min-w-0 gap-1 p-2",
     rail ? "flex-col items-center" : "flex-1 items-center overflow-x-auto [scrollbar-width:thin]")}>
@@ -99,7 +100,7 @@ function PrimaryNav({ state, mode, label }: { state: MenuState; mode: NavLayout;
         onClick: () => state.choose(target.key),
         children: <><Icon aria-hidden className="size-5 shrink-0" />{!rail && group.label}</>,
       };
-      return target.href ? <ButtonLink key={group.key} variant="ghost" href={target.href} {...props} />
+      return target.href ? <Link key={group.key} prefetch={false} href={target.href} {...props} />
         : <Button key={group.key} variant="ghost" {...props} />;
     })}
   </nav>;

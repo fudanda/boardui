@@ -571,3 +571,19 @@ console.log(await verifyNavigation(p));
 - **375px 深色抽屉共 15 组**。五种布局 × 三套风格。检查原生侧栏和嵌套选中项、关闭按钮、Esc、选择 Inbox 后收起以及恢复桌面布局。
 - **专项交互**。用 Ctrl + L 检查宿主搜索隔离，用 Quick Search 跨选项卡定位并打开嵌套会话。检查折叠到 60px 时外层侧栏仍为 260px，点击文件夹可展开，顶部菜单可通过 Enter 打开、Esc 关闭并恢复焦点，Mixed 和 Double 的一级菜单能切换内容。
 - **补充检查**。手动核对 Default 和 Flat 仍为单独的原生示例。容器实测 599px 展示抽屉，600px 恢复双列。以上均为桌面浏览器与模拟视口，未覆盖真机触控和读屏软件。
+
+## 全站导航验收
+
+在独立的本地预览中使用 ego-lite，从桌面 Left 展开状态开始。[全站巡检](global-navigation.mjs) 通过 Settings → Appearance 的实际控件切换布局。结束后恢复开始时的设计风格、布局和明暗偏好。此处使用全站的 64rem 断点，Sidebar 示例继续使用自身的容器宽度。
+
+```js
+const origin = "http://127.0.0.1:3194";
+const { verifyGlobalNavigation, verifyStarterRoutes } =
+  await import("file:///D:/boardui/tests/appearance/global-navigation.mjs");
+console.log(await verifyGlobalNavigation(p, origin));
+console.log(await verifyStarterRoutes(p, origin));
+```
+
+- 1440px 桌面检查五种布局 × 三套设计风格 × 明暗两种模式，共 30 组。核对顶栏、一级菜单、侧栏、选项卡、分组、当前路由和页面边界，确认切换时设置弹窗保持打开。
+- 320px 深色抽屉检查五种布局 × 三套风格，共 15 组。验证两行选择器无文字溢出，Esc 先关闭设置，再关闭抽屉。恢复宽屏并刷新后仍使用选中的布局。
+- 遍历原生侧栏内的 24 个本地路由，核对 22 个工作区页面的当前项及登录、注册的独立布局。另检查顶部搜索跳转到企业资料、双列进入首页聊天、折叠后刷新和手机抽屉跳转。测试不会提交聊天内容或业务表单。移动端采用桌面模拟视口。

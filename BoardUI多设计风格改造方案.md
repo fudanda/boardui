@@ -973,7 +973,7 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 
 ## 27. 基于原生 DashboardSidebar 的五种导航布局
 
-在本地 `/components/sidebar` 的 Layouts 示例中选择布局。先打开 Chat → Recents → Team conversations → Archive，再切换五个缩略图，可以对比同一条会话在不同布局中的位置。布局只在当前示例中生效，刷新或重置示例会恢复 Left。BoardUI、Ant、Semi 和明暗模式沿用第 26 节的工作区偏好，应用外壳和聊天页继续使用各自的导航。
+在本地 `/components/sidebar` 的 Layouts 示例中选择布局。先打开 Chat → Recents → Team conversations → Archive，再切换五个缩略图，可以对比同一条会话在不同布局中的位置。缩略图只影响当前示例，刷新或重置示例会恢复 Left。BoardUI、Ant、Semi 和明暗模式沿用第 26 节的工作区偏好。全站导航切换见第 28 节。
 
 | 选择器 | layout | 一级导航 | 原生组件的使用方式 |
 | --- | --- | --- | --- |
@@ -992,3 +992,25 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 ### 27.2 详情页边界
 
 [本地示例](components/application/docs/examples/navigation-example.tsx) 复用原生三个选项卡的配置，提供本地页面、角标和最近会话。Layouts 将 Support 映射到 Inbox，团队菜单传入空链接表。Layouts、Default 和 Flat 均关闭示例内的全局搜索快捷键监听，保留点击搜索，避免与宿主争抢 Ctrl/⌘ + L。Default 和 Flat 仍可单独对比原生外观。[回归说明](tests/appearance/README.md) 记录交互与布局检查范围。
+
+## 28. 全站导航
+
+在后台或聊天页打开 **Settings → Appearance → Navigation layout**。默认选中 Left。在 Top 布局中通过顶栏的齿轮进入设置。切换即时生效，当前页面、输入内容和设置弹窗保留。组件详情页内的 Layouts 缩略图仍然只操作示例。
+
+### 28.1 路由与布局
+
+[StarterFrame](components/application/app-shell/starter-frame.tsx) 供 [AppShell](components/application/app-shell/app-shell.tsx) 和 [AgentChat](components/application/agent-chat/agent-chat.tsx) 共用。两类页面各自保留业务标题、操作区、滚动区域和内容状态。外层框架使用第 27 节的布局模型、一级菜单和原生 DashboardSidebar。全站设置弹窗由框架持有，切换为 Top 并移除侧栏时仍保持打开。
+
+| 入口 | 页面 |
+| --- | --- |
+| Home | 后台首页、营销、看板、日程、人力、财务、图表、医疗档案、组件目录 |
+| Chat | 首页聊天、AI 工作台、AI 聊天、多智能体会话、AI 档案、图片工作台 |
+| Team | 团队成员、团队设置、企业资料、集成、通知、账号，以及登录和注册入口 |
+| Support | 支持工单。在侧栏底部或 Top 顶栏单独进入 |
+| Settings | 本地设置弹窗，包含外观和导航布局偏好 |
+
+- [starter-routes.ts](components/application/app-shell/starter-routes.ts) 统一维护本地入口、选中键和托管路径前缀。组件详情高亮组件目录，团队设置子页分别高亮。登录和注册保留独立全屏布局。样式试验页沿用专用界面。
+- Left 使用 Home、Chat、Team 三个原生选项卡。Top 使用分组下拉，保留账号、团队、支持和设置入口。Mixed 和 Double 通过一级入口进入该组首页，侧栏列出当前组。Grouped 保留所有分组，长菜单只滚动条目区。Quick Search 支持 Ctrl/⌘ + L，Top 在顶栏弹出搜索框，Mixed 和 Double 搜索当前组。
+- 全站沿用原有 `lg` 断点。视口小于 64rem 时从页面标题旁打开抽屉，Grouped 保留分组，其他布局改用选项卡。抽屉始终展开，回到桌面恢复原布局和折叠状态。抽屉内打开设置后，第一次按 Esc 返回设置入口，第二次返回页面菜单按钮。组件示例仍按自身 600px 容器断点处理。
+- [外观偏好](components/foundations/appearance/preferences.ts) 沿用 `boardui:appearance:v1`。新增 `navigationLayout` 和 `navigationCollapsed`，分别保存五种布局值和桌面折叠状态。旧记录缺失或字段无效时逐项回退到 `vertical` 和 `false`，不影响其他外观选项。复用现有跨标签页同步和重置逻辑，无需迁移存储。偏好保存在当前浏览器。
+- [全站回归](tests/appearance/global-navigation.mjs) 覆盖布局切换、设置弹窗、抽屉、焦点恢复、刷新和路由高亮。运行方式见[验收说明](tests/appearance/README.md)。

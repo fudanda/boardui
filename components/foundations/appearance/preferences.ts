@@ -1,7 +1,10 @@
+import type { NavLayout } from "@/components/application/dashboard/navigation-model";
 import type { PresetId } from "@/styles/presets/presets";
 
 export type Appearance<Hue extends string = string> = {
   preset: PresetId;
+  navigationLayout: NavLayout;
+  navigationCollapsed: boolean;
   mode: "light" | "dark" | "system";
   density: "comfortable" | "compact";
   fontSize: "small" | "default" | "large";
@@ -37,6 +40,8 @@ export function readAppearance<Hue extends string>(
   };
   const value: Appearance<Hue> = {
     preset: pick("preset", presetIds, "boardui"),
+    navigationLayout: pick("navigationLayout", ["vertical", "horizontal", "mixed", "double", "grouped"], "vertical"),
+    navigationCollapsed: pick("navigationCollapsed", [true, false], false),
     mode: pick("mode", ["light", "system", "dark"], "light"),
     density: pick("density", ["comfortable", "compact"], "comfortable"),
     fontSize: pick("fontSize", ["default", "small", "large"], "default"),
