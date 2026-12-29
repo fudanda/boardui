@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const members = ["Personal", "Jules", "Lena"] as const;
-export type Member = typeof members[number];
+const member = z.union([z.enum(members),z.string().regex(/^agent-[a-f0-9-]{36}$/)]);
+export type Member = z.infer<typeof member>;
 export const plugins = ["Documents", "Spreadsheets", "Videos"] as const;
 const message = z.object({
   author: z.string(), text: z.string(), mine: z.boolean().optional(), search: z.boolean().optional(),
@@ -9,8 +10,8 @@ const message = z.object({
 });
 export type Message = z.infer<typeof message>;
 const thread = z.object({
-  id: z.string(), title: z.string(), project: z.string(), members: z.array(z.enum(members)).min(1),
-  messages: z.array(message), draft: z.string().max(4000), plugins: z.array(z.enum(plugins)),
+  id: z.string(), title: z.string(), project: z.string(), members: z.array(member).min(1).max(15).refine(ids => new Set(ids).size === ids.length),
+  messages: z.array(message), draft: z.string().max(4000), plugins: z.array(z.enum(plugins)), reverted: z.array(z.number().int().min(0).max(2)).optional(), brief: z.boolean().optional(),
 });
 export const saved = z.array(thread).min(1).max(30).refine(rows => new Set(rows.map(t => t.id)).size === rows.length);
 export type Thread = z.infer<typeof thread> & { pending?: Message[] };

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { RiBarChartBoxLine } from "@remixicon/react";
+import { Choice } from "@/components/application/choice";
 import { ButtonLink } from "@/components/base/buttons/button";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { campaigns, periods, report, type Period } from "./model";
@@ -16,12 +17,19 @@ import styles from "./insights.module.css";
 export function Charts() {
   const [period, setPeriod] = useState<Period>("12 months");
   const data = useMemo(() => report(campaigns, period), [period]);
-  const change = useMemo(() => data.combo.map((row, i) => ({
-    label: row.label, values: [i === 0 ? null : row.spend - data.combo[i - 1].spend],
-  })), [data]);
+  const [ranges, changeRange] = useState<Record<string,string>>({});
+  const range = (name: string) => <Choice label={name + " range"} options={["Dashboard",...periods]} value={ranges[name] ?? "Dashboard"}
+    change={v => changeRange({ ...ranges,[name]: v })} />;
+  const subset = (name: string) => periods.find(p => p === ranges[name]) ?? period;
+  const trafficPeriod = subset("Visitors"), trendPeriod = subset("Trend");
+  const traffic = useMemo(() => report(campaigns,trafficPeriod).traffic,[trafficPeriod]);
+  const series = useMemo(() => report(campaigns,trendPeriod).combo,[trendPeriod]);
+  const change = useMemo(() => series.map((row, i) => ({
+    label: row.label, values: [i === 0 ? null : row.spend - series[i - 1].spend],
+  })), [series]);
   const hours = ["00", "03", "06", "09", "12", "15", "18", "21"];
   const byDay = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label, day) => ({
-    label, values: hours.map((_, i) => day === 0 && i === 0 ? null : (i * 19 + day * 31 + period.length * i) % 90),
+    label, values: hours.map((_, i) => day === 0 && i === 0 ? null : (i * 19 + day * 31 + periods.indexOf(subset("Heatmap")) * 11 * i) % 90),
   }));
   return (
     <AppShell title="Charts" heading="Chart gallery" actions={
@@ -37,12 +45,12 @@ export function Charts() {
         </div>
         <p className={secondary}>Demo data · Hover or use the arrow keys to inspect a timeline. Press Esc to return to the total.</p>
         <div className={styles.grid}>
-          <TimeSeries title="Visitors" kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
+          <div className="grid min-w-0 content-start gap-2">{range("Visitors")}<TimeSeries title="Visitors" kind="area" rows={traffic} labels={["Direct", "Search", "Social"]} /></div>
           <TimeSeries title="Spend & return" kind="combo" rows={data.combo} />
           <BarList groups={data.ranks} />
           <StageBars stages={data.stages} />
-          <TimeSeries title="Change in spend ($)" kind="line" rows={change} />
-          <Heatmap rows={byDay} columns={hours} />
+          <div className="grid min-w-0 content-start gap-2">{range("Trend")}<TimeSeries title="Change in spend ($)" kind="line" rows={change} /></div>
+          <div className="grid min-w-0 content-start gap-2">{range("Heatmap")}<Heatmap rows={byDay} columns={hours} /></div>
         </div>
         <h2 id="analytics" className="scroll-mt-6 text-title-3-semibold text-text-primary">Analytics</h2>
         <div className={styles.grid}>

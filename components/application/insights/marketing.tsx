@@ -5,6 +5,8 @@ import { RiAddLine, RiAdvertisementLine, RiCursorLine, RiEyeLine, RiFundsLine, R
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { Choice } from "@/components/application/choice";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
+import { Action } from "@/components/application/team-settings/shared";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Button } from "@/components/base/buttons/button";
 import { Pagination } from "@/components/base/pagination/pagination";
 import { Input } from "@/components/base/input/input";
@@ -79,15 +81,30 @@ export function Marketing() {
       filter.spend === "Under $1,000" ? spend < 1000 : filter.spend === "$1,000–5,000" ? spend >= 1000 && spend <= 5000 : spend > 5000);
     return [report(subset, period), report(subset, period, true)];
   }, [filter, rows, period]);
-  const sorted = [...data.details].sort((a, b) => order === "Spend" ? b.spend - a.spend : order === "Name" ?
+  const [selection, select] = useState<number[]>([]);
+  const [reverse, flip] = useState(false);
+  function reorder(next: string) {
+    flip(order === next && !reverse); setOrder(next); setPage(1);
+  }
+  function header(label: string, key = label) {
+    return <Button variant="ghost" size="small" onClick={() => reorder(key)}>{label}{order === key && (reverse ? " ↕" : " •")}</Button>;
+  }
+  function remove(ids: number[]) {
+    return <Action label={ids.length > 1 ? "Delete " + ids.length : "Delete"} title="Remove campaigns?"
+      description="Selected campaigns will be removed from this demo and its charts."
+      confirm="Remove" danger onConfirm={() => { setRows(rows.filter(row => !ids.includes(row.id))); select([]); }} />;
+  }
+  const checked = data.details.filter(row => selection.includes(row.id)).map(row => row.id);
+  const sorted = [...data.details].sort((a, b) => order === "Delivery" ? a.status.localeCompare(b.status) : order === "Objective" ? a.objective.localeCompare(b.objective) : order === "Spend" ? b.spend - a.spend : order === "Name" ?
     a.name.localeCompare(b.name, "en") : b.updated.localeCompare(a.updated) || b.id - a.id);
+  if (reverse) sorted.reverse();
   const pages = Math.ceil(sorted.length / 8);
   const current = Math.min(page, Math.max(1, pages));
   function save(item: Campaign) {
     if (!item.id) {
-      setRows([{ ...item, id: rows.length + 1, noHistory: true }, ...rows]);
+      setRows([{ ...item, id: Math.max(0,...rows.map(r => r.id)) + 1, noHistory: true }, ...rows]);
       change(defaults);
-      setOrder("Newest");
+      setOrder("Newest"); flip(false);
     } else {
       setRows(rows.map(row => row.id === item.id ? { ...item, updated: "2026-12-31" } : row));
     }
@@ -111,30 +128,32 @@ export function Marketing() {
           <StatCards className={styles.metrics} variant="footer" stats={metrics(data.totals, previous.totals)} />
           <div className={styles.grid}>
             <StageBars funnel stages={data.stages} />
-            <Spend rows={data.channels} />
+            <Spend half rows={data.channels} />
             <TimeSeries title="Spend & return" kind="combo" rows={data.combo} />
             <TimeSeries title="Visitors" kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
             <BarList groups={data.ranks} />
             <TimeSeries title={period === "12 months" ? "Monthly spend change ($)" : "Daily spend change ($)"} kind="line" rows={data.combo.map((item, i) =>
               ({ label: item.label, values: [i ? item.spend - data.combo[i - 1].spend : null] }))} />
           </div>
-          <Panel title="Campaigns" tools={<Choice label="Sort by" value={order} options={["Newest", "Name", "Spend"]}
-            change={next => { setOrder(next); setPage(1); }} />}>
+          <Panel title="Campaigns" tools={<Choice label="Sort by" value={order} options={["Newest", "Name", "Spend", "Delivery", "Objective"]}
+            change={reorder} />}>
+            {checked.length > 0 && <div className={styles.filters}>{checked.length} selected {remove(checked)}</div>}
             <Table aria-label="Campaigns" className={styles.table}>
               <TableHeader>
-                <TableColumn id="name" isRowHeader>Campaign</TableColumn><TableColumn id="status">Delivery</TableColumn>
-                <TableColumn id="objective">Objective</TableColumn><TableColumn id="date">Updated</TableColumn>
-                <TableColumn id="spend">Spend</TableColumn><TableColumn id="actions">Actions</TableColumn>
+                <TableColumn id="name" isRowHeader>{header("Campaign", "Name")}</TableColumn><TableColumn id="status">{header("Delivery")}</TableColumn>
+                <TableColumn id="objective">{header("Objective")}</TableColumn><TableColumn id="date">{header("Updated", "Newest")}</TableColumn>
+                <TableColumn id="spend">{header("Spend")}</TableColumn><TableColumn id="actions">Actions</TableColumn>
               </TableHeader>
               <TableBody>
                 {sorted.slice((current - 1) * 8, current * 8).map(row => (
                   <TableRow key={row.id} id={row.id}>
-                    <TableCell><p className="whitespace-normal text-body-medium">{row.name}</p><span className={secondary}>{row.channel}</span></TableCell>
+                    <TableCell><Checkbox slot={null} aria-label={"Select " + row.name} isSelected={checked.includes(row.id)}
+                      onChange={on => select(on ? [...checked,row.id] : checked.filter(id => id !== row.id))} /><p className="whitespace-normal text-body-medium">{row.name}</p><span className={secondary}>{row.channel}</span></TableCell>
                     <TableCell><Choice label={"Delivery for " + row.name} value={row.status} options={statuses}
                       change={status => save({ ...row, status })} /></TableCell>
                     <TableCell>{row.objective}</TableCell><TableCell>{row.updated}</TableCell>
                     <TableCell>{money(row.spend)}</TableCell>
-                    <TableCell><Button size="small" variant="secondary" aria-label={"Edit " + row.name} onClick={() => setEditing(row)}>Edit</Button></TableCell>
+                    <TableCell><Button size="small" variant="secondary" aria-label={"Edit " + row.name} onClick={() => setEditing(row)}>Edit</Button>{remove([row.id])}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

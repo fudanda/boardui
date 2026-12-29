@@ -1,5 +1,8 @@
 "use client";
 
+import { Choice } from "@/components/application/choice";
+import { elapsedMinutes } from "@/components/application/relative-time";
+
 import { useRef, useState } from "react";
 import {
   RiArmchairLine, RiGroupLine, RiMailSendLine, RiShieldCheckLine, RiShieldUserLine,
@@ -7,6 +10,7 @@ import {
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Chip } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
 import { Pagination } from "@/components/base/pagination/pagination";
@@ -85,11 +89,15 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
   const pending = useRef(false);
   const region = useRef<HTMLElement>(null);
   const team = counts(people, billing.seats);
-  const { rows, matches, pages, current } = results(people, view, role, query, page);
+  const [sort, order] = useState("Default");
+  const [chosen, select] = useState<string[]>([]);
+  const ordered = sort === "Default" ? people : [...people].sort((a,b) => sort === "Member" ?
+    (a.name || a.email).localeCompare(b.name || b.email) : elapsedMinutes(a.activity)-elapsedMinutes(b.activity));
+  const { rows, matches, pages, current } = results(ordered, view, role, query, page);
   const filtered = !!query.trim() || role !== "All roles";
 
   function reset(next: Status) {
-    setView(next);
+    select([]); setView(next);
     setQuery("");
     setRole("All roles");
     setPage(1);
@@ -149,6 +157,13 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
               </SegmentedControlItem>
             ))}
           </SegmentedControl>
+          <div className="flex flex-wrap items-center gap-2">
+            <Choice label="Sort members" value={sort} options={["Default","Member","Last active"]} change={v => { order(v); setPage(1); }} />
+            {chosen.length > 0 && <Button size="small" variant="secondary" onClick={async () => {
+              try { await navigator.clipboard.writeText(chosen.join(", ")); setNotice("Addresses copied"); }
+              catch { setNotice("Clipboard unavailable"); }
+            }}>Copy {chosen.length} addresses</Button>}
+          </div>
           <div role="search" aria-label="Filter people" className={cx(styles.filters, "flex min-w-0 flex-wrap items-center gap-2")}>
             <Select aria-label="Filter by role" selectedKey={role} isDisabled={busy} onSelectionChange={key => {
               setRole(String(key)); setPage(1); setNotice("");
@@ -184,7 +199,10 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
             <TableBody>
               {rows.map(person => (
                 <TableRow key={person.email} id={person.email} textValue={person.name || person.email}>
-                  <TableCell className={styles.identity}><Identity person={person} /></TableCell>
+                  <TableCell className={styles.identity}><div className="flex min-w-0 items-center gap-2">
+                    <Checkbox slot={null} aria-label={"Select " + person.email} isSelected={chosen.includes(person.email)}
+                      onChange={on => select(on ? [...chosen,person.email] : chosen.filter(s => s !== person.email))} />
+                    <Identity person={person} /></div></TableCell>
                   <TableCell>
                     {person.role === "Owner" || view === "Deactivated" ? person.role : (
                       <RolePicker name={person.name || person.email} value={person.role} disabled={busy}

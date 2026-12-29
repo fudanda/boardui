@@ -15,7 +15,13 @@ export function Company() {
   const [target, setTarget] = useState("");
   const candidates = people.filter(person => person.status === "Members" && person.role === "Admin").map(person => person.email);
   return (
-    <Page active="company">
+    <Page active="company" actions={
+      <Action label="Preview details" title="Invoice details" description="Preview the current company information used in billing." confirm="Done" onConfirm={() => {}}>
+        <p className="text-headline-medium wrap-anywhere">{c.name}</p>
+        <bdi dir="ltr" className="wrap-anywhere">boardui.com/{c.slug}</bdi>
+        <p className="wrap-anywhere">{[c.street,c.postal,c.city,c.country].filter(Boolean).join(" · ")}</p>
+        <p className="text-body-medium">Tax ID · <bdi dir="ltr">{c.tax || "—"}</bdi></p>
+      </Action>}>
       <Section title="Profile" description="Your workspace identity. Edit a field and press Enter or click away to save. Esc discards a draft.">
         <Picture logo name={c.name} src={c.logo} change={logo => patch({ logo })} />
         <Field label="Company name" value={c.name} change={name => patch({ name })} />

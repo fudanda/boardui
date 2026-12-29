@@ -71,12 +71,14 @@ function Apps() {
 function Keys() {
   const [{ keys }, patch] = useSection("integrations");
   const [name, setName] = useState("");
+  const [sort, order] = useState("Creation order");
   const [scope, setScope] = useState("Read");
   const [shown, setShown] = useState("");
   const duplicate = keys.some(key => key.name.toLowerCase() === name.trim().toLowerCase());
   return (
     <Section title="API keys" description="These are fictional identifiers. They cannot authenticate requests.">
       <Row label="Workspace keys">
+        <Choice label="Sort keys" value={sort} options={["Creation order","Newest first","Name","Scope"]} change={order} />
         <Action label="Create key" title="Create demo key" description="Choose a name and a scope."
           onOpen={() => { setName(""); setScope("Read"); }} valid={!!name.trim() && name.length <= 60 && !duplicate}
           onConfirm={() => {
@@ -88,7 +90,7 @@ function Keys() {
           <Choice showLabel label="Scope" value={scope} change={setScope} options={["Read", "Write", "Billing", "Members", "Webhooks"]} />
         </Action>
       </Row>
-      {keys.map(key => (
+      {(sort === "Creation order" ? keys : sort === "Newest first" ? [...keys].reverse() : [...keys].sort((a,b) => sort === "Scope" ? a.scope.localeCompare(b.scope) : a.name.localeCompare(b.name))).map(key => (
         <Row key={key.suffix} label={key.name} description={key.scope}>
           <code dir="ltr" className="text-caption-1-medium">{shown === key.suffix ? "demo_only_" + key.suffix : "••••" + key.suffix.slice(-4)}</code>
           <Button size="small" variant="secondary" onClick={() => setShown(shown === key.suffix ? "" : key.suffix)}>{shown === key.suffix ? "Hide" : "Show"}</Button>
@@ -126,6 +128,8 @@ function Hooks() {
         <Row key={hook.url} label={hook.url} description={hook.event + " · " + hook.status}>
           {editor(hook)}
           <Button size="small" variant="secondary" onClick={() => patch({ hooks: hooks.map(h =>
+            h === hook ? { ...h, status: h.status === "Paused" ? "Untested" : "Paused" } : h) })}>{hook.status === "Paused" ? "Resume" : "Pause"}</Button>
+          <Button size="small" disabled={hook.status === "Paused"} variant="secondary" onClick={() => patch({ hooks: hooks.map(h =>
             h === hook ? { ...h, status: "Demo test passed" } : h) })}>Test</Button>
           <Action label="Remove" danger title="Remove endpoint?" description={hook.url}
             onConfirm={() => patch({ hooks: hooks.filter(h => h !== hook) })} />

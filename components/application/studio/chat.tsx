@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RiCodeBoxLine, RiGroup2Line, RiAddLine } from "@remixicon/react";
+import { z } from "zod";
+import { Input } from "@/components/base/input/input";
+import { GuidedRun } from "@/components/application/ai-workbench/ai-workbench";
+import { Action } from "@/components/application/team-settings/shared";
 import { Button } from "@/components/base/buttons/button";
 import { TreeView, TreeViewItem } from "@/components/base/tree-view/tree-view";
 import { AppShell } from "@/components/application/app-shell/app-shell";
@@ -9,7 +13,7 @@ import { Panel, secondary, Segments } from "@/components/application/insights/pa
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import charts from "@/components/application/insights/advanced.module.css";
 import layout from "@/components/application/insights/insights.module.css";
-import { Creator, Face, useIdentity } from "./identity";
+import { Creator, Face, identity, type Identity, useIdentity } from "./identity";
 import { deliver, initialThreads, makeThread, members, plugins, saved, serialize, type Member, type Message, type Thread } from "./sessions";
 import { Sources } from "./sources";
 import { Composer } from "./composer";
@@ -22,25 +26,53 @@ const files = {
   pricing: ["Annual billing", "Compare plans", "sunrise"],
   docs: ["Start a project", "Read the guide", "kitchen"],
 };
-function Changes({ id }: { id: string }) {
+const roster = z.array(z.object({ id: z.string().regex(/^agent-[a-f0-9-]{36}$/), profile: identity })).max(12);
+type Roster = z.infer<typeof roster>;
+function Changes({ thread, update, full, maximize }: {
+  thread: Thread; update: (patch: Partial<Thread>) => void; full: boolean; maximize: (v: boolean) => void;
+}) {
+  const { id, reverted = [] } = thread;
+  const [terminal, toggle] = useState(false);
+  const [compact, shrink] = useState(false);
+  const [refresh, reload] = useState(0);
   const [view, change] = useState<"Changes" | "Preview">("Changes");
   const [file, select] = useState(0);
   const key = id.split("-")[0];
   const [title, action, image] = files[key as keyof typeof files] ?? files.store;
-  const paths = [key + "/page.tsx", key + "/card.tsx"];
-  return <Panel title="Workspace preview" description="Sample changes · Read only"
+  const paths = [key + "/page.tsx", key + "/components/card.tsx", key + "/theme.css"];
+  const before = ["<h1>Welcome</h1>", "<a>Learn more</a>", "border-radius: 8px"];
+  const after = ["<h1>" + title + "</h1>", "<a>" + action + "</a>", "border-radius: 24px"];
+  const count = paths.length - reverted.length;
+  const undone = reverted.includes(file);
+  return <Panel title="Workspace preview" description={"Sample diff · " + count + " files · +" + count + " −" + count}
     tools={<Segments label="File view" items={["Changes","Preview"] as const} value={view} onChange={change} />}>
+    <div className={styles.tools}>
+      <Button size="small" variant="secondary" onClick={() => maximize(!full)}>{full ? "Restore" : "Maximize"}</Button>
+      <Button size="small" variant="secondary" aria-pressed={terminal} onClick={() => toggle(!terminal)}>Terminal</Button>
+    </div>
     {view === "Changes" ? <>
       <TreeView aria-label="Changed files" selectedKeys={[file]} onSelectionChange={s => {
         if (s !== "all" && s.size) select(Number([...s][0]));
       }}>{paths.map((p, i) => <TreeViewItem key={p} id={i} label={p} />)}</TreeView>
       <pre dir="ltr" className="rounded-xl bg-background-primary-default p-3 whitespace-pre-wrap wrap-anywhere">
-        <code>{file ? '- <a>Learn more</a>\n+ <a>' + action + '</a>' : '- <h1>Welcome</h1>\n+ <h1>' + title + '</h1>'}</code>
+        <code>01　{file === 2 ? ".card {" : "return ("}{"\n"}
+          <span className="text-text-error-primary">02　{undone ? " " : "−"} {before[file]}</span>
+          {!undone && <span className="text-text-primary bg-background-secondary-default">{"\n"}03　+ {after[file]}</span>}
+          {"\n"}04　{file === 2 ? "}" : ")"}</code>
       </pre>
+      <Button size="small" variant="secondary" onClick={() => update({ reverted: undone ? reverted.filter(i => i !== file) : [...reverted,file] })}>
+        {undone ? "Restore change" : "Undo change"}</Button>
     </> : <div className="overflow-hidden rounded-xl bg-background-primary-default">
+      <div className="flex flex-wrap items-center gap-2 p-2">
+        <Button size="small" variant="ghost" onClick={() => reload(n => n+1)}>Reload</Button>
+        <Button size="small" variant="secondary" aria-pressed={compact} onClick={() => shrink(!compact)}>Mobile</Button>
+        <bdi dir="ltr" className={secondary}>preview.local/{key}</bdi>
+      </div>
+      <div key={refresh} className={styles.canvas} style={{ maxWidth: compact ? "20rem" : "100%", marginInline: "auto", borderRadius: reverted.includes(2) ? ".5rem" : "1.5rem" }}>
       <img src={"/carousel/" + image + ".webp"} alt="" className="aspect-video w-full object-cover" />
-      <div className="grid gap-2 p-4"><p className="text-title-1-medium">{title}</p><p className="text-body-medium">{action} →</p></div>
+      <div className="grid gap-2 p-4"><p className="text-title-1-medium">{reverted.includes(0) ? "Welcome" : title}</p><p className="text-body-medium">{reverted.includes(1) ? "Learn more" : action} →</p></div></div>
     </div>}
+    {terminal && <pre dir="ltr" className="whitespace-pre-wrap rounded-xl bg-background-primary-default p-3">Demo terminal{"\n"}$ git diff --stat{"\n"}{paths.filter((_,i) => !reverted.includes(i)).join("\n") || "Clean"}</pre>}
   </Panel>;
 }
 
@@ -89,6 +121,11 @@ function Chat({ group }: { group: boolean }) {
   const [threads, setThreads] = useState<Thread[]>(() => initialThreads(group));
   const [current, select] = useState(threads[0].id);
   const [editing, edit] = useState(false);
+  const [rosterRows, configure] = useState<Roster>([]);
+  const [target, manage] = useState<string>();
+  const [full, maximize] = useState(false);
+  const [query, search] = useState("");
+  const [filter, find] = useState("");
   const [expanded, expand] = useState(true);
   const [persist, remember] = useState(false);
   const [notice, tell] = useState("");
@@ -98,7 +135,11 @@ function Chat({ group }: { group: boolean }) {
     try {
       const raw = localStorage.getItem(storage);
       if (raw) {
-        const data = saved.parse(JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        const data = saved.parse(Array.isArray(parsed) ? parsed : parsed.threads);
+        const agents = roster.parse(Array.isArray(parsed) ? [] : parsed.agents);
+        if (data.some(t => t.members.some(m => m.startsWith("agent-") && !agents.some(a => a.id === m)))) throw Error("Missing participant");
+        configure(agents);
         setThreads(data); select(data[0].id); remember(true);
       }
     } catch { tell("Could not read saved conversations. Using demo data."); }
@@ -106,12 +147,18 @@ function Chat({ group }: { group: boolean }) {
   }, [group]);
   useEffect(() => {
     if (!group || !ready || !persist) return;
-    try { localStorage.setItem(storage, serialize(threads)); }
+    try { localStorage.setItem(storage, JSON.stringify({ threads: JSON.parse(serialize(threads)), agents: rosterRows })); }
     catch { tell("Saving failed. New messages are only held in this tab."); remember(false); }
-  }, [persist, ready, group, threads]);
+  }, [persist, ready, group, threads, rosterRows]);
 
   const thread = threads.find(t => t.id === current)!;
-  const name = (m: Member) => m === "Personal" ? agent.name : m;
+  const name = (m: Member) => m === "Personal" ? agent.name : rosterRows.find(r => r.id === m)?.profile.name ?? m;
+  const matching = threads.filter(t => [t.title, ...t.messages.map(m => m.text)].some(s => s.toLowerCase().includes(query.trim().toLowerCase())));
+  const custom = rosterRows.find(a => a.id === target);
+  async function copy() {
+    try { await navigator.clipboard.writeText(thread.messages.map(m => m.author + " · " + m.text).join("\n")); tell("Conversation copied"); }
+    catch { tell("Clipboard unavailable"); }
+  }
   const update = (patch: Partial<Thread>) => setThreads(prev => prev.map(t => t.id === current ? { ...t, ...patch } : t));
   function add(branch: boolean) {
     const id = (branch ? current.split("-")[0] : group ? "team" : "store") + "-" + crypto.randomUUID();
@@ -125,9 +172,10 @@ function Chat({ group }: { group: boolean }) {
     const pending = thread.members.map(m => ({
       author: name(m), text: group ?
         (m === "Personal" ? "Start with a small pilot and assign one owner for the launch." :
+          m.startsWith("agent-") ? "Reviewing this as " + (rosterRows.find(a => a.id === m)?.profile.role || name(m)) + ". Let's confirm the scope of " + thread.title + "." :
           m === "Jules" ? "I would test the mobile layout and check the empty states before handoff." :
             "Compare activation and retention with the previous cohort.") :
-        "I prepared a sample diff for " + thread.title + ". Open Workspace preview to review both files.",
+        "I prepared a sample diff for " + thread.title + ". Open Workspace preview to review the files.",
     }));
     update({ draft: "", messages: [...thread.messages, mine], pending });
   }
@@ -146,18 +194,20 @@ function Chat({ group }: { group: boolean }) {
     <div className={layout.content}>
       <p className={secondary}>Local demo · Sample replies and search results · Files stay on this device</p>
       {(error || notice) && <p role="status">{error || notice}</p>}
-      <div className={styles.workspace}>
-        <div className="grid min-w-0 gap-4">
+      <div className={styles.workspace} data-full={full} data-chat={!group}>
+        <div className={styles.threads} hidden={full}>
           <Panel title={group ? "Conversations" : "Repositories"} tools={
             <Button size="small" variant="secondary" aria-expanded={expanded} onClick={() => expand(!expanded)}>{expanded ? "Hide list" : "Show list"}</Button>}>
+            {expanded && <Input aria-label="Search conversations" size="small" placeholder="Search conversations" value={query} onChange={search} />}
+            {!matching.length && <p className={secondary}>No matching conversations</p>}
             {expanded && <TreeView aria-label="Conversations" size="sm" defaultExpandedKeys={["Web","Docs","Team","Direct"]}
               selectedKeys={[current]} onSelectionChange={keys => {
                 if (keys === "all") return;
                 const key = String([...keys][0]);
                 if (threads.some(t => t.id === key)) select(key);
               }}>
-              {[...new Set(threads.map(t => t.project))].map(project => <TreeViewItem key={project} id={project} label={project}>
-                {threads.filter(t => t.project === project).map(t => <TreeViewItem key={t.id} id={t.id} label={t.title}
+              {[...new Set(matching.map(t => t.project))].map(project => <TreeViewItem key={project} id={project} label={project}>
+                {matching.filter(t => t.project === project).map(t => <TreeViewItem key={t.id} id={t.id} label={t.title}
                   trailingContent={t.pending?.length ? "…" : null} />)}
               </TreeViewItem>)}
             </TreeView>}
@@ -168,9 +218,16 @@ function Chat({ group }: { group: boolean }) {
             </div>}
           </Panel>
           <Panel title={thread.title} description={participants.map(name).join(" · ")}>
+            <div className={styles.tools}>
+              <Button variant="ghost" size="small" onClick={copy}>Copy conversation</Button>
+              <Button variant="secondary" size="small" aria-pressed={!!thread.brief} onClick={() => update({ brief: !thread.brief })}>Guided brief</Button>
+              <Action label="Delete chat" title="Delete conversation?" description="Messages and drafts for this chat will be removed." danger
+                disabled={threads.length === 1 || busy} onConfirm={() => { const rest = threads.filter(t => t !== thread); setThreads(rest); select(rest[0].id); }} />
+            </div>
             <Transcript thread={thread} key={"log-" + current} update={update} />
             {threads.map(t => <div key={t.id} hidden={t.id !== current}>
-              <Composer busy={!!t.pending?.length} text={t.draft} change={draft => update({ draft })} submit={send}
+              {t.brief && <GuidedRun />}
+              <Composer project={t.project} branchName={t.title} used={t.messages.reduce((n,m) => n + m.text.length,0)} busy={!!t.pending?.length} text={t.draft} change={draft => update({ draft })} submit={send}
                 mentions={t.members.map(name)} branch={threads.length < 30 ? () => add(true) : undefined}
                 stop={() => update({ pending: [], messages: [...thread.messages, { author: "Workspace", text: "Stopped" }] })} />
             </div>)}
@@ -181,15 +238,26 @@ function Chat({ group }: { group: boolean }) {
             <div className={styles.cover}><Face agent={agent} />
               <div className="grid min-w-0 gap-1 wrap-anywhere"><p className="text-body-medium">{agent.name}</p><p className={secondary}>{agent.role}</p>
                 <Button variant="secondary" size="small" onClick={() => edit(true)}>Edit agent</Button></div></div>
-            <div className={styles.tools}>{members.map(m => {
+            <div className={styles.tools}>{[...members,...rosterRows.map(a => a.id)].map(m => {
               const active = participants.includes(m);
               return <Button key={m} size="small" aria-pressed={active} disabled={busy || (active && participants.length === 1)}
                 onClick={() => update({ members: active ? participants.filter(v => v !== m) : [...participants, m] })}
                 variant={active ? "primary" : "secondary"}>{name(m)}</Button>;
             })}</div>
           </Panel>
+          <Panel title="Your agents" tools={<Button size="small" disabled={rosterRows.length >= 12} onClick={() => manage("new")}>Create agent</Button>}>
+            {!rosterRows.length && <p className={secondary}>Create a teammate to invite into any room. Save conversations to keep custom agents.</p>}
+            {rosterRows.map(a => <div key={a.id} className={styles.tools}><Face agent={a.profile} />
+              <div className="flex-1 wrap-anywhere">{a.profile.name}<p className={secondary}>{a.profile.role}</p></div>
+              <Button variant="secondary" size="small" onClick={() => manage(a.id)}>Edit</Button>
+              <Action danger label="Remove" title="Remove agent?" description="Past replies will stay in the conversation."
+                onConfirm={() => { configure(rosterRows.filter(r => r !== a)); setThreads(prev => prev.map(t => ({
+                  ...t, members: t.members.length === 1 && t.members[0] === a.id ? ["Personal"] : t.members.filter(m => m !== a.id),
+                }))); }} /></div>)}
+          </Panel>
           <Panel title="Plugin marketplace" description="Sample tools · Enabled for this conversation only">
-            {plugins.map(plugin => {
+            <Input size="small" aria-label="Search plugins" placeholder="Find a plugin" value={filter} onChange={find} />
+            {plugins.filter(p => p.toLowerCase().includes(filter.toLowerCase())).map(plugin => {
               const enabled = thread.plugins.includes(plugin);
               return <div className={styles.tools} key={plugin}>
                 <img alt="" className="size-8" src={"/ai-chat/plugin-" + plugin.toLowerCase() + ".svg"} />
@@ -200,9 +268,14 @@ function Chat({ group }: { group: boolean }) {
               </div>;
             })}
           </Panel>
-        </div> : <Changes key={current} id={current} />}
+        </div> : <Changes key={current} thread={thread} update={update} full={full} maximize={maximize} />}
       </div>
       {threads.map(t => <Delivery key={t.id} thread={t} next={id => setThreads(prev => deliver(prev, id))} />)}
+      {target && <Creator agent={custom?.profile ?? { ...agent, name: "", role: "" }} close={() => manage(undefined)} save={profile => {
+        const id = custom?.id ?? "agent-" + crypto.randomUUID();
+        configure(custom ? rosterRows.map(r => r.id === id ? { id, profile } : r) : [...rosterRows,{ id,profile }]);
+        if (!custom) update({ members: [...participants,id] });
+      }} />}
       {editing && <Creator agent={agent} save={save} close={() => edit(false)} />}
     </div>
   </AppShell>;

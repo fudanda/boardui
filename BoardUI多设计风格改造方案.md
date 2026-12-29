@@ -929,3 +929,22 @@ M5.13 [Medical profile](components/application/medical/profile.tsx) 位于 `/med
 实际接入需另行提供员工与账本查询、日历同步与会议服务、文件安全存储、模型与权限校验、语音服务、检索和引用事件、智能体编排、图片生成和医疗数据访问控制。新增页面展示的权限、插件、搜索和生成均为演示，不会在后台执行操作。
 
 M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范围](tests/appearance/README.md#m514)。
+
+## 25. M5.15～M5.22、M5.26～M5.27 深度完善
+
+沿用 React Aria、BoardUI 自有组件与三套外观预设。明确排除 M5.23～M5.25 的 Places Map、Stocks、Weather 及相应聊天模板。以下覆盖范围是本地前端演示，不能据此推断与付费版本逐像素或 API 等价。
+
+| 阶段 | 实施位置与行为 |
+| --- | --- |
+| M5.15 | [Records 与 Editor](components/application/insights/records.tsx) 统一搜索、组合筛选、排序、分页、跨页选择及删除确认。先筛选、再排序、最后分页。筛选变化清空选择，排序保留选择。手机使用带字段名的记录布局。页面主操作通过 AppShell.actions 注入。 |
+| M5.16 | [员工](components/application/insights/people.tsx) 支持部门、薪资、状态和入职分页。[交易](components/application/insights/finance.tsx) 支持正整数美元和账户切换，类别决定收支方向。变更重算余额、支出和资金流，超支由储备金补足。12 周图中 12 月以前为独立样例。[医疗](components/application/medical/profile.tsx) 复用周提醒卡片，按患者隔离报告并支持修改预约、标签和状态。 |
+| M5.17 | 首页增加年度贡献图，营销页支持半圆分布、表头排序和批量删除。看板可切换宽屏与完成列，支持多负责人、资源链接、评论元数据和收件箱。日历桌面点事件使用锚定浮层，窄屏和弹窗内的事件保留模态框。 |
+| M5.18 | 成员选择、地址复制及成员/工单排序，企业开票资料预览、通知分组开关、发票下载及模拟邮件和退款、密钥排序、Webhook 暂停恢复、密码规则预览与通行密钥重命名。不可变更的安全通知及不可用渠道保持原状态。 |
+| M5.19 | [图表库](components/application/insights/charts.tsx) 新增分卡区间、系列聚焦、组合指标、九种贡献配色、薄环/厚环/堆叠半圆、轴说明、悬停联动、计数和月份提示。收益图及各业务页面共用原有图表基础。 |
+| M5.20 | [Composer](components/application/studio/composer.tsx) 可切换紧凑输入，四种演示权限、分支和上下文估算、顺序附件队列、分步搜索记录。问卷、进度、额度和日志可通过 Guided brief 放入会话。 |
+| M5.21 | [聊天](components/application/studio/chat.tsx) 支持会话检索、复制、删除、按文件撤销与恢复、预览尺寸切换和只读模拟终端。多智能体支持额外 12 个本地身份及插件检索。开启保存后同一键兼容旧数组并存储新对象，保留每会话最近 100 条消息和草稿。移除智能体保留历史和已排队回复。用户主页与智能体资料分开编辑。 |
+| M5.22 | [图片工作台](components/application/studio/images.tsx) 提供 Gallery、Styles、Thread、放大和单图下载。样式选择指定本地素材，生成动画与倒计时保留取消能力，原始下载不裁剪。 |
+| M5.26 | [本地映射](components/application/app-shell/local-examples.ts) 对应 45 个条目。目录按需打开同源实时预览，提供完整页面和官网文档入口。外观按钮修改全站偏好，切换不会替换业务实现。 |
+| M5.27 | [交互与布局验收](tests/appearance/depth.mjs) 和 [业务回归](tests/appearance/depth.test.mjs)。外观回归在隔离的本地预览端口执行。 |
+
+除显式选择保存的聊天、个人智能体和外观偏好外，新增编辑数据为页面内存状态。演示中的权限选项、用量、消息、上传、检索、命令、图片和健康信息均为示例。没有真实终端、模型服务、支付、邮件、临床系统或远程写操作。接入后台时应替换样例数据来源并在服务端实施授权、校验和审计。

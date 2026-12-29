@@ -40,11 +40,11 @@ export function SankeyCard({ data = cashFlow }: { data?: Flow }) {
       {(end || source) && <text x={end ? x - 5 : x + width + 5} y={y + height / 2}
         textAnchor={end ? "end" : "start"} dominantBaseline="central"
         className="fill-text-primary text-caption-1-semibold" paintOrder="stroke"
-        stroke="var(--color-background-primary-default)" strokeWidth="2">{nodes[index].name}</text>}
+        stroke="var(--color-background-primary-default)" strokeWidth="2">{nodes[index].name}{active === index && " · " + percent(amounts[index] / total)}</text>}
     </g>;
   }
   return <Panel title="Sankey chart" value={money(amount)}
-    description={name + " · " + percent(amount / total) + " of revenue"}
+    description={name + " · " + percent(amount / total) + " of total flow"}
     tools={<Choice label="Inspect flow" options={["All flows", ...labels]} value={active === undefined ? "All flows" : labels[active]}
       change={label => inspect.select(labels.indexOf(label))} />}>
     <div className={styles.plot} dir="ltr" aria-hidden>
@@ -74,7 +74,7 @@ export function ScatterCard({ records = portfolio }: { records?: Investment[] })
   function shape({ cx, cy, index }: ScatterShapeProps) {
     const item = rows[index];
     const radius = mode === "Dots" ? 6 : bubbleRadius(item.amount, max);
-    return <circle cx={cx} cy={cy} r={radius} className={styles.mark}
+    return <circle cx={cx} cy={cy} r={radius} className={inspect.active === index ? "motion-safe:animate-pulse" : styles.mark}
       fill={colors[groups.indexOf(item.group) % colors.length]} fillOpacity={.82}
       opacity={current && current.group !== item.group ? .18 : 1}
       stroke={current === item ? "var(--color-text-primary)" : "var(--color-background-primary-default)"}
@@ -99,6 +99,7 @@ export function ScatterCard({ records = portfolio }: { records?: Investment[] })
           </ScatterChart>
         </ResponsiveContainer>
       </div>
+      <p className={secondary}>Horizontal · Risk (%)　 Vertical · Return (%)</p>
       <div className={styles.legend}>
         {groups.map((group, i) => <Dot key={group} label={group} color={colors[i % colors.length]} />)}
       </div>

@@ -8,6 +8,7 @@ import { Modal, ModalBody, ModalHeader, ModalFooter } from "@/components/base/mo
 import { ProgressCircle } from "@/components/base/progress/progress";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { formatFileSize } from "@/components/base/file-upload/file-upload";
+import { Meter } from "@/components/base/meter/meter";
 import { Choice } from "@/components/application/choice";
 import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { secondary } from "@/components/application/insights/panels";
@@ -23,14 +24,14 @@ function Attachment({ item, remove }: { item: Upload; remove: () => void }) {
     setUrl(src);
     return () => URL.revokeObjectURL(src);
   }, [item.file]);
-  return <div className="flex min-w-0 items-center gap-2 rounded-xl bg-background-secondary-default p-2">
-    {url ? <img className="size-10 rounded-md object-cover" alt="" src={url} /> : <RiFileTextLine className="size-5 shrink-0" />}
-    <div className="min-w-0 flex-1">
+  return <div className="relative grid w-32 shrink-0 justify-items-center gap-1 rounded-xl bg-background-secondary-default p-2">
+    {url ? <img className="size-14 rounded-md object-cover" alt="" src={url} /> : <RiFileTextLine className="size-14 shrink-0" />}
+    <div className="w-full min-w-0 text-center">
       <p className="truncate text-body-2-medium" title={item.file.name}>{item.file.name}</p>
       <p className={secondary}>{formatFileSize(item.file.size)} · {item.progress}%</p>
     </div>
-    <ProgressCircle aria-label={item.file.name} value={item.progress} size="sm" />
-    <Button variant="ghost" size="small" iconOnly leadingIcon={RiCloseLine} aria-label={"Remove " + item.file.name} onClick={remove} />
+    {item.progress < 100 && <div className="absolute start-1 top-1"><ProgressCircle aria-label={item.file.name} value={item.progress} size="sm" /></div>}
+    <Button variant="ghost" size="small" iconOnly className="absolute! end-0 top-0" leadingIcon={RiCloseLine} aria-label={"Remove " + item.file.name} onClick={remove} />
   </div>;
 }
 
@@ -58,16 +59,17 @@ function ModelPicker({ current, pick, close }: { current: string; pick: (v: stri
   </Modal>;
 }
 
-export function Composer({ busy, text, change, submit, stop, mentions, branch }: {
+export function Composer({ busy, text, change, submit, stop, mentions, branch, project, branchName, used = 0 }: {
   busy: boolean; text: string; change: (value: string) => void; submit: (value: Prompt) => void;
-  stop: () => void; mentions: string[]; branch?: () => void;
+  stop: () => void; mentions: string[]; branch?: () => void; project?: string; branchName?: string; used?: number;
 }) {
   const [queue, setQueue] = useState<Upload[]>([]);
   const [error, setError] = useState("");
   const [model, pick] = useState(models[1]);
   const [picker, setPicker] = useState(false);
   const [options, configure] = useState(false);
-  const [mode, setMode] = useState("Ask first");
+  const [pill, toggle] = useState(false);
+  const [mode, setMode] = useState("Auto");
   const [effort, setEffort] = useState("Medium");
   const [web, search] = useState(false);
   const [listening, listen] = useState(false);
@@ -110,8 +112,8 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch }:
     setQueue([]); setError(""); dismiss(false);
   }
   return <ComposerLoader active={busy}>
-    <div data-slot="studio-composer" className="grid min-w-0 gap-2 rounded-2xl border border-border-button-default bg-background-primary-default p-3">
-      {queue.map(q => <Attachment key={q.id} item={q} remove={() => setQueue(list => list.filter(a => a.id !== q.id))} />)}
+    <div data-slot="studio-composer" data-pill={pill} data-busy={busy} className="grid min-w-0 gap-2 rounded-2xl border border-border-button-default bg-background-primary-default p-3">
+      {!!queue.length && <div className="flex min-w-0 gap-2 overflow-x-auto pb-2">{queue.map(q => <Attachment key={q.id} item={q} remove={() => setQueue(list => list.filter(a => a.id !== q.id))} />)}</div>}
       {error && <p role="alert" className="text-body-2-regular text-text-error-primary">{error}</p>}
       <div onKeyDown={event => {
         if (event.key === "Escape") {
@@ -125,7 +127,7 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch }:
         if (suggestions.length) insert(suggestions[0]);
         else send();
       }}>
-        <Textarea aria-label="Message" rows={2} autoResize maxRows={6} maxLength={4000} ref={field}
+        <Textarea aria-label="Message" rows={pill ? 1 : 2} autoResize maxRows={6} maxLength={4000} ref={field}
           placeholder="Ask a question, @mention or /command" value={text} onChange={v => { change(v); dismiss(false); }} />
       </div>
       {!!suggestions.length && <div className={styles.tools}>{suggestions.map(s =>
@@ -146,11 +148,16 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch }:
           : <Button size="small" className="ms-auto" leadingIcon={RiSendPlaneLine} disabled={disabled} onClick={send}>Send</Button>}
       </div>
       {options && <div className={styles.tools}>
-        <Choice showLabel label="Permissions" value={mode} change={setMode} options={["Ask first", "Read only", "Workspace"]} />
+        <Button size="small" variant="secondary" aria-pressed={pill} onClick={() => toggle(!pill)}>Compact composer</Button>
+        <Choice showLabel label="Permissions" value={mode} change={setMode} options={["Auto","Manual","Plan mode","Bypass all"]} />
         <Choice showLabel label="Reasoning" value={model.reason ? effort : "Auto"} change={setEffort} disabled={!model.reason}
           options={model.reason ? ["Low", "Medium", "High"] : ["Auto"]} />
         {branch && <Button size="small" variant="secondary" disabled={busy || !!queue.length} onClick={branch}>Branch chat</Button>}
       </div>}
+      <div className={styles.tools}>
+        <span className={secondary}>{project} · <bdi dir="ltr">{branchName}</bdi></span>
+        <div className="min-w-0 flex-1 basis-40"><Meter label="Context estimate" value={Math.min(64000,Math.ceil((text.length+used)/4))} maxValue={64000} /></div>
+      </div>
       <p className={secondary}>{mode} · {model.reason ? effort : "Auto"} · {text.length}/4000 · {web ? "Sample search" : "Local demo"}</p>
       {picker && <ModelPicker current={model.name} close={() => setPicker(false)}
         pick={name => { pick(models.find(m => m.name === name)!); setPicker(false); field.current?.focus(); }} />}

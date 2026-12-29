@@ -104,6 +104,8 @@
 .tilt { rotate: 1.5deg; }
 .tilt:dir(rtl) { rotate: -1.5deg; }
 @container (min-width: 60rem) {
+  .board[data-count="4"] .columns { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .board[data-count="1"] .columns { grid-template-columns: minmax(0,1fr); }
   .columns { grid-template-columns: repeat(5, minmax(0,1fr)); }
   .lane { min-height: 14rem; align-content: start; }
   .columns .cards { grid-template-columns: minmax(0, 1fr); }

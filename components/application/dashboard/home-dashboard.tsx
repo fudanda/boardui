@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { RiFilter3Fill, RiGroupLine, RiHomeLine } from "@remixicon/react";
+import { ContributionsCard } from "@/components/application/insights/contributions";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { CustomerFilterFields, DataTableExample } from "@/components/application/data-table/data-table";
 import {
@@ -117,6 +118,7 @@ export function HomeDashboard() {
         <EarningsChartCard {...periods} data={report.revenue} metric="revenue" />
         <ActivityCard {...periods} activity={report.activity} />
       </div>
+      <ContributionsCard />
       <CustomerMetrics totals={report.totals} period={period} />
       <div ref={results} role="region" aria-label="Customer results" tabIndex={-1}
         className="min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring">

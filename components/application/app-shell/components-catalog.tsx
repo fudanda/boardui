@@ -1,15 +1,19 @@
 "use client";
 
+import { useState } from "react";
+import { useOptionalAppearance } from "@/components/foundations/appearance/provider";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/base/modal/modal";
+import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { useStarterBase } from "./app-shell";
+import { examples } from "./local-examples";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { RiArrowRightLine } from "@remixicon/react";
 
-import { COMPONENT_SECTIONS, type Entry } from "@/components/application/docs/components-index";
+import { COMPONENT_SECTIONS, TEMPLATE_ENTRIES, type Entry } from "@/components/application/docs/components-index";
 import {
   FREE_COMPONENT_PREVIEWS,
   FREE_PREVIEW_OPTIONS,
-  TEMPLATE_CARD,
-  TemplateFrame,
 } from "@/components/application/docs/component-previews-free";
 import type { PreviewHref } from "@/components/application/docs/component-preview-hrefs";
 import {
@@ -24,7 +28,7 @@ const SITE = "https://www.boardui.com";
 
 export type CatalogTier = "all" | "free" | "pro";
 
-/** The Free / Pro pills over the catalogue; the page owns the state and hands it to both. */
+/** Filter by catalogue tier. */
 export function CatalogTierFilter({
   tier,
   onChange,
@@ -49,20 +53,18 @@ export function CatalogTierFilter({
   ));
 }
 
-/**
- * The boardui.com components index, as the starter shows it: the same
- * sections, names and descriptions, every card opening its docs page on the
- * site in a new tab. Free components render their live previews, Pro
- * templates frame the site's embed routes, and the other Pro components show
- * pictures captured from the site's index (scripts/capture-previews.mjs):
- * nothing of Pro may enter this repository, so the pictures travel instead
- * of the code. `tier` narrows every section to Free or Pro.
- */
 export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
   const localize = useTemplateCopy();
-  const shipped = COMPONENT_SECTIONS.flatMap((s) => s.entries).filter((e) => e.status === "shipped");
+  const library = COMPONENT_SECTIONS.map(section => {
+    const entries = [...section.entries];
+    if (section.title === "Blocks" && !entries.some(e => slugOf(e) === "composer"))
+      entries.push({ name: "Composer", tier: "pro", status: "shipped", href: "/components/composer", description: "Switch between compact and panel layouts in Composer options." });
+    if (entries.some(e => slugOf(e) === "billing-page")) entries.unshift(...TEMPLATE_ENTRIES.filter(e => slugOf(e) === "team-settings"));
+    return { ...section,entries };
+  });
+  const shipped = library.flatMap((s) => s.entries).filter((e) => e.status === "shipped");
   const free = shipped.filter((e) => e.tier === "free").length;
-  const sections = COMPONENT_SECTIONS.map((section) => ({
+  const sections = library.map((section) => ({
     ...section,
     entries: section.entries.filter((entry) => tier === "all" || entry.tier === tier),
   })).filter((section) => section.entries.length > 0);
@@ -72,8 +74,7 @@ export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
     <div className="flex w-full flex-col gap-10">
       <p className="max-w-2xl text-body-regular text-text-secondary">
         Every component, block, chart and template in BoardUI, {shipped.length} in all. The{" "}
-        {free} free ones are already in this project as source; each card opens its docs on
-        boardui.com, with the install command and the props.
+        {free} free components include source. Open local examples to try the current design style, or view the original documentation.
       </p>
       {sections.map((section) => (
         <section key={section.title} id={section.title.toLowerCase()} className="flex flex-col gap-4">
@@ -88,12 +89,13 @@ export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
               section.wide ? "xl:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3",
             )}
           >
-            {section.entries.filter(hasImage).map((entry) => (
+            {section.entries.filter(e => !examples[slugOf(e)] && hasImage(e)).map((entry) => (
               <PreviewCard key={entry.name} entry={entry} />
             ))}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {section.entries.filter((entry) => !hasImage(entry)).map((entry) => (
+            {section.entries.filter(e => examples[slugOf(e)]).map(e => <LocalExample key={e.href} entry={e} />)}
+            {section.entries.filter((entry) => !examples[slugOf(entry)] && !hasImage(entry)).map((entry) => (
               <CatalogCard key={entry.name} entry={entry} />
             ))}
           </div>
@@ -106,53 +108,51 @@ export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
 const slugOf = (entry: Entry) => entry.href.replace("/components/", "");
 const hasImage = (entry: Entry) =>
   entry.status === "shipped" &&
-  (Boolean(livePreview(entry)) || Boolean(TEMPLATE_EMBEDS[slugOf(entry)]) || PREVIEW_IMAGE_SLUGS.has(slugOf(entry)));
+  (Boolean(livePreview(entry)) || PREVIEW_IMAGE_SLUGS.has(slugOf(entry)));
 
 const livePreview = (entry: Entry) => FREE_COMPONENT_PREVIEWS[entry.href as PreviewHref];
 
-/** Pro templates have embed routes on the site; a card frames the real thing, scaled down. */
-const TEMPLATE_EMBEDS: Record<string, string> = {
-  "ai-chat": "chat",
-  "ai-image-generation": "image",
-  "ai-profile": "profile",
-  "home-dashboard": "analytics",
-  "medical-profile": "healthcare",
-  "marketing-dashboard": "marketing",
-  "finance-dashboard": "finance",
-  "hr-management": "hr",
-};
-
-/**
- * The template's embed route in the site's own template frame: the frame is
- * the 1280x855 desktop canvas (a 390x844 phone below `sm`) scaled to the
- * card, so the embedded page lays out exactly as the live one on the site.
- */
-function TemplateEmbed({ id, title }: { id: string; title: string }) {
-  const localize = useTemplateCopy();
-  return localize((
-    <TemplateFrame>
-      <iframe
-        src={`${SITE}/embed/templates/${id}`}
-        title={`${title} preview`}
-        loading="lazy"
-        tabIndex={-1}
-        aria-hidden
-        className="pointer-events-none size-full border-0"
-      />
-    </TemplateFrame>
-  ));
+function LocalExample({ entry }: { entry: Entry }) {
+  const base = useStarterBase();
+  const appearance = useOptionalAppearance();
+  const [open, show] = useState(false);
+  const [path,section] = examples[slugOf(entry)];
+  const url = base + path;
+  return <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-headline-medium">{entry.name}</h3><Tag>Local</Tag></div>
+    <p className="flex-1 text-body-2-regular text-text-secondary">{entry.description}</p>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="small" variant="secondary" aria-label={"Preview " + entry.name} onClick={() => show(true)}>Preview</Button>
+      <ButtonLink size="small" href={url}>Open page</ButtonLink>
+      <a className="text-body-2-medium underline" href={SITE + entry.href} target="_blank" rel="noreferrer">Docs</a>
+    </div>
+    {open && <Modal size="xl" isOpen onOpenChange={show}>
+      <ModalHeader title={entry.name} description="Live local page · Appearance changes apply across this workspace." />
+      <ModalBody>
+        {appearance && <div className="mb-3 flex flex-wrap gap-2">
+          {(["boardui","ant","semi"] as const).map((preset,i) => <Button key={preset} size="small"
+            variant={appearance.value.preset === preset ? "primary" : "secondary"} onClick={() => appearance.change({preset})}>
+            {["BoardUI","Ant","Semi"][i]}</Button>)}
+          {(["light","dark","system"] as const).map(mode => <Button key={mode} size="small" variant="secondary"
+            aria-pressed={appearance.value.mode === mode} onClick={() => appearance.change({mode})}>{mode}</Button>)}
+        </div>}
+        <iframe title={entry.name + " local preview"} src={url} className="h-[55vh] w-full rounded-xl border border-separator-border"
+          onLoad={e => {
+            const page = e.currentTarget.contentDocument;
+            if (!section || !page) return;
+            page.fonts.ready.then(() => page.querySelector('[aria-label="' + section + '"]')?.scrollIntoView({block:"center"}));
+          }} />
+      </ModalBody>
+      <ModalFooter><Button variant="secondary" onClick={() => show(false)}>Close</Button><ButtonLink href={url}>Open full page</ButtonLink></ModalFooter>
+    </Modal>}
+  </article>;
 }
 
-/**
- * The index's showcase card. Free components render live, exactly as on the
- * site; Pro templates frame the site's embed route scaled down; other Pro
- * components show the captured picture. No Pro code ever comes here.
- */
 function PreviewCard({ entry }: { entry: Entry }) {
   const localize = useTemplateCopy();
   const Preview = FREE_COMPONENT_PREVIEWS[entry.href as PreviewHref];
   const slug = slugOf(entry);
-  const embed = TEMPLATE_EMBEDS[slug];
+
   return localize((
     <ShowcaseCard
       external
@@ -160,12 +160,11 @@ function PreviewCard({ entry }: { entry: Entry }) {
       title={entry.name}
       description={entry.description}
       {...(Preview ? (FREE_PREVIEW_OPTIONS[entry.href] ?? {}) : {})}
-      {...(embed ? TEMPLATE_CARD : {})}
+
     >
       {Preview ? (
         <Preview />
-      ) : embed ? (
-        <TemplateEmbed id={embed} title={entry.name} />
+
       ) : (
         <>
           {/* Plain img on purpose: small fixed-size WebPs served by boardui.com;

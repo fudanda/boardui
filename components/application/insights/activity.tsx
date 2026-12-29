@@ -8,7 +8,7 @@ import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
 import { Arc, KeyRow, useInspect } from "./chart-parts";
-import { colors, count, Panel, percent, secondary } from "./panels";
+import { colors, count, NumberValue, Panel, percent, secondary } from "./panels";
 import { fraction } from "./analytics-model";
 import { dateLabel, dayMs, lastDay, sleepSample, weekDates, weekTotal, type DaySteps, type Sleep } from "./activity-model";
 import styles from "./advanced.module.css";
@@ -59,7 +59,7 @@ export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect,
   const fade = useScrollFade();
   const rtl = useDirection() === "rtl";
   const selectedDate = Date.UTC(YEAR, selected.month, selected.day);
-  return <Panel title="Most active days" value={MONTHS[visible] + " " + YEAR}
+  return <Panel title="Most active days" value={<span className="inline-flex rounded-full bg-background-primary-default px-3 py-1 text-headline-medium shadow-xs">{MONTHS[visible]} {YEAR}</span>}
     description={"Selected · " + dateLabel(selectedDate)}>
     <div className={cx(styles.month, "text-center", secondary)}>
       {labels.map(label => <span key={label}>{label.slice(0, 2)}</span>)}
@@ -125,7 +125,7 @@ export function SleepScore({ sleep, ...week }: WeekProps & { sleep: Sleep }) {
     { label: "Regularity", value: regularity, max: 100, text: regularity === null ? "—" : regularity + "%" },
   ];
   const current = inspect.active === undefined ? null : items[inspect.active];
-  return <Panel title="Sleep score" value={current?.text ?? (score === null ? "No score" : score + " / 100")}
+  return <Panel title="Sleep score" value={current?.text ?? (score === null ? "No score" : <><NumberValue value={score} /> / 100</>)}
     description={current?.label ?? "Weekly summary · " + new Date(weekDates(week.offset)[0]).getUTCFullYear()}
     tools={<WeekPicker {...week} />}>
     <div className={styles.split}>
@@ -151,7 +151,7 @@ export function StepsChart({ days, ...week }: WeekProps & { days: DaySteps[] }) 
   const max = Math.max(1, ...days.map(d => d.date <= lastDay ? d.value ?? 0 : 0));
   const current = inspect.active === undefined ? null : days[inspect.active];
   const value = (d: DaySteps) => d.date > lastDay ? "Upcoming" : d.value === null ? "Not synced" : count(d.value);
-  return <Panel title="Steps chart" value={current ? value(current) : total.value === null ? "—" : count(total.value)}
+  return <Panel title="Steps chart" value={current ? value(current) : total.value === null ? "—" : <NumberValue value={total.value} />}
     description={current ? dateLabel(current.date) : "Weekly steps · " + total.synced + " of 7 days synced"}
     tools={<WeekPicker {...week} />}>
     <div className={styles.bars}>

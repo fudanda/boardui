@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { RiDownloadLine, RiImageLine } from "@remixicon/react";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { Panel, secondary, Segments } from "@/components/application/insights/panels";
@@ -18,6 +19,9 @@ export function Images() {
   const [jobs, setJobs] = useState(history);
   const [selected, select] = useState<number>();
   const [drafts, edit] = useState({ Exploration: "", Editorial: "" });
+  const [tab, switchTab] = useState<"Gallery"|"Styles"|"Thread">("Gallery");
+  const [zoom, enlarge] = useState<RenderJob>();
+  const [preset, choose] = useState<RenderJob>();
   const [aspect, resize] = useState("4 / 5");
   const [feedback, notify] = useState<{ id: number; text: string }>();
   const id = useRef(history.length);
@@ -34,7 +38,7 @@ export function Images() {
   }, [running]);
   function generate() {
     const job = startJob(id.current++, room, prompt.trim(), aspect);
-    setJobs(prev => [job, ...prev]);
+    setJobs(prev => [preset ? { ...job,url:preset.url } : job, ...prev]);
     select(job.id);
     setPrompt("");
   }
@@ -44,7 +48,9 @@ export function Images() {
       notify({ id: job.id, text: "Prompt copied" });
     } catch { notify({ id: job.id, text: "Clipboard unavailable. Select the prompt to copy it." }); }
   }
-  return <AppShell title="Image studio" icon={RiImageLine} showOffer={false}>
+  return <AppShell title="Image studio" icon={RiImageLine} showOffer={false} actions={<Button disabled={!!pending} onClick={() => {
+    setPrompt(""); choose(undefined); select(undefined); switchTab("Gallery"); document.querySelector("main textarea")?.scrollIntoView({ block: "center" }); document.querySelector<HTMLTextAreaElement>("main textarea")?.focus();
+  }}>New generation</Button>}>
     <div className={layout.content}>
       <div className={styles.tools}>
         <Segments label="Image conversation" items={rooms} value={room} onChange={v => { change(v); select(undefined); notify(undefined); }} />
@@ -58,7 +64,9 @@ export function Images() {
             {pending ? <Button variant="secondary" onClick={() => setJobs(prev => prev.filter(j => j.id !== pending.id))}>Cancel generation</Button>
               : <Button disabled={!prompt.trim()} onClick={generate}>Generate sample</Button>}
           </div>
-          {pending && <div role="status">
+          {preset && <Button size="small" variant="secondary" onClick={() => choose(undefined)}>Clear style · {preset.prompt}</Button>}
+          {pending && <div role="status" className="grid gap-3">
+            <div className={styles.ripple} style={{ aspectRatio:pending.aspect }} aria-hidden />
             <p className="text-body-medium">{pending.prompt}</p>
             <ProgressBar label={"Rendering · " + pending.seconds + "s"} value={(5 - pending.seconds) * 20} />
           </div>}
@@ -69,6 +77,7 @@ export function Images() {
                 className="mx-auto w-full rounded-xl object-cover" />
             </div>
             <div className={styles.tools}>
+              <Button size="small" variant="secondary" onClick={() => enlarge(active)}>Enlarge</Button>
               <Button size="small" variant="secondary" onClick={() => setPrompt(active.prompt)}>Reuse</Button>
               <Button size="small" variant="secondary" onClick={() => copy(active)}>Copy prompt</Button>
               <ButtonLink size="small" leadingIcon={RiDownloadLine} download={"sample-" + active.id + ".webp"} href={active.url}
@@ -78,16 +87,30 @@ export function Images() {
           </>}
         </Panel>
         <Panel title="History" description={room + " · " + all.filter(j => !j.seconds).length + " images"}>
-          <div className={styles.gallery}>
-            {all.filter(j => !j.seconds).map(job => <article className="grid gap-2" key={job.id}>
-              <img alt="" src={job.url} style={{ aspectRatio: job.aspect }} className="w-full rounded-xl object-cover" />
-              <p className="line-clamp-2 text-body-2-regular">{job.prompt}</p>
-              <Button size="small" variant={job.id === active.id ? "primary" : "secondary"} aria-pressed={job.id === active.id}
+          <Segments label="History view" items={["Gallery","Styles","Thread"] as const} value={tab} onChange={switchTab} />
+          {tab === "Styles" && <p className={secondary}>Choose the sample artwork to use for the next generation.</p>}
+          <div className={tab === "Thread" ? "grid gap-4" : styles.gallery}>
+            {(tab === "Styles" ? history : tab === "Thread" ? [...all].reverse() : all.filter(j => !j.seconds)).map(job => <article className="grid gap-2" key={job.id}>
+              {tab === "Thread" && <p className="justify-self-end rounded-xl bg-background-primary-default p-3 text-body-medium">{job.prompt}</p>}
+              {job.seconds ? <div className={styles.ripple} role="status">Rendering · {job.seconds}s</div> :
+              <img alt="" src={job.url} style={{ aspectRatio: job.aspect }} className="w-full rounded-xl object-cover" />}
+              {tab !== "Thread" && <p className="line-clamp-2 text-body-2-regular">{job.prompt}</p>}
+              {tab === "Styles" ? <Button size="small" variant="secondary" onClick={() => { choose(job); resize(job.aspect); switchTab("Gallery"); }}>Use style</Button> :
+              !job.seconds && <><Button size="small" variant={job.id === active.id ? "primary" : "secondary"} aria-pressed={job.id === active.id}
                 aria-label={"View " + job.prompt} onClick={() => select(job.id)}>View</Button>
+              <details><summary className="cursor-pointer text-body-2-medium">More</summary><div className={styles.tools}>
+                <Button variant="ghost" size="small" onClick={() => enlarge(job)}>Expand</Button>
+                <ButtonLink download={"sample-" + job.id + ".webp"} href={job.url} size="small">Save image</ButtonLink>
+              </div></details></>}
             </article>)}
           </div>
         </Panel>
       </div>
     </div>
+    {zoom && <Modal isOpen onOpenChange={open => !open && enlarge(undefined)} size="lg">
+      <ModalHeader title="Image preview" description={zoom.prompt} />
+      <ModalBody><img src={zoom.url} alt={zoom.prompt} className="w-full rounded-xl object-contain" /></ModalBody>
+      <ModalFooter><Button onClick={() => enlarge(undefined)}>Close</Button></ModalFooter>
+    </Modal>}
   </AppShell>;
 }

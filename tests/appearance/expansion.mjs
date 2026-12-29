@@ -73,7 +73,9 @@ export async function verifyExpansion(p, paths = routes, width = 1440) {
   const click = async selector => { await snap(); await p.click(selector, { timeout: 3000 }); await settle(p); };
   const button = name => click('role:button[name="' + name + '"]');
   const choose = async (label, value) => {
-    await click('role:button[name*="' + label + '"]');
+    if (label === "Department") {
+      await click('button[data-slot="select-trigger"]:has-text("' + (value === "Labs" ? "All teams" : "Labs") + '")');
+    } else await click('role:button[name*="' + label + '"]');
     await click('role:option[name="' + value + '"]');
   };
   const type = async (label, value) => {
@@ -114,8 +116,8 @@ export async function verifyExpansion(p, paths = routes, width = 1440) {
         await check(/21 records/);
         await choose("Transactions filter", "Income");
         await check(/7 records/);
-        await choose("Inspect flow", "Revenue → Cloud");
-        await check(/of revenue/);
+        await choose("Inspect flow", "Cash flow → Cloud");
+        await check(/of total flow/);
         await click('button[aria-label^="Dec 26 ·"]');
         await check(/Dec 26/);
         await click('role:radio[name="Dots"]');

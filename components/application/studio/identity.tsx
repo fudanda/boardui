@@ -5,14 +5,14 @@ import { z } from "zod";
 import { Choice } from "@/components/application/choice";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
-import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
+import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
 import { colors, secondary } from "@/components/application/insights/panels";
 import styles from "./studio.module.css";
 
 const shapes = ["Orbit", "Tile", "Gem", "Cloud", "Star", "Capsule", "Arch", "Shield", "Hexagon"];
 const tones = ["Lagoon", "Lime", "Iris", "Rose", "Sky"];
 const expressions = ["Smile", "Curious", "Calm"];
-const identity = z.object({
+export const identity = z.object({
   name: z.string().trim().min(1).max(32), role: z.string().max(60), shape: z.enum(shapes), tone: z.enum(tones),
   face: z.enum(expressions), voice: z.enum(["Bright", "Soft", "Silent"]), language: z.enum(["English", "中文", "日本語"]),
   notices: z.enum(["All replies", "Mentions", "Off"]),
@@ -31,10 +31,10 @@ export function Face({ agent }: { agent: Identity }) {
     "M12 88V47A38 38 0 0 1 88 47V88Z", "M10 10H90V49Q90 78 50 96Q10 78 10 49Z",
     "M50 4L90 26V74L50 96L10 74V26Z",
   ];
-  return <svg role="img" aria-label={agent.name + " · " + agent.shape} viewBox="0 0 100 100" className="size-24 shrink-0">
+  return <svg role="img" aria-label={agent.name + " · " + agent.shape} viewBox="0 0 100 100" className={styles.face}>
     <path d={bodies[shapes.indexOf(agent.shape)]} fill={colors[tones.indexOf(agent.tone)]} />
     <rect x="23" y="33" width="54" height="36" rx="17" fill="var(--color-background-primary-default)" />
-    <g fill="var(--color-text-primary)"><circle cx="39" cy="47" r="4" /><circle cx="61" cy="47" r={agent.face === "Curious" ? 6 : 4} /></g>
+    <g className={styles.eyes} fill="var(--color-text-primary)"><circle cx="39" cy="47" r="4" /><circle cx="61" cy="47" r={agent.face === "Curious" ? 6 : 4} /></g>
     <path d={agent.face === "Smile" ? "M43 56Q50 64 57 56" : "M45 58H55"} stroke="var(--color-text-primary)" strokeWidth="3" fill="none" strokeLinecap="round" />
   </svg>;
 }
@@ -67,9 +67,9 @@ export function Creator({ agent, save, close }: { agent: Identity; save: (data: 
   const [draft, edit] = useState(agent);
   const field = (key: keyof Identity, label: string, options: string[]) =>
     <Choice label={label} showLabel value={draft[key]} options={options} change={v => edit({ ...draft, [key]: v })} />;
-  return <Modal isOpen onOpenChange={v => !v && close()}>
-    <ModalHeader title="Agent creator" description="Edit your assistant. Preferences are stored in this browser." />
-    <ModalBody>
+  return <Drawer placement="end" size="lg" isOpen onOpenChange={v => !v && close()}>
+    <DrawerHeader title="Agent creator" description="Edit your assistant. Use Save to apply your changes." />
+    <DrawerBody>
       <div className="grid gap-3">
         <div className={styles.cover}><Face agent={draft} /><p className="text-title-2-medium wrap-anywhere">{draft.name}</p></div>
         <Input label="Agent name" value={draft.name} maxLength={32} onChange={name => edit({ ...draft, name })} />
@@ -79,8 +79,8 @@ export function Creator({ agent, save, close }: { agent: Identity; save: (data: 
           {field("notices","Notifications",["All replies","Mentions","Off"])}</div>
         <p className={secondary}>Voice and notification settings are preview preferences.</p>
       </div>
-    </ModalBody>
-    <ModalFooter><Button variant="secondary" onClick={close}>Cancel</Button>
-      <Button disabled={!draft.name.trim()} onClick={() => { save(draft); close(); }}>Save agent</Button></ModalFooter>
-  </Modal>;
+    </DrawerBody>
+    <DrawerFooter><Button variant="secondary" onClick={close}>Cancel</Button>
+      <Button disabled={!draft.name.trim()} onClick={() => { save(draft); close(); }}>Save agent</Button></DrawerFooter>
+  </Drawer>;
 }

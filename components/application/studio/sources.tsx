@@ -21,6 +21,10 @@ export function Sources({ query, pending = false }: { query: string; pending?: b
       {pending ? "Searching" : "Web search"} · {visited.length} sample pages
     </summary>
     <p className={secondary}>Query · {query}</p>
+    <ol className="mt-2 grid gap-2 border-s border-separator-border ps-3">
+      {visited.map((page,i) => <li key={page.url} className="text-body-2-medium">{i + 1} · Opened {page.title}</li>)}
+      {pending && <li className={secondary}>Checking sources…</li>}
+    </ol>
     {groups.map(([host, links]) => <details key={host} className="mt-2 rounded-lg bg-background-primary-default p-2">
       <summary className="cursor-pointer">{host} · {links.length}</summary>
       {links.map(l => <a key={l.url} dir="ltr" href={l.url} target="_blank" rel="noopener noreferrer"

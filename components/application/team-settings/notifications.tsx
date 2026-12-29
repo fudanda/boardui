@@ -19,6 +19,17 @@ export function Notifications() {
   const active = events.filter(([, name]) => channels.some(ch => n.matrix[name][ch] &&
     (ch === "Email" || (ch === "Slack" ? slack : n.push)))).length;
   const invalid = n.quiet && n.start === n.end;
+  function toggleGroup(group: string, enabled: boolean) {
+    const matrix = { ...n.matrix };
+    for (const [category,name] of events) {
+      if (group !== category) continue;
+      const row = { ...matrix[name] };
+      for (const channel of channels) if (canToggle(name,channel,slack,n.push)) row[channel] = enabled;
+      matrix[name] = row;
+    }
+    patch({ matrix });
+    setResult(group + (enabled ? " notifications enabled" : " notifications muted") + " · Required and unavailable destinations kept.");
+  }
   function test() {
     const time = new Intl.DateTimeFormat("en-GB", { timeZone: account.zone, hour: "2-digit", minute: "2-digit" }).format(new Date());
     const hold = n.quiet && quietAt(time, n.start, n.end);
@@ -40,7 +51,11 @@ export function Notifications() {
           </div>
           {["Workspace", "Billing", "Projects", "Security"].map(group => (
             <div role="group" aria-label={group} key={group}>
-              <h3 className="pt-4 text-caption-1-medium text-text-secondary">{group}</h3>
+              <div className="flex flex-wrap items-center gap-2 pt-4">
+                <h3 className="me-auto text-caption-1-medium text-text-secondary">{group}</h3>
+                <Button size="xs" variant="ghost" aria-label={"Enable " + group} onClick={() => toggleGroup(group,true)}>Enable all</Button>
+                <Button size="xs" variant="ghost" aria-label={"Mute " + group} onClick={() => toggleGroup(group,false)}>Mute</Button>
+              </div>
               {events.filter(([category]) => group === category).map(([, name, description]) => (
                 <div key={name} className={styles.line}>
                   <div>

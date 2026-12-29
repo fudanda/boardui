@@ -53,7 +53,7 @@ export function NumberValue({ value, format = count }: { value: number; format?:
   return <span data-value={value}>{format(Math.round(shown))}</span>;
 }
 
-export function Spend({ rows, title = "Spend by channel", summary = "All matching campaigns" }: { rows: Amount[]; title?: string; summary?: string }) {
+export function Spend({ half, rows, title = "Spend by channel", summary = "All matching campaigns" }: { half?: boolean; rows: Amount[]; title?: string; summary?: string }) {
   const [label, setLabel] = useState("");
   const current = rows.find(row => row.label === label);
   const total = rows.reduce((s, r) => s + r.value, 0);
@@ -63,13 +63,13 @@ export function Spend({ rows, title = "Spend by channel", summary = "All matchin
       description={current ? current.label : summary}>
       <div className={styles.donut}>
         <div className="relative mx-auto w-full max-w-48">
-          <svg viewBox="0 0 120 120" className="w-full" aria-hidden>
+          <svg viewBox={half ? "0 0 120 60" : "0 0 120 120"} className="w-full" aria-hidden>
             <circle cx="60" cy="60" r="48" stroke="var(--color-chart-track)" strokeWidth="16" fill="none" />
             {rows.map(({ label: key, value }, i) => {
-              const size = 100 * (ratio(value, total) ?? 0);
+              const size = (half ? 50 : 100) * (ratio(value, total) ?? 0);
               const start = offset;
               offset += size;
-              return size > 0 && <circle key={key} cx="60" cy="60" r="48" pathLength="100" fill="none" transform="rotate(-90 60 60)"
+              return size > 0 && <circle key={key} cx="60" cy="60" r="48" pathLength="100" fill="none" transform={half ? "rotate(180 60 60)" : "rotate(-90 60 60)"}
                 stroke={colors[i] ?? "var(--color-text-secondary)"} strokeWidth={label === key ? 20 : 16}
                 strokeDasharray={Math.max(0.1, size - 0.5) + " 100"} strokeDashoffset={-start}
                 onPointerEnter={() => setLabel(key)} onPointerLeave={() => setLabel("")} />;
@@ -105,8 +105,8 @@ export function BarList({ groups, title = "Sessions" }: { title?: string; groups
   return (
     <Panel title={title} value={<NumberValue value={total} />}
       tools={<Segments label="Rank by" items={names} value={group} onChange={g => { setGroup(g); setExpanded(false); }} />}>
-      {rows.slice(0, expanded ? rows.length : 5).map(({ label, value }) => (
-        <div key={label} className="relative flex items-center justify-between gap-2 px-2 py-1.5 text-body-medium">
+      {rows.slice(0, expanded ? rows.length : 5).map(({ label, value }, i) => (
+        <div key={label} style={{ opacity: !expanded && i === 4 && rows.length > 5 ? .7 : 1 }} className="relative flex items-center justify-between gap-2 px-2 py-1.5 text-body-medium">
           <span aria-hidden className="absolute inset-y-0 start-0 rounded-md bg-chart-1 opacity-20"
             style={{ width: (ratio(value, total) ?? 0) * 100 + "%" }} />
           <span className="relative truncate" title={label}>{label}</span>
@@ -143,10 +143,11 @@ export function StageBars({ stages, funnel = false, title, unit = "visits" }: { 
       <div className={cx("grid gap-1.5", funnel && styles.steps)}>
         {stages.map((stage, i) => (
           <Button key={stage.label} variant="ghost" className={styles.stage}
+            style={{ opacity: active < 0 || active === i ? 1 : .56 }}
             onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(-1)}
             onFocus={() => setActive(i)} onBlur={() => setActive(-1)} onClick={() => setActive(i)}>
             <span className="flex w-full flex-wrap items-center justify-between gap-x-2">
-              {stage.label}<span>{count(stage.value)} · {percent(share(stage.value))}</span>
+              {stage.label}<span>{count(stage.value)} <span className="rounded-full bg-background-inner-default px-2 py-1 text-caption-1-medium">{percent(share(stage.value))}</span></span>
             </span>
             {!funnel && <span className="block h-2 overflow-hidden rounded-full bg-chart-track">
               <span className={styles.grow} style={{ width: Math.min(100, 100 * (share(stage.value) ?? 0)) + "%", background: colors[i % colors.length] }} />
@@ -200,7 +201,7 @@ export function Heatmap({ rows, columns, title = "Activity by day", unit = "even
                     }
                   }}
                   onMouseEnter={() => setActive([j, i])} onMouseLeave={() => setActive(undefined)} onClick={() => setActive([j, i])}>
-                  {level === null ? "–" : <span className="absolute inset-0 bg-chart-5-active" style={{ opacity: level }} />}
+                  {level === null ? "–" : <span className="absolute inset-0 bg-accent-500" style={{ opacity: level }} />}
                 </Button>
               );
             })}

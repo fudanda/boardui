@@ -91,7 +91,7 @@ export async function verifyAdvancedCharts(p, screenshotDir) {
     await p.goto(url);
     await ready(p);
     for (const variant of ["Outline", "Dotted", "Score", "Filled"]) await choose("Radar style", variant);
-    for (const variant of ["Grid", "Single", "Half rings", "Gauge", "Labels", "Rings"]) await choose("Radial layout", variant);
+    for (const variant of ["Grid", "Single", "Half rings", "Gauge", "Thin", "Solid", "Stacked half", "Labels", "Rings"]) await choose("Radial layout", variant);
     await choose("Inspect flow", "Revenue → Product");
     assert.match(await read("Sankey chart"), /\$41,500/);
     await click('role:radio[name="Dots"]');

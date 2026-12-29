@@ -60,7 +60,7 @@ function Subscription() {
       </Row>
       <Row label="Billing cycle">{displayCycle(b.cycle)}</Row>
       <Row label="Seats in use">{active} of {b.seats} seats</Row>
-      <Row label="Next renewal" description={b.cancelled ? "Cancelled" : b.card}>
+      <Row label="Next renewal" description={b.cancelled ? "Cancelled" : [b.card,current.name,b.seats + " seats",b.cycle,money.format(current.price?.[b.cycle] ?? 0) + " / month per seat"].join(" · ")}>
         <strong className="text-title-3-semibold">{money.format(b.cancelled ? 0 : (renewalTotal(b, b.seats) ?? 0))}</strong>
       </Row>
     </Section>
@@ -121,15 +121,19 @@ function Payment() {
 
 function Invoices() {
   const [{ invoices }, patch] = useSection("billing");
+  const [sort, order] = useState("Newest");
+  const [sent, mark] = useState("");
   const [status, setStatus] = useState("All statuses");
   const [page, setPage] = useState(1);
-  const rows = invoices.filter(row => status === "All statuses" || row.status === status);
+  const rows = invoices.filter(row => status === "All statuses" || row.status === status)
+    .sort((a,b) => sort === "Amount" ? b.amount-a.amount : (sort === "Newest" ? -1 : 1)*a.date.localeCompare(b.date));
   const pages = Math.ceil(rows.length / 8);
   const current = Math.min(page, Math.max(1, pages));
   const csv = ["Invoice,Date,Amount (EUR),Status", ...rows.map(row => [row.id, row.date, row.amount, row.status].join(","))].join("\r\n");
   return (
     <Section title="Invoices" description={rows.length + (rows.length === 1 ? " matching invoice" : " matching invoices") + " · Export includes all filtered pages."}>
       <div className="flex flex-wrap items-center justify-between gap-2 py-3 pe-3">
+        <Choice label="Invoice order" value={sort} options={["Newest","Oldest","Amount"]} change={v => { order(v); setPage(1); }} />
         <Choice label="Invoice status" options={["All statuses", "Paid", "Due", "Failed", "Processing", "Refunded"]}
           value={status} change={value => { setPage(1); setStatus(value); }} />
         {!!rows.length && <a download="demo-invoices.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}
@@ -139,6 +143,11 @@ function Invoices() {
         <Row key={row.id} label={row.id} description={row.date}>
           <span className="text-body-medium">{money.format(row.amount)}</span>
           <Chip color={row.status === "Failed" ? "rose" : row.status === "Paid" ? "lime" : "neutral"}>{row.status}</Chip>
+          <a className="underline" download={row.id + ".txt"} href={"data:text/plain;charset=utf-8," + encodeURIComponent(
+            ["Demo invoice " + row.id,row.date,money.format(row.amount),row.status].join("\n"))}>Download</a>
+          <Button size="small" variant="secondary" onClick={() => mark(row.id)}>{sent === row.id ? "Queued locally" : "Email"}</Button>
+          {row.status === "Paid" && <Action label="Refund" title={"Refund " + row.id + "?"} danger description="Demo invoice only. No funds move."
+            onConfirm={() => patch({ invoices: invoices.map(item => item === row ? { ...item, status: "Refunded" } : item) })} />}
           {["Failed", "Due"].includes(row.status) &&
             <Action label={row.status === "Failed" ? "Retry payment" : "Pay now"} title={"Simulate payment for " + row.id + "?"}
               description={"Mark " + money.format(row.amount) + " as paid in this demo."}

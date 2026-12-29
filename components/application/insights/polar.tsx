@@ -48,7 +48,7 @@ export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axi
             fill={colors[s * 2]} fillOpacity={mode === "Filled" || mode === "Score" ? .22 : 0} />
           {axes.map((axis, i) => {
             const [x, y] = point(i, 84 * fraction(axis[key], axis.max)!);
-            return <circle key={axis.label} cx={x} cy={y} r={inspect.active === i ? 5 : 2.8} fill={colors[s * 2]}
+            return <circle className={inspect.active === i ? "motion-safe:animate-pulse" : undefined} key={axis.label} cx={x} cy={y} r={inspect.active === i ? 5 : 2.8} fill={colors[s * 2]}
               stroke="var(--color-background-primary-default)" {...inspect.pointer(i)} />;
           })}
         </g>)}
@@ -73,32 +73,37 @@ export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axi
   </Panel>;
 }
 
-const layouts = ["Rings", "Labels", "Grid", "Single", "Half rings", "Gauge"];
+const layouts = ["Rings", "Labels", "Grid", "Single", "Half rings", "Gauge", "Thin", "Solid", "Stacked half"];
 
-export function RadialCard({ items = goals }: { items?: Goal[] }) {
+export function RadialCard({ items = goals, title = "Radial chart" }: { items?: Goal[]; title?: string }) {
   const [layout, setLayout] = useState(layouts[0]);
   const inspect = useInspect();
   const selected = inspect.active === undefined ? undefined : items[inspect.active];
   const total = items.reduce((sum, row) => sum + row.value, 0);
-  const target = items.reduce((sum, row) => sum + row.target, 0);
-  const current = selected ?? { label: "All teams", value: total, target };
-  const half = layout === "Half rings" || layout === "Gauge";
-  const single = layout === "Single" || layout === "Gauge";
+  const category = title === "Expenses by category";
+  const target = category ? total : items.reduce((sum, row) => sum + row.target, 0);
+  const current = selected ?? { label: category ? "All categories" : "All teams", value: total, target };
+  const stacked = layout === "Stacked half";
+  const half = stacked || layout === "Half rings" || layout === "Gauge";
+  const single = layout === "Thin" || layout === "Solid" || layout === "Single" || layout === "Gauge";
   const tracks = single ? [current] : items;
   const gap = Math.min(16, 56 / Math.max(1, tracks.length));
   const portion = ratio(current.value, current.target);
-  return <Panel title="Radial chart" value={money(current.value)}
-    description={current.label + " · Budget " + money(current.target)}
+  return <Panel title={title} value={money(current.value)}
+    description={current.label + (category ? " · Total " : " · Budget ") + money(current.target)}
     tools={<Choice label="Radial layout" options={layouts} value={layout} change={setLayout} />}>
     <div className={styles.split}>
       <div className={cx(styles.dial, half && styles.half)}>
         <svg viewBox={half ? "0 0 200 112" : "0 0 200 200"} className="w-full" aria-hidden>
           {tracks.map((item, i) => {
             const index = single ? inspect.active ?? 0 : i;
-            const r = 87 - gap * i;
+            const r = stacked ? 82 : layout === "Solid" ? 64 : 87 - gap * i;
+            const offset = items.slice(0,i).reduce((sum,row) => sum + row.value,0) / (total || 1);
             return <g key={item.label}>
-              <Arc r={r} width={single ? 20 : gap * .75} portion={fraction(item.value, item.target)}
-                start={half ? 180 : -90} sweep={half ? 180 : 360} color={colors[index % colors.length]}
+              <Arc r={r} width={stacked ? 22 : layout === "Thin" ? 7 : layout === "Solid" ? 62 : single ? 20 : gap * .75}
+                portion={stacked ? 1 : fraction(item.value, item.target)}
+                start={stacked ? 180 + offset*180 : half ? 180 : -90}
+                sweep={stacked ? Math.max(.01,180*item.value/(total || 1) - 2) : half ? 180 : 360} color={colors[index % colors.length]}
                 events={single ? undefined : inspect.pointer(index)} dim={!!selected && item !== selected} />
               {layout === "Labels" && <text x="100" y={100 - r} dominantBaseline="central" textAnchor="middle"
                 className="fill-text-primary text-caption-1-medium" paintOrder="stroke"
@@ -116,6 +121,6 @@ export function RadialCard({ items = goals }: { items?: Goal[] }) {
           label={row.label} value={percent(ratio(row.value, row.target))} />)}
       </div>
     </div>
-    <p className={secondary}>Each ring shows spend against budget. The total uses the combined budget.</p>
+    <p className={secondary}>{stacked || category ? "Share of total spending by category." : "Each ring shows spend against budget. The total uses the combined budget."}</p>
   </Panel>;
 }

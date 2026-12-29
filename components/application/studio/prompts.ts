@@ -12,7 +12,8 @@ export function canSubmit(key: string, shift: boolean, composing: boolean, code:
 
 export type Upload = { id: number; file: File; progress: number };
 export function advance(queue: Upload[]) {
-  return queue.map(item => item.progress === 100 ? item : {
+  const active = queue.findIndex(item => item.progress < 100);
+  return queue.map((item,i) => i !== active ? item : {
     ...item, progress: Math.min(100, item.progress + Math.max(2, 9 - Math.floor(item.file.size / 1000000))),
   });
 }

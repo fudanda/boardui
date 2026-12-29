@@ -22,6 +22,7 @@ type ChartProps =
 
 export function TimeSeries({ title, ...props }: ChartProps & { title: string }) {
   const [mode, setMode] = useState(modes[0]);
+  const [focus, isolate] = useState<number>();
   const [smooth, setSmooth] = useState(true);
   const [selection, select] = useState<{ rows: ChartProps["rows"]; index: number }>();
   const active = selection?.rows === props.rows ? selection.index : -1;
@@ -32,7 +33,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
   const normalized = area && mode === "Percent";
   const labels = props.labels ?? (combo ? ["Ad spend", "ROAS"] : ["Change"]);
   const data = props.rows.map(row => {
-    const raw = "values" in row ? row.values : [row.spend, ratio(row.revenue ?? 0, row.spend)];
+    const raw = "values" in row ? row.values.map((n,i) => area && focus != null && i !== focus ? null : n) : [row.spend, ratio(row.revenue ?? 0, row.spend)];
     if ("revenue" in row && row.revenue === null) raw[1] = null;
     return { label: row.label, raw, plot: normalized ? shares(raw) : raw };
   });
@@ -45,7 +46,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
   const type = smooth ? "monotone" : "linear";
   const visible = data.some(d => d.raw[0] != null || (area && d.raw.some(n => n != null)));
   const marker = (index: number) => ({ cx, cy, index: i }: { cx?: number; cy?: number; index?: number }) =>
-    <circle key={i} cx={cx} cy={cy} r={cx == null || cy == null ? 0 : i === active ? 5 : data.length === 1 ? 3 : 0} fill={colors[index]} />;
+    <circle key={i} className={i === active ? "motion-safe:animate-pulse" : undefined} cx={cx} cy={cy} r={cx == null || cy == null ? 0 : i === active ? 5 : data.length === 1 ? 3 : 0} fill={colors[index]} />;
   function highlight(index: number) {
     if (index !== active && data[index]) select({ index, rows: props.rows });
   }
@@ -68,6 +69,12 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
         <Button size="small" variant="secondary" aria-label={title + " smooth curve"} aria-pressed={smooth}
           onClick={() => setSmooth(!smooth)}>{smooth ? "Smooth" : "Linear"}</Button>
       </div>}>
+      {combo && totals && <div className="flex flex-wrap gap-2">
+        <span className="rounded-xl bg-background-primary-default p-3 text-body-medium">Average spend · {money(totals.spend / Math.max(1,data.length))}</span>
+        <span className="rounded-xl bg-background-primary-default p-3 text-body-medium">ROAS · {multiple(totals.roas)}</span>
+      </div>}
+      {props.kind === "line" && data.length > 1 && <p className={secondary}>Latest change · {data.at(-1)?.raw[0] == null || data.at(-2)?.raw[0] == null ?
+        "—" : count(data.at(-1)!.raw[0]! - data.at(-2)!.raw[0]!)}</p>}
       {!visible ? <p className={secondary}>No measurements</p> :
         <div role="slider" tabIndex={0} aria-label={title + " timeline"} aria-valuemin={0} aria-valuemax={data.length}
           aria-valuenow={active + 1} aria-valuetext={[point?.label ?? "Total", ...text].join(", ")}
@@ -106,7 +113,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
                     <stop offset="0%" stopColor={colors[0]} stopOpacity={0.36} />
                     <stop offset="100%" stopColor={colors[0]} stopOpacity={0} />
                   </linearGradient></defs>
-                  {labels.map((label, i) => <Area key={label} dataKey={"plot[" + i + "]"} type={type}
+                  {labels.map((label, i) => <Area hide={area && focus != null && i !== focus} key={label} dataKey={"plot[" + i + "]"} type={type}
                     stackId={area && mode !== "Overlap" ? "all" : undefined}
                     stroke={colors[i]} strokeWidth={2} fill={area ? colors[i] : "url(#" + id + ")"}
                     fillOpacity={area ? mode === "Overlap" ? .35 : .68 : 1} activeDot={false}
@@ -117,7 +124,8 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
           </div>
         </div>}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-body-2-regular text-text-secondary">
-        {text.map((label, i) => <span className="flex items-center gap-1.5" key={labels[i]}>
+        {text.map((label, i) => area ? <Button key={labels[i]} size="small" aria-pressed={focus === i}
+          variant={focus === i ? "primary" : "secondary"} onClick={() => isolate(focus === i ? undefined : i)}>{label}</Button> : <span className="flex items-center gap-1.5" key={labels[i]}>
           <span className="size-2 rounded-full" style={{ background: colors[(combo || dual) && i === 1 ? 2 : i] }} />{label}
         </span>)}
       </div>

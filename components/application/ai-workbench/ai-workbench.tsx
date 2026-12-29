@@ -18,7 +18,7 @@ export function AgentLimits({ tokens }: { tokens: number }) {
   const [details, setDetails] = useState(false);
   const [team, setTeam] = useState(false);
   const buckets = [{ label: "Instructions", value: 4600 }, { label: "Sample data", value: 18300 },
-    { label: "Run output", value: tokens }];
+    { label: "Deferred tools", value: 1200 }, { label: "Run output", value: tokens }];
   const limit = 64000;
   const { used, free, over } = capacity(limit, buckets.map(b => b.value));
   const billing = BILLING_ACCOUNT;
@@ -37,6 +37,10 @@ export function AgentLimits({ tokens }: { tokens: number }) {
       </div>)}
       <Meter label="Pro team · monthly credits" value={billing.creditsUsed} maxValue={billing.creditsIncluded}
         valueLabel={count(billing.creditsUsed) + " / " + count(billing.creditsIncluded)} />
+      {details && <>
+        <Meter label="5-hour window · resets at 16:00 UTC" value={Math.min(100,22+tokens/640)} maxValue={100} />
+        <Meter label="Weekly · resets Monday" value={Math.min(100,46+tokens/6400)} maxValue={100} />
+      </>}
       <p className={secondary}>Sample reset · {billing.creditsResetOn}. Pending usage is excluded. Replays do not consume credits.</p>
       <Button size="small" variant="secondary" aria-expanded={team} onClick={() => setTeam(!team)}>Member breakdown</Button>
       {team && [["Mertcan", 29320], ["John", 20180], ["Aspen", 11740]].map(([label, n]) =>
@@ -131,6 +135,19 @@ function Replay({ answers, status, change }: { answers: Answer[]; status: Status
       </div>
     </>
   );
+}
+
+export function GuidedRun() {
+  const [status, set] = useState<Status>("Ready");
+  const [answers, capture] = useState<Answer[]>();
+  return <div className="grid min-w-0 gap-3">
+    {!answers ? <Questionnaire busy={false} onStart={a => { capture(a); set("Running"); }} /> : <>
+      <Replay answers={answers} status={status} change={set} />
+      <Button size="small" variant="secondary" onClick={() => { capture(undefined); set("Ready"); }}>
+        {status === "Running" ? "Cancel brief" : "New brief"}
+      </Button>
+    </>}
+  </div>;
 }
 
 export function Workbench() {

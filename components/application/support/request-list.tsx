@@ -1,5 +1,8 @@
 "use client";
 
+import { Choice } from "@/components/application/choice";
+import { elapsedMinutes } from "@/components/application/relative-time";
+
 import { useRef, useState } from "react";
 import { RiCheckLine, RiChat3Line, RiFileCopyLine, RiMore2Fill, RiRestartLine } from "@remixicon/react";
 import { Avatar } from "@/components/base/avatar/avatar";
@@ -64,7 +67,10 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
   const [status, setStatus] = useState("All statuses");
   const [page, setPage] = useState(1);
   const region = useRef<HTMLElement>(null);
-  const { rows, current, pages, total } = requestPage(tickets, status, query, page);
+  const [sort, order] = useState("Default");
+  const ordered = sort === "Default" ? tickets : [...tickets].sort((a,b) =>
+    (sort === "Newest" ? 1 : -1)*(elapsedMinutes(a.updated)-elapsedMinutes(b.updated)));
+  const { rows, current, pages, total } = requestPage(ordered, status, query, page);
 
   function top() {
     region.current?.focus({ preventScroll: true });
@@ -87,6 +93,7 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
           </p>
         </div>
         <div role="search" aria-label="Filter requests" className={cx(styles.filters, "flex min-w-0 flex-wrap items-center gap-2")}>
+          <Choice label="Order by update" options={["Default","Newest","Oldest"]} value={sort} change={v => { order(v); resetPage(); }} />
           <Select aria-label="Filter by status" selectedKey={status}
             onSelectionChange={value => { setStatus(String(value)); resetPage(); }}>
             {["All statuses", ...statuses].map(item => <SelectItem id={item} key={item}>{item}</SelectItem>)}

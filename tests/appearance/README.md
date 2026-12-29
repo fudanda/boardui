@@ -500,3 +500,31 @@ await verifyWorkspaceFlows(p);
 | 既有交互 | 图表、营销、项目看板、AI 工作台和团队设置交互回归通过。原首页、团队成员、支持工单各通过 48 组检查，高级图表专项通过 6 组。开发表格试点可完成编辑、校验、单次提交、撤销、失焦、密度切换和滚动定位。开发控制台仍有 React Aria Focusable 子元素的焦点警告，未做读屏软件验收 |
 
 以上结果基于本地模拟数据和单一浏览器内核。未验证真实上传、联网检索、模型推理、图片生成、在线会议、医疗系统或真机触屏。
+
+## M5.27 本地示例与深度交互
+
+使用独立的本地生产预览端口。在 ego-lite 任务页打开该地址的 `/hr`。预览地址下不应存在用户的会话或身份。用例只操作演示数据。
+
+```js
+const root = "file:///D:/boardui/tests/appearance/";
+const { verifyDepth, matrix } = await import(root + "depth.mjs");
+const { existing, routes, verifyExpansion, verifyAttachments } = await import(root + "expansion.mjs");
+await verifyDepth(p);
+await verifyExpansion(p);
+await verifyAttachments(p, "D:/boardui");
+for (const style of ["boardui", "ant", "semi"]) {
+  for (const mode of ["light", "dark"]) {
+    const result = await matrix(p, [...routes, ...existing], style, mode, [1366,768,390,320]);
+    if (result.issues.length) throw Error(JSON.stringify(result.issues));
+    console.log(result.checked);
+  }
+}
+```
+
+长任务可以按风格、模式或路由分批。布局检查覆盖 24 条路由、3 套风格、明暗 2 种模式及 4 种视口，共 576 组。深色使用大字号和紧凑密度。脚本检查页面错误、容器、卡片和控件是否超出边界。免费组件缩略图按设计裁切，检查卡片外框，跳过缩略图里的放大内容。此项不计算与官网截图之间的相似度。
+
+新增交互用例覆盖员工增改删、交易与统计同步、患者报告、工作区撤销恢复、智能体创建、图片放大、样式切换、45 个目录入口计数和 HR 实时预览。新增单测覆盖跨部门统计、空交易日和储备金、附件队列、参与者校验、协作人过滤、相对时间排序和路径存在性。
+
+本轮已通过类型检查、样式审计、71 项单测与生产构建（31 个静态页面）。在本机 ego-lite 生产预览上执行上述流程，并通过 `verifySettingsFlows`、`verifyWorkspaceFlows`、`verifyAdvancedCharts`（6 组）和 `verifyBoardDrag`（6 组）。首轮构建发现表内复选框上下文冲突，已显式设置独立插槽并复测。
+
+576 组布局巡检通过。最后调整宽屏聊天布局、窄屏表格字段名和设置页面后，重新构建并对 12 条相关路由复测 288 组，通过。另在桌面检查了表头勾选整页、隐藏已完成列和目录预览内外的三套风格及明暗同步。浏览器使用桌面内核模拟宽度，未覆盖真机触控或读屏软件。

@@ -4,6 +4,9 @@ import { useState } from "react";
 import { RiAddLine, RiLayoutColumnLine } from "@remixicon/react";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { Choice } from "@/components/application/choice";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { Popover, PopoverTrigger } from "@/components/base/popover/popover";
 import { Button } from "@/components/base/buttons/button";
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
 import { Input } from "@/components/base/input/input";
@@ -21,7 +24,7 @@ function Editor({ item, close, save }: { item: Ticket; close: () => void; save: 
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const change = (next: Partial<Ticket>) => setDraft(old => ({ ...old, ...next }));
-  const notes = () => comment.trim() ? [...draft.comments, comment.trim()] : draft.comments;
+  const notes = () => comment.trim() ? [...draft.comments, { author: "You", time: new Date().toLocaleString("en-US"), body: comment.trim() }] : draft.comments;
   return (
     <Drawer isOpen onOpenChange={open => { if (!open) close(); }} placement="end" size="lg">
       <DrawerHeader title={item.id || "New ticket"} description="Save to apply changes and comments to this local board." />
@@ -31,10 +34,19 @@ function Editor({ item, close, save }: { item: Ticket; close: () => void; save: 
           <Textarea label="Description" rows={3} value={draft.description} onChange={description => change({ description })} maxLength={2000} />
           <Choice showLabel label="Status" options={lanes} value={draft.lane} change={lane => change({ lane })} />
           <Choice showLabel label="Priority" options={priorities} value={draft.priority} change={priority => change({ priority })} />
-          <Choice showLabel label="Owner" options={members} value={draft.owner} change={owner => change({ owner })} />
+          <Choice showLabel label="Owner" options={members} value={draft.owner} change={owner => change({ owner, collaborators: draft.collaborators?.filter(name => name !== owner) })} />
           <Choice showLabel label="Project" options={projects} value={draft.project} change={project => change({ project })} />
+          <fieldset className="flex flex-wrap gap-3"><legend className="mb-2 text-body-medium">Additional assignees</legend>
+            {members.filter(n => n !== draft.owner && n !== "Unassigned").map(n =>
+              <Checkbox key={n} isSelected={!!draft.collaborators?.includes(n)}
+                onChange={checked => change({ collaborators: checked ? [...(draft.collaborators ?? []),n] : draft.collaborators?.filter(x => x !== n) })}>{n}</Checkbox>)}
+          </fieldset>
+          <Input label="Resource URL" type="url" value={draft.resource ?? ""} onChange={resource => change({ resource })} />
+          {draft.resource && (/^https:\/\/[^\s/]+/i.test(draft.resource) ?
+            <a className="underline" href={draft.resource} target="_blank" rel="noreferrer">Open resource</a> :
+            <p role="alert">Use an HTTPS link</p>)}
           <h3 className="text-headline-medium">Comments ({draft.comments.length})</h3>
-          {draft.comments.map((note, i) => <p key={i} dir="auto" className="rounded-xl bg-background-secondary-default p-3 text-body-regular wrap-anywhere">{note}</p>)}
+          {draft.comments.map((note, i) => <p key={i} dir="auto" className="rounded-xl bg-background-secondary-default p-3 text-body-regular wrap-anywhere"><span className="mb-2 flex items-center gap-2 text-caption-1-medium"><Avatar initials={note.author[0]} size="xs" color="blue" />{note.author} · {note.time}</span>{note.body}</p>)}
           <Textarea label="Add a comment" rows={2} maxLength={1500} value={comment} onChange={setComment} />
           <Button size="small" variant="secondary" disabled={!comment.trim()}
             onClick={() => { change({ comments: notes() }); setComment(""); }}>Add to draft</Button>
@@ -45,7 +57,7 @@ function Editor({ item, close, save }: { item: Ticket; close: () => void; save: 
       <DrawerFooter>
         {error && <p role="alert" className="text-caption-1-medium text-text-error-primary">{error}</p>}
         <Button variant="secondary" onClick={close}>Cancel</Button>
-        <Button disabled={!draft.title.trim()} onClick={() => {
+        <Button disabled={!draft.title.trim() || (!!draft.resource && !/^https:\/\/[^\s/]+/i.test(draft.resource))} onClick={() => {
           if (!navigator.onLine) return setError("Offline. Reconnect and save again.");
           save({ ...draft, title: draft.title.trim(), comments: notes() });
         }}>{item.id ? "Save" : "Create ticket"}</Button>
@@ -64,7 +76,10 @@ export function ProjectBoard() {
   const [editing, setEditing] = useState<Ticket>();
   const [notice, setNotice] = useState("");
   const matches = visibleTickets(tickets, query, priority, owner, order);
-  const columns = lanes.filter(lane => stage === "All stages" || stage === lane);
+  const [wide, fill] = useState(false);
+  const [done, include] = useState(true);
+  const available = lanes.filter(lane => done || lane !== "Done");
+  const columns = available.filter(lane => stage === "All stages" || stage === lane);
   function clear() {
     setQuery(""); setPriority("All priorities"); setOwner("All owners"); setStage("All stages");
   }
@@ -90,11 +105,18 @@ export function ProjectBoard() {
   }
   return (
     <AppShell title="Project board" heading="Design & engineering" icon={RiLayoutColumnLine} showOffer={false}
-      actions={<Button leadingIcon={RiAddLine} onClick={() => setEditing({ ...blank, lane: columns[0] })}>New ticket</Button>}>
-      <div className={styles.board}>
+      columnClassName={wide ? "max-w-none" : undefined}
+      actions={<><PopoverTrigger><Button variant="secondary">Inbox</Button><Popover aria-label="Recent comments">
+        {({ close }) => <div className="grid gap-2">{tickets.filter(t => t.comments.length).slice(-5).reverse().map(t => <Button key={t.id} variant="ghost" onClick={() => { close(); setEditing(t); }}>{t.id} · {t.comments.at(-1)?.author}</Button>)}</div>}
+      </Popover></PopoverTrigger>
+      <PopoverTrigger><Button variant="secondary">Display</Button><Popover aria-label="Display options"><div className="grid gap-3">
+        <Checkbox isSelected={wide} onChange={fill}>Fill wide screens</Checkbox>
+        <Checkbox isSelected={done} onChange={v => { include(v); if (stage === "Done") setStage("All stages"); }}>Show done column</Checkbox>
+      </div></Popover></PopoverTrigger><Button leadingIcon={RiAddLine} onClick={() => setEditing({ ...blank, lane: columns[0] })}>New ticket</Button></>}>
+      <div className={styles.board} data-count={columns.length}>
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0 max-w-full flex-1 basis-52"><Input size="small" aria-label="Search tickets" placeholder="Search ID, title or project" value={query} onChange={setQuery} /></div>
-          <Choice label="Stage" options={["All stages", ...lanes]} value={stage} change={setStage} />
+          <Choice label="Stage" options={["All stages", ...available]} value={stage} change={setStage} />
           <Choice label="Priority filter" options={["All priorities", ...priorities]} value={priority} change={setPriority} />
           <Choice label="Owner filter" options={["All owners", ...members]} value={owner} change={setOwner} />
           <Choice label="Ticket order" options={["Manual", "Priority", "Newest"]} value={order} change={next => { setOrder(next); setNotice(""); }} />

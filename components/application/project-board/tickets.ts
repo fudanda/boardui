@@ -4,7 +4,8 @@ export const members = ["John Clarkson", "Aspen Lubin", "Michael Ekstrom", "Kian
 export const projects = ["Workspace", "Design system", "Agent tools"];
 export type Ticket = {
   id: string; title: string; lane: string; project: string; owner: string; priority: string;
-  description: string; comments: string[]; usage: number[];
+  collaborators?: string[]; resource?: string;
+  description: string; comments: { author: string; time: string; body: string }[]; usage: number[];
 };
 const titles = [
   "Add team shortcuts to quick search", "Review the invoice export flow", "Explore agent handoff cards",
@@ -17,7 +18,7 @@ export const initialTickets: Ticket[] = titles.map((title, i) => ({
   id: "UI-" + (100 + i), title, lane: lanes[Math.floor(i / 3)], project: projects[i % 3],
   owner: members[i % 5], priority: priorities[(i + 1) % 4],
   description: "Verify " + title.toLowerCase() + " across desktop, mobile and reduced motion settings.",
-  comments: i % 3 ? ["Please include a narrow-screen example."] : [],
+  comments: i % 3 ? [{ author: members[i%4], time: "Dec 14, 10:24", body: "Please include a narrow-screen example." }] : [],
   usage: Array.from({ length: 10 }, (_, j) => 50 + ((i + 1) * (j + 3) * 47) % 500),
 }));
 
@@ -39,7 +40,7 @@ export function moveTicket(tickets: Ticket[], id: string, lane: string, before?:
 export function visibleTickets(tickets: Ticket[], search: string, priority: string, owner: string, sort: string) {
   const term = search.trim().toLowerCase();
   const matches = tickets.filter(t => (priority === "All priorities" || priority === t.priority) &&
-    (owner === "All owners" || owner === t.owner) && [t.title, t.id, t.project].some(value => value.toLowerCase().includes(term)));
+    (owner === "All owners" || owner === t.owner || t.collaborators?.includes(owner)) && [t.title, t.id, t.project].some(value => value.toLowerCase().includes(term)));
   return sortTickets(matches, sort);
 }
 

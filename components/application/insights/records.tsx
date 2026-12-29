@@ -2,6 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/base/buttons/button";
+import { cx } from "@/utils/cx";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
+import { Action } from "@/components/application/team-settings/shared";
 import { Input } from "@/components/base/input/input";
 import { Pagination } from "@/components/base/pagination/pagination";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
@@ -17,27 +20,85 @@ export function Metrics({ items }: { items: [string, string, Stat["icon"], strin
   }))} />;
 }
 
-export function Records({ title, columns, rows, groups }: {
-  title: string; columns: string[]; groups: string[];
-  rows: { id: number | string; text: string; group: string; cells: ReactNode[] }[];
+type Key = number | string;
+type Row = { id: Key; text: string; group: string; cells: ReactNode[]; sort: Key[]; facets?: string[] };
+
+export function Editor({ label, title, fields, save, check }: {
+  label: string; title: string;
+  fields: Record<string, { value: string; options?: string[] }>;
+  save: (draft: Record<string,string>) => void;
+  check?: (draft: Record<string,string>) => string;
+}) {
+  const initial = () => Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
+  const [draft, set] = useState<Record<string,string>>(initial);
+  const clean = Object.fromEntries(Object.entries(draft).map(([k,v]) => [k,v.trim()]));
+  const error = Object.values(clean).every(Boolean) ? check?.(clean) : "Complete all fields.";
+  return <Action label={label} title={title} description="Demo workspace · Changes remain on this page."
+    confirm="Save" valid={!error} onOpen={() => set(initial())} onConfirm={() => save(clean)}>
+    {Object.entries(fields).map(([key, field]) => {
+      const change = (value: string) => set(prev => ({ ...prev, [key]: value }));
+      return field.options ? <Choice key={key} label={key} showLabel options={field.options} value={draft[key]} change={change} />
+        : <Input key={key} label={key} value={draft[key]} onChange={change} maxLength={90} />;
+    })}
+    {error && <p className="text-body-2-regular text-text-secondary">{error}</p>}
+  </Action>;
+}
+
+export function Records({ title, columns, rows, groups, filters = {}, remove }: {
+  title: string; columns: string[]; groups: string[]; rows: Row[];
+  filters?: Record<string,string[]>; remove?: (ids: Key[]) => void;
 }) {
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("All");
+  const [facets, setFacets] = useState<Record<string,string>>({});
+  const [selected, select] = useState<Key[]>([]);
+  const [sort, setSort] = useState({ index: -1, ascending: true });
   const [page, setPage] = useState(1);
+  const resetPage = () => { setPage(1); select([]); };
   const matches = rows.filter(r => (group === "All" || group === r.group) &&
+    Object.keys(filters).every((k,i) => !facets[k] || facets[k] === r.facets?.[i]) &&
     r.text.toLowerCase().includes(search.trim().toLowerCase()));
+  if (sort.index >= 0) matches.sort((a,b) => {
+    const left = a.sort[sort.index], right = b.sort[sort.index];
+    return (sort.ascending ? 1 : -1) * (typeof left === "number" && typeof right === "number" ?
+      left - right : String(left).localeCompare(String(right), "en", { numeric: true }));
+  });
   const pages = Math.ceil(matches.length / 8);
   const current = Math.min(page, Math.max(1, pages));
-  return <Panel title={title} description={matches.length + " records"} tools={<div className={styles.filters}>
-    <Choice label={title + " filter"} options={["All", ...groups]} value={group} change={g => { setGroup(g); setPage(1); }} />
-    <div className="w-48 max-w-full"><Input size="small" aria-label={"Search " + title} placeholder="Search records"
-      value={search} onChange={v => { setSearch(v); setPage(1); }} /></div>
-    <Button size="small" variant="secondary" onClick={() => { setSearch(""); setGroup("All"); setPage(1); }}>Reset</Button>
-  </div>}>
+  const visible = matches.slice((current - 1) * 8, current * 8);
+  const checked = matches.filter(r => selected.includes(r.id)).map(r => r.id);
+  const sortBy = (index: number) => { setSort({ index, ascending: index !== sort.index || !sort.ascending }); setPage(1); };
+  const deletion = (ids: Key[], label: string) => <Action danger label={label} title={"Delete " + ids.length + " record(s)?"}
+    description="This will update the report for the current session." confirm="Delete records"
+    onConfirm={() => { remove?.(ids); select(selected.filter(k => !ids.includes(k))); }} />;
+  return <Panel title={title} description={matches.length + (matches.length === 1 ? " record" : " records")}>
+    <div className={styles.filters}>
+      <Input size="small" aria-label={"Search " + title} placeholder="Search records"
+        value={search} onChange={v => { setSearch(v); resetPage(); }} />
+      <Choice label={title + " filter"} options={["All", ...groups]} value={group} change={g => { setGroup(g); resetPage(); }} />
+      {Object.entries(filters).map(([k, values]) => <Choice key={k} label={"Filter by " + k}
+        options={["All " + k, ...values]} value={facets[k] || "All " + k} change={v => {
+          setFacets({ ...facets, [k]: v === "All " + k ? "" : v }); resetPage();
+        }} />)}
+      <Choice label={"Sort " + title} options={["Default order", ...columns.slice(0,-1)]}
+        value={columns[sort.index] ?? "Default order"} change={value => sortBy(columns.indexOf(value))} />
+      {sort.index >= 0 && <Button size="small" variant="secondary" onClick={() => sortBy(sort.index)}>{sort.ascending ? "Ascending" : "Descending"}</Button>}
+      <Button size="small" variant="secondary" onClick={() => { setSearch(""); setGroup("All"); setFacets({}); setSort({ index: -1, ascending: true }); resetPage(); }}>Reset</Button>
+      {remove && checked.length > 0 && deletion(checked, "Delete selected (" + checked.length + ")")}
+    </div>
     {matches.length ? <Table aria-label={title} className={styles.table}>
-      <TableHeader>{columns.map((c, i) => <TableColumn key={c} id={c} isRowHeader={i === 0}>{c}</TableColumn>)}</TableHeader>
-      <TableBody>{matches.slice((current - 1) * 8, current * 8).map(r => <TableRow key={r.id} id={r.id}>
-        {r.cells.map((cell, i) => <TableCell key={columns[i]}>{cell}</TableCell>)}
+      <TableHeader>
+        {remove && <TableColumn id="select"><Checkbox slot={null} isIndeterminate={visible.some(r => checked.includes(r.id)) && visible.some(r => !checked.includes(r.id))} aria-label="Select page" isSelected={visible.every(r => checked.includes(r.id))}
+          onChange={value => select(value ? [...new Set([...checked,...visible.map(r => r.id)])] : checked.filter(id => !visible.some(r => r.id === id)))} /></TableColumn>}
+        {columns.map((c,i) => <TableColumn key={c} id={c} isRowHeader={i === 0}>
+          {i === columns.length - 1 ? c : <Button size="small" variant="ghost" onClick={() => sortBy(i)}>{c}{sort.index === i && (sort.ascending ? " ↑" : " ↓")}</Button>}
+        </TableColumn>)}
+      </TableHeader>
+      <TableBody>{visible.map(r => <TableRow key={r.id} id={r.id} textValue={r.text}>
+        {remove && <TableCell><Checkbox slot={null} aria-label={"Select " + r.id} isSelected={checked.includes(r.id)}
+          onChange={v => select(v ? [...checked,r.id] : checked.filter(id => id !== r.id))} /></TableCell>}
+        {r.cells.map((cell,i) => <TableCell key={columns[i]}><span className={cx(styles.cellLabel, "text-caption-1-medium")}>{columns[i]}</span>{i === columns.length - 1 ?
+          <div className={styles.filters}>{cell}{remove && deletion([r.id], "Delete")}</div> : cell}</TableCell>)}
       </TableRow>)}</TableBody>
     </Table> : <p className={secondary} role="status">No matching records</p>}
     {pages > 1 && <Pagination page={current} totalPages={pages} onChange={setPage} />}

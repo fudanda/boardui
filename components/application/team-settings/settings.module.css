@@ -6,6 +6,11 @@
   border-radius: var(--bui-app-card, var(--radius-2xl));
   background: var(--color-background-secondary-default);
 }
+.nav a { transition:background-color .16s ease,box-shadow .16s ease; }
+@media (prefers-reduced-motion:no-preference) {
+  :global(html:not([data-motion="reduced"])) .content { animation: appear .18s ease-out; }
+}
+@keyframes appear { from { opacity:.55; transform:translateY(.25rem); } }
 .nav a[aria-current] {
   box-shadow: var(--bui-control-shadow);
 }

@@ -8,7 +8,9 @@ import { count, Panel, secondary } from "./panels";
 import { dateLabel, dayMs, lastDay, yearGrid } from "./activity-model";
 import styles from "./advanced.module.css";
 
-const tones = { Accent: "var(--color-accent-500)", Ocean: "var(--color-chart-1-active)", Iris: "var(--color-chart-5-active)" };
+const tones = {
+  Forest: "var(--color-chart-2-active)", Coral: "var(--color-chart-3-active)", Sun: "var(--color-chart-4-active)",
+  Mist: "var(--color-chart-1)", Mint: "var(--color-chart-2)", Lilac: "var(--color-chart-5)", Accent: "var(--color-accent-500)", Ocean: "var(--color-chart-1-active)", Iris: "var(--color-chart-5-active)" };
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function sample(date: number) {
   const n = hash(date / dayMs);
@@ -16,7 +18,7 @@ function sample(date: number) {
 }
 function shade(value: number | null, color: string) {
   if (value === null) return "transparent";
-  const amount = value === 0 ? 0 : 25 * Math.ceil(value / 4);
+  const amount = value === 0 ? 0 : Math.min(100,25 * Math.ceil(value / 4));
   return "color-mix(in srgb, " + color + " " + amount + "%, var(--color-chart-track))";
 }
 
@@ -30,6 +32,9 @@ export function ContributionsCard({ read = sample }: { read?: (date: number) => 
   const dates = useMemo(() => yearGrid(Number(year), first), [year, first]);
   const values = useMemo(() => new Map(dates.flat().filter(d => d !== null).map(d => [d, read(d)])), [dates, read]);
   const total = Array.from(values.values()).reduce<number>((sum, n) => sum + (n ?? 0), 0);
+  const history = Array.from(values.entries()).sort(([a],[b]) => a-b).map(([,n]) => n ?? 0);
+  let streak = 0, best = 0;
+  for (const n of history) { streak = n ? streak + 1 : 0; best = Math.max(best,streak); }
   const selected = hover ?? active;
   const value = selected === undefined ? total : values.get(selected);
   const color = tones[tone as keyof typeof tones];
@@ -84,6 +89,11 @@ export function ContributionsCard({ read = sample }: { read?: (date: number) => 
         <span className="ms-auto">Less</span>
         {[0, 4, 8, 12, 16].map(n => <span key={n} className={styles.cell} style={{ background: shade(n, color) }} />)}
         More
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[["Total",total],["Active days",history.filter(Boolean).length],["Peak",Math.max(0,...history)],["Longest streak",best]].map(([label,n]) =>
+          <div key={label} className="rounded-xl bg-background-primary-default p-3"><p className={secondary}>{label}</p>
+            <span className="text-headline-medium">{count(Number(n))}</span></div>)}
       </div>
     </Panel>
   );

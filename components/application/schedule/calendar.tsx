@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { Popover, PopoverTrigger, PopoverHeader } from "@/components/base/popover/popover";
+import { useRef, useState } from "react";
 import { parseDate } from "@internationalized/date";
 import { RiCalendarLine, RiAddLine, RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 import { AppShell } from "@/components/application/app-shell/app-shell";
@@ -47,6 +49,7 @@ export function Calendar() {
   const [day, select] = useState(sample);
   const [source, filter] = useState("All calendars");
   const [mode, setMode] = useState<typeof modes[number]>("Month");
+  const anchor = useRef<HTMLElement>(null);
   const [detail, show] = useState<Meeting>();
   const [draft, edit] = useState<Meeting>();
   const [joined, join] = useState(false);
@@ -58,7 +61,7 @@ export function Calendar() {
   const title = new Date(day).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const list = (d: string) => meetingsOn(rows, d, source);
   const visible = cells.filter(d => d.startsWith(month) && list(d).length);
-  const open = (row: Meeting) => { join(false); ask(false); expand(false); show(row); };
+  const open = (row: Meeting, trigger?: HTMLElement) => { anchor.current = !expanded && trigger && window.innerWidth >= 768 ? trigger : null; join(false); ask(false); expand(false); show(row); };
   const add = () => edit({ id: -1, title: "", start: day, end: day, time: "10:00", guests: "", source: sources.includes(source) ? source : sources[0] });
   function save(row: Meeting) {
     setRows(row.id < 0 ? [...rows, { ...row, id: Math.max(0, ...rows.map(r => r.id)) + 1 }] : rows.map(r => r.id === row.id ? row : r));
@@ -68,7 +71,7 @@ export function Calendar() {
   }
   function event(m: Meeting, small = false) {
     return <Button key={m.id} variant="ghost" size="small" className={small ? grid.event : grid.entry}
-      aria-label={m.title + " at " + m.time} onClick={() => open(m)}
+      aria-label={m.title + " at " + m.time} onClick={e => open(m,e.currentTarget)}
       style={{ borderInlineStart: "3px solid " + colors[sources.indexOf(m.source)] }}>
       {m.time} · {m.title}
     </Button>;
@@ -76,8 +79,27 @@ export function Calendar() {
   const agendaView = <div className="grid gap-4">{visible.length ? visible.map(d => <div key={d} className="grid min-w-0 gap-1">
     <p className="text-body-medium">{stamp(d)}</p>{list(d).map(m => event(m))}
   </div>) : <p className={secondary}>No events this month.</p>}</div>;
+  const details = detail && <div className="grid gap-3 wrap-anywhere text-body-regular">
+        <p>{stamp(detail.start)} – {stamp(detail.end)}</p>
+        <div className="flex flex-wrap gap-1">{detail.guests.split(",").filter(Boolean).map((g,i) =>
+          <Avatar key={i} initials={g.trim().slice(0,1)} color="blue" size="sm" />)}</div>
+        <p>Attendees · {detail.guests || "Just you"}</p><p>Meeting code · BUI-{1000 + detail.id}</p>
+        {joined && <p role="status">Demo lobby open · No network connection</p>}
+        {confirm && <p role="alert">Remove this event from the calendar?</p>}
+      </div>;
+  const controls = detail && <div className={styles.filters}>
+        <Button variant="ghost" onClick={() => { if (!confirm) return ask(true); setRows(rows.filter(r => r.id !== detail.id)); show(undefined); }}>
+          {confirm ? "Confirm removal" : "Remove"}</Button>
+        <Button variant="secondary" onClick={() => { edit(detail); show(undefined); }}>Edit</Button>
+        <Button onClick={() => join(!joined)}>{joined ? "Leave lobby" : "Join demo"}</Button>
+      </div>;
   return <AppShell title="Calendar" icon={RiCalendarLine} showOffer={false}
-    actions={<Button leadingIcon={RiAddLine} onClick={add}>New event</Button>}>
+    actions={<><PopoverTrigger><Button variant="secondary">Inbox</Button>
+      <Popover aria-label="Calendar inbox">{({ close }) => <div className="grid gap-2">
+        {rows.filter(r => r.guests).slice(-5).reverse().map(r =>
+          <Button key={r.id} variant="ghost" onClick={() => { close(); select(r.start); open(r); }}>{r.title} · {r.time}</Button>)}
+        {!rows.some(r => r.guests) && <p>No invitations</p>}
+      </div>}</Popover></PopoverTrigger><Button leadingIcon={RiAddLine} onClick={add}>New event</Button></>}>
     <div className={styles.content}>
       <Panel title={title} description={"Local demo · UTC · Selected " + stamp(day)}
         tools={<div className={styles.filters}>
@@ -115,21 +137,13 @@ export function Calendar() {
       <ModalFooter><Button variant="secondary" onClick={() => expand(false)}>Close</Button>
         <Button onClick={() => { expand(false); add(); }}>Add event</Button></ModalFooter>
     </Modal>}
-    {detail && <Modal isOpen size="sm" onOpenChange={v => !v && show(undefined)}>
+    {detail && (anchor.current ? <Popover triggerRef={anchor} isOpen onOpenChange={v => !v && show(undefined)} placement="bottom">
+      <PopoverHeader title={detail.title} description={detail.source + " · " + detail.time + " UTC"} />
+      <div className="grid gap-4 p-2">{details}{controls}</div>
+    </Popover> : <Modal isOpen size="sm" onOpenChange={v => !v && show(undefined)}>
       <ModalHeader title={detail.title} description={detail.source + " · " + detail.time + " UTC"} />
-      <ModalBody><div className="grid gap-3 wrap-anywhere text-body-regular">
-        <p>{stamp(detail.start)} – {stamp(detail.end)}</p>
-        <p>Attendees · {detail.guests || "Just you"}</p><p>Meeting code · BUI-{1000 + detail.id}</p>
-        {joined && <p role="status">Demo lobby open · No network connection</p>}
-        {confirm && <p role="alert">Remove this event from the calendar?</p>}
-      </div></ModalBody>
-      <ModalFooter><div className={styles.filters}>
-        <Button variant="ghost" onClick={() => { if (!confirm) return ask(true); setRows(rows.filter(r => r.id !== detail.id)); show(undefined); }}>
-          {confirm ? "Confirm removal" : "Remove"}</Button>
-        <Button variant="secondary" onClick={() => { edit(detail); show(undefined); }}>Edit</Button>
-        <Button onClick={() => join(!joined)}>{joined ? "Leave lobby" : "Join demo"}</Button>
-      </div></ModalFooter>
-    </Modal>}
+      <ModalBody>{details}</ModalBody><ModalFooter>{controls}</ModalFooter>
+    </Modal>)}
     {draft && <Editor initial={draft} save={save} close={() => edit(undefined)} />}
   </AppShell>;
 }

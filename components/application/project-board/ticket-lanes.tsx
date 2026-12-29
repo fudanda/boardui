@@ -36,7 +36,7 @@ function Contents({ ticket, grip, actions }: { ticket: Ticket; grip?: ReactNode;
     <p className={secondary}>{ticket.project}</p>
     <div className="my-3 flex flex-wrap items-center gap-1.5">
       <Avatar size="xs" initials={ticket.owner[0]} color="blue" aria-hidden />
-      <span className="text-caption-1-medium text-text-secondary">{ticket.owner.split(" ")[0]}</span>
+      <span className="text-caption-1-medium text-text-secondary">{ticket.owner.split(" ")[0]}{ticket.collaborators?.length ? " +" + ticket.collaborators.length : ""}</span>
       <RiChat1Line className="ms-auto size-4 text-foreground-icon-tertiary" aria-hidden />
       <span className="text-caption-1-medium">{ticket.comments.length}</span>
     </div>

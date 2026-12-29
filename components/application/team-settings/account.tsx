@@ -15,6 +15,9 @@ function Security() {
   const [otp, setOtp] = useState("");
   const [label, setLabel] = useState("");
   const [showCodes, setShowCodes] = useState(false);
+  const [sample, preview] = useState("");
+  const rules = [["12 characters", sample.length >= 12], ["Upper and lowercase", /[A-Z]/.test(sample) && /[a-z]/.test(sample)],
+    ["Number", /\d/.test(sample)], ["Symbol", /[^a-zA-Z0-9\s]/.test(sample)]] as const;
   const valid = otp === "123456";
   const verification = (
     <div className="flex flex-col gap-2">
@@ -26,6 +29,13 @@ function Security() {
   return (
     <>
       <Section title="Password" description="Try the reset flow without entering a password.">
+        <Row label="Strength preview" description="Test made-up text only. Nothing is saved.">
+          <div className="grid gap-2">
+            <Input aria-label="Sample password" type="password" autoComplete="off" value={sample} onChange={preview} />
+            <p aria-live="polite">{rules.filter(([,ok]) => ok).length} / 4 requirements</p>
+            {rules.map(([name,ok]) => <span key={name} className="text-caption-1-medium">{ok ? "✓ " : "○ "}{name}</span>)}
+          </div>
+        </Row>
         <Row label="Password" description={a.passwordChanged ? "Demo reset requested" : "Last updated 2 Aug 2026"}>
           <Action label="Change password" title="Request a password reset" description="Verify this demo account. No email will be sent."
             onOpen={() => setOtp("")} valid={valid} confirm="Request reset" onConfirm={() => patch({ passwordChanged: true })}>
@@ -60,6 +70,11 @@ function Security() {
       <Section title="Passkeys" description="Manage example device labels without accessing hardware.">
         {a.passkeys.map(key => (
           <Row label={key} key={key}>
+            <Action label="Rename" title="Rename passkey" description="Choose a unique device name."
+              onOpen={() => setLabel(key)} valid={!!label.trim() && !a.passkeys.includes(label.trim())}
+              onConfirm={() => patch({ passkeys: a.passkeys.map(k => k === key ? label.trim() : k) })}>
+              <Input label="Device name" value={label} onChange={setLabel} maxLength={48} />
+            </Action>
             <Action label="Remove" title="Remove passkey?" danger description={key}
               onConfirm={() => patch({ passkeys: a.passkeys.filter(name => name !== key) })} />
           </Row>

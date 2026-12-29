@@ -15,7 +15,33 @@
 .gallery > * { break-inside:avoid; margin-block-end:.75rem; }
 @container (max-width: 19rem) { .gallery { columns:1; } }
 .canvas { position:relative; overflow:hidden; border-radius:var(--bui-app-card,var(--radius-xl)); }
-@keyframes reveal { from { opacity:0; transform:scale(1.025); } to { opacity:1; transform:scale(1); } }
+@keyframes reveal { from { clip-path:circle(5%); opacity:0; transform:scale(1.025); } to { clip-path:circle(80%); opacity:1; transform:scale(1); } }
 @media (prefers-reduced-motion:no-preference) {
   :global(html:not([data-motion="reduced"])) .canvas img { animation:reveal .45s ease-out; }
+  :global(html:not([data-motion="reduced"])) .face { animation:float 5s ease-in-out infinite; }
+  :global(html:not([data-motion="reduced"])) .eyes { animation:blink 4s linear infinite; transform-origin:50% 47%; }
+  :global(html:not([data-motion="reduced"])) .ripple { animation:wave 2s ease-in-out infinite alternate; }
+}
+.face { width:6rem; height:6rem; flex-shrink:0; }
+@keyframes float { 50% { transform:translateY(-4%) rotate(4deg); } }
+@keyframes blink { 0%, 88%, 94%, 100% { transform:scaleY(1); } 91% { transform:scaleY(.08); } }
+@keyframes wave { from { background-size:100% 100%; } to { background-size:180% 180%; } }
+.ripple {
+  background: repeating-radial-gradient(ellipse at 50% 50%,var(--color-background-primary-default),var(--color-chart-track) 12%,var(--color-background-primary-default) 15%);
+  background-position:center;
+  width:100%; max-height:22rem; min-height:8rem; border-radius:var(--bui-app-card,var(--radius-xl));
+  display:grid; place-items:center;
+}
+.threads { display:grid; min-width:0; gap:1rem; }
+@container (min-width: 72rem) {
+  .workspace[data-chat=true][data-full=false] { grid-template-columns: minmax(0, 1fr) 26rem; }
+  .workspace[data-chat=true] .threads { grid-template-columns:minmax(0, 14rem) minmax(0, 1fr); align-items:start; }
+  .workspace[data-chat=true] .history { min-height:clamp(12rem, 36vh, 25rem); }
+}
+.workspace[data-full=true] { grid-template-columns:minmax(0,1fr); }
+.workspace[data-full=true] > :first-child { display:none; }
+.workspace [data-slot=studio-composer][data-pill=true] { border-radius:var(--radius-3xl); padding:.5rem; }
+.workspace [data-slot=studio-composer][data-busy=true] {
+  background:color-mix(in srgb, var(--color-background-primary-default) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(130%); border-color:var(--color-accent-500);
 }
