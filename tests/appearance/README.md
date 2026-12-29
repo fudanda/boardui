@@ -553,3 +553,16 @@ console.log(await verifyCatalog(p));
 [浏览器巡检](catalog.mjs) 从实际链接收集路径，核对 106 个本地详情入口、45 个快速预览和四个保留外链，逐页检查预览、示例、外部文档入口及内容是否横向溢出。另需交互复核搜索与筛选、切换组件变体和源码、预览重置、模板宽度以及同源框架的外观同步。巡检不提交业务表单，也不调用聊天接口。
 
 本轮在本地生产预览逐页检查了 Semi 深色 375px、Ant 浅色桌面和 BoardUI 浅色 390px，每组 106 页。前两组在补充搜索、枚举提示和设置子页导航前完成。最后一组使用更新后的构建，另实测筛选与搜索、HR 快速预览和宽度切换、输入重置及企业资料跳转。支持工单模板验证了三套风格与两种明暗模式的内外同步。以上均为桌面浏览器与模拟视口测试。
+
+## Sidebar 五种布局验收
+
+[菜单模型单测](navigation.test.mjs) 随全套测试运行，覆盖空分组、失效选中项、搜索、导航层级和窄屏回退。[交互巡检](navigation.mjs) 在 ego-lite 的本地 Sidebar 详情页运行，入口使用 Layouts 示例。
+
+```js
+await p.goto("http://127.0.0.1:3194/components/sidebar");
+await p.waitForFunction(() => document.querySelector('[aria-label="Design style"] [data-selected]'));
+const { verifyNavigation } = await import("file:///D:/boardui/tests/appearance/navigation.mjs");
+console.log(await verifyNavigation(p));
+```
+
+本轮生产预览通过 1440px 桌面 30 组（五种布局 × 三套风格 × 明暗两种模式）及 375px 深色抽屉 15 组（五种布局 × 三套风格）。检查搜索、折叠菜单、Enter 打开、Esc 关闭与焦点恢复、布局切换保留选中页和内容筛选、抽屉选中后关闭及恢复桌面。另检查了混合和双列一级菜单联动，及 Layouts、Default、Flat 的实现引用。模拟视口与交互在同一轮执行，未覆盖真机触控和读屏软件。

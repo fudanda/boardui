@@ -968,5 +968,22 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 
 1. [目录清单](components/application/docs/components-index.ts) 定义入口和分组。[静态路由](app/components/%5Bslug%5D/page.tsx) 只读取清单允许的本地文档，未知路径返回 404。
 2. 组件示例分别维护在 [基础控件](components/application/docs/catalog-base.tsx)、[组合组件](components/application/docs/catalog-blocks.tsx) 和 [图表](components/application/docs/catalog-charts.tsx)。每项指定主导出和变体函数。示例使用具名导入，状态及局部变量写在函数内部。整页示例使用 [路由映射](components/application/app-shell/local-examples.ts)，设置子页带 WorkspaceProvider。
-3. [文档生成脚本](scripts/catalog-docs.mjs) 使用 TypeScript 读取实现模块、参数类型、注释和解构默认值，生成 199 份可复制的示例。Props 展示主导出的组件属性和常用继承属性。Source 展示对应的本地实现文件，组合文件会包含同文件的其他导出。示例依赖项目内的组件、别名及全局样式。
+3. [文档生成脚本](scripts/catalog-docs.mjs) 使用 TypeScript 读取实现模块、参数类型、注释和解构默认值，生成 200 份可复制的示例。Props 展示主导出的组件属性和常用继承属性。Source 展示对应的本地实现文件，组合文件会包含同文件的其他导出。示例依赖项目内的组件、别名及全局样式。
 4. 使用 Node.js 22.18 以上支持原生 TypeScript 类型剥离的版本。本次使用 Node.js 24。执行 `npm run dev` 或 `npm run build` 时自动更新忽略目录 `.boardui-docs/`。开发服务运行中调整示例或类型后，执行 `npm run docs:generate` 并刷新页面。新增条目须通过[目录验收](tests/appearance/README.md)。
+
+## 27. Sidebar 多布局组件
+
+在本地 `/components/sidebar` 的 Layouts 示例中，通过缩略图切换五种导航。应用外壳、聊天页和全站外观存储均沿用原有行为。布局由示例自己的状态控制，切换不改变全站导航。切换设计风格和明暗模式仍遵循第 26 节的工作区偏好设置。
+
+| 选择器 | layout | 一级导航 | 二级导航 |
+| --- | --- | --- | --- |
+| Left | vertical | 单列，可折叠分组 | 当前展开组下的子项 |
+| Top | horizontal | 顶部菜单 | 点击分组打开下拉菜单 |
+| Mixed | mixed | 顶部菜单 | 侧栏显示当前组 |
+| Double | double | 侧边图标栏 | 相邻侧栏显示当前组 |
+| Grouped | grouped | 侧栏内的组标题 | 分组平铺 |
+
+- [NavigationLayout](components/application/dashboard/navigation-layout.tsx) 负责导航和内容区域。通过 `groups` 传入两级菜单，每组和每个页面各有唯一的 key。页面可提供 href，也可用 onSelect 驱动宿主路由。用 selectedKey 同步当前路由，独立使用时可传 defaultSelectedKey。空组自动跳过，失效选中项回退到第一个可用页面。
+- [NavigationLayoutPicker](components/application/dashboard/navigation-layout-picker.tsx) 接收 value 和 onChange，可独立放在设置页或示例工具栏。五种布局共用同一组数据和内容插槽，切换布局保留当前页面及内容状态。示例使用[本地工作区数据](components/application/docs/examples/navigation-example.tsx)，不发起业务请求。
+- 组件根据自身可用宽度响应。小于 600px 时使用起始侧抽屉，保留 Grouped 的分组展示，其余布局使用可展开菜单。回到宽屏后恢复所选布局和折叠状态。外部可通过 collapsed 和 onCollapsedChange 控制折叠。
+- 原有 Default 和 Flat 示例仍使用 DashboardSidebar。示例、Props 和 Source 按当前实现切换。[回归说明](tests/appearance/README.md) 包括布局组合及键盘验收。

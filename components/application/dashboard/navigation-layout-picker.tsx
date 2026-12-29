@@ -1,0 +1,44 @@
+"use client";
+
+import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+import { cx } from "@/utils/cx";
+import { layouts, type NavLayout } from "./navigation-model";
+
+const labels = {
+  vertical: "Left",
+  horizontal: "Top",
+  mixed: "Mixed",
+  double: "Double",
+  grouped: "Grouped",
+};
+
+function Diagram({ layout }: { layout: NavLayout }) {
+  const top = layout === "horizontal" || layout === "mixed";
+  return <span aria-hidden className="flex h-9 w-12 max-w-full flex-col gap-0.5 rounded-md border border-border-button-default bg-background-primary-default p-1">
+    {top && <span className="h-1 rounded-sm bg-current" />}
+    <span className="flex flex-1 gap-0.5">
+      {layout === "double" && <span className="w-1 rounded-sm bg-current" />}
+      {layout === "grouped" ? <span className="grid w-2 gap-0.5">
+        <span className="rounded-sm bg-current" /><span className="rounded-sm bg-current" /><span className="rounded-sm bg-current" />
+      </span> : layout !== "horizontal" && <span className="w-2 rounded-sm bg-current" />}
+      <span className="flex flex-1 flex-col gap-0.5">
+        {!top && <span className="h-1 rounded-sm bg-background-tertiary-default" />}
+        <span className="flex-1 rounded-sm bg-background-secondary-default" />
+      </span>
+    </span>
+  </span>;
+}
+
+export function NavigationLayoutPicker({ value, onChange }: { value: NavLayout; onChange: (layout: NavLayout) => void }) {
+  return <SegmentedControl aria-label="Navigation layout" selectedKeys={[value]} className="grid w-full grid-cols-5"
+    onSelectionChange={keys => {
+      const selected = layouts.find(layout => keys.has(layout));
+      if (selected) onChange(selected);
+    }}>
+    {layouts.map(layout => <SegmentedControlItem key={layout} id={layout}
+      className={cx("min-w-0 flex-col gap-1 px-1 py-2", layout === value && "text-(--bui-emphasis)")}>
+      <Diagram layout={layout} />
+      <span className="max-w-full text-caption-2-medium sm:text-caption-1-semibold">{labels[layout]}</span>
+    </SegmentedControlItem>)}
+  </SegmentedControl>;
+}

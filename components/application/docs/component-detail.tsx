@@ -16,15 +16,13 @@ import { chartSamples } from "./catalog-charts";
 import { COMPONENT_SECTIONS, TEAM_SETTINGS_PAGE_ENTRIES, slugOf } from "./components-index";
 
 type Prop = { name: string; type: string; required: boolean; description: string; defaultValue?: string };
-export type ComponentDoc = {
-  path: string;
-  name?: string;
-  source: string;
-  props: Prop[];
+type Reference = { path: string; name?: string; source: string; props: Prop[] };
+export type ComponentDoc = Reference & {
   snippets: Record<string, string>;
+  alternatives?: (Reference & { variants: string[] })[];
 };
 
-const samples: Record<string, readonly [unknown, Record<string, ComponentType>]> = {
+const samples: Record<string, readonly [unknown, Record<string, ComponentType>, Record<string, unknown>?]> = {
   ...baseSamples, ...blockSamples, ...chartSamples,
 };
 
@@ -79,7 +77,7 @@ function Code({ label, code }: { label: string; code: string }) {
   </div>;
 }
 
-function Props({ doc }: { doc: ComponentDoc }) {
+function Props({ doc }: { doc: Reference }) {
   if (!doc.props.length) return <p className="text-body-regular text-text-secondary">
     {doc.name ? doc.name + " has no public props." : "These CSS utilities are applied with className."}
   </p>;
@@ -112,7 +110,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const [width, resize] = useState("Fit");
   const [revision, reset] = useState(0);
   const Sample = samples[slug]?.[1][variant];
-  const wide = ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
+  const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
+  const wide = (slug === "sidebar" && variant === "Layouts") || ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
 
   return <AppShell title={entry.name} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
     columnClassName="max-w-5xl" actions={<>
@@ -163,8 +162,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
           <Tab id="source">Source</Tab>
         </TabList>
         <TabPanel id="example"><Code key={variant} label={entry.name + " · " + variant} code={doc.snippets[variant]} /></TabPanel>
-        <TabPanel id="props"><Props doc={doc} /></TabPanel>
-        <TabPanel id="source"><Code label={doc.path} code={doc.source} /></TabPanel>
+        <TabPanel id="props"><Props doc={reference} /></TabPanel>
+        <TabPanel id="source"><Code key={reference.path} label={reference.path} code={reference.source} /></TabPanel>
       </Tabs>
     </div>
   </AppShell>;

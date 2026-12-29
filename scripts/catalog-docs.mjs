@@ -92,9 +92,21 @@ for (const path of files) {
   for (const item of registry.properties) {
     const slug = item.name.text;
     if (docs.has(slug)) throw Error("Duplicate sample: " + slug);
-    const [component, variants] = item.initializer.elements;
+    const [component, variants, overrides] = item.initializer.elements;
     const snippets = Object.fromEntries(variants.properties.map(v => [v.name.text, snippet(file, v.initializer)]));
-    docs.set(slug, { ...documentFor(component), snippets });
+    const doc = { ...documentFor(component), snippets };
+    // Some entries offer multiple implementations. Store each source only once.
+    if (overrides) {
+      const implementations = new Map();
+      for (const override of overrides.properties) {
+        const name = override.initializer.text;
+        if (!Object.hasOwn(snippets, override.name.text)) throw Error("Unknown variant: " + override.name.text);
+        if (!implementations.has(name)) implementations.set(name, { ...documentFor(override.initializer), variants: [] });
+        implementations.get(name).variants.push(override.name.text);
+      }
+      doc.alternatives = [...implementations.values()];
+    }
+    docs.set(slug, doc);
   }
 }
 

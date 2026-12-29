@@ -8,6 +8,10 @@ import { ComposerLoader } from "@/components/application/composer-loader/compose
 import { NotificationCenter } from "@/components/application/notification-center/notification-center";
 import { NotificationCenterDemo } from "@/components/application/notification-center/notification-center-demo";
 import { SettingsModal } from "@/components/application/settings/settings-modal";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { NavigationLayout, type NavLayout } from "@/components/application/dashboard/navigation-layout";
+import { NavigationLayoutPicker } from "@/components/application/dashboard/navigation-layout-picker";
+import { workspaceGroups, WorkspacePage } from "@/components/application/docs/examples/navigation-example";
 import { DashboardSidebar } from "@/components/application/dashboard/dashboard-sidebar";
 import { StatCards } from "@/components/application/dashboard/stat-cards";
 import { DataGrid } from "@/components/application/data-grid/data-grid";
@@ -120,10 +124,27 @@ export const blockSamples = {
       );
     },
   }],
-  "sidebar": [DashboardSidebar, {
+  "sidebar": [NavigationLayout, {
+    "Layouts": function Example() {
+      const [layout, setLayout] = useState<NavLayout>("vertical");
+      return (
+        <div className="@container grid min-w-0 gap-4">
+          <NavigationLayoutPicker value={layout} onChange={setLayout} />
+          <p className="text-body-2-regular text-text-secondary @min-[600px]:hidden">
+            Open the menu to navigate. Below 600px the sidebar uses a drawer.
+          </p>
+          <NavigationLayout groups={workspaceGroups} layout={layout}
+            brand={<span className="text-headline-medium">Studio</span>}
+            headerActions={<Avatar size="xs" initials="MC" color="blue" />}
+            className="h-104 overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default">
+            {item => <WorkspacePage item={item} />}
+          </NavigationLayout>
+        </div>
+      );
+    },
     "Default": () => <div className="h-[32rem]"><DashboardSidebar /></div>,
     "Flat": () => <div className="h-[32rem]"><DashboardSidebar flat /></div>,
-  }],
+  }, { Default: DashboardSidebar, Flat: DashboardSidebar }],
   "stat-cards": [StatCards, {
     "Plain": () => <StatCards variant="plain" columns={2} count={2} />,
     "Footer": () => <StatCards variant="footer" columns={2} count={2} />,

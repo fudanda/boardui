@@ -14,6 +14,12 @@ for (const entry of localEntries) {
   assert.match(doc.path, /^(components\/(base|application)\/.+\.tsx|styles\/(theme|typography)\.css)$/);
   assert.equal(doc.source, readFileSync(doc.path, "utf8"), slug);
   assert.ok(!JSON.stringify(doc.props).includes(process.cwd().replaceAll("\\", "/")), slug);
+  if (slug === "sidebar") {
+    assert.equal(doc.name, "NavigationLayout");
+    assert.equal(doc.alternatives[0].name, "DashboardSidebar");
+    assert.deepEqual(doc.alternatives[0].variants, ["Default", "Flat"]);
+    assert.equal(doc.alternatives[0].source, readFileSync(doc.alternatives[0].path, "utf8"));
+  }
   if (slug === "button") assert.equal(doc.props.find(p => p.name === "variant").defaultValue, '"primary"');
   for (const [key, code] of Object.entries(doc.snippets)) {
     snippets.set(slug + "-" + key.replaceAll(" ", "-") + ".tsx", code);
