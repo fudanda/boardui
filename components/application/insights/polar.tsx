@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
@@ -14,11 +15,12 @@ const modes = ["Filled", "Outline", "Dotted", "Score"];
 const series = ["current", "previous"] as const;
 
 export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axis[]; title?: string }) {
+  const t = useTranslate();
   const [mode, setMode] = useState(modes[0]);
   const inspect = useInspect();
   const selected = inspect.active === undefined ? null : axes[inspect.active];
   if (axes.length < 3 || axes.some(a => series.some(key => fraction(a[key], a.max) === null))) {
-    return <Panel title={title}><p className={secondary}>Provide three or more axes with positive scales.</p></Panel>;
+    return <Panel title={t(title)}><p className={secondary}>{t("Provide three or more axes with positive scales.")}</p></Panel>;
   }
   const score = (key: typeof series[number]) => axes.reduce((n, a) => n + fraction(a[key], a.max)!, 0) / axes.length;
   function point(i: number, distance: number) {
@@ -31,9 +33,9 @@ export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axi
   }
   const current = selected ? fraction(selected.current, selected.max)! : score("current");
   const previous = selected ? fraction(selected.previous, selected.max)! : score("previous");
-  return <Panel title={title} value={percent(current)}
-    description={selected ? selected.label + " · " + count(selected.current) + " of " + count(selected.max) : "Team performance · Average score"}
-    tools={<Choice label="Radar style" options={modes} value={mode} change={setMode} />}>
+  return <Panel title={t(title)} value={percent(current)}
+    description={selected ? selected.label + " · " + count(selected.current) + " of " + count(selected.max) : t("Team performance · Average score")}
+    tools={<Choice label={t("Radar style")} options={modes} value={mode} change={setMode} />}>
     <div className={styles.radar} dir="ltr">
       <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden>
         {[1, .75, .5, .25].map(scale => <polygon key={scale} points={polygon(() => scale)} fill="none" stroke="var(--color-chart-cursor)" />)}
@@ -63,7 +65,7 @@ export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axi
         const left = Math.min(101, Math.max(-1, 50 + (x - 100) * .6));
         return <Button key={label} variant="ghost" size="xs" className={styles.axis}
           data-active={inspect.active === i || undefined} aria-label={label + ", " + current + " vs " + previous + " of " + max}
-          style={{ left: left + "%", top: y / 2 + "%" }} {...inspect.control(i)}>{label}</Button>;
+          style={{ left: left + "%", top: y / 2 + "%" }} {...inspect.control(i)}>{t(label)}</Button>;
       })}
     </div>
     <div className={styles.legend}>
@@ -76,6 +78,7 @@ export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axi
 const layouts = ["Rings", "Labels", "Grid", "Single", "Half rings", "Gauge", "Thin", "Solid", "Stacked half"];
 
 export function RadialCard({ items = goals, title = "Radial chart" }: { items?: Goal[]; title?: string }) {
+  const t = useTranslate();
   const [layout, setLayout] = useState(layouts[0]);
   const inspect = useInspect();
   const selected = inspect.active === undefined ? undefined : items[inspect.active];
@@ -89,9 +92,9 @@ export function RadialCard({ items = goals, title = "Radial chart" }: { items?: 
   const tracks = single ? [current] : items;
   const gap = Math.min(16, 56 / Math.max(1, tracks.length));
   const portion = ratio(current.value, current.target);
-  return <Panel title={title} value={money(current.value)}
+  return <Panel title={t(title)} value={money(current.value)}
     description={current.label + (category ? " · Total " : " · Budget ") + money(current.target)}
-    tools={<Choice label="Radial layout" options={layouts} value={layout} change={setLayout} />}>
+    tools={<Choice label={t("Radial layout")} options={layouts} value={layout} change={setLayout} />}>
     <div className={styles.split}>
       <div className={cx(styles.dial, half && styles.half)}>
         <svg viewBox={half ? "0 0 200 112" : "0 0 200 200"} className="w-full" aria-hidden>
@@ -118,9 +121,9 @@ export function RadialCard({ items = goals, title = "Radial chart" }: { items?: 
       </div>
       <div className={styles.keys}>
         {items.map((row, i) => <KeyRow key={row.label} inspect={inspect} index={i} color={colors[i % colors.length]}
-          label={row.label} value={percent(ratio(row.value, row.target))} />)}
+          label={t(row.label)} value={percent(ratio(row.value, row.target))} />)}
       </div>
     </div>
-    <p className={secondary}>{stacked || category ? "Share of total spending by category." : "Each ring shows spend against budget. The total uses the combined budget."}</p>
+    <p className={secondary}>{stacked || category ? t("Share of total spending by category.") : t("Each ring shows spend against budget. The total uses the combined budget.")}</p>
   </Panel>;
 }

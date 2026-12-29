@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useMemo, useState } from "react";
 import { Choice } from "@/components/application/choice";
@@ -9,7 +10,7 @@ import { dateLabel, dayMs, lastDay, yearGrid } from "./activity-model";
 import styles from "./advanced.module.css";
 
 const tones = {
-  Forest: "var(--color-chart-2-active)", Coral: "var(--color-chart-3-active)", Sun: "var(--color-chart-4-active)",
+  Forest: "var(--color-chart-2-active)", Coral: "var(--color-chart-3-active)", Sunlight: "var(--color-chart-4-active)",
   Mist: "var(--color-chart-1)", Mint: "var(--color-chart-2)", Lilac: "var(--color-chart-5)", Accent: "var(--color-accent-500)", Ocean: "var(--color-chart-1-active)", Iris: "var(--color-chart-5-active)" };
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function sample(date: number) {
@@ -23,6 +24,7 @@ function shade(value: number | null, color: string) {
 }
 
 export function ContributionsCard({ read = sample }: { read?: (date: number) => number | null }) {
+  const t = useTranslate();
   const [year, setYear] = useState("2026");
   const [start, setStart] = useState("Monday");
   const [tone, setTone] = useState("Accent");
@@ -40,32 +42,32 @@ export function ContributionsCard({ read = sample }: { read?: (date: number) => 
   const color = tones[tone as keyof typeof tones];
   const initial = Date.UTC(Number(year), 0, 1);
   return (
-    <Panel title="Contributions" value={value == null ? "No data" : count(value)}
+    <Panel title={t("Contributions")} value={value == null ? "No data" : count(value)}
       description={selected === undefined ? "Contributions in " + year : dateLabel(selected)}
       tools={<div className="flex flex-wrap gap-2">
-        <Choice label="Contribution year" value={year} options={["2026", "2025", "2024"]}
+        <Choice label={t("Contribution year")} value={year} options={["2026", "2025", "2024"]}
           change={next => { setActive(undefined); setHover(undefined); setYear(next); }} />
-        <Choice label="Week starts on" value={start} options={["Monday", "Sunday"]} change={setStart} />
-        <Choice label="Contribution palette" value={tone} options={Object.keys(tones)} change={setTone} />
+        <Choice label={t("Week starts on")} value={start} options={["Monday", "Sunday"]} change={setStart} />
+        <Choice label={t("Contribution palette")} value={tone} options={Object.keys(tones)} change={setTone} />
       </div>}>
       <div className={styles.yearScroll} dir="ltr">
-        <div className={cx(styles.year, "text-caption-1-medium")} role="grid" aria-label={"Daily contributions " + year}
+        <div className={cx(styles.year, "text-caption-1-medium")} role="grid" aria-label={t("Daily contributions " + year)}
           style={{ gridTemplateColumns: "auto repeat(" + dates.length + ", minmax(0, 1fr))" }}>
           <div role="row" className="contents">
             {MONTHS.map((label, i) => {
               const col = dates.findIndex(week => week.includes(Date.UTC(Number(year), i, 1)));
-              return <span key={label} role="columnheader" style={{ gridColumn: (col + 2) + " / span 3", gridRow: 1 }}>{label.slice(0, 3)}</span>;
+              return <span key={label} role="columnheader" style={{ gridColumn: (col + 2) + " / span 3", gridRow: 1 }}>{t(label.slice(0, 3))}</span>;
             })}
           </div>
           {Array.from({ length: 7 }, (_, i) => (
             <div className="contents" role="row" key={i}>
-              <span role="rowheader" style={{ gridColumn: 1, gridRow: i + 2 }}>{i % 2 === 0 && days[(first + i) % 7]}</span>
+              <span role="rowheader" style={{ gridColumn: 1, gridRow: i + 2 }}>{i % 2 === 0 && t(days[(first + i) % 7])}</span>
               {dates.map((week, col) => {
                 const date = week[i];
                 if (date === null) return null;
                 const n = values.get(date) ?? null;
                 return <span role="gridcell" key={date} data-date={date} data-missing={n === null || undefined}
-                  aria-label={dateLabel(date) + " · " + (n === null ? "No data" : n + " contributions")}
+                  aria-label={t(dateLabel(date) + " · " + (n === null ? "No data" : n + " contributions"))}
                   tabIndex={date === (active ?? initial) ? 0 : -1} aria-selected={date === selected}
                   className={styles.cell} style={{ gridColumn: col + 2, gridRow: i + 2, background: shade(n, color) }}
                   onMouseEnter={() => setHover(date)} onMouseLeave={() => setHover(undefined)}
@@ -85,14 +87,14 @@ export function ContributionsCard({ read = sample }: { read?: (date: number) => 
         </div>
       </div>
       <div className={cx("flex flex-wrap items-center gap-1.5", secondary)}>
-        <span className={styles.cell} data-missing />No data
-        <span className="ms-auto">Less</span>
+        <span className={styles.cell} data-missing />{t("No data")}
+        <span className="ms-auto">{t("Less")}</span>
         {[0, 4, 8, 12, 16].map(n => <span key={n} className={styles.cell} style={{ background: shade(n, color) }} />)}
-        More
+        {t("More activity")}
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[["Total",total],["Active days",history.filter(Boolean).length],["Peak",Math.max(0,...history)],["Longest streak",best]].map(([label,n]) =>
-          <div key={label} className="rounded-xl bg-background-primary-default p-3"><p className={secondary}>{label}</p>
+          <div key={label} className="rounded-xl bg-background-primary-default p-3"><p className={secondary}>{t(String(label))}</p>
             <span className="text-headline-medium">{count(Number(n))}</span></div>)}
       </div>
     </Panel>

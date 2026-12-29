@@ -5,7 +5,8 @@ import { BoardUIProvider } from "@/components/foundations/appearance/provider";
 import { appearanceKey } from "@/components/foundations/appearance/preferences";
 import { ACCENT_SHADES, TAILWIND_RAMPS } from "@/components/application/theme/accent";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { DirectionProvider } from "@/components/foundations/direction/direction";
+import { LanguageProvider } from "@/components/foundations/language/language";
+import { defaultLocale } from "@/components/foundations/language/messages";
 
 import "@fontsource-variable/noto-sans-sc";
 import "@/styles/globals.css";
@@ -27,14 +28,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chat",
-  description: "A streaming AI chat on your own model key, built with BoardUI.",
+  description: "体验 BoardUI 的后台管理、数据图表、AI 工作台和组件示例。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en-US"
+      lang={defaultLocale}
       dir="ltr"
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
@@ -42,9 +42,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-full flex-col font-sans">
         <script dangerouslySetInnerHTML={{ __html: appearanceBootstrap(appearanceKey, ACCENT_SHADES, TAILWIND_RAMPS) }} />
         <BoardUIProvider>
-          <DirectionProvider locale="en-US">
+          <LanguageProvider>
             <InboxProvider>{children}</InboxProvider>
-          </DirectionProvider>
+          </LanguageProvider>
         </BoardUIProvider>
       </body>
     </html>

@@ -391,7 +391,7 @@ export function AgentChat({
                 ref={titleRef}
                 className="min-w-0 shrink truncate text-headline-medium text-text-primary"
               >
-                {headerTitle(allThreads, activeId)}
+                {headerTitle(allThreads, activeId) ?? "New chat"}
               </span>
 
               <AgentChatActions
@@ -579,7 +579,8 @@ function deriveTitle(messages: UIMessage[]) {
 }
 
 function headerTitle(threads: ChatThreadSummary[], activeId: string) {
-  return threads.find((thread) => thread.id === activeId)?.title ?? "New chat";
+  const name = threads.find((thread) => thread.id === activeId)?.title;
+  return name && name !== "New chat" ? <span translate="no">{name}</span> : null;
 }
 
 /** Storage is a convenience, never a source of truth — every access can throw

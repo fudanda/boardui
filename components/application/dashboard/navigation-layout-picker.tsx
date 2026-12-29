@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { cx } from "@/utils/cx";
@@ -30,7 +31,8 @@ function Diagram({ layout }: { layout: NavLayout }) {
 }
 
 export function NavigationLayoutPicker({ value, onChange, label = "Navigation layout" }: { label?: string; value: NavLayout; onChange: (layout: NavLayout) => void }) {
-  return <SegmentedControl aria-label={label} selectedKeys={[value]} className="grid w-full grid-cols-6 @min-[22rem]:grid-cols-5"
+  const t = useTranslate();
+  return <SegmentedControl aria-label={t(label)} selectedKeys={[value]} className="grid w-full grid-cols-6 @min-[22rem]:grid-cols-5"
     onSelectionChange={keys => {
       const selected = layouts.find(layout => keys.has(layout));
       if (selected) onChange(selected);
@@ -39,7 +41,7 @@ export function NavigationLayoutPicker({ value, onChange, label = "Navigation la
       className={cx("min-w-0 flex-col gap-1 px-1 py-2 @min-[22rem]:col-span-1",
         layout === "grouped" || layout === "double" ? "col-span-3" : "col-span-2", layout === value && "text-(--bui-emphasis)")}>
       <Diagram layout={layout} />
-      <span className="max-w-full text-caption-2-medium sm:text-caption-1-semibold">{labels[layout]}</span>
+      <span className="max-w-full text-caption-2-medium sm:text-caption-1-semibold">{t(labels[layout])}</span>
     </SegmentedControlItem>)}
   </SegmentedControl>;
 }

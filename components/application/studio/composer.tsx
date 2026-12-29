@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import { Button as FileButton, FileTrigger } from "react-aria-components";
@@ -36,10 +37,11 @@ export function Attachment({ item, remove }: { item: Upload; remove: () => void 
 }
 
 function ModelPicker({ current, pick, close }: { current: string; pick: (v: string) => void; close: () => void }) {
+  const t = useTranslate();
   const [provider, choose] = useState(models.find(m => m.name === current)!.provider);
   const fade = useScrollFade();
   return <Modal isOpen size="sm" onOpenChange={open => !open && close()}>
-    <ModalHeader title="Model library" description="Local previews · Select a provider and model" />
+    <ModalHeader title={t("Model library")} description={t("Local previews · Select a provider and model")} />
     <ModalBody>
       <div className="grid grid-cols-2 gap-2">
         <div className="relative">
@@ -55,7 +57,7 @@ function ModelPicker({ current, pick, close }: { current: string; pick: (v: stri
         </div>
       </div>
     </ModalBody>
-    <ModalFooter><Button variant="secondary" onClick={close}>Cancel</Button></ModalFooter>
+    <ModalFooter><Button variant="secondary" onClick={close}>{t("Cancel")}</Button></ModalFooter>
   </Modal>;
 }
 
@@ -63,6 +65,7 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch, p
   busy: boolean; text: string; change: (value: string) => void; submit: (value: Prompt) => void;
   stop: () => void; mentions: string[]; branch?: () => void; project?: string; branchName?: string; defaultCompact?: boolean; used?: number;
 }) {
+  const t = useTranslate();
   const [queue, setQueue] = useState<Upload[]>([]);
   const [error, setError] = useState("");
   const [model, pick] = useState(models[1]);
@@ -127,38 +130,38 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch, p
         if (suggestions.length) insert(suggestions[0]);
         else send();
       }}>
-        <Textarea aria-label="Message" rows={pill ? 1 : 2} autoResize maxRows={6} maxLength={4000} ref={field}
-          placeholder="Ask a question, @mention or /command" value={text} onChange={v => { change(v); dismiss(false); }} />
+        <Textarea aria-label={t("Message")} rows={pill ? 1 : 2} autoResize maxRows={6} maxLength={4000} ref={field}
+          placeholder={t("Ask a question, @mention or /command")} value={text} onChange={v => { change(v); dismiss(false); }} />
       </div>
       {!!suggestions.length && <div className={styles.tools}>{suggestions.map(s =>
         <Button size="small" variant="secondary" key={s} onClick={() => insert(s)}>{s}</Button>)}</div>}
-      {listening && <div className={styles.tools}><span className={secondary}>Voice demo · Microphone off</span>
-        <Button size="small" variant="secondary" onClick={() => { change((text + " Summarize this project.").trim()); listen(false); }}>Use sample transcript</Button></div>}
+      {listening && <div className={styles.tools}><span className={secondary}>{t("Voice demo · Microphone off")}</span>
+        <Button size="small" variant="secondary" onClick={() => { change((text + " Summarize this project.").trim()); listen(false); }}>{t("Use sample transcript")}</Button></div>}
       <div className={styles.tools}>
         <FileTrigger allowsMultiple onSelect={attach}>
-          <FileButton aria-label="Attach files" className="rounded-lg p-2 text-foreground-icon-primary outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+          <FileButton aria-label={t("Attach files")} className="rounded-lg p-2 text-foreground-icon-primary outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
             <RiAttachment2 className="size-4" />
           </FileButton>
         </FileTrigger>
         <Button size="small" variant="secondary" aria-label={"Model " + model.name} onClick={() => setPicker(true)}>{model.name}</Button>
-        <Button size="small" variant={web ? "primary" : "ghost"} iconOnly leadingIcon={RiGlobalLine} aria-label="Web search" aria-pressed={web} onClick={() => search(!web)} />
-        <Button size="small" variant="ghost" iconOnly leadingIcon={RiMicLine} aria-label="Voice demo" aria-pressed={listening} onClick={() => listen(!listening)} />
-        <Button size="small" variant="ghost" iconOnly leadingIcon={RiSettings3Line} aria-label="Composer options" aria-expanded={options} onClick={() => configure(!options)} />
-        {busy ? <Button size="small" variant="danger" className="ms-auto" onClick={stop}>Stop</Button>
-          : <Button size="small" className="ms-auto" leadingIcon={RiSendPlaneLine} disabled={disabled} onClick={send}>Send</Button>}
+        <Button size="small" variant={web ? "primary" : "ghost"} iconOnly leadingIcon={RiGlobalLine} aria-label={t("Web search")} aria-pressed={web} onClick={() => search(!web)} />
+        <Button size="small" variant="ghost" iconOnly leadingIcon={RiMicLine} aria-label={t("Voice demo")} aria-pressed={listening} onClick={() => listen(!listening)} />
+        <Button size="small" variant="ghost" iconOnly leadingIcon={RiSettings3Line} aria-label={t("Composer options")} aria-expanded={options} onClick={() => configure(!options)} />
+        {busy ? <Button size="small" variant="danger" className="ms-auto" onClick={stop}>{t("Stop")}</Button>
+          : <Button size="small" className="ms-auto" leadingIcon={RiSendPlaneLine} disabled={disabled} onClick={send}>{t("Send")}</Button>}
       </div>
       {options && <div className={styles.tools}>
-        <Button size="small" variant="secondary" aria-pressed={pill} onClick={() => toggle(!pill)}>Compact composer</Button>
-        <Choice showLabel label="Permissions" value={mode} change={setMode} options={["Auto","Manual","Plan mode","Bypass all"]} />
-        <Choice showLabel label="Reasoning" value={model.reason ? effort : "Auto"} change={setEffort} disabled={!model.reason}
+        <Button size="small" variant="secondary" aria-pressed={pill} onClick={() => toggle(!pill)}>{t("Compact composer")}</Button>
+        <Choice showLabel label={t("Permissions")} value={mode} change={setMode} options={["Auto","Manual","Plan mode","Bypass all"]} />
+        <Choice showLabel label={t("Reasoning")} value={model.reason ? effort : "Auto"} change={setEffort} disabled={!model.reason}
           options={model.reason ? ["Low", "Medium", "High"] : ["Auto"]} />
-        {branch && <Button size="small" variant="secondary" disabled={busy || !!queue.length} onClick={branch}>Branch chat</Button>}
+        {branch && <Button size="small" variant="secondary" disabled={busy || !!queue.length} onClick={branch}>{t("Branch chat")}</Button>}
       </div>}
       <div className={styles.tools}>
-        <span className={secondary}>{project} · <bdi dir="ltr">{branchName}</bdi></span>
-        <div className="min-w-0 flex-1 basis-40"><Meter label="Context estimate" value={Math.min(64000,Math.ceil((text.length+used)/4))} maxValue={64000} /></div>
+        <span className={secondary}>{project && t(project)} · <bdi dir="ltr">{branchName}</bdi></span>
+        <div className="min-w-0 flex-1 basis-40"><Meter label={t("Context estimate")} value={Math.min(64000,Math.ceil((text.length+used)/4))} maxValue={64000} /></div>
       </div>
-      <p className={secondary}>{mode} · {model.reason ? effort : "Auto"} · {text.length}/4000 · {web ? "Sample search" : "Local demo"}</p>
+      <p className={secondary}>{mode} · {model.reason ? effort : t("Auto")} · {text.length}/4000 · {web ? t("Sample search") : t("Local demo")}</p>
       {picker && <ModelPicker current={model.name} close={() => setPicker(false)}
         pick={name => { pick(models.find(m => m.name === name)!); setPicker(false); field.current?.focus(); }} />}
     </div>

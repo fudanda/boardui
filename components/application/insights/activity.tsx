@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { memo, useState } from "react";
 import { Button } from "@/components/base/buttons/button";
@@ -35,15 +36,16 @@ function Rings({ rows, inspect }: { rows: ReturnType<typeof measures>; inspect?:
 }
 
 export function ActivityRings({ selected, sample = 0 }: { selected: SelectedDay; sample?: number }) {
+  const t = useTranslate();
   const inspect = useInspect();
   const rows = measures(selected, sample);
   const row = inspect.active === undefined ? null : rows[inspect.active];
-  return <Panel title="Activity rings" value={row ? row.label + " · " + percent(row.portion) : dateLabel(Date.UTC(YEAR, selected.month, selected.day))}
-    description={row ? dateLabel(Date.UTC(YEAR, selected.month, selected.day)) : "Daily goals · Select a day in the calendar"}>
+  return <Panel title={t("Activity rings")} value={row ? row.label + " · " + percent(row.portion) : dateLabel(Date.UTC(YEAR, selected.month, selected.day))}
+    description={row ? dateLabel(Date.UTC(YEAR, selected.month, selected.day)) : t("Daily goals · Select a day in the calendar")}>
     <div className={styles.split}>
       <div className={styles.dial}><Rings rows={rows} inspect={inspect} /></div>
       <div className={styles.keys}>
-        {rows.map((r, i) => <KeyRow key={r.label} color={r.color} label={r.label} inspect={inspect} index={i}
+        {rows.map((r, i) => <KeyRow key={r.label} color={r.color} label={t(r.label)} inspect={inspect} index={i}
           value={count(r.value) + " / " + r.target + " " + r.unit} />)}
       </div>
     </div>
@@ -54,12 +56,13 @@ export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect,
   sample?: number;
   selected: SelectedDay; onSelect: (day: SelectedDay) => void;
 }) {
+  const t = useTranslate();
   const [months, setMonths] = useState(3);
   const [visible, setVisible] = useState(11);
   const fade = useScrollFade();
   const rtl = useDirection() === "rtl";
   const selectedDate = Date.UTC(YEAR, selected.month, selected.day);
-  return <Panel title="Most active days" value={<span className="inline-flex rounded-full bg-background-primary-default px-3 py-1 text-headline-medium shadow-xs">{MONTHS[visible]} {YEAR}</span>}
+  return <Panel title="Most active days" value={<span className="inline-flex rounded-full bg-background-primary-default px-3 py-1 text-headline-medium shadow-xs">{t(MONTHS[visible] + " " + YEAR)}</span>}
     description={"Selected · " + dateLabel(selectedDate)}>
     <div className={cx(styles.month, "text-center", secondary)}>
       {labels.map(label => <span key={label}>{label.slice(0, 2)}</span>)}
@@ -78,7 +81,7 @@ export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect,
           const days = new Date(Date.UTC(YEAR, month + 1, 0)).getUTCDate();
           const offset = (new Date(Date.UTC(YEAR, month, 1)).getUTCDay() + 6) % 7;
           return <div className={styles.month} data-month={month} key={month}>
-            {index > 0 && <p className="col-span-full py-2 text-body-medium">{MONTHS[month]}</p>}
+            {index > 0 && <p className="col-span-full py-2 text-body-medium">{t(MONTHS[month])}</p>}
             {Array.from({ length: days }, (_, i) => {
               const item = { month, day: i + 1 };
               const date = Date.UTC(YEAR, month, i + 1);
@@ -117,6 +120,7 @@ function WeekPicker({ offset, change }: { offset: number; change: (offset: numbe
 
 type WeekProps = { offset: number; change: (offset: number) => void };
 export function SleepScore({ sleep, ...week }: WeekProps & { sleep: Sleep }) {
+  const t = useTranslate();
   const inspect = useInspect();
   const { duration, quality, regularity, score } = sleep;
   const items = [
@@ -125,7 +129,7 @@ export function SleepScore({ sleep, ...week }: WeekProps & { sleep: Sleep }) {
     { label: "Regularity", value: regularity, max: 100, text: regularity === null ? "—" : regularity + "%" },
   ];
   const current = inspect.active === undefined ? null : items[inspect.active];
-  return <Panel title="Sleep score" value={current?.text ?? (score === null ? "No score" : <><NumberValue value={score} /> / 100</>)}
+  return <Panel title={t("Sleep score")} value={current?.text ?? (score === null ? "No score" : <><NumberValue value={score} /> / 100</>)}
     description={current?.label ?? "Weekly summary · " + new Date(weekDates(week.offset)[0]).getUTCFullYear()}
     tools={<WeekPicker {...week} />}>
     <div className={styles.split}>
@@ -138,20 +142,21 @@ export function SleepScore({ sleep, ...week }: WeekProps & { sleep: Sleep }) {
         <span className={styles.center}><span className="text-title-1-medium">{score ?? "—"}</span></span>
       </div>
       <div className={styles.keys}>
-        {items.map((item, i) => <KeyRow key={item.label} index={i} label={item.label} color={colors[i]} value={item.text} inspect={inspect} />)}
+        {items.map((item, i) => <KeyRow key={item.label} index={i} label={t(item.label)} color={colors[i]} value={item.text} inspect={inspect} />)}
       </div>
     </div>
-    <p className={secondary}>Sample scores · Duration uses an 8-hour target.</p>
+    <p className={secondary}>{t("Sample scores · Duration uses an 8-hour target.")}</p>
   </Panel>;
 }
 
 export function StepsChart({ days, ...week }: WeekProps & { days: DaySteps[] }) {
+  const t = useTranslate();
   const inspect = useInspect();
   const total = weekTotal(days);
   const max = Math.max(1, ...days.map(d => d.date <= lastDay ? d.value ?? 0 : 0));
   const current = inspect.active === undefined ? null : days[inspect.active];
   const value = (d: DaySteps) => d.date > lastDay ? "Upcoming" : d.value === null ? "Not synced" : count(d.value);
-  return <Panel title="Steps chart" value={current ? value(current) : total.value === null ? "—" : <NumberValue value={total.value} />}
+  return <Panel title={t("Steps chart")} value={current ? value(current) : total.value === null ? "—" : <NumberValue value={total.value} />}
     description={current ? dateLabel(current.date) : "Weekly steps · " + total.synced + " of 7 days synced"}
     tools={<WeekPicker {...week} />}>
     <div className={styles.bars}>
@@ -161,10 +166,10 @@ export function StepsChart({ days, ...week }: WeekProps & { days: DaySteps[] }) 
           {d.date <= lastDay && d.value !== null ? <span className={styles.fill} style={{ height: 100 * d.value / max + "%" }} /> :
             <span className="mb-2 text-caption-1-medium">{d.date > lastDay ? "…" : "–"}</span>}
         </span>
-        <span className="text-caption-1-medium">{labels[i]}</span>
+        <span className="text-caption-1-medium">{t(labels[i])}</span>
       </Button>)}
     </div>
-    <p className={secondary}>A dash means no sync. Dots mark upcoming days.</p>
+    <p className={secondary}>{t("A dash means no sync. Dots mark upcoming days.")}</p>
   </Panel>;
 }
 

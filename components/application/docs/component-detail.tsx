@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useState, type ComponentType } from "react";
 import { RiArrowRightUpLine, RiCheckLine, RiFileCopyLine, RiLayoutGridLine, RiRefreshLine } from "@remixicon/react";
@@ -27,28 +28,30 @@ const samples: Record<string, readonly [unknown, Record<string, ComponentType>, 
 };
 
 function StyleControls() {
+  const t = useTranslate();
   const { value, change } = useAppearance();
   return <div className="flex flex-wrap gap-2">
-    <SegmentedControl aria-label="Design style" selectedKeys={[value.preset]} onSelectionChange={keys => {
+    <SegmentedControl aria-label={t("Design style")} selectedKeys={[value.preset]} onSelectionChange={keys => {
       const [preset] = keys;
       if (preset === "boardui" || preset === "ant" || preset === "semi") change({ preset });
     }}>
-      <SegmentedControlItem id="boardui">BoardUI</SegmentedControlItem>
-      <SegmentedControlItem id="ant">Ant</SegmentedControlItem>
-      <SegmentedControlItem id="semi">Semi</SegmentedControlItem>
+      <SegmentedControlItem id="boardui">{t("BoardUI")}</SegmentedControlItem>
+      <SegmentedControlItem id="ant">{t("Ant")}</SegmentedControlItem>
+      <SegmentedControlItem id="semi">{t("Semi")}</SegmentedControlItem>
     </SegmentedControl>
-    <SegmentedControl aria-label="Appearance" selectedKeys={[value.mode]} onSelectionChange={keys => {
+    <SegmentedControl aria-label={t("Appearance")} selectedKeys={[value.mode]} onSelectionChange={keys => {
       const [mode] = keys;
       if (mode === "light" || mode === "dark" || mode === "system") change({ mode });
     }}>
-      <SegmentedControlItem id="light">Light</SegmentedControlItem>
-      <SegmentedControlItem id="dark">Dark</SegmentedControlItem>
-      <SegmentedControlItem id="system">System</SegmentedControlItem>
+      <SegmentedControlItem id="light">{t("Light")}</SegmentedControlItem>
+      <SegmentedControlItem id="dark">{t("Dark")}</SegmentedControlItem>
+      <SegmentedControlItem id="system">{t("System")}</SegmentedControlItem>
     </SegmentedControl>
   </div>;
 }
 
 function Code({ label, code }: { label: string; code: string }) {
+  const t = useTranslate();
   const [status, setStatus] = useState<"Copy" | "Copied" | "Select text to copy">("Copy");
   useEffect(() => {
     if (status === "Copy") return;
@@ -65,12 +68,12 @@ function Code({ label, code }: { label: string; code: string }) {
   }
   return <div className="grid min-w-0 gap-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <bdi dir="ltr" className="min-w-0 text-body-2-medium wrap-anywhere text-text-secondary">{label}</bdi>
+      <bdi dir="ltr" className="min-w-0 text-body-2-medium wrap-anywhere text-text-secondary">{t(label)}</bdi>
       <Button size="small" variant="secondary" onClick={copy} leadingIcon={status === "Copied" ? RiCheckLine : RiFileCopyLine}>
-        <span aria-live="polite">{status}</span>
+        <span aria-live="polite">{t(status)}</span>
       </Button>
     </div>
-    <pre dir="ltr" tabIndex={0} aria-label={label}
+    <pre dir="ltr" tabIndex={0} aria-label={t(label)}
       className="max-w-full rounded-xl bg-background-secondary-default p-4 text-body-2-regular wrap-anywhere whitespace-pre-wrap text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
       <code>{code}</code>
     </pre>
@@ -78,20 +81,21 @@ function Code({ label, code }: { label: string; code: string }) {
 }
 
 function Props({ doc }: { doc: Reference }) {
+  const t = useTranslate();
   if (!doc.props.length) return <p className="text-body-regular text-text-secondary">
-    {doc.name ? doc.name + " has no public props." : "These CSS utilities are applied with className."}
+    {doc.name ? doc.name + " has no public props." : t("These CSS utilities are applied with className.")}
   </p>;
   return <div className="grid gap-3">
-    <p className="text-body-2-regular text-text-secondary">{doc.name} · Component props and common inherited attributes</p>
+    <p className="text-body-2-regular text-text-secondary">{doc.name} {t("· Component props and common inherited attributes")}</p>
     <dl className="divide-y divide-separator-border">
       {doc.props.map(prop => <div key={prop.name} className="grid min-w-0 gap-2 py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <dt className="text-body-medium wrap-anywhere text-text-primary">
           <bdi dir="ltr">{prop.name}</bdi>
-          {prop.required && <span className="ms-2 text-caption-1-semibold text-text-secondary">Required</span>}
+          {prop.required && <span className="ms-2 text-caption-1-semibold text-text-secondary">{t("Required")}</span>}
         </dt>
         <dd className="grid min-w-0 gap-1 text-body-2-regular wrap-anywhere text-text-secondary">
           <code dir="ltr" className="text-text-primary">{prop.type}</code>
-          {prop.defaultValue && <span>Default <code dir="ltr">{prop.defaultValue}</code></span>}
+          {prop.defaultValue && <span>{t("Default")} <code dir="ltr">{prop.defaultValue}</code></span>}
           {prop.description && <p>{prop.description}</p>}
         </dd>
       </div>)}
@@ -100,6 +104,7 @@ function Props({ doc }: { doc: Reference }) {
 }
 
 export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc }) {
+  const t = useTranslate();
   const section = COMPONENT_SECTIONS.find(group => group.entries.some(entry => slugOf(entry) === slug))!;
   const entry = section.entries.find(item => slugOf(item) === slug)!;
   const base = useStarterBase();
@@ -113,34 +118,34 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const wide = (slug === "sidebar" && variant === "Layouts") || ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
 
-  return <AppShell title={entry.name} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
+  return <AppShell title={t(entry.name)} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
     columnClassName="max-w-5xl" actions={<>
-      <ButtonLink variant="secondary" size="small" href={base + "/components"}>All components</ButtonLink>
-      {url && <ButtonLink size="small" href={url}>Open page</ButtonLink>}
+      <ButtonLink variant="secondary" size="small" href={base + "/components"}>{t("All components")}</ButtonLink>
+      {url && <ButtonLink size="small" href={url}>{t("Open page")}</ButtonLink>}
     </>}>
     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
       <p className="text-body-regular text-text-secondary">
-        <span className="me-2 text-body-medium text-text-primary">{section.title}</span>{entry.description}
+        <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
       <a href={"https://www.boardui.com" + entry.href} target="_blank" rel="noreferrer"
         className="inline-flex items-center gap-1 rounded-md text-body-2-medium text-text-secondary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">
-        Official docs <RiArrowRightUpLine className="size-4" aria-hidden />
+        {t("Official docs")} <RiArrowRightUpLine className="size-4" aria-hidden />
       </a>
     </div>
-    {slug === "team-settings" && <nav aria-label="Settings documentation" className="flex flex-wrap gap-2">
+    {slug === "team-settings" && <nav aria-label={t("Settings documentation")} className="flex flex-wrap gap-2">
       {TEAM_SETTINGS_PAGE_ENTRIES.map(page =>
-        <ButtonLink key={page.href} size="small" variant="secondary" href={base + page.href}>{page.name}</ButtonLink>)}
+        <ButtonLink key={page.href} size="small" variant="secondary" href={base + page.href}>{t(page.name)}</ButtonLink>)}
     </nav>}
-    <section aria-label="Live preview" className="min-w-0 rounded-3xl border border-border-button-default bg-background-primary-default">
+    <section aria-label={t("Live preview")} className="min-w-0 rounded-3xl border border-border-button-default bg-background-primary-default">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-separator-border p-4">
         <div className="grid gap-1">
           <StyleControls />
-          <span className="text-caption-1-medium text-text-tertiary">Style and appearance apply across this workspace.</span>
+          <span className="text-caption-1-medium text-text-tertiary">{t("Style and appearance apply across this workspace.")}</span>
         </div>
         <div className="flex min-w-0 items-center gap-2">
-          {!Sample && <Choice label="Preview width" options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
-          {variants.length > 1 && <Choice label="Variant" options={variants} value={variant} change={select} />}
-          <Button variant="secondary" size="small" leadingIcon={RiRefreshLine} iconOnly aria-label="Reset preview"
+          {!Sample && <Choice label={t("Preview width")} options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
+          {variants.length > 1 && <Choice label={t("Variant")} options={variants} value={variant} change={select} />}
+          <Button variant="secondary" size="small" leadingIcon={RiRefreshLine} iconOnly aria-label={t("Reset preview")}
             onClick={() => reset(n => n + 1)} />
         </div>
       </div>
@@ -156,10 +161,10 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
     </section>
     <div className="min-w-0 rounded-3xl border border-border-button-default bg-background-primary-default px-4 pb-4 sm:px-6 sm:pb-6">
       <Tabs defaultSelectedKey="example" className="min-w-0">
-        <TabList aria-label="Documentation">
-          <Tab id="example">Example</Tab>
-          <Tab id="props">Props</Tab>
-          <Tab id="source">Source</Tab>
+        <TabList aria-label={t("Documentation")}>
+          <Tab id="example">{t("Example")}</Tab>
+          <Tab id="props">{t("Props")}</Tab>
+          <Tab id="source">{t("Source")}</Tab>
         </TabList>
         <TabPanel id="example"><Code key={variant} label={entry.name + " · " + variant} code={doc.snippets[variant]} /></TabPanel>
         <TabPanel id="props"><Props doc={reference} /></TabPanel>

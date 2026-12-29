@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { translateChinese } from "@/components/foundations/language/messages";
 import { notFound } from "next/navigation";
 import { localEntries, slugOf } from "@/components/application/docs/components-index";
 import { ComponentDetail, type ComponentDoc } from "@/components/application/docs/component-detail";
@@ -19,7 +20,7 @@ async function resolveEntry({ params }: Params) {
 
 export async function generateMetadata(props: Params) {
   const entry = await resolveEntry(props);
-  return { title: entry.name + " · BoardUI", description: entry.description };
+  return { description: translateChinese(entry.description) };
 }
 
 export default async function Page(props: Params) {

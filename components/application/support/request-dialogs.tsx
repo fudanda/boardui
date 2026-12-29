@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import { RiAddLine, RiCheckLine, RiRestartLine, RiSendPlaneLine } from "@remixicon/react";
@@ -14,11 +15,12 @@ import { agents } from "./sample-tickets";
 import { categories, demoSend, type Change, type RequestFields, type Ticket } from "./tickets";
 
 export function StatusChips({ ticket }: { ticket: Ticket }) {
+  const t = useTranslate();
   const color = ticket.status === "Solved" ? "lime" : ticket.status === "Waiting on you" ? "orange" : "blue";
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <Chip variant="caption" color={color}>{ticket.status}</Chip>
-      {ticket.urgent && <Chip variant="caption" color="rose">Urgent</Chip>}
+      <Chip variant="caption" color={color}>{t(ticket.status)}</Chip>
+      {ticket.urgent && <Chip variant="caption" color="rose">{t("Urgent")}</Chip>}
     </div>
   );
 }
@@ -29,6 +31,7 @@ export function NewRequest({ open, onClose, create, diagnostics }: {
   create: (fields: RequestFields) => void;
   diagnostics?: string;
 }) {
+  const t = useTranslate();
   const [subject, setSubject] = useState("");
   const [category, setCategory] = useState<RequestFields["category"]>("Billing");
   const [urgent, setUrgent] = useState(false);
@@ -67,34 +70,34 @@ export function NewRequest({ open, onClose, create, diagnostics }: {
           setPending(false);
         }
       }}>
-        <ModalHeader title="New request" description="This demo keeps requests on this page only." showCloseButton={!pending} />
+        <ModalHeader title={t("New request")} description={t("This demo keeps requests on this page only.")} showCloseButton={!pending} />
         <ModalBody>
           <div className="flex min-w-0 flex-col gap-4">
-            <Input label="Subject" isRequired autoFocus maxLength={120} value={subject} onChange={setSubject}
-              isDisabled={pending} placeholder="What do you need help with?" />
-            <Select label="Category" selectedKey={category} isDisabled={pending} triggerClassName="w-full justify-between"
+            <Input label={t("Subject")} isRequired autoFocus maxLength={120} value={subject} onChange={setSubject}
+              isDisabled={pending} placeholder={t("What do you need help with?")} />
+            <Select label={t("Category")} selectedKey={category} isDisabled={pending} triggerClassName="w-full justify-between"
               onSelectionChange={key => {
                 const selected = categories.find(item => item === key);
                 if (selected) setCategory(selected);
               }}>
               {categories.map(item => <SelectItem key={item} id={item}>{item}</SelectItem>)}
             </Select>
-            <Select label="Priority" selectedKey={urgent ? "urgent" : "normal"} isDisabled={pending}
+            <Select label={t("Priority")} selectedKey={urgent ? "urgent" : "normal"} isDisabled={pending}
               triggerClassName="w-full justify-between" onSelectionChange={key => setUrgent(key === "urgent")}>
-              <SelectItem id="normal">Normal</SelectItem>
-              <SelectItem id="urgent">Urgent, work is blocked</SelectItem>
+              <SelectItem id="normal">{t("Normal")}</SelectItem>
+              <SelectItem id="urgent">{t("Urgent, work is blocked")}</SelectItem>
             </Select>
-            <Textarea label="Description" isRequired rows={4} resize="none" maxLength={4000}
+            <Textarea label={t("Description")} isRequired rows={4} resize="none" maxLength={4000}
               value={description} onChange={setDescription} isDisabled={pending}
-              placeholder="Include steps, expected results and any errors." />
-            {diagnostics && <p className="text-body-2-regular text-text-secondary">Included diagnostics · {diagnostics}</p>}
+              placeholder={t("Include steps, expected results and any errors.")} />
+            {diagnostics && <p className="text-body-2-regular text-text-secondary">{t("Included diagnostics ·")} {diagnostics}</p>}
           </div>
         </ModalBody>
         {error && <p role="alert" className="px-(--bui-modal-padding) text-body-2-medium text-text-error-primary">{error}</p>}
         <ModalFooter>
-          <Button disabled={pending} variant="secondary" onClick={reset}>Cancel</Button>
+          <Button disabled={pending} variant="secondary" onClick={reset}>{t("Cancel")}</Button>
           <Button type="submit" leadingIcon={RiAddLine} disabled={invalid || pending}>
-            {pending ? "Sending…" : "Send request"}
+            {pending ? t("Sending…") : t("Send request")}
           </Button>
         </ModalFooter>
       </form>
@@ -103,6 +106,7 @@ export function NewRequest({ open, onClose, create, diagnostics }: {
 }
 
 function Transcript({ ticket }: { ticket: Ticket }) {
+  const t = useTranslate();
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const scroller = list.current?.parentElement;
@@ -111,7 +115,7 @@ function Transcript({ ticket }: { ticket: Ticket }) {
 
   return (
     <DrawerBody>
-      <ol ref={list} aria-label="Conversation" aria-live="polite" className="flex flex-col gap-5">
+      <ol ref={list} aria-label={t("Conversation")} aria-live="polite" className="flex flex-col gap-5">
         {ticket.messages.map((message, index) => {
           const mine = message.from === "you";
           return (
@@ -120,7 +124,7 @@ function Transcript({ ticket }: { ticket: Ticket }) {
                 color={mine ? "blue" : "neutral"} initials={mine ? "M" : ticket.agent[0]} />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-body-medium text-text-primary">{mine ? "You" : ticket.agent}</span>
+                  <span className="text-body-medium text-text-primary">{mine ? t("You") : ticket.agent}</span>
                   <span className="text-caption-1-medium text-text-secondary">{message.time}</span>
                 </div>
                 <p dir="auto" className="whitespace-pre-wrap text-body-regular text-text-primary [overflow-wrap:anywhere]">
@@ -131,7 +135,7 @@ function Transcript({ ticket }: { ticket: Ticket }) {
           );
         })}
       </ol>
-      {ticket.diagnostics && <p className="mt-4 text-caption-1-medium text-text-secondary">Diagnostics · {ticket.diagnostics}</p>}
+      {ticket.diagnostics && <p className="mt-4 text-caption-1-medium text-text-secondary">{t("Diagnostics ·")} {ticket.diagnostics}</p>}
     </DrawerBody>
   );
 }
@@ -152,6 +156,7 @@ export function Conversation({ ticket, open, close, draft, edit, send, change, c
   change: (action: Change) => void;
   chat?: boolean;
 }) {
+  const t = useTranslate();
   const solved = ticket.status === "Solved";
   const input = useRef<HTMLTextAreaElement>(null);
   const reopen = useRef<HTMLButtonElement>(null);
@@ -166,11 +171,11 @@ export function Conversation({ ticket, open, close, draft, edit, send, change, c
   return (
     <Drawer isOpen={open} onOpenChange={value => { if (!value) close(); }} size="lg">
       <DrawerHeader title={<span className="line-clamp-3 [overflow-wrap:anywhere]">{ticket.subject}</span>}
-        description={chat ? "Simulated conversation · No messages leave this page." : ticket.id}>
+        description={chat ? t("Simulated conversation · No messages leave this page.") : ticket.id}>
         {!chat && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <StatusChips ticket={ticket} />
-            <Chip variant="caption" color="gray">{ticket.category}</Chip>
+            <Chip variant="caption" color="gray">{t(ticket.category)}</Chip>
           </div>
         )}
       </DrawerHeader>
@@ -179,33 +184,33 @@ export function Conversation({ ticket, open, close, draft, edit, send, change, c
         {solved ? (
           <>
             <div className="flex flex-wrap items-center gap-2 text-body-medium text-text-primary">
-              Was this helpful?
+              {t("Was this helpful?")}
               {[true, false].map(answer => (
                 <Button key={String(answer)} size="small" variant={ticket.helpful === answer ? "primary" : "secondary"}
                   aria-pressed={ticket.helpful === answer} onClick={() => change({ type: "rate", helpful: answer })}>
-                  {answer ? "Yes" : "No"}
+                  {answer ? t("Yes") : t("No")}
                 </Button>
               ))}
             </div>
             <Button ref={reopen} variant="secondary" leadingIcon={RiRestartLine} onClick={switchStatus}>
-              Reopen request
+              {t("Reopen request")}
             </Button>
           </>
         ) : (
           <>
-            <Textarea ref={input} aria-label="Reply" placeholder="Write a reply" rows={2} resize="none" value={draft.text}
+            <Textarea ref={input} aria-label={t("Reply")} placeholder={t("Write a reply")} rows={2} resize="none" value={draft.text}
               maxLength={4000} onChange={edit} isReadOnly={draft.pending} />
             {draft.error && <span role="alert" className="text-body-2-medium text-text-error-primary">{draft.error}</span>}
             <div className="flex flex-wrap justify-end gap-2">
               {!chat && (
                 <Button variant="secondary" leadingIcon={RiCheckLine} disabled={draft.pending}
-                  onClick={switchStatus}>Mark as solved</Button>
+                  onClick={switchStatus}>{t("Mark as solved")}</Button>
               )}
               <Button leadingIcon={RiSendPlaneLine} disabled={draft.pending || !draft.text.trim()} onClick={() => {
                 input.current?.focus();
                 send();
               }}>
-                {draft.pending ? "Sending…" : draft.error ? "Retry reply" : "Send reply"}
+                {draft.pending ? t("Sending…") : draft.error ? t("Retry reply") : t("Send reply")}
               </Button>
             </div>
           </>

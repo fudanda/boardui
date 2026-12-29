@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/base/buttons/button";
@@ -19,13 +20,14 @@ export const heading = "text-headline-medium text-text-primary";
 export function Segments<T extends string>({ label, items, value, onChange }: {
   label: string; items: readonly T[]; value: T; onChange: (key: T) => void;
 }) {
+  const t = useTranslate();
   return (
-    <SegmentedControl aria-label={label} selectedKeys={[value]} className={styles.segments}
+    <SegmentedControl aria-label={t(label)} selectedKeys={[value]} className={styles.segments}
       onSelectionChange={keys => {
         const key = items.find(item => keys.has(item));
         if (key) onChange(key);
       }}>
-      {items.map(item => <SegmentedControlItem key={item} id={item}>{item}</SegmentedControlItem>)}
+      {items.map(item => <SegmentedControlItem key={item} id={item}>{t(item)}</SegmentedControlItem>)}
     </SegmentedControl>
   );
 }
@@ -33,13 +35,14 @@ export function Segments<T extends string>({ label, items, value, onChange }: {
 export function Panel({ title, value, description, tools, children }: {
   title: string; value?: ReactNode; description?: string; tools?: ReactNode; children: ReactNode;
 }) {
+  const t = useTranslate();
   return (
-    <section data-slot="insight-card" aria-label={title} className={styles.panel}>
+    <section data-slot="insight-card" aria-label={t(title)} className={styles.panel}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className={heading}>{title}</h2>
-          {value != null && <div className="text-title-1-medium text-text-primary tabular-nums">{value}</div>}
-          {description && <p className={secondary}>{description}</p>}
+          <h2 className={heading}>{t(title)}</h2>
+          {value != null && <div className="text-title-1-medium text-text-primary tabular-nums">{typeof value === "string" ? t(value) : value}</div>}
+          {description && <p className={secondary}>{t(description)}</p>}
         </div>
         {tools}
       </div>
@@ -54,12 +57,13 @@ export function NumberValue({ value, format = count }: { value: number; format?:
 }
 
 export function Spend({ half, rows, title = "Spend by channel", summary = "All matching campaigns" }: { half?: boolean; rows: Amount[]; title?: string; summary?: string }) {
+  const t = useTranslate();
   const [label, setLabel] = useState("");
   const current = rows.find(row => row.label === label);
   const total = rows.reduce((s, r) => s + r.value, 0);
   let offset = 0;
   return (
-    <Panel title={title} value={<NumberValue value={current?.value ?? total} format={money} />}
+    <Panel title={t(title)} value={<NumberValue value={current?.value ?? total} format={money} />}
       description={current ? current.label : summary}>
       <div className={styles.donut}>
         <div className="relative mx-auto w-full max-w-48">
@@ -86,7 +90,7 @@ export function Spend({ half, rows, title = "Spend by channel", summary = "All m
               onMouseLeave={() => setLabel("")} onClick={() => setLabel(row.label)}>
               <span className="flex flex-wrap items-center gap-2">
                 <span className="size-2 rounded-full" style={{ background: colors[i] ?? "var(--color-text-secondary)" }} />
-                {row.label}<span className="ms-auto">{money(row.value)}</span>
+                {t(row.label)}<span className="ms-auto">{money(row.value)}</span>
               </span>
             </Button>
           ))}
@@ -97,30 +101,32 @@ export function Spend({ half, rows, title = "Spend by channel", summary = "All m
 }
 
 export function BarList({ groups, title = "Sessions" }: { title?: string; groups: Record<string, Amount[]> }) {
+  const t = useTranslate();
   const names = Object.keys(groups);
   const [group, setGroup] = useState(names[0]);
   const [expanded, setExpanded] = useState(false);
   const rows = groups[group] ?? [];
   const total = rows.reduce((sum, row) => sum + row.value, 0);
   return (
-    <Panel title={title} value={<NumberValue value={total} />}
-      tools={<Segments label="Rank by" items={names} value={group} onChange={g => { setGroup(g); setExpanded(false); }} />}>
+    <Panel title={t(title)} value={<NumberValue value={total} />}
+      tools={<Segments label={t("Rank by")} items={names} value={group} onChange={g => { setGroup(g); setExpanded(false); }} />}>
       {rows.slice(0, expanded ? rows.length : 5).map(({ label, value }, i) => (
         <div key={label} style={{ opacity: !expanded && i === 4 && rows.length > 5 ? .7 : 1 }} className="relative flex items-center justify-between gap-2 px-2 py-1.5 text-body-medium">
           <span aria-hidden className="absolute inset-y-0 start-0 rounded-md bg-chart-1 opacity-20"
             style={{ width: (ratio(value, total) ?? 0) * 100 + "%" }} />
-          <span className="relative truncate" title={label}>{label}</span>
+          <span className="relative truncate" title={t(label)}>{t(label)}</span>
           <span className="relative shrink-0 tabular-nums">{count(value)} · {percent(ratio(value, total))}</span>
         </div>
       ))}
-      {!rows.length && <p className={secondary}>No records</p>}
+      {!rows.length && <p className={secondary}>{t("No records")}</p>}
       {rows.length > 5 && <Button variant="secondary" size="small" aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Show all (" + rows.length + ")"}</Button>}
+        onClick={() => setExpanded(!expanded)}>{expanded ? t("Show less") : t("Show all") + " (" + rows.length + ")"}</Button>}
     </Panel>
   );
 }
 
 export function StageBars({ stages, funnel = false, title, unit = "visits" }: { title?: string; unit?: string; stages: Amount[]; funnel?: boolean }) {
+  const t = useTranslate();
   const [active, setActive] = useState(-1);
   const current = stages[active] ?? stages[0];
   const base = stages[0]?.value ?? 0;
@@ -147,7 +153,7 @@ export function StageBars({ stages, funnel = false, title, unit = "visits" }: { 
             onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(-1)}
             onFocus={() => setActive(i)} onBlur={() => setActive(-1)} onClick={() => setActive(i)}>
             <span className="flex w-full flex-wrap items-center justify-between gap-x-2">
-              {stage.label}<span>{count(stage.value)} <span className="rounded-full bg-background-inner-default px-2 py-1 text-caption-1-medium">{percent(share(stage.value))}</span></span>
+              {t(stage.label)}<span>{count(stage.value)} <span className="rounded-full bg-background-inner-default px-2 py-1 text-caption-1-medium">{percent(share(stage.value))}</span></span>
             </span>
             {!funnel && <span className="block h-2 overflow-hidden rounded-full bg-chart-track">
               <span className={styles.grow} style={{ width: Math.min(100, 100 * (share(stage.value) ?? 0)) + "%", background: colors[i % colors.length] }} />
@@ -160,6 +166,7 @@ export function StageBars({ stages, funnel = false, title, unit = "visits" }: { 
 }
 
 export function Heatmap({ rows, columns, title = "Activity by day", unit = "events" }: { title?: string; unit?: string; rows: Series[]; columns: string[] }) {
+  const t = useTranslate();
   const [active, setActive] = useState<[number, number]>();
   const [tabStop, setTabStop] = useState(0);
   const forward = useDirection() === "rtl" ? -1 : 1;
@@ -167,14 +174,14 @@ export function Heatmap({ rows, columns, title = "Activity by day", unit = "even
   const [y, x] = active ?? [-1, -1];
   const current = rows[y]?.values[x];
   return (
-    <Panel title={title} value={active ? current == null ? "Missing" : count(current) : count(max)}
+    <Panel title={t(title)} value={active ? current == null ? "Missing" : count(current) : count(max)}
       description={rows[y] && columns[x] ? rows[y].label + " · " + columns[x] + " UTC" : "Peak " + unit + " · UTC"}>
       <div className={styles.matrix} style={{ gridTemplateColumns: "auto repeat(" + columns.length + ", minmax(0, 1fr))" }}>
         <span />
-        {columns.map((column, i) => <span key={column} className={i === x ? "text-text-primary" : undefined}>{column}</span>)}
+        {columns.map((column, i) => <span key={column} className={i === x ? "text-text-primary" : undefined}>{t(column)}</span>)}
         {rows.map((row, j) => (
           <div key={row.label} className="contents">
-            <span className={j === y ? "text-text-primary" : undefined}>{row.label}</span>
+            <span className={j === y ? "text-text-primary" : undefined}>{t(row.label)}</span>
             {columns.map((column, i) => {
               const v = row.values[i] ?? null;
               const level = intensity(v, max);
@@ -208,7 +215,7 @@ export function Heatmap({ rows, columns, title = "Activity by day", unit = "even
           </div>
         ))}
       </div>
-      <p className={secondary}>Stronger colors show more {unit}. A dash marks missing data. Use arrow keys to explore.</p>
+      <p className={secondary}>{t("Stronger colors show more")} {t(unit)}{t(". A dash marks missing data. Use arrow keys to explore.")}</p>
     </Panel>
   );
 }

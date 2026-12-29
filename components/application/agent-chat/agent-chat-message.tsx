@@ -36,7 +36,7 @@ export function AgentMessage({ role, text, streaming = false, at }: AgentMessage
 
   if (role === "user") {
     return localize((
-      <p className="ms-auto flex w-fit max-w-[75%] flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default px-3 py-[11px] text-start text-body-regular break-words whitespace-pre-wrap text-text-primary shadow-card">
+      <p translate="no" className="ms-auto flex w-fit max-w-[75%] flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default px-3 py-[11px] text-start text-body-regular break-words whitespace-pre-wrap text-text-primary shadow-card">
         {text}
       </p>
     ));

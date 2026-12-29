@@ -578,11 +578,15 @@ console.log(await verifyNavigation(p));
 
 ```js
 const origin = "http://127.0.0.1:3194";
+const { selectLanguage } = await import("file:///D:/boardui/tests/appearance/language.mjs");
+await p.goto(origin + "/dashboard");
+await selectLanguage(p, "en-US");
 const { verifyGlobalNavigation, verifyStarterRoutes, verifyAdminShell } =
   await import("file:///D:/boardui/tests/appearance/global-navigation.mjs");
 console.log(await verifyGlobalNavigation(p, origin));
 console.log(await verifyStarterRoutes(p, origin));
 console.log(await verifyAdminShell(p, origin));
+await selectLanguage(p, "zh-CN");
 ```
 
 - 1440px 桌面覆盖五种布局 × 三套风格 × 明暗两种模式，共 30 组。检查 Dashboard、Applications、AI Center、Team、Components、Pages 的顺序、当前模块、面包屑、顶栏操作和横向溢出。侧栏不再渲染原示例的账号、搜索、设置和团队卡片。打开 Preferences 即可切换布局，抽屉保持打开。
@@ -590,3 +594,19 @@ console.log(await verifyAdminShell(p, origin));
 - 从真实主菜单和头像菜单提取 26 个本地地址。核对 20 个业务页面、4 个个人页面的父模块、当前项和 2 个独立登录注册页面。个人中心不占据主菜单。目录中的嵌套聊天预览有独立导航，检查宿主时只选取最外层框架。
 - 后台专项覆盖折叠、顶栏开关、刷新与重置、明暗快捷切换、通知已读联动和工单跳转、Ctrl + K 全局搜索、个人资料与安全、密码操作取消、组件详情面包屑返回、取消和确认退出。测试不提交聊天消息、不输入真实凭证。
 - 其他入口见 [应用与主题](application.mjs)、[首页](dashboard.mjs)、[团队和个人设置](team-settings.mjs)、[原生侧栏示例](navigation.mjs)。本节替代前文旧版 Settings → Appearance 的操作步骤。
+
+## 演示站语言验收
+
+在独立的 ego-lite 预览里运行。无有效偏好时，服务端 HTML 与首次访问都应为简体中文。旧浏览器脚本按英文角色名称定位，请先用顶栏选择 English，示例见上面的全站导航验收。不要清空浏览器存储。
+
+```js
+const { verifyLanguage, verifyChineseLayouts } =
+  await import("file:///D:/boardui/tests/appearance/language.mjs");
+console.log(await verifyLanguage(p, "http://127.0.0.1:3194"));
+console.log(await verifyChineseLayouts(p, "http://127.0.0.1:3194"));
+```
+
+- `verifyLanguage` 覆盖筛选周期、刷新、个人资料、中文界面下的中英文导航搜索、320px 顶栏、登录注册和聊天页。结束时恢复进入测试时的界面语言。
+- `verifyChineseLayouts` 覆盖 BoardUI、Ant、Semi 的五种桌面导航，在 320px 模拟视口分别做一次语言往返切换并检查顶栏。开始时使用默认顶栏和面包屑，结束时恢复原布局、风格和语言。
+- 补充检查可在中文组件目录分别搜索“按钮”和“Button”，打开同一详情页，核对标题与示例源码。注册页填入示例邮箱，往返切换语言后核对输入值，勿提交表单。
+- `node --test tests/appearance/language.test.mjs` 检查语言白名单、无效偏好回退、日期、计数和未知文案。

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useState } from "react";
 import { RiSearchLine } from "@remixicon/react";
@@ -13,6 +14,7 @@ export function NavigationSearch({ groups, selected, shortcut }: {
   selected: string;
   shortcut: boolean;
 }) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   function toggle(next: boolean) {
@@ -33,12 +35,12 @@ export function NavigationSearch({ groups, selected, shortcut }: {
   }, [shortcut]);
   const content = workspaceSidebar(groups, undefined, "grouped");
   return <Dropdown isOpen={open} onOpenChange={toggle}>
-    <DropdownTrigger aria-label="Quick Search" aria-keyshortcuts="Control+k Meta+k"
+    <DropdownTrigger aria-label={t("Quick Search")} aria-keyshortcuts="Control+k Meta+k"
       className="flex size-9 items-center justify-center gap-2 rounded-[var(--bui-control-radius,var(--radius-xl))] text-text-secondary hover:bg-background-secondary-hover @min-[70rem]/toolbar:w-auto @min-[70rem]/toolbar:bg-background-secondary-default @min-[70rem]/toolbar:px-3">
-      <RiSearchLine className="size-5" aria-hidden /><span className="hidden text-body-regular @min-[70rem]/toolbar:inline">Quick Search</span>
+      <RiSearchLine className="size-5" aria-hidden /><span className="hidden text-body-regular @min-[70rem]/toolbar:inline">{t("Quick Search")}</span>
     </DropdownTrigger>
-    <DropdownPopover aria-label="Quick Search" placement="bottom end" className="w-80 max-w-[calc(100vw-24px)]" dialogClassName="gap-2">
-      <SearchField autoFocus aria-label="Search navigation" placeholder="Search navigation" value={query} onChange={setQuery} />
+    <DropdownPopover aria-label={t("Quick Search")} placement="bottom end" className="w-80 max-w-[calc(100vw-24px)]" dialogClassName="gap-2">
+      <SearchField autoFocus aria-label={t("Search navigation")} placeholder={t("Search navigation")} value={query} onChange={setQuery} />
       <ScrollArea className="flex-auto">
         <div className="flex max-h-80 flex-col gap-1 pe-1 [&>*]:shrink-0">
           <DashboardSidebarMenu {...content}

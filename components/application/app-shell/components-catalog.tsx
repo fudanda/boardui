@@ -8,7 +8,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/base/mo
 import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { useStarterBase } from "./app-shell";
 import { examples } from "./local-examples";
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { RiArrowRightLine } from "@remixicon/react";
 
@@ -57,13 +57,14 @@ export function CatalogTierFilter({
 
 export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
   const localize = useTemplateCopy();
+  const t = useTranslate();
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
   const sections = COMPONENT_SECTIONS.map((section) => ({
     ...section,
     entries: section.entries.filter(entry =>
       (tier === "all" || entry.tier === tier) &&
-      [entry.name, slugOf(entry), entry.description, section.title].some(text => text.toLowerCase().includes(term))
+      [entry.name, slugOf(entry), entry.description, section.title].some(text => text.toLowerCase().includes(term) || t(text).toLowerCase().includes(term))
     ),
   })).filter((section) => section.entries.length > 0);
   return localize((

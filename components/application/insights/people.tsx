@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import { RiTeamLine, RiUserAddLine, RiLogoutBoxLine, RiHeartLine } from "@remixicon/react";
@@ -21,6 +22,7 @@ const status = (e: typeof employees[number]) => e.left ? states[2] : states[Numb
 const band = (salary: number) => salary < 80000 ? "Under $80k" : salary < 120000 ? "$80–120k" : "$120k+";
 
 export function People() {
+  const t = useTranslate();
   const [team, setTeam] = useState("All teams");
   const [period, setPeriod] = useState("6 months");
   const [staff, update] = useState(employees);
@@ -29,7 +31,7 @@ export function People() {
     update(prev => prev.some(e => e.id === item.id) ? prev.map(e => e.id === item.id ? item : e) : [...prev, item]);
   }
   function editor(item?: typeof staff[number]) {
-    return <Editor label={item ? "Edit" : "Add employee"} title={item ? "Edit employee" : "Add employee"}
+    return <Editor label={item ? t("Edit") : t("Add employee")} title={item ? t("Edit employee") : t("Add employee")}
       fields={{ Name: { value: item?.name ?? "" }, Team: { value: item?.team ?? (team === "All teams" ? teams[0] : team), options: teams },
         Office: { value: item?.office ?? offices[0], options: offices }, Salary: { value: String(item?.salary ?? 80000) },
         Status: { value: item ? status(item) : "Active", options: states } }}
@@ -51,12 +53,12 @@ export function People() {
   const stages = ["Applicants", "Reviewed", "Interviews", "Offers", "Joined"].map((label, i) => ({
     label, value: hires.length * [12, 8, 5, 2, 1][i],
   }));
-  return <AppShell title="HR management" icon={RiTeamLine} showOffer={false} actions={editor()}>
+  return <AppShell title={t("HR management")} icon={RiTeamLine} showOffer={false} actions={editor()}>
     <div className={styles.content}>
       <div className={styles.filters}>
-        <Choice label="Department" options={["All teams", ...teams]} value={team} change={v => { setTeam(v); setBatch(0); }} />
-        <Choice label="HR period" options={["3 months", "6 months", "12 months"]} value={period} change={v => { setPeriod(v); setBatch(0); }} />
-        <span className={secondary}>Workforce snapshot · Dec 31, 2026 · Sample data</span>
+        <Choice label={t("Department")} options={["All teams", ...teams]} value={team} change={v => { setTeam(v); setBatch(0); }} />
+        <Choice label={t("HR period")} options={["3 months", "6 months", "12 months"]} value={period} change={v => { setPeriod(v); setBatch(0); }} />
+        <span className={secondary}>{t("Workforce snapshot · Dec 31, 2026 · Sample data")}</span>
       </div>
       <Metrics items={[
         ["Headcount", String(active.length), RiTeamLine, "Currently employed"],
@@ -70,36 +72,36 @@ export function People() {
           ["Time to hire", hires.length ? Math.round(hires.reduce((n,e) => n + 14 + e.id % 25,0)/hires.length) + " days" : "—"],
           ["Attrition", percent(list.length ? exits.length / list.length : null)],
         ].map(([label,value]) => <div key={label} className="flex flex-wrap items-center justify-between gap-2 px-2">
-          <dt className={secondary}>{label}</dt><dd className="text-headline-medium tabular-nums">{value}</dd>
+          <dt className={secondary}>{t(String(label))}</dt><dd className="text-headline-medium tabular-nums">{typeof value === "string" ? t(value) : value}</dd>
         </div>)}
       </dl>
       {list.length ? <>
         <div className={styles.grid}>
-          <Panel title="Latest hires" description={hires.length + " joined in " + period}>
+          <Panel title={t("Latest hires")} description={hires.length + " joined in " + period}>
             {hires.slice().reverse().slice(start,start+5).map(e => <div key={e.id} className="flex flex-wrap items-center gap-3">
               <Avatar initials={e.name[0]} color={e.id % 2 ? "blue" : "lime"} />
-              <div className="flex-1 text-body-medium">{e.name}<p className={secondary}>{e.team} · {e.office}</p></div>
-              <span className={secondary}>{date(e.joined)}</span>
+              <div className="flex-1 text-body-medium">{e.name}<p className={secondary}>{t(e.team)} · {t(e.office)}</p></div>
+              <span className={secondary}>{t(date(e.joined))}</span>
             </div>)}
             <div className={styles.filters}>
-              <Button size="small" variant="secondary" disabled={!start} onClick={() => setBatch(start/5-1)}>Previous hires</Button>
-              <Button size="small" variant="secondary" disabled={start+5 >= hires.length} onClick={() => setBatch(start/5+1)}>Next hires</Button>
+              <Button size="small" variant="secondary" disabled={!start} onClick={() => setBatch(start/5-1)}>{t("Previous hires")}</Button>
+              <Button size="small" variant="secondary" disabled={start+5 >= hires.length} onClick={() => setBatch(start/5+1)}>{t("Next hires")}</Button>
             </div>
           </Panel>
-          <StageBars title="Recruiting pipeline" unit="applicants" stages={stages} />
-          <RadarCard title="Engagement" axes={axes} />
-          <TimeSeries title="Team changes" kind="dual" labels={["Hires", "Exits"]} rows={trend} />
+          <StageBars title={t("Recruiting pipeline")} unit="applicants" stages={stages} />
+          <RadarCard title={t("Engagement")} axes={axes} />
+          <TimeSeries title={t("Team changes")} kind="dual" labels={["Hires", "Exits"]} rows={trend} />
         </div>
-        <BarList title="Headcount" groups={{ Team: rank(teams, "team"), Office: rank(offices, "office"), Source: rank(["Referral","Direct","Recruiter"], "source") }} />
-        <Records key={team} title="Employees" columns={["Name", "Team", "Office", "Joined", "Salary", "Status", "Actions"]}
+        <BarList title={t("Headcount")} groups={{ Team: rank(teams, "team"), Office: rank(offices, "office"), Source: rank(["Referral","Direct","Recruiter"], "source") }} />
+        <Records key={team} title={t("Employees")} columns={["Name", "Team", "Office", "Joined", "Salary", "Status", "Actions"]}
           groups={states} filters={{ departments: teams, salaries: ["Under $80k","$80–120k","$120k+"] }}
           remove={ids => update(staff.filter(e => !ids.includes(e.id)))}
           rows={list.map(e => ({ id: e.id, text: [e.name,e.team,e.office].join(" "), group: status(e),
             facets: [e.team,band(e.salary)], sort: [e.name,e.team,e.office,e.joined,e.salary,status(e)],
-            cells: [e.name,e.team,e.office,date(e.joined),"$" + e.salary.toLocaleString("en-US"),
+            cells: [e.name,t(e.team),t(e.office),t(date(e.joined)),"$" + e.salary.toLocaleString("en-US"),
               <Choice key={e.id} label={"Work status for " + e.name} options={states} value={status(e)}
                 change={v => save({ ...e, leave: v === states[1], left: v === states[2] ? 12 : null })} />, editor(e)] }))} />
-      </> : <Panel title="No employees"><p className={secondary}>Select another department to view its report.</p></Panel>}
+      </> : <Panel title={t("No employees")}><p className={secondary}>{t("Select another department to view its report.")}</p></Panel>}
     </div>
   </AppShell>;
 }

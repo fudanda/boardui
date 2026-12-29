@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import { RiCodeBoxLine, RiGroup2Line, RiAddLine } from "@remixicon/react";
@@ -31,6 +32,7 @@ type Roster = z.infer<typeof roster>;
 function Changes({ thread, update, full, maximize }: {
   thread: Thread; update: (patch: Partial<Thread>) => void; full: boolean; maximize: (v: boolean) => void;
 }) {
+  const t = useTranslate();
   const { id, reverted = [] } = thread;
   const [terminal, toggle] = useState(false);
   const [compact, shrink] = useState(false);
@@ -44,35 +46,35 @@ function Changes({ thread, update, full, maximize }: {
   const after = ["<h1>" + title + "</h1>", "<a>" + action + "</a>", "border-radius: 24px"];
   const count = paths.length - reverted.length;
   const undone = reverted.includes(file);
-  return <Panel title="Workspace preview" description={"Sample diff · " + count + " files · +" + count + " −" + count}
-    tools={<Segments label="File view" items={["Changes","Preview"] as const} value={view} onChange={change} />}>
+  return <Panel title={t("Workspace preview")} description={"Sample diff · " + count + " files · +" + count + " −" + count}
+    tools={<Segments label={t("File view")} items={["Changes","Preview"] as const} value={view} onChange={change} />}>
     <div className={styles.tools}>
-      <Button size="small" variant="secondary" onClick={() => maximize(!full)}>{full ? "Restore" : "Maximize"}</Button>
-      <Button size="small" variant="secondary" aria-pressed={terminal} onClick={() => toggle(!terminal)}>Terminal</Button>
+      <Button size="small" variant="secondary" onClick={() => maximize(!full)}>{full ? t("Restore") : t("Maximize")}</Button>
+      <Button size="small" variant="secondary" aria-pressed={terminal} onClick={() => toggle(!terminal)}>{t("Terminal")}</Button>
     </div>
     {view === "Changes" ? <>
-      <TreeView aria-label="Changed files" selectedKeys={[file]} onSelectionChange={s => {
+      <TreeView aria-label={t("Changed files")} selectedKeys={[file]} onSelectionChange={s => {
         if (s !== "all" && s.size) select(Number([...s][0]));
       }}>{paths.map((p, i) => <TreeViewItem key={p} id={i} label={p} />)}</TreeView>
       <pre dir="ltr" className="rounded-xl bg-background-primary-default p-3 whitespace-pre-wrap wrap-anywhere">
-        <code>01　{file === 2 ? ".card {" : "return ("}{"\n"}
+        <code>01　{file === 2 ? t(".card {") : t("return (")}{"\n"}
           <span className="text-text-error-primary">02　{undone ? " " : "−"} {before[file]}</span>
           {!undone && <span className="text-text-primary bg-background-secondary-default">{"\n"}03　+ {after[file]}</span>}
           {"\n"}04　{file === 2 ? "}" : ")"}</code>
       </pre>
       <Button size="small" variant="secondary" onClick={() => update({ reverted: undone ? reverted.filter(i => i !== file) : [...reverted,file] })}>
-        {undone ? "Restore change" : "Undo change"}</Button>
+        {undone ? t("Restore change") : t("Undo change")}</Button>
     </> : <div className="overflow-hidden rounded-xl bg-background-primary-default">
       <div className="flex flex-wrap items-center gap-2 p-2">
-        <Button size="small" variant="ghost" onClick={() => reload(n => n+1)}>Reload</Button>
-        <Button size="small" variant="secondary" aria-pressed={compact} onClick={() => shrink(!compact)}>Mobile</Button>
-        <bdi dir="ltr" className={secondary}>preview.local/{key}</bdi>
+        <Button size="small" variant="ghost" onClick={() => reload(n => n+1)}>{t("Reload")}</Button>
+        <Button size="small" variant="secondary" aria-pressed={compact} onClick={() => shrink(!compact)}>{t("Mobile")}</Button>
+        <bdi dir="ltr" className={secondary}>{t("preview.local/")}{key}</bdi>
       </div>
       <div key={refresh} className={styles.canvas} style={{ maxWidth: compact ? "20rem" : "100%", marginInline: "auto", borderRadius: reverted.includes(2) ? ".5rem" : "1.5rem" }}>
       <img src={"/carousel/" + image + ".webp"} alt="" className="aspect-video w-full object-cover" />
-      <div className="grid gap-2 p-4"><p className="text-title-1-medium">{reverted.includes(0) ? "Welcome" : title}</p><p className="text-body-medium">{reverted.includes(1) ? "Learn more" : action} →</p></div></div>
+      <div className="grid gap-2 p-4"><p className="text-title-1-medium">{reverted.includes(0) ? t("Welcome") : t(title)}</p><p className="text-body-medium">{reverted.includes(1) ? t("Learn more") : action} →</p></div></div>
     </div>}
-    {terminal && <pre dir="ltr" className="whitespace-pre-wrap rounded-xl bg-background-primary-default p-3">Demo terminal{"\n"}$ git diff --stat{"\n"}{paths.filter((_,i) => !reverted.includes(i)).join("\n") || "Clean"}</pre>}
+    {terminal && <pre dir="ltr" className="whitespace-pre-wrap rounded-xl bg-background-primary-default p-3">{t("Demo terminal")}{"\n"}{t("$ git diff --stat")}{"\n"}{paths.filter((_,i) => !reverted.includes(i)).join("\n") || "Clean"}</pre>}
   </Panel>;
 }
 
@@ -90,6 +92,7 @@ function Delivery({ thread, next }: { thread: Thread; next: (id: string) => void
 }
 
 function Transcript({ thread, update }: { thread: Thread; update: (patch: Partial<Thread>) => void }) {
+  const t = useTranslate();
   const fade = useScrollFade();
   const ref = useRef<HTMLDivElement>(null);
   const last = thread.messages.at(-1);
@@ -98,25 +101,26 @@ function Transcript({ thread, update }: { thread: Thread; update: (patch: Partia
     if (el) el.scrollTop = el.scrollHeight;
   }, [thread.messages.length, thread.pending?.length]);
   return <div className="relative">
-    <div className={styles.history} role="log" aria-label="Messages" tabIndex={0} ref={ref} onScroll={fade.onScroll}>
+    <div className={styles.history} role="log" aria-label={t("Messages")} tabIndex={0} ref={ref} onScroll={fade.onScroll}>
       {thread.messages.map((m, i) => <article key={i} data-mine={m.mine} className={styles.message}>
-        <h3 className="text-body-2-medium">{m.author}</h3>
+        <h3 className="text-body-2-medium">{m.author === "Workspace" ? t(m.author) : m.author}</h3>
         {m.text && <p dir="auto" className="text-body-regular whitespace-pre-wrap">{m.text}</p>}
-        {!!m.files?.length && <p className="text-body-2-medium">Attached · {m.files.join(", ")}</p>}
+        {!!m.files?.length && <p className="text-body-2-medium">{t("Attached ·")} {m.files.join(", ")}</p>}
         {m.meta && <p className="text-caption-1-medium">{m.meta}</p>}
         {m.search && <Sources query={m.text} pending={m === last && !!thread.pending?.length} />}
         {!m.mine && <div className={styles.tools}>{(["Helpful","Retry"] as const).map(vote =>
           <Button key={vote} size="xs" variant={m.vote === vote ? "secondary" : "ghost"} aria-pressed={m.vote === vote}
             onClick={() => update({ messages: thread.messages.map((r, j) => j === i ? { ...r, vote: m.vote === vote ? undefined : vote } : r) })}>
-            {vote === "Helpful" ? vote : "Needs work"}</Button>)}</div>}
+            {vote === "Helpful" ? t(vote) : t("Needs work")}</Button>)}</div>}
       </article>)}
-      {thread.pending?.length ? <p className={secondary}>{thread.pending[0].author} is responding…</p> : null}
+      {thread.pending?.length ? <p className={secondary}>{thread.pending[0].author} {t("is responding…")}</p> : null}
     </div>
     <ScrollFade progress={fade.progress} surfaceClassName={charts.fade} />
   </div>;
 }
 
 function Chat({ group }: { group: boolean }) {
+  const t = useTranslate();
   const { agent, save, error } = useIdentity();
   const [threads, setThreads] = useState<Thread[]>(() => initialThreads(group));
   const [current, select] = useState(threads[0].id);
@@ -189,39 +193,39 @@ function Chat({ group }: { group: boolean }) {
   }
   const participants = thread.members;
   const busy = !!thread.pending?.length;
-  return <AppShell title={group ? "Multi-agent chat" : "AI chat"} icon={group ? RiGroup2Line : RiCodeBoxLine} showOffer={false}
-    actions={<Button leadingIcon={RiAddLine} disabled={!ready || threads.length >= 30} onClick={() => add(false)}>New chat</Button>}>
+  return <AppShell title={group ? t("Multi-agent chat") : t("AI chat")} icon={group ? RiGroup2Line : RiCodeBoxLine} showOffer={false}
+    actions={<Button leadingIcon={RiAddLine} disabled={!ready || threads.length >= 30} onClick={() => add(false)}>{t("New chat")}</Button>}>
     <div className={layout.content}>
-      <p className={secondary}>Local demo · Sample replies and search results · Files stay on this device</p>
+      <p className={secondary}>{t("Local demo · Sample replies and search results · Files stay on this device")}</p>
       {(error || notice) && <p role="status">{error || notice}</p>}
       <div className={styles.workspace} data-full={full} data-chat={!group}>
         <div className={styles.threads} hidden={full}>
-          <Panel title={group ? "Conversations" : "Repositories"} tools={
-            <Button size="small" variant="secondary" aria-expanded={expanded} onClick={() => expand(!expanded)}>{expanded ? "Hide list" : "Show list"}</Button>}>
-            {expanded && <Input aria-label="Search conversations" size="small" placeholder="Search conversations" value={query} onChange={search} />}
-            {!matching.length && <p className={secondary}>No matching conversations</p>}
-            {expanded && <TreeView aria-label="Conversations" size="sm" defaultExpandedKeys={["Web","Docs","Team","Direct"]}
+          <Panel title={group ? t("Conversations") : t("Repositories")} tools={
+            <Button size="small" variant="secondary" aria-expanded={expanded} onClick={() => expand(!expanded)}>{expanded ? t("Hide list") : t("Show list")}</Button>}>
+            {expanded && <Input aria-label={t("Search conversations")} size="small" placeholder={t("Search conversations")} value={query} onChange={search} />}
+            {!matching.length && <p className={secondary}>{t("No matching conversations")}</p>}
+            {expanded && <TreeView aria-label={t("Conversations")} size="sm" defaultExpandedKeys={["Web","Docs","Team","Direct"]}
               selectedKeys={[current]} onSelectionChange={keys => {
                 if (keys === "all") return;
                 const key = String([...keys][0]);
                 if (threads.some(t => t.id === key)) select(key);
               }}>
-              {[...new Set(matching.map(t => t.project))].map(project => <TreeViewItem key={project} id={project} label={project}>
+              {[...new Set(matching.map(t => t.project))].map(project => <TreeViewItem key={project} id={project} label={t(project)}>
                 {matching.filter(t => t.project === project).map(t => <TreeViewItem key={t.id} id={t.id} label={t.title}
                   trailingContent={t.pending?.length ? "…" : null} />)}
               </TreeViewItem>)}
             </TreeView>}
             {group && <div className={styles.tools}>
               <Button size="small" disabled={!ready} variant="secondary" aria-pressed={persist} onClick={toggleSave}>
-                {persist ? "Remove saved copy" : "Save in browser"}</Button>
-              <p className={secondary}>{persist ? "Saving locally" : "Optional local history"} · Last 100 messages, filenames and drafts per chat</p>
+                {persist ? t("Remove saved copy") : t("Save in browser")}</Button>
+              <p className={secondary}>{persist ? t("Saving locally") : t("Optional local history")} {t("· Last 100 messages, filenames and drafts per chat")}</p>
             </div>}
           </Panel>
           <Panel title={thread.title} description={participants.map(name).join(" · ")}>
             <div className={styles.tools}>
-              <Button variant="ghost" size="small" onClick={copy}>Copy conversation</Button>
-              <Button variant="secondary" size="small" aria-pressed={!!thread.brief} onClick={() => update({ brief: !thread.brief })}>Guided brief</Button>
-              <Action label="Delete chat" title="Delete conversation?" description="Messages and drafts for this chat will be removed." danger
+              <Button variant="ghost" size="small" onClick={copy}>{t("Copy conversation")}</Button>
+              <Button variant="secondary" size="small" aria-pressed={!!thread.brief} onClick={() => update({ brief: !thread.brief })}>{t("Guided brief")}</Button>
+              <Action label={t("Delete chat")} title={t("Delete conversation?")} description={t("Messages and drafts for this chat will be removed.")} danger
                 disabled={threads.length === 1 || busy} onConfirm={() => { const rest = threads.filter(t => t !== thread); setThreads(rest); select(rest[0].id); }} />
             </div>
             <Transcript thread={thread} key={"log-" + current} update={update} />
@@ -234,10 +238,10 @@ function Chat({ group }: { group: boolean }) {
           </Panel>
         </div>
         {group ? <div className="grid min-w-0 gap-4">
-          <Panel title="Participants" description="Select one for a direct message or more for a group.">
+          <Panel title={t("Participants")} description={t("Select one for a direct message or more for a group.")}>
             <div className={styles.cover}><Face agent={agent} />
               <div className="grid min-w-0 gap-1 wrap-anywhere"><p className="text-body-medium">{agent.name}</p><p className={secondary}>{agent.role}</p>
-                <Button variant="secondary" size="small" onClick={() => edit(true)}>Edit agent</Button></div></div>
+                <Button variant="secondary" size="small" onClick={() => edit(true)}>{t("Edit agent")}</Button></div></div>
             <div className={styles.tools}>{[...members,...rosterRows.map(a => a.id)].map(m => {
               const active = participants.includes(m);
               return <Button key={m} size="small" aria-pressed={active} disabled={busy || (active && participants.length === 1)}
@@ -245,26 +249,26 @@ function Chat({ group }: { group: boolean }) {
                 variant={active ? "primary" : "secondary"}>{name(m)}</Button>;
             })}</div>
           </Panel>
-          <Panel title="Your agents" tools={<Button size="small" disabled={rosterRows.length >= 12} onClick={() => manage("new")}>Create agent</Button>}>
-            {!rosterRows.length && <p className={secondary}>Create a teammate to invite into any room. Save conversations to keep custom agents.</p>}
+          <Panel title={t("Your agents")} tools={<Button size="small" disabled={rosterRows.length >= 12} onClick={() => manage("new")}>{t("Create agent")}</Button>}>
+            {!rosterRows.length && <p className={secondary}>{t("Create a teammate to invite into any room. Save conversations to keep custom agents.")}</p>}
             {rosterRows.map(a => <div key={a.id} className={styles.tools}><Face agent={a.profile} />
               <div className="flex-1 wrap-anywhere">{a.profile.name}<p className={secondary}>{a.profile.role}</p></div>
-              <Button variant="secondary" size="small" onClick={() => manage(a.id)}>Edit</Button>
-              <Action danger label="Remove" title="Remove agent?" description="Past replies will stay in the conversation."
+              <Button variant="secondary" size="small" onClick={() => manage(a.id)}>{t("Edit")}</Button>
+              <Action danger label={t("Remove")} title={t("Remove agent?")} description={t("Past replies will stay in the conversation.")}
                 onConfirm={() => { configure(rosterRows.filter(r => r !== a)); setThreads(prev => prev.map(t => ({
                   ...t, members: t.members.length === 1 && t.members[0] === a.id ? ["Personal"] : t.members.filter(m => m !== a.id),
                 }))); }} /></div>)}
           </Panel>
-          <Panel title="Plugin marketplace" description="Sample tools · Enabled for this conversation only">
-            <Input size="small" aria-label="Search plugins" placeholder="Find a plugin" value={filter} onChange={find} />
+          <Panel title={t("Plugin marketplace")} description={t("Sample tools · Enabled for this conversation only")}>
+            <Input size="small" aria-label={t("Search plugins")} placeholder={t("Find a plugin")} value={filter} onChange={find} />
             {plugins.filter(p => p.toLowerCase().includes(filter.toLowerCase())).map(plugin => {
               const enabled = thread.plugins.includes(plugin);
               return <div className={styles.tools} key={plugin}>
                 <img alt="" className="size-8" src={"/ai-chat/plugin-" + plugin.toLowerCase() + ".svg"} />
-                <span className="flex-1 text-body-medium">{plugin}</span>
+                <span className="flex-1 text-body-medium">{t(plugin)}</span>
                 <Button aria-label={(enabled ? "Disable " : "Enable ") + plugin} size="small" variant="secondary"
                   onClick={() => update({ plugins: enabled ? thread.plugins.filter(p => p !== plugin) : [...thread.plugins, plugin] })}>
-                  {enabled ? "Disable" : "Enable"}</Button>
+                  {enabled ? t("Disable") : t("Enable")}</Button>
               </div>;
             })}
           </Panel>

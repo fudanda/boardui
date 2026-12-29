@@ -1,7 +1,7 @@
 "use client";
 
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { RiAddFill, RiDashboardLine } from "@remixicon/react";
 import type { ComponentType, ReactNode } from "react";
@@ -55,42 +55,40 @@ export function AppShell({
   /** Overrides the 1300px content column, e.g. `max-w-[964px]` for the catalogue's grids. */
   columnClassName?: string;
 }) {
-  const localize = useTemplateCopy();
+  const t = useTranslate();
   const fade = useScrollFade();
   const supportHref = useStarterBase() + "/settings/support";
 
   return <StarterFrame title={title} icon={Icon} className={className}>
-    {localize((
-      <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full">
-        <div className={cx("flex w-full min-w-0 max-w-[1300px] flex-col gap-2.5", columnClassName)}>
-          <header className="flex w-full flex-col gap-2">
-            <div className="flex w-full flex-wrap items-end justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <h1 className="px-1 text-title-2-medium text-text-primary">
-                  {heading}
-                </h1>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2.5">
-                {actions !== undefined ? actions : (
-                  <>
-                    {filterAction}
-                    <ButtonLink href={`${supportHref}#new`} aria-label="Create ticket" variant="primary" size="medium" leadingIcon={RiAddFill}>
-                      Create ticket
-                    </ButtonLink>
-                  </>
-                )}
-              </div>
+    <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full">
+      <div className={cx("flex w-full min-w-0 max-w-[1300px] flex-col gap-2.5", columnClassName)}>
+        <header className="flex w-full flex-col gap-2">
+          <div className="flex w-full flex-wrap items-end justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h1 className="px-1 text-title-2-medium text-text-primary">
+                {t(heading)}
+              </h1>
             </div>
-          </header>
-          <div className="relative min-h-0 flex-1">
-            <div data-slot="shell-content" className="h-full overflow-x-hidden overflow-y-auto [scrollbar-width:thin]"
-              onScroll={fade.onScroll}>
-              <div className="flex w-full flex-col gap-4 pb-4">{children}</div>
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
+              {actions !== undefined ? actions : (
+                <>
+                  {filterAction}
+                  <ButtonLink href={`${supportHref}#new`} aria-label={t("Create ticket")} variant="primary" size="medium" leadingIcon={RiAddFill}>
+                    {t("Create ticket")}
+                  </ButtonLink>
+                </>
+              )}
             </div>
-            <ScrollFade progress={fade.progress} surfaceClassName="from-background-full" />
           </div>
+        </header>
+        <div className="relative min-h-0 flex-1">
+          <div data-slot="shell-content" className="h-full overflow-x-hidden overflow-y-auto [scrollbar-width:thin]"
+            onScroll={fade.onScroll}>
+            <div className="flex w-full flex-col gap-4 pb-4">{children}</div>
+          </div>
+          <ScrollFade progress={fade.progress} surfaceClassName="from-background-full" />
         </div>
-      </main>
-    ))}
+      </div>
+    </main>
   </StarterFrame>;
 }

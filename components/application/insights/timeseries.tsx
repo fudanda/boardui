@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useId, useState } from "react";
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -21,6 +22,7 @@ type ChartProps =
   | { kind: "combo"; rows: ComboPoint[]; labels?: never };
 
 export function TimeSeries({ title, ...props }: ChartProps & { title: string }) {
+  const t = useTranslate();
   const [mode, setMode] = useState(modes[0]);
   const [focus, isolate] = useState<number>();
   const [smooth, setSmooth] = useState(true);
@@ -57,25 +59,25 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
     const v = values[i];
     const value = v == null ? "—" : combo ? i === 0 ? money(v) : multiple(v)
       : normalized ? count((shares(values)[i] ?? 0)) + "%" : count(v);
-    return label + " " + value;
+    return t(label) + " " + value;
   });
   return (
-    <Panel title={title} value={dual ? text.join(" · ") : total == null || !visible ? "—" : <NumberValue value={total} format={format} />}
+    <Panel title={t(title)} value={dual ? text.join(" · ") : total == null || !visible ? "—" : <NumberValue value={total} format={format} />}
       description={point?.label ?? (combo ? "Total spend · weighted ROAS" : "Period total")}
       tools={!dual && !combo && <div className="flex flex-wrap gap-1">
-        {area && <Select size="sm" aria-label="Area mode" selectedKey={mode} onSelectionChange={key => setMode(String(key))}>
-          {modes.map(name => <SelectItem key={name} id={name}>{name}</SelectItem>)}
+        {area && <Select size="sm" aria-label={t("Area mode")} selectedKey={mode} onSelectionChange={key => setMode(String(key))}>
+          {modes.map(name => <SelectItem key={name} id={name}>{t(name)}</SelectItem>)}
         </Select>}
         <Button size="small" variant="secondary" aria-label={title + " smooth curve"} aria-pressed={smooth}
-          onClick={() => setSmooth(!smooth)}>{smooth ? "Smooth" : "Linear"}</Button>
+          onClick={() => setSmooth(!smooth)}>{smooth ? t("Smooth") : t("Linear")}</Button>
       </div>}>
       {combo && totals && <div className="flex flex-wrap gap-2">
-        <span className="rounded-xl bg-background-primary-default p-3 text-body-medium">Average spend · {money(totals.spend / Math.max(1,data.length))}</span>
-        <span className="rounded-xl bg-background-primary-default p-3 text-body-medium">ROAS · {multiple(totals.roas)}</span>
+        <span className="rounded-xl bg-background-primary-default p-3 text-body-medium">{t("Average spend ·")} {money(totals.spend / Math.max(1,data.length))}</span>
+        <span className="rounded-xl bg-background-primary-default p-3 text-body-medium">{t("ROAS ·")} {multiple(totals.roas)}</span>
       </div>}
-      {props.kind === "line" && data.length > 1 && <p className={secondary}>Latest change · {data.at(-1)?.raw[0] == null || data.at(-2)?.raw[0] == null ?
+      {props.kind === "line" && data.length > 1 && <p className={secondary}>{t("Latest change ·")} {data.at(-1)?.raw[0] == null || data.at(-2)?.raw[0] == null ?
         "—" : count(data.at(-1)!.raw[0]! - data.at(-2)!.raw[0]!)}</p>}
-      {!visible ? <p className={secondary}>No measurements</p> :
+      {!visible ? <p className={secondary}>{t("No measurements")}</p> :
         <div role="slider" tabIndex={0} aria-label={title + " timeline"} aria-valuemin={0} aria-valuemax={data.length}
           aria-valuenow={active + 1} aria-valuetext={[point?.label ?? "Total", ...text].join(", ")}
           className="relative min-h-48 min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
@@ -125,8 +127,8 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
         </div>}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-body-2-regular text-text-secondary">
         {text.map((label, i) => area ? <Button key={labels[i]} size="small" aria-pressed={focus === i}
-          variant={focus === i ? "primary" : "secondary"} onClick={() => isolate(focus === i ? undefined : i)}>{label}</Button> : <span className="flex items-center gap-1.5" key={labels[i]}>
-          <span className="size-2 rounded-full" style={{ background: colors[(combo || dual) && i === 1 ? 2 : i] }} />{label}
+          variant={focus === i ? "primary" : "secondary"} onClick={() => isolate(focus === i ? undefined : i)}>{t(label)}</Button> : <span className="flex items-center gap-1.5" key={labels[i]}>
+          <span className="size-2 rounded-full" style={{ background: colors[(combo || dual) && i === 1 ? 2 : i] }} />{t(label)}
         </span>)}
       </div>
     </Panel>

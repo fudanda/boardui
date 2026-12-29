@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { Choice } from "@/components/application/choice";
 import { elapsedMinutes } from "@/components/application/relative-time";
@@ -45,6 +46,7 @@ function metrics(team: ReturnType<typeof counts>): Stat[] {
 }
 
 function Identity({ person }: { person: Person }) {
+  const t = useTranslate();
   const { name, email, photo, role } = person;
   const initials = name ? name.split(" ").map(part => part[0]).join("") : email[0].toUpperCase();
   return (
@@ -53,10 +55,10 @@ function Identity({ person }: { person: Person }) {
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex items-center gap-1.5">
           <bdi dir={name ? "auto" : "ltr"} className="truncate" title={name || email}>{name || email}</bdi>
-          {role === "Owner" && <Chip variant="caption" color="gray">You</Chip>}
+          {role === "Owner" && <Chip variant="caption" color="gray">{t("You")}</Chip>}
         </div>
         <bdi dir={name ? "ltr" : "auto"} className="truncate text-caption-1-medium text-text-secondary">
-          {name ? email : "Invited by Mertcan"}
+          {name ? email : t("Invited by Mertcan")}
         </bdi>
       </div>
     </div>
@@ -79,6 +81,7 @@ async function saveDemo(people: Person[], action: TeamAction, capacity: number) 
 }
 
 export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
+  const t = useTranslate();
   const { data: { people, billing }, update } = useWorkspace();
   const [view, setView] = useState<Status>("Members");
   const [role, setRole] = useState("All roles");
@@ -139,62 +142,62 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
   }
 
   return (
-    <AppShell title="People" heading="Team members" icon={RiGroupLine} showOffer={false}
+    <AppShell title={t("People")} heading={t("Team members")} icon={RiGroupLine} showOffer={false}
       actions={<InviteMembers people={people} capacity={billing.seats} available={team.available} submit={submit} busy={busy} />}>
       <SettingsNav active="people" />
       <StatCards stats={metrics(team)} className="gap-2 sm:gap-4" />
-      <section aria-label="People" data-slot="data-table" ref={region} tabIndex={-1}
+      <section aria-label={t("People")} data-slot="data-table" ref={region} tabIndex={-1}
         className={cx(styles.panel, "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>
         <div className="flex flex-wrap items-center justify-between gap-3 p-3">
-          <SegmentedControl aria-label="Show" selectedKeys={[view]} isDisabled={busy}
+          <SegmentedControl aria-label={t("Show")} selectedKeys={[view]} isDisabled={busy}
             className={styles.views} onSelectionChange={keys => {
               const next = views.find(v => keys.has(v));
               if (next && next !== view) reset(next);
             }}>
             {views.map(v => (
               <SegmentedControlItem key={v} id={v} className="min-w-0 gap-1.5">
-                {v}<span className="text-caption-1-medium text-text-secondary tabular-nums">{team[v]}</span>
+                {t(v)}<span className="text-caption-1-medium text-text-secondary tabular-nums">{team[v]}</span>
               </SegmentedControlItem>
             ))}
           </SegmentedControl>
           <div className="flex flex-wrap items-center gap-2">
-            <Choice label="Sort members" value={sort} options={["Default","Member","Last active"]} change={v => { order(v); setPage(1); }} />
+            <Choice label={t("Sort members")} value={sort} options={["Default","Member","Last active"]} change={v => { order(v); setPage(1); }} />
             {chosen.length > 0 && <Button size="small" variant="secondary" onClick={async () => {
               try { await navigator.clipboard.writeText(chosen.join(", ")); setNotice("Addresses copied"); }
               catch { setNotice("Clipboard unavailable"); }
-            }}>Copy {chosen.length} addresses</Button>}
+            }}>{t("Copy")} {chosen.length} {t("addresses")}</Button>}
           </div>
-          <div role="search" aria-label="Filter people" className={cx(styles.filters, "flex min-w-0 flex-wrap items-center gap-2")}>
-            <Select aria-label="Filter by role" selectedKey={role} isDisabled={busy} onSelectionChange={key => {
+          <div role="search" aria-label={t("Filter people")} className={cx(styles.filters, "flex min-w-0 flex-wrap items-center gap-2")}>
+            <Select aria-label={t("Filter by role")} selectedKey={role} isDisabled={busy} onSelectionChange={key => {
               setRole(String(key)); setPage(1); setNotice("");
             }}>
-              {["All roles", "Owner", ...roles].map(r => <SelectItem key={r} id={r}>{r}</SelectItem>)}
+              {["All roles", "Owner", ...roles].map(r => <SelectItem key={r} id={r}>{t(r)}</SelectItem>)}
             </Select>
-            <SearchField aria-label="Search name or email" placeholder="Search" shape="rounded"
+            <SearchField aria-label={t("Search name or email")} placeholder={t("Search")} shape="rounded"
               className="min-w-0 flex-1 sm:w-60 sm:flex-auto" isDisabled={busy} value={query}
               onChange={value => { setQuery(value); setPage(1); setNotice(""); }} />
           </div>
         </div>
         <div role="status" aria-live="polite" className={cx("text-body-2-medium text-text-secondary",
           notice || filtered || busy ? "px-4 pb-3" : "sr-only")}>
-          {filtered && <span className="me-2">{matches.length} {matches.length === 1 ? "result" : "results"} </span>}
-          {busy ? "Saving…" : notice}
+          {filtered && <span className="me-2">{matches.length} {matches.length === 1 ? t("result") : t("results")} </span>}
+          {busy ? t("Saving…") : notice}
         </div>
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-3 border-t border-border-table px-3 py-12 text-center text-body-regular text-text-secondary">
             <RiGroupLine className="size-6 text-foreground-icon-secondary" aria-hidden />
-            {filtered ? "No people match these filters." : view === "Invited" ? "No pending invitations." : "No deactivated members."}
-            {filtered && <Button variant="secondary" onClick={() => { reset(view); focusResults(); }}>Clear filters</Button>}
+            {filtered ? t("No people match these filters.") : view === "Invited" ? t("No pending invitations.") : t("No deactivated members.")}
+            {filtered && <Button variant="secondary" onClick={() => { reset(view); focusResults(); }}>{t("Clear filters")}</Button>}
           </div>
         ) : (
-          <Table aria-label={view} className={styles.table}>
+          <Table aria-label={t(view)} className={styles.table}>
             <TableHeader>
-              <TableColumn id="member" isRowHeader>Member</TableColumn>
-              <TableColumn id="role">Role</TableColumn>
-              <TableColumn id="teams">Teams</TableColumn>
-              <TableColumn id="activity">{view === "Invited" ? "Invited" : "Last active"}</TableColumn>
-              <TableColumn id="security">Two-factor</TableColumn>
-              <TableColumn id="actions">Actions</TableColumn>
+              <TableColumn id="member" isRowHeader>{t("Member")}</TableColumn>
+              <TableColumn id="role">{t("Role")}</TableColumn>
+              <TableColumn id="teams">{t("Teams")}</TableColumn>
+              <TableColumn id="activity">{view === "Invited" ? t("Invited") : t("Last active")}</TableColumn>
+              <TableColumn id="security">{t("Two-factor")}</TableColumn>
+              <TableColumn id="actions">{t("Actions")}</TableColumn>
             </TableHeader>
             <TableBody>
               {rows.map(person => (
@@ -204,7 +207,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
                       onChange={on => select(on ? [...chosen,person.email] : chosen.filter(s => s !== person.email))} />
                     <Identity person={person} /></div></TableCell>
                   <TableCell>
-                    {person.role === "Owner" || view === "Deactivated" ? person.role : (
+                    {person.role === "Owner" || view === "Deactivated" ? t(person.role) : (
                       <RolePicker name={person.name || person.email} value={person.role} disabled={busy}
                         onChange={role => submit({ type: "role", email: person.email, role }).catch(e => setNotice(e.message))} />
                     )}
@@ -212,25 +215,25 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {person.teams.length ? person.teams.map(team => (
-                        <Chip key={team} variant="caption" color="gray">{team}</Chip>
-                      )) : <span className="text-text-secondary">No teams</span>}
+                        <Chip key={team} variant="caption" color="gray">{t(team)}</Chip>
+                      )) : <span className="text-text-secondary">{t("No teams")}</span>}
                     </div>
                   </TableCell>
                   <TableCell>
                     <span className="text-body-2-regular text-text-secondary">
                       {person.activity !== "Active now" && !person.resends && (
-                        <span className={styles.activity}>{view === "Invited" ? "Invited" : "Last active"} · </span>
+                        <span className={styles.activity}>{view === "Invited" ? t("Invited") : t("Last active")} · </span>
                       )}
-                      {person.resends ? "Resent · " : ""}{person.activity}
+                      {person.resends ? t("Resent · ") : ""}{t(person.activity)}
                     </span>
                   </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className={styles.activity}>2FA</span>
-                      {view === "Invited" ? <Chip variant="caption" color="orange">Pending</Chip> : (
+                      <span className={styles.activity}>{t("2FA")}</span>
+                      {view === "Invited" ? <Chip variant="caption" color="orange">{t("Pending")}</Chip> : (
                         <Chip variant="caption" color={person.twoFactor ? "lime" : "gray"}>
                           {person.twoFactor && <RiShieldCheckLine className="me-1 size-3" aria-hidden />}
-                          {person.twoFactor ? "On" : "Off"}
+                          {person.twoFactor ? t("On") : t("Off")}
                         </Chip>
                       )}
                     </span>
@@ -252,7 +255,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
         )}
       </section>
       <p className="text-caption-1-medium text-text-secondary">
-        Demo team · Changes reset on refresh. Invitations do not send email.
+        {t("Demo team · Changes reset on refresh. Invitations do not send email.")}
       </p>
     </AppShell>
   );

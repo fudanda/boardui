@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -64,23 +65,24 @@ export function useIdentity() {
 }
 
 export function Creator({ agent, save, close }: { agent: Identity; save: (data: Identity) => void; close: () => void }) {
+  const t = useTranslate();
   const [draft, edit] = useState(agent);
   const field = (key: keyof Identity, label: string, options: string[]) =>
-    <Choice label={label} showLabel value={draft[key]} options={options} change={v => edit({ ...draft, [key]: v })} />;
+    <Choice label={t(label)} showLabel value={draft[key]} options={options} change={v => edit({ ...draft, [key]: v })} />;
   return <Drawer placement="end" size="lg" isOpen onOpenChange={v => !v && close()}>
-    <DrawerHeader title="Agent creator" description="Edit your assistant. Use Save to apply your changes." />
+    <DrawerHeader title={t("Agent creator")} description={t("Edit your assistant. Use Save to apply your changes.")} />
     <DrawerBody>
       <div className="grid gap-3">
         <div className={styles.cover}><Face agent={draft} /><p className="text-title-2-medium wrap-anywhere">{draft.name}</p></div>
-        <Input label="Agent name" value={draft.name} maxLength={32} onChange={name => edit({ ...draft, name })} />
-        <Input label="Specialty" value={draft.role} maxLength={60} onChange={role => edit({ ...draft, role })} />
+        <Input label={t("Agent name")} value={draft.name} maxLength={32} onChange={name => edit({ ...draft, name })} />
+        <Input label={t("Specialty")} value={draft.role} maxLength={60} onChange={role => edit({ ...draft, role })} />
         <div className={styles.tools}>{field("shape","Shape",shapes)}{field("face","Expression",expressions)}{field("tone","Color",tones)}</div>
         <div className={styles.tools}>{field("voice","Voice",["Bright","Soft","Silent"])}{field("language","Language",["English","中文","日本語"])}
           {field("notices","Notifications",["All replies","Mentions","Off"])}</div>
-        <p className={secondary}>Voice and notification settings are preview preferences.</p>
+        <p className={secondary}>{t("Voice and notification settings are preview preferences.")}</p>
       </div>
     </DrawerBody>
-    <DrawerFooter><Button variant="secondary" onClick={close}>Cancel</Button>
-      <Button disabled={!draft.name.trim()} onClick={() => { save(draft); close(); }}>Save agent</Button></DrawerFooter>
+    <DrawerFooter><Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
+      <Button disabled={!draft.name.trim()} onClick={() => { save(draft); close(); }}>{t("Save agent")}</Button></DrawerFooter>
   </Drawer>;
 }

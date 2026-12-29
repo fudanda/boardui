@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Popover, PopoverTrigger, PopoverHeader } from "@/components/base/popover/popover";
@@ -21,30 +22,32 @@ const modes = ["Month", "Agenda"] as const;
 const sample = "2026-12-15";
 
 function Editor({ initial, save, close }: { initial: Meeting; save: (row: Meeting) => void; close: () => void }) {
+  const t = useTranslate();
   const [row, update] = useState(initial);
   const set = (patch: Partial<Meeting>) => update({ ...row, ...patch });
   return <Modal isOpen size="sm" onOpenChange={v => !v && close()}>
-    <ModalHeader title={row.id < 0 ? "New event" : "Edit event"} description="Local calendar · No invitations will be sent." />
+    <ModalHeader title={row.id < 0 ? t("New event") : t("Edit event")} description={t("Local calendar · No invitations will be sent.")} />
     <ModalBody>
       <div className="grid gap-3">
-        <Input label="Event name" maxLength={70} autoFocus value={row.title} onChange={title => set({ title })} />
+        <Input label={t("Event name")} maxLength={70} autoFocus value={row.title} onChange={title => set({ title })} />
         <div className={styles.filters}>{(["start","end"] as const).map(k => <div key={k}>
-          <p className={secondary}>{k === "start" ? "Start" : "End"}</p>
+          <p className={secondary}>{k === "start" ? t("Start") : t("End")}</p>
           <DatePicker aria-label={k} value={parseDate(row[k])} minValue={parseDate("1900-01-01")} maxValue={parseDate("2100-12-31")}
             onChange={date => { if (date) set({ [k]: date.toString() }); }} /></div>)}</div>
-        {row.start > row.end && <p role="alert" className="text-text-error-primary">End must be on or after start.</p>}
-        <Input label="Start time (HH:mm UTC)" maxLength={5} value={row.time} onChange={time => set({ time })} />
-        <Choice showLabel label="Calendar" options={sources} value={row.source} change={source => set({ source })} />
-        <Input label="Attendees" maxLength={120} value={row.guests} onChange={guests => set({ guests })} />
+        {row.start > row.end && <p role="alert" className="text-text-error-primary">{t("End must be on or after start.")}</p>}
+        <Input label={t("Start time (HH:mm UTC)")} maxLength={5} value={row.time} onChange={time => set({ time })} />
+        <Choice showLabel label={t("Calendar")} options={sources} value={row.source} change={source => set({ source })} />
+        <Input label={t("Attendees")} maxLength={120} value={row.guests} onChange={guests => set({ guests })} />
       </div>
     </ModalBody>
-    <ModalFooter><Button variant="secondary" onClick={close}>Cancel</Button>
-      <Button disabled={!validMeeting(row)} onClick={() => save({ ...row, title: row.title.trim() })}>Save event</Button>
+    <ModalFooter><Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
+      <Button disabled={!validMeeting(row)} onClick={() => save({ ...row, title: row.title.trim() })}>{t("Save event")}</Button>
     </ModalFooter>
   </Modal>;
 }
 
 export function Calendar() {
+  const t = useTranslate();
   const [rows, setRows] = useState(agenda);
   const [day, select] = useState(sample);
   const [source, filter] = useState("All calendars");
@@ -77,49 +80,49 @@ export function Calendar() {
     </Button>;
   }
   const agendaView = <div className="grid gap-4">{visible.length ? visible.map(d => <div key={d} className="grid min-w-0 gap-1">
-    <p className="text-body-medium">{stamp(d)}</p>{list(d).map(m => event(m))}
-  </div>) : <p className={secondary}>No events this month.</p>}</div>;
+    <p className="text-body-medium">{t(stamp(d))}</p>{list(d).map(m => event(m))}
+  </div>) : <p className={secondary}>{t("No events this month.")}</p>}</div>;
   const details = detail && <div className="grid gap-3 wrap-anywhere text-body-regular">
-        <p>{stamp(detail.start)} – {stamp(detail.end)}</p>
+        <p>{t(stamp(detail.start))} – {t(stamp(detail.end))}</p>
         <div className="flex flex-wrap gap-1">{detail.guests.split(",").filter(Boolean).map((g,i) =>
           <Avatar key={i} initials={g.trim().slice(0,1)} color="blue" size="sm" />)}</div>
-        <p>Attendees · {detail.guests || "Just you"}</p><p>Meeting code · BUI-{1000 + detail.id}</p>
-        {joined && <p role="status">Demo lobby open · No network connection</p>}
-        {confirm && <p role="alert">Remove this event from the calendar?</p>}
+        <p>{t("Attendees ·")} {detail.guests || "Just you"}</p><p>{t("Meeting code · BUI-")}{1000 + detail.id}</p>
+        {joined && <p role="status">{t("Demo lobby open · No network connection")}</p>}
+        {confirm && <p role="alert">{t("Remove this event from the calendar?")}</p>}
       </div>;
   const controls = detail && <div className={styles.filters}>
         <Button variant="ghost" onClick={() => { if (!confirm) return ask(true); setRows(rows.filter(r => r.id !== detail.id)); show(undefined); }}>
-          {confirm ? "Confirm removal" : "Remove"}</Button>
-        <Button variant="secondary" onClick={() => { edit(detail); show(undefined); }}>Edit</Button>
-        <Button onClick={() => join(!joined)}>{joined ? "Leave lobby" : "Join demo"}</Button>
+          {confirm ? t("Confirm removal") : t("Remove")}</Button>
+        <Button variant="secondary" onClick={() => { edit(detail); show(undefined); }}>{t("Edit")}</Button>
+        <Button onClick={() => join(!joined)}>{joined ? t("Leave lobby") : t("Join demo")}</Button>
       </div>;
-  return <AppShell title="Calendar" icon={RiCalendarLine} showOffer={false}
-    actions={<><PopoverTrigger><Button variant="secondary">Inbox</Button>
-      <Popover aria-label="Calendar inbox">{({ close }) => <div className="grid gap-2">
+  return <AppShell title={t("Calendar")} icon={RiCalendarLine} showOffer={false}
+    actions={<><PopoverTrigger><Button variant="secondary">{t("Inbox")}</Button>
+      <Popover aria-label={t("Calendar inbox")}>{({ close }) => <div className="grid gap-2">
         {rows.filter(r => r.guests).slice(-5).reverse().map(r =>
           <Button key={r.id} variant="ghost" onClick={() => { close(); select(r.start); open(r); }}>{r.title} · {r.time}</Button>)}
-        {!rows.some(r => r.guests) && <p>No invitations</p>}
-      </div>}</Popover></PopoverTrigger><Button leadingIcon={RiAddLine} onClick={add}>New event</Button></>}>
+        {!rows.some(r => r.guests) && <p>{t("No invitations")}</p>}
+      </div>}</Popover></PopoverTrigger><Button leadingIcon={RiAddLine} onClick={add}>{t("New event")}</Button></>}>
     <div className={styles.content}>
-      <Panel title={title} description={"Local demo · UTC · Selected " + stamp(day)}
+      <Panel title={t(title)} description={"Local demo · UTC · Selected " + stamp(day)}
         tools={<div className={styles.filters}>
-          <Button variant="secondary" size="small" aria-label="Previous month" disabled={month === "1900-01"}
+          <Button variant="secondary" size="small" aria-label={t("Previous month")} disabled={month === "1900-01"}
             onClick={() => select(date.subtract({ months: 1 }).toString())}><RiArrowLeftSLine className="size-4 rtl:rotate-180" /></Button>
-          <Button variant="secondary" size="small" onClick={() => select(sample)}>Dec 2026</Button>
-          <Button variant="secondary" size="small" aria-label="Next month" disabled={month === "2100-12"}
+          <Button variant="secondary" size="small" onClick={() => select(sample)}>{t("Dec 2026")}</Button>
+          <Button variant="secondary" size="small" aria-label={t("Next month")} disabled={month === "2100-12"}
             onClick={() => select(date.add({ months: 1 }).toString())}><RiArrowRightSLine className="size-4 rtl:rotate-180" /></Button>
-          <Choice label="Calendar source" options={["All calendars", ...sources]} value={source} change={filter} />
-          <Segments label="Calendar view" items={modes} value={mode} onChange={setMode} />
+          <Choice label={t("Calendar source")} options={["All calendars", ...sources]} value={source} change={filter} />
+          <Segments label={t("Calendar view")} items={modes} value={mode} onChange={setMode} />
         </div>}>
         {mode === "Month" && <div className={grid.month}>
-          {["Mo","Tu","We","Th","Fr","Sa","Su"].map(d => <span className="py-2 text-center text-body-medium" key={d}>{d}</span>)}
+          {["Mo","Tu","We","Th","Fr","Sa","Su"].map(d => <span className="py-2 text-center text-body-medium" key={d}>{t(d)}</span>)}
           {cells.map(d => {
             const events = list(d);
             return <div key={d} className={grid.cell} data-outside={!d.startsWith(month)}>
-              <Button variant={d === day ? "primary" : "ghost"} size="small" aria-label={stamp(d) + " · " + events.length + " events"}
+              <Button variant={d === day ? "primary" : "ghost"} size="small" aria-label={t(stamp(d) + " · " + events.length + " events")}
                 disabled={d < "1900-01-01" || d > "2100-12-31"} onClick={() => { select(d); expand(true); }}>{Number(d.slice(-2))}</Button>
               <div className={grid.summary}>{events.slice(0, 2).map(m => event(m, true))}
-                {events.length > 2 && <Button size="small" variant="ghost" onClick={() => { select(d); expand(true); }}>+{events.length - 2} more</Button>}
+                {events.length > 2 && <Button size="small" variant="ghost" onClick={() => { select(d); expand(true); }}>+{events.length - 2} {t("more")}</Button>}
               </div>
               <div aria-hidden className={grid.dots}>{events.slice(0, 3).map(m => <span key={m.id} className="size-1 rounded-full"
                 style={{ background: colors[sources.indexOf(m.source)] }} />)}</div>
@@ -129,13 +132,13 @@ export function Calendar() {
         <div className={mode === "Month" ? grid.mobile : undefined}>{agendaView}</div>
       </Panel>
       <div className={styles.filters}>{sources.map((name, i) => <span className="flex items-center gap-2 text-body-2-medium" key={name}>
-        <span className="size-2 rounded-full" style={{ background: colors[i] }} />{name}</span>)}</div>
+        <span className="size-2 rounded-full" style={{ background: colors[i] }} />{t(name)}</span>)}</div>
     </div>
     {expanded && <Modal isOpen size="sm" onOpenChange={expand}>
-      <ModalHeader title={stamp(day)} description={list(day).length + " events · UTC"} />
+      <ModalHeader title={t(stamp(day))} description={t(list(day).length + " events · UTC")} />
       <ModalBody><div className="grid gap-2">{list(day).map(m => event(m))}</div></ModalBody>
-      <ModalFooter><Button variant="secondary" onClick={() => expand(false)}>Close</Button>
-        <Button onClick={() => { expand(false); add(); }}>Add event</Button></ModalFooter>
+      <ModalFooter><Button variant="secondary" onClick={() => expand(false)}>{t("Close")}</Button>
+        <Button onClick={() => { expand(false); add(); }}>{t("Add event")}</Button></ModalFooter>
     </Modal>}
     {detail && (anchor.current ? <Popover triggerRef={anchor} isOpen onOpenChange={v => !v && show(undefined)} placement="bottom">
       <PopoverHeader title={detail.title} description={detail.source + " · " + detail.time + " UTC"} />

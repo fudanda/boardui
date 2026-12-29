@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import { FileTrigger, Pressable } from "react-aria-components";
@@ -15,6 +16,7 @@ const formats = ["image/png", "image/jpeg", "image/webp"];
 export function Picture({ name, src, change, logo = false }: {
   name: string; src: string; change: (src: string) => void; logo?: boolean;
 }) {
+  const t = useTranslate();
   const limit = logo ? 2 : 5;
   const [status, setStatus] = useState("");
   const version = useRef(0);
@@ -45,12 +47,12 @@ export function Picture({ name, src, change, logo = false }: {
     }
   }
   return (
-    <Row label={logo ? "Logo" : "Profile photo"} description={"Square " + (logo ? "256 px or larger · " : "") + "PNG, JPG or WebP · " + limit + " MB max"}>
+    <Row label={logo ? t("Logo") : t("Profile photo")} description={"Square " + (logo ? "256 px or larger · " : "") + "PNG, JPG or WebP · " + limit + " MB max"}>
       <Avatar src={src || undefined} initials={name[0]} size="lg" color="blue" aria-hidden />
       <FileTrigger acceptedFileTypes={formats} onSelect={files => void read(files?.[0])}>
-        <Pressable><Button variant="secondary" size="small">{src ? "Replace" : "Upload"}</Button></Pressable>
+        <Pressable><Button variant="secondary" size="small">{src ? t("Replace") : t("Upload")}</Button></Pressable>
       </FileTrigger>
-      {src && <Button size="small" variant="ghost" onClick={() => { version.current++; change(""); setStatus("Removed."); }}>Remove</Button>}
+      {src && <Button size="small" variant="ghost" onClick={() => { version.current++; change(""); setStatus("Removed."); }}>{t("Remove")}</Button>}
       <span role="status" className="text-caption-1-medium text-text-secondary">{status}</span>
     </Row>
   );
@@ -59,14 +61,15 @@ export function Picture({ name, src, change, logo = false }: {
 export function DeleteRequest({ name, target, requested, change }: {
   name: string; target: string; requested: boolean; change: (value: boolean) => void;
 }) {
+  const t = useTranslate();
   const [text, setText] = useState("");
   return (
-    <Row label={requested ? "Deletion scheduled" : "Delete " + target} description="Simulation only. No data will be removed.">
-      {requested ? <Button size="small" variant="secondary" onClick={() => change(false)}>Undo request</Button> :
+    <Row label={requested ? t("Deletion scheduled") : "Delete " + target} description={t("Simulation only. No data will be removed.")}>
+      {requested ? <Button size="small" variant="secondary" onClick={() => change(false)}>{t("Undo request")}</Button> :
         <Action label={"Delete " + target} title={"Delete " + target + "?"} danger
           description={"Type “" + name + "” to schedule a demo deletion."} valid={text === name}
-          onOpen={() => setText("")} confirm="Schedule deletion" onConfirm={() => change(true)}>
-          <Input label="Confirm name" value={text} onChange={setText} />
+          onOpen={() => setText("")} confirm={t("Schedule deletion")} onConfirm={() => change(true)}>
+          <Input label={t("Confirm name")} value={text} onChange={setText} />
         </Action>}
     </Row>
   );

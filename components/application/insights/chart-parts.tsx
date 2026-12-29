@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
@@ -41,10 +42,11 @@ export function useInspect() {
 export function KeyRow({ label, color, value, index, inspect }: {
   label: string; color: string; value: string; index: number; inspect: ReturnType<typeof useInspect>;
 }) {
+  const t = useTranslate();
   return <Button variant="ghost" size="small" className={styles.key} data-active={inspect.active === index || undefined}
     {...inspect.control(index)}>
     <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
-    <span className="min-w-0 text-start wrap-anywhere">{label}</span>
+    <span className="min-w-0 text-start wrap-anywhere">{t(label)}</span>
     <span className="ms-auto text-end text-body-2-regular text-text-secondary tabular-nums">{value}</span>
   </Button>;
 }
@@ -64,7 +66,8 @@ export function Arc({ r, width, portion, color, start = -90, sweep = 360, dim, e
 }
 
 export function Dot({ label, color }: { label: string; color: string }) {
+  const t = useTranslate();
   return <span className="inline-flex items-center gap-1.5 text-body-2-regular text-text-secondary">
-    <span className="size-2 rounded-full" style={{ background: color }} />{label}
+    <span className="size-2 rounded-full" style={{ background: color }} />{t(label)}
   </span>;
 }

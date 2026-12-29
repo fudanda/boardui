@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import {
@@ -21,15 +22,16 @@ export function RolePicker({ value, onChange, name, disabled }: {
   name?: string;
   disabled: boolean;
 }) {
+  const t = useTranslate();
   return (
-    <Select label={name ? undefined : "Role"} aria-label={name ? "Role for " + name : undefined}
+    <Select label={name ? undefined : t("Role")} aria-label={name ? "Role for " + name : undefined}
       size={name ? "sm" : "md"} isDisabled={disabled} selectedKey={value}
       className={name ? "w-28" : "w-full"} triggerClassName="w-full justify-between"
       onSelectionChange={key => {
         const next = roles.find(role => role === key);
         if (next && next !== value) onChange(next);
       }}>
-      {roles.map(role => <SelectItem key={role} id={role}>{role}</SelectItem>)}
+      {roles.map(role => <SelectItem key={role} id={role}>{t(role)}</SelectItem>)}
     </Select>
   );
 }
@@ -41,6 +43,7 @@ export function InviteMembers({ people, available, capacity = seats, submit, bus
   submit: Submit;
   busy: boolean;
 }) {
+  const t = useTranslate();
   const [addresses, setAddresses] = useState("");
   const [role, setRole] = useState<Role>("Member");
   const [error, setError] = useState("");
@@ -53,7 +56,7 @@ export function InviteMembers({ people, available, capacity = seats, submit, bus
         setError("");
       }
     }}>
-      <Button leadingIcon={RiUserAddLine} disabled={busy}>Invite members</Button>
+      <Button leadingIcon={RiUserAddLine} disabled={busy}>{t("Invite members")}</Button>
       <Modal isDismissable={!busy} isKeyboardDismissDisabled={busy}>
         {({ close }) => (
           <form className="flex min-h-0 flex-col gap-2" noValidate onSubmit={async event => {
@@ -66,25 +69,25 @@ export function InviteMembers({ people, available, capacity = seats, submit, bus
               setError((e as Error).message);
             }
           }}>
-            <ModalHeader title="Invite members" description="Demo only. No emails will be sent."
+            <ModalHeader title={t("Invite members")} description={t("Demo only. No emails will be sent.")}
               showCloseButton={!busy} />
             <ModalBody>
               <div className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
-                <Input label="Email addresses" inputMode="email" inputDir="ltr" autoFocus isRequired isDisabled={busy}
-                  placeholder="name@company.com" hint="Separate multiple addresses with commas."
+                <Input label={t("Email addresses")} inputMode="email" inputDir="ltr" autoFocus isRequired isDisabled={busy}
+                  placeholder={t("name@company.com")} hint={t("Separate multiple addresses with commas.")}
                   value={addresses} isInvalid={!!invalid} errorMessage={invalid}
                   onChange={value => { setAddresses(value); setError(""); }} />
                 <RolePicker value={role} onChange={setRole} disabled={busy} />
                 <p className="text-body-2-regular text-text-secondary">
-                  {available} of {capacity} seats left. Each person takes a seat when they accept.
+                  {available} {t("of")} {capacity} {t("seats left. Each person takes a seat when they accept.")}
                 </p>
                 {error && <p role="alert" className="text-body-regular text-text-error-primary">{error}</p>}
               </div>
             </ModalBody>
             <ModalFooter>
-              <Button variant="secondary" disabled={busy} onClick={close}>Cancel</Button>
+              <Button variant="secondary" disabled={busy} onClick={close}>{t("Cancel")}</Button>
               <Button type="submit" disabled={busy || !addresses.trim() || !!invalid}>
-                {busy ? "Inviting…" : "Send invite"}
+                {busy ? t("Inviting…") : t("Send invite")}
               </Button>
             </ModalFooter>
           </form>
@@ -107,6 +110,7 @@ export function MemberActions({ person, submit, busy, notify }: {
   busy: boolean;
   notify: (message: string) => void;
 }) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState<keyof typeof confirmations>();
   const [error, setError] = useState("");
@@ -121,13 +125,13 @@ export function MemberActions({ person, submit, busy, notify }: {
           className={cx(buttonStyles.base, buttonStyles.size.small, buttonStyles.iconOnlySize.small, buttonStyles.variant.secondary)}>
           <RiMore2Fill className={buttonStyles.icon.small} aria-hidden />
         </DropdownTrigger>
-        <DropdownPopover aria-label="Member actions" variant="compact" placement="bottom end" className="w-48">
+        <DropdownPopover aria-label={t("Member actions")} variant="compact" placement="bottom end" className="w-48">
           {status === "Invited" && (
             <DropdownItem onSelect={() => {
               setOpen(false);
               submit({ type: "resend", email }).catch(e => notify(e.message));
             }}>
-              <RiMailSendLine aria-hidden className="size-4" /> Resend invite
+              <RiMailSendLine aria-hidden className="size-4" /> {t("Resend invite")}
             </DropdownItem>
           )}
           <DropdownItem onSelect={async () => {
@@ -139,14 +143,14 @@ export function MemberActions({ person, submit, busy, notify }: {
               notify("Clipboard unavailable. Select the email address to copy it.");
             }
           }}>
-            <RiFileCopyLine aria-hidden className="size-4" /> Copy email
+            <RiFileCopyLine aria-hidden className="size-4" /> {t("Copy email")}
           </DropdownItem>
           {actions.map(type => {
             const { label, icon: Icon } = confirmations[type];
             return (
               <DropdownItem key={type} className={cx((type === "remove" || type === "revoke") && "text-text-error-primary")}
                 onSelect={() => { setOpen(false); setError(""); setConfirm(type); }}>
-                <Icon aria-hidden className="size-4" /> {label}
+                <Icon aria-hidden className="size-4" /> {t(label)}
               </DropdownItem>
             );
           })}
@@ -155,7 +159,7 @@ export function MemberActions({ person, submit, busy, notify }: {
       {confirm && (
         <AlertDialog isOpen onOpenChange={value => { if (!value) setConfirm(undefined); }}
           title={confirmations[confirm].label + "?"} variant={confirm === "reactivate" ? "default" : "danger"}
-          description={<span className="[overflow-wrap:anywhere]"><bdi>{name || email}</bdi> · {confirmations[confirm].hint}</span>}
+          description={<span className="[overflow-wrap:anywhere]"><bdi>{name || email}</bdi> · {t(confirmations[confirm].hint)}</span>}
           confirmLabel={confirmations[confirm].label} pendingLabel="Saving…"
           onConfirm={async () => {
             try {

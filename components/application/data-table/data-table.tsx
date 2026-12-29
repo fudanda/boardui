@@ -2,7 +2,7 @@
 
 import { tableDensities, useTableDensity } from "@/components/foundations/appearance/table-density";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useMemo, useState } from "react";
 import {
@@ -103,6 +103,7 @@ export function CustomerFilterFields({ filters, onChange, stacked = false }: {
   onChange: (filters: CustomerFilters) => void;
   stacked?: boolean;
 }) {
+  const t = useTranslate();
   const inputs = [
     { key: "price", label: "Price", options: PRICE_BUCKETS },
     { key: "product", label: "Product", options: [{ id: "all", label: "All products" }, ...PRODUCTS.map(id => ({ id, label: id }))] },
@@ -111,15 +112,15 @@ export function CustomerFilterFields({ filters, onChange, stacked = false }: {
   return (
     <>
       {inputs.map(({ key, label, options }) => (
-        <Select key={key} aria-label={"Filter by " + key} label={stacked ? label : undefined}
+        <Select key={key} aria-label={t("Filter by " + key)} label={stacked ? t(label) : undefined}
           className="shrink-0" popoverClassName="min-w-40" triggerClassName={stacked ? "w-full justify-between" : undefined}
           selectedKey={filters[key]} onSelectionChange={value => onChange({ ...filters, [key]: String(value) })}>
           {options.map(option => (
-            <SelectItem key={option.id} id={option.id} textValue={option.label}>{option.label}</SelectItem>
+            <SelectItem key={option.id} id={option.id} textValue={t(option.label)}>{t(option.label)}</SelectItem>
           ))}
         </Select>
       ))}
-      <InputBase aria-label="Search customers" placeholder="Search customers" leadingIcon={RiSearchLine}
+      <InputBase aria-label={t("Search customers")} placeholder={t("Search customers")} leadingIcon={RiSearchLine}
         value={filters.query} onChange={event => onChange({ ...filters, query: event.target.value })}
         fieldClassName={stacked ? "w-full" : "min-w-[153px] flex-1 rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default sm:w-48 sm:min-w-0 sm:flex-none"}
         className="text-body-medium" />
@@ -364,10 +365,10 @@ export function DataTableExample({
         id: "actions",
         enableSorting: false,
         header: "Actions",
-        cell: ({ row }) => onView ? (
+        cell: ({ row }) => onView ? localize((
           <Button variant="secondary" size="small" aria-label={"View " + row.original.name}
             onClick={() => onView(row.original)}>Details</Button>
-        ) : localize((
+        )) : localize((
           <div className="flex min-h-8 items-center justify-end gap-2.5">
             <RowActionButton icon={RiDeleteBin6Line} label="Delete" />
             <RowActionButton icon={RiEditLine} label="Edit" />

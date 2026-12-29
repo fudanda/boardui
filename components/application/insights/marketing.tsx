@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useMemo, useState } from "react";
 import { RiAddLine, RiAdvertisementLine, RiCursorLine, RiEyeLine, RiFundsLine, RiShoppingBagLine } from "@remixicon/react";
@@ -34,6 +35,7 @@ function metrics(current: ReturnType<typeof report>["totals"], previous: typeof 
 }
 
 function CampaignEditor({ item, close, save }: { item: Campaign; close: () => void; save: (item: Campaign) => void }) {
+  const t = useTranslate();
   const [name, setName] = useState(item.name);
   const [channel, setChannel] = useState(item.channel);
   const [objective, setObjective] = useState(item.objective);
@@ -41,20 +43,20 @@ function CampaignEditor({ item, close, save }: { item: Campaign; close: () => vo
   const valid = /^[1-9]\d{0,6}$/.test(budget);
   return (
     <Modal size="sm" isOpen onOpenChange={open => { if (!open) close(); }}>
-      <ModalHeader title={item.id ? "Edit campaign" : "New campaign"} description="Local demo only. New campaigns start as drafts without historical traffic." />
+      <ModalHeader title={item.id ? t("Edit campaign") : t("New campaign")} description={t("Local demo only. New campaigns start as drafts without historical traffic.")} />
       <ModalBody>
         <div className="flex flex-col gap-3">
-          <Input label="Campaign name" autoFocus value={name} onChange={setName} maxLength={70} />
-          <Choice label="Channel" showLabel options={channels} value={channel} change={setChannel} />
-          <Choice label="Objective" showLabel options={objectives} value={objective} change={setObjective} />
-          <Input label="Annual demo budget ($)" value={budget} onChange={setBudget} isInvalid={!valid}
+          <Input label={t("Campaign name")} autoFocus value={name} onChange={setName} maxLength={70} />
+          <Choice label={t("Channel")} showLabel options={channels} value={channel} change={setChannel} />
+          <Choice label={t("Objective")} showLabel options={objectives} value={objective} change={setObjective} />
+          <Input label={t("Annual demo budget ($)")} value={budget} onChange={setBudget} isInvalid={!valid}
             errorMessage="Use a positive whole number up to 9,999,999." />
         </div>
       </ModalBody>
       <ModalFooter>
-        <Button variant="secondary" onClick={close}>Cancel</Button>
+        <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
         <Button disabled={!valid || !name.trim()} onClick={() => save({ ...item, name: name.trim(), channel, objective, budget: Number(budget) })}>
-          {item.id ? "Save" : "Create draft"}
+          {item.id ? t("Save") : t("Create draft")}
         </Button>
       </ModalFooter>
     </Modal>
@@ -63,6 +65,7 @@ function CampaignEditor({ item, close, save }: { item: Campaign; close: () => vo
 
 const defaults = { query: "", channel: "All channels", objective: "All objectives", spend: "All spend" };
 export function Marketing() {
+  const t = useTranslate();
   const [rows, setRows] = useState(campaigns);
   const [period, setPeriod] = useState<Period>("30 days");
   const [filter, setFilter] = useState(defaults);
@@ -87,12 +90,12 @@ export function Marketing() {
     flip(order === next && !reverse); setOrder(next); setPage(1);
   }
   function header(label: string, key = label) {
-    return <Button variant="ghost" size="small" onClick={() => reorder(key)}>{label}{order === key && (reverse ? " ↕" : " •")}</Button>;
+    return <Button variant="ghost" size="small" onClick={() => reorder(key)}>{t(label)}{order === key && (reverse ? " ↕" : " •")}</Button>;
   }
   function remove(ids: number[]) {
-    return <Action label={ids.length > 1 ? "Delete " + ids.length : "Delete"} title="Remove campaigns?"
-      description="Selected campaigns will be removed from this demo and its charts."
-      confirm="Remove" danger onConfirm={() => { setRows(rows.filter(row => !ids.includes(row.id))); select([]); }} />;
+    return <Action label={ids.length > 1 ? "Delete " + ids.length : t("Delete")} title={t("Remove campaigns?")}
+      description={t("Selected campaigns will be removed from this demo and its charts.")}
+      confirm={t("Remove")} danger onConfirm={() => { setRows(rows.filter(row => !ids.includes(row.id))); select([]); }} />;
   }
   const checked = data.details.filter(row => selection.includes(row.id)).map(row => row.id);
   const sorted = [...data.details].sort((a, b) => order === "Delivery" ? a.status.localeCompare(b.status) : order === "Objective" ? a.objective.localeCompare(b.objective) : order === "Spend" ? b.spend - a.spend : order === "Name" ?
@@ -111,56 +114,56 @@ export function Marketing() {
     setEditing(undefined);
   }
   return (
-    <AppShell title="Marketing" icon={RiAdvertisementLine} showOffer={false}
+    <AppShell title={t("Marketing")} icon={RiAdvertisementLine} showOffer={false}
       actions={<Button leadingIcon={RiAddLine} onClick={() => setEditing({ id: 0, name: "", channel: channels[0],
-        objective: objectives[0], status: "Draft", budget: 1000, page: "/trial", updated: "2026-12-31" })}>New campaign</Button>}>
+        objective: objectives[0], status: "Draft", budget: 1000, page: "/trial", updated: "2026-12-31" })}>{t("New campaign")}</Button>}>
       <div className={styles.content}>
         <div className={styles.filters}>
-          <Segments label="Marketing period" items={periods} value={period} onChange={next => { setPeriod(next); setPage(1); }} />
-          <Choice label="Channel" options={[defaults.channel, ...channels]} value={filter.channel} change={channel => change({ channel })} />
-          <Choice label="Objective" options={[defaults.objective, ...objectives]} value={filter.objective} change={objective => change({ objective })} />
-          <Choice label="Spend" options={[defaults.spend, "Under $1,000", "$1,000–5,000", "Over $5,000"]} value={filter.spend} change={spend => change({ spend })} />
-          <div className="min-w-0 max-w-full flex-1 basis-44"><Input aria-label="Search campaigns" size="small" placeholder="Search campaigns" value={filter.query} onChange={query => change({ query })} /></div>
-          <Button size="small" variant="secondary" onClick={() => change(defaults)}>Reset</Button>
+          <Segments label={t("Marketing period")} items={periods} value={period} onChange={next => { setPeriod(next); setPage(1); }} />
+          <Choice label={t("Channel")} options={[defaults.channel, ...channels]} value={filter.channel} change={channel => change({ channel })} />
+          <Choice label={t("Objective")} options={[defaults.objective, ...objectives]} value={filter.objective} change={objective => change({ objective })} />
+          <Choice label={t("Spend")} options={[defaults.spend, "Under $1,000", "$1,000–5,000", "Over $5,000"]} value={filter.spend} change={spend => change({ spend })} />
+          <div className="min-w-0 max-w-full flex-1 basis-44"><Input aria-label={t("Search campaigns")} size="small" placeholder={t("Search campaigns")} value={filter.query} onChange={query => change({ query })} /></div>
+          <Button size="small" variant="secondary" onClick={() => change(defaults)}>{t("Reset")}</Button>
         </div>
-        <p className={secondary}>Demo · Through Dec 31, 2026 · {sorted.length} campaigns</p>
+        <p className={secondary}>{t("Demo · Through Dec 31, 2026 ·")} {sorted.length} {t("campaigns")}</p>
         {sorted.length > 0 ? <>
           <StatCards className={styles.metrics} variant="footer" stats={metrics(data.totals, previous.totals)} />
           <div className={styles.grid}>
             <StageBars funnel stages={data.stages} />
             <Spend half rows={data.channels} />
-            <TimeSeries title="Spend & return" kind="combo" rows={data.combo} />
-            <TimeSeries title="Visitors" kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
+            <TimeSeries title={t("Spend & return")} kind="combo" rows={data.combo} />
+            <TimeSeries title={t("Visitors")} kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
             <BarList groups={data.ranks} />
-            <TimeSeries title={period === "12 months" ? "Monthly spend change ($)" : "Daily spend change ($)"} kind="line" rows={data.combo.map((item, i) =>
+            <TimeSeries title={period === "12 months" ? t("Monthly spend change ($)") : t("Daily spend change ($)")} kind="line" rows={data.combo.map((item, i) =>
               ({ label: item.label, values: [i ? item.spend - data.combo[i - 1].spend : null] }))} />
           </div>
-          <Panel title="Campaigns" tools={<Choice label="Sort by" value={order} options={["Newest", "Name", "Spend", "Delivery", "Objective"]}
+          <Panel title={t("Campaigns")} tools={<Choice label={t("Sort by")} value={order} options={["Newest", "Name", "Spend", "Delivery", "Objective"]}
             change={reorder} />}>
-            {checked.length > 0 && <div className={styles.filters}>{checked.length} selected {remove(checked)}</div>}
-            <Table aria-label="Campaigns" className={styles.table}>
+            {checked.length > 0 && <div className={styles.filters}>{checked.length} {t("selected")} {remove(checked)}</div>}
+            <Table aria-label={t("Campaigns")} className={styles.table}>
               <TableHeader>
                 <TableColumn id="name" isRowHeader>{header("Campaign", "Name")}</TableColumn><TableColumn id="status">{header("Delivery")}</TableColumn>
                 <TableColumn id="objective">{header("Objective")}</TableColumn><TableColumn id="date">{header("Updated", "Newest")}</TableColumn>
-                <TableColumn id="spend">{header("Spend")}</TableColumn><TableColumn id="actions">Actions</TableColumn>
+                <TableColumn id="spend">{header("Spend")}</TableColumn><TableColumn id="actions">{t("Actions")}</TableColumn>
               </TableHeader>
               <TableBody>
                 {sorted.slice((current - 1) * 8, current * 8).map(row => (
                   <TableRow key={row.id} id={row.id}>
                     <TableCell><Checkbox slot={null} aria-label={"Select " + row.name} isSelected={checked.includes(row.id)}
-                      onChange={on => select(on ? [...checked,row.id] : checked.filter(id => id !== row.id))} /><p className="whitespace-normal text-body-medium">{row.name}</p><span className={secondary}>{row.channel}</span></TableCell>
+                      onChange={on => select(on ? [...checked,row.id] : checked.filter(id => id !== row.id))} /><p className="whitespace-normal text-body-medium">{row.name}</p><span className={secondary}>{t(row.channel)}</span></TableCell>
                     <TableCell><Choice label={"Delivery for " + row.name} value={row.status} options={statuses}
                       change={status => save({ ...row, status })} /></TableCell>
-                    <TableCell>{row.objective}</TableCell><TableCell>{row.updated}</TableCell>
+                    <TableCell>{t(row.objective)}</TableCell><TableCell>{t(row.updated)}</TableCell>
                     <TableCell>{money(row.spend)}</TableCell>
-                    <TableCell><Button size="small" variant="secondary" aria-label={"Edit " + row.name} onClick={() => setEditing(row)}>Edit</Button>{remove([row.id])}</TableCell>
+                    <TableCell><Button size="small" variant="secondary" aria-label={"Edit " + row.name} onClick={() => setEditing(row)}>{t("Edit")}</Button>{remove([row.id])}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
             {pages > 1 && <Pagination page={current} totalPages={pages} onChange={setPage} />}
           </Panel>
-        </> : <p role="status" className="py-10 text-center text-body-medium">No campaigns match. Reset the filters to see all campaigns.</p>}
+        </> : <p role="status" className="py-10 text-center text-body-medium">{t("No campaigns match. Reset the filters to see all campaigns.")}</p>}
       </div>
       {editing && <CampaignEditor item={editing} save={save} close={() => setEditing(undefined)} />}
     </AppShell>

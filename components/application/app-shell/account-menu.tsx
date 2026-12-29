@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ import { Modal, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { personalGroup } from "./starter-routes";
 
 export function AccountMenu({ base, selected }: { base: string; selected: string }) {
+  const t = useTranslate();
   const account = useDemoAccount();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -21,11 +23,11 @@ export function AccountMenu({ base, selected }: { base: string; selected: string
     initials={account.name.slice(0, 1).toUpperCase()} alt={account.name} />;
   return <>
     <Dropdown isOpen={open} onOpenChange={setOpen}>
-      <DropdownTrigger aria-label="Account menu"
+      <DropdownTrigger aria-label={t("Account menu")}
         className="ms-1 flex size-9 items-center justify-center rounded-full hover:bg-background-secondary-hover">
         {avatar}
       </DropdownTrigger>
-      <DropdownPopover aria-label={group.label} placement="bottom end" className="max-w-[calc(100vw-24px)]">
+      <DropdownPopover aria-label={t(group.label)} placement="bottom end" className="max-w-[calc(100vw-24px)]">
         <div className="flex items-center gap-2 px-2 py-1">
           {avatar}
           <div className="min-w-0">
@@ -34,18 +36,18 @@ export function AccountMenu({ base, selected }: { base: string; selected: string
           </div>
         </div>
         <DropdownDivider />
-        <DashboardSidebarMenu items={group.items} selected={selected} onItemSelect={() => { setOpen(false); return false; }} />
+        <DashboardSidebarMenu items={group.items.map(item => ({ ...item, label: t(item.label) }))} selected={selected} onItemSelect={() => { setOpen(false); return false; }} />
         <DropdownDivider />
         <DropdownItem onSelect={() => { setOpen(false); setConfirm(true); }}>
-          <RiLogoutBoxRLine className="size-5 rtl:-scale-x-100" aria-hidden />Sign out
+          <RiLogoutBoxRLine className="size-5 rtl:-scale-x-100" aria-hidden />{t("Sign out")}
         </DropdownItem>
       </DropdownPopover>
     </Dropdown>
     <Modal isOpen={confirm} onOpenChange={setConfirm}>
-      <ModalHeader title="Leave the demo?" description="Return to sign in and discard temporary changes. No live account is connected." />
+      <ModalHeader title={t("Leave the demo?")} description={t("Return to sign in and discard temporary changes. No live account is connected.")} />
       <ModalFooter>
-        <Button variant="secondary" onClick={() => setConfirm(false)}>Cancel</Button>
-        <Button onClick={() => router.replace(base + "/login")}>Sign out</Button>
+        <Button variant="secondary" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>
+        <Button onClick={() => router.replace(base + "/login")}>{t("Sign out")}</Button>
       </ModalFooter>
     </Modal>
   </>;

@@ -17,7 +17,7 @@ function initialWorkspace() {
     },
     account: {
       name: sampleTeam[0].name, email: sampleTeam[0].email, photo: "", job: "Product designer",
-      language: "English", zone: "Europe/Istanbul", passwordChanged: false, twoFactor: true,
+      zone: "Europe/Istanbul", passwordChanged: false, twoFactor: true,
       passkeys: ["MacBook Pro", "Phone"], sessions: ["Safari on iOS", "Desktop on Windows", "Firefox on Linux"],
       linked: ["Google"], deletion: false, exportRequested: false, authenticator: "Authenticator app",
     },

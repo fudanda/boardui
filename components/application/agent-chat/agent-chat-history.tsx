@@ -419,7 +419,7 @@ function ThreadRow({
             thread.unread ? "text-text-primary" : "text-text-secondary",
           )}
         >
-          {thread.title}
+          <span translate="no">{thread.title}</span>
         </span>
       </button>
 

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { Choice } from "@/components/application/choice";
 import { elapsedMinutes } from "@/components/application/relative-time";
@@ -24,6 +25,7 @@ function Actions({ ticket, view, toggle, notify }: {
   toggle: () => void;
   notify: (message: string) => void;
 }) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
   const solved = ticket.status === "Solved";
   const Icon = solved ? RiRestartLine : RiCheckLine;
@@ -33,9 +35,9 @@ function Actions({ ticket, view, toggle, notify }: {
         className={cx(buttonStyles.base, buttonStyles.size.small, buttonStyles.iconOnlySize.small, buttonStyles.variant.secondary)}>
         <RiMore2Fill className={buttonStyles.icon.small} aria-hidden />
       </DropdownTrigger>
-      <DropdownPopover aria-label="Request actions" variant="compact" placement="bottom end" className="w-52">
+      <DropdownPopover aria-label={t("Request actions")} variant="compact" placement="bottom end" className="w-52">
         <DropdownItem onSelect={() => { setOpen(false); view(); }}>
-          <RiChat3Line className="size-4" aria-hidden />View conversation
+          <RiChat3Line className="size-4" aria-hidden />{t("View conversation")}
         </DropdownItem>
         <DropdownItem onSelect={async () => {
           setOpen(false);
@@ -46,10 +48,10 @@ function Actions({ ticket, view, toggle, notify }: {
             notify("Clipboard unavailable. Request ID · " + ticket.id);
           }
         }}>
-          <RiFileCopyLine className="size-4" aria-hidden />Copy request ID
+          <RiFileCopyLine className="size-4" aria-hidden />{t("Copy request ID")}
         </DropdownItem>
         <DropdownItem onSelect={() => { setOpen(false); toggle(); }}>
-          <Icon className="size-4" aria-hidden />{solved ? "Reopen request" : "Mark as solved"}
+          <Icon className="size-4" aria-hidden />{solved ? t("Reopen request") : t("Mark as solved")}
         </DropdownItem>
       </DropdownPopover>
     </Dropdown>
@@ -63,6 +65,7 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
   notice: string;
   notify: (message: string) => void;
 }) {
+  const t = useTranslate();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All statuses");
   const [page, setPage] = useState(1);
@@ -83,38 +86,38 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
   }
 
   return (
-    <section ref={region} tabIndex={-1} data-slot="data-table" aria-label="Requests"
+    <section ref={region} tabIndex={-1} data-slot="data-table" aria-label={t("Requests")}
       className={cx(styles.requests, "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>
       <div className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <h2 className="text-headline-medium text-text-primary">Requests</h2>
+          <h2 className="text-headline-medium text-text-primary">{t("Requests")}</h2>
           <p role="status" className="text-body-2-regular text-text-secondary">
-            {total} {total === 1 ? "request" : "requests"}{notice && " · " + notice}
+            {total} {total === 1 ? t("request") : t("requests")}{notice && " · " + notice}
           </p>
         </div>
-        <div role="search" aria-label="Filter requests" className={cx(styles.filters, "flex min-w-0 flex-wrap items-center gap-2")}>
-          <Choice label="Order by update" options={["Default","Newest","Oldest"]} value={sort} change={v => { order(v); resetPage(); }} />
-          <Select aria-label="Filter by status" selectedKey={status}
+        <div role="search" aria-label={t("Filter requests")} className={cx(styles.filters, "flex min-w-0 flex-wrap items-center gap-2")}>
+          <Choice label={t("Order by update")} options={["Default","Newest","Oldest"]} value={sort} change={v => { order(v); resetPage(); }} />
+          <Select aria-label={t("Filter by status")} selectedKey={status}
             onSelectionChange={value => { setStatus(String(value)); resetPage(); }}>
-            {["All statuses", ...statuses].map(item => <SelectItem id={item} key={item}>{item}</SelectItem>)}
+            {["All statuses", ...statuses].map(item => <SelectItem id={item} key={item}>{t(item)}</SelectItem>)}
           </Select>
-          <SearchField aria-label="Search requests" placeholder="Search" shape="rounded" className="min-w-0 flex-1 sm:w-56 sm:flex-auto"
+          <SearchField aria-label={t("Search requests")} placeholder={t("Search")} shape="rounded" className="min-w-0 flex-1 sm:w-56 sm:flex-auto"
             value={query} onChange={text => { setQuery(text); resetPage(); }} />
         </div>
       </div>
       {total === 0 ? (
         <div className="flex flex-col items-center gap-3 border-t border-border-table p-8 text-center text-body-regular text-text-secondary">
-          No matching requests.
-          <Button variant="secondary" onClick={() => { setStatus("All statuses"); setQuery(""); resetPage(); top(); }}>Clear filters</Button>
+          {t("No matching requests.")}
+          <Button variant="secondary" onClick={() => { setStatus("All statuses"); setQuery(""); resetPage(); top(); }}>{t("Clear filters")}</Button>
         </div>
       ) : (
-        <Table aria-label="Support requests" className={styles.table}>
+        <Table aria-label={t("Support requests")} className={styles.table}>
           <TableHeader>
-            <TableColumn id="subject" isRowHeader>Request</TableColumn>
-            <TableColumn id="status">Status</TableColumn>
-            <TableColumn id="agent">Assigned to</TableColumn>
-            <TableColumn id="updated">Updated</TableColumn>
-            <TableColumn id="actions">Actions</TableColumn>
+            <TableColumn id="subject" isRowHeader>{t("Request")}</TableColumn>
+            <TableColumn id="status">{t("Status")}</TableColumn>
+            <TableColumn id="agent">{t("Assigned to")}</TableColumn>
+            <TableColumn id="updated">{t("Updated")}</TableColumn>
+            <TableColumn id="actions">{t("Actions")}</TableColumn>
           </TableHeader>
           <TableBody>
             {rows.map(ticket => (
@@ -133,12 +136,12 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
                     {ticket.agent}
                   </div>
                 </TableCell>
-                <TableCell><span className="text-body-2-regular text-text-secondary">{ticket.updated}</span></TableCell>
+                <TableCell><span className="text-body-2-regular text-text-secondary">{t(ticket.updated)}</span></TableCell>
                 <TableCell>
                   <div className="flex items-center justify-end gap-2">
                     {ticket.status === "Waiting on you" && (
                       <Button size="small" variant="secondary" aria-label={"Reply to " + ticket.id}
-                        onClick={() => view(ticket.id)}>Reply</Button>
+                        onClick={() => view(ticket.id)}>{t("Reply")}</Button>
                     )}
                     <Actions ticket={ticket} view={() => view(ticket.id)} toggle={() => toggle(ticket)} notify={notify} />
                   </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import { RiWallet3Line, RiArrowLeftDownLine, RiArrowRightUpLine, RiBankLine } from "@remixicon/react";
@@ -17,12 +18,13 @@ import styles from "./insights.module.css";
 const periods = ["7 days", "14 days", "31 days"] as const;
 
 function SpendingCalendar({ daily }: { daily: ReturnType<typeof financeReport>["daily"] }) {
+  const t = useTranslate();
   const inspect = useInspect();
   const max = Math.max(...daily.map(d => d.value));
   const day = daily[inspect.active ?? -1];
-  return <Panel title="Daily spending" value={money(day?.value ?? max)} description={day?.label ?? "Highest daily spend"}>
+  return <Panel title={t("Daily spending")} value={money(day?.value ?? max)} description={day?.label ?? "Highest daily spend"}>
     <div className="grid grid-cols-7 gap-1">
-      {["Mo","Tu","We","Th","Fr","Sa","Su"].map(label => <span key={label} className="text-center text-caption-1-medium">{label}</span>)}
+      {["Mo","Tu","We","Th","Fr","Sa","Su"].map(label => <span key={label} className="text-center text-caption-1-medium">{t(label)}</span>)}
       {daily.map(({ label, value }, i) => <Button key={label} variant="ghost" aria-label={label + " · " + money(value)}
         className="min-w-0! px-0!" style={{ gridColumnStart: !i ? (32 - daily.length) % 7 + 1 : undefined,
           background: "color-mix(in srgb, " + colors[0] + " " + Math.round(50 * value / (max || 1)) + "%, var(--color-background-primary-default))" }}
@@ -35,6 +37,7 @@ const accounts = ["Checking","Savings","Business"];
 const types = ["Subscriptions","Services",...categories];
 const brackets = ["Under $500", "$500–1,499", "$1,500+"];
 function Heat({ daily }: { daily: ReturnType<typeof financeReport>["daily"] }) {
+  const t = useTranslate();
   const inspect = useInspect();
   const days = Array.from({ length: 84 }, (_,i) => daily[i-53] ?? {
     label: new Date(Date.UTC(2026,11,i-52)).toLocaleDateString("en-US",{ month:"short", day:"numeric", timeZone:"UTC" }),
@@ -42,7 +45,7 @@ function Heat({ daily }: { daily: ReturnType<typeof financeReport>["daily"] }) {
   });
   const max = Math.max(...days.map(d => d.value));
   const hovered = days[inspect.active ?? -1];
-  return <Panel title="Spending · 12 weeks" description={hovered?.label ?? "Oct 9 – Dec 31"} value={money(hovered?.value ?? max)}>
+  return <Panel title={t("Spending · 12 weeks")} description={hovered?.label ?? "Oct 9 – Dec 31"} value={money(hovered?.value ?? max)}>
     <div className="grid grid-flow-col grid-cols-12 grid-rows-7 gap-1">
       {days.map((d,i) => <Button key={i} aria-label={d.label + " " + money(d.value)} className={styles.tile}
         style={{ background: colors[0], opacity: .15 + .85*d.value/max }} {...inspect.control(i)} />)}
@@ -50,6 +53,7 @@ function Heat({ daily }: { daily: ReturnType<typeof financeReport>["daily"] }) {
   </Panel>;
 }
 export function Finance() {
+  const t = useTranslate();
   const [period, setPeriod] = useState<typeof periods[number]>("31 days");
   const [book, update] = useState(ledger);
   const data = financeReport(parseInt(period), book);
@@ -58,7 +62,7 @@ export function Finance() {
     update(prev => prev.map((day,i) => [...day.filter(t => t.id !== row.id), ...(i+1 === row.day ? [row] : [])]));
   }
   function editor(item?: Entry) {
-    return <Editor label={item ? "Edit" : "Add transaction"} title={item ? "Edit transaction" : "Add transaction"}
+    return <Editor label={item ? t("Edit") : t("Add transaction")} title={item ? t("Edit transaction") : t("Add transaction")}
       fields={{ Category: { value: item?.name ?? types[0], options: types }, Account: { value: item?.account ?? accounts[0], options: accounts },
         "December day": { value: String(item?.day ?? 31), options: book.map((_,i) => String(i+1)) },
         "Amount (USD)": { value: item ? String(Math.abs(item.amount)) : "" } }}
@@ -70,11 +74,11 @@ export function Finance() {
           day, account: d.Account, name: d.Category, amount: Number(d["Amount (USD)"]) * (categories.includes(d.Category) ? -1 : 1) });
       }} />;
   }
-  return <AppShell title="Finance" heading="Finance dashboard" icon={RiWallet3Line} showOffer={false} actions={editor()}>
+  return <AppShell title={t("Finance")} heading={t("Finance dashboard")} icon={RiWallet3Line} showOffer={false} actions={editor()}>
     <div className={styles.content}>
       <div className={styles.filters}>
-        <Segments label="Ledger period" items={periods} value={period} onChange={setPeriod} />
-        <span className={secondary}>Dec {32 - parseInt(period)}–31, 2026 · USD · Sample ledger</span>
+        <Segments label={t("Ledger period")} items={periods} value={period} onChange={setPeriod} />
+        <span className={secondary}>{t("Dec")} {32 - parseInt(period)}{t("–31, 2026 · USD · Sample ledger")}</span>
       </div>
       <Metrics items={[
         ["Balance", money(data.balance), RiWallet3Line, "Dec 31"],
@@ -82,23 +86,23 @@ export function Finance() {
         ["Expenses", money(data.spend), RiArrowRightUpLine, period],
         ["Opening balance", money(data.opening), RiBankLine, data.daily[0].label],
       ]} />
-      <p className={secondary}>Invested · {money(portfolio.reduce((sum,r) => sum + (r.amount ?? 0),0))}</p>
+      <p className={secondary}>{t("Invested ·")} {money(portfolio.reduce((sum,r) => sum + (r.amount ?? 0),0))}</p>
       <div key={"charts-" + period} className={styles.grid}>
         <div className="col-span-full min-w-0">
-        {data.rows.length ? <SankeyCard data={data.flow} /> : <p>No cash flow</p>}</div>
-        <RadialCard title="Expenses by category" items={data.expenses.map(e => ({ ...e, target: data.spend }))} />
+        {data.rows.length ? <SankeyCard data={data.flow} /> : <p>{t("No cash flow")}</p>}</div>
+        <RadialCard title={t("Expenses by category")} items={data.expenses.map(e => ({ ...e, target: data.spend }))} />
         <Heat daily={financeReport(31,book).daily} />
         <SpendingCalendar daily={data.daily} />
         <ScatterCard />
       </div>
-      <p className={secondary}>Portfolio risk and return reflect a separate Dec 31 snapshot. Filters below apply to transactions only.</p>
-      <Records key={period} title="Transactions" groups={["Income", "Expense"]} columns={["Reference","Category","Account","Date","Amount","Actions"]}
+      <p className={secondary}>{t("Portfolio risk and return reflect a separate Dec 31 snapshot. Filters below apply to transactions only.")}</p>
+      <Records key={period} title={t("Transactions")} groups={["Income", "Expense"]} columns={["Reference","Category","Account","Date","Amount","Actions"]}
         filters={{ accounts, categories: types, amounts: brackets }} remove={ids => update(book.map(day => day.filter(t => !ids.includes(t.id))))}
         rows={data.rows.map(r => ({ id: r.id, text: [r.id,r.name,r.account].join(" "), group: r.amount > 0 ? "Income" : "Expense",
           facets: [r.account,r.name,brackets[Number(Math.abs(r.amount)>=500)+Number(Math.abs(r.amount)>=1500)]],
           sort: [r.id,r.name,r.account,r.day,r.amount],
-          cells: [r.id,r.name,<Choice key={r.id} label={"Account for " + r.id} value={r.account} options={accounts}
-            change={account => save({ ...r, account })} />, "Dec " + r.day,(r.amount > 0 ? "+" : "−") + money(Math.abs(r.amount)),editor(r)] }))} />
+          cells: [r.id,t(r.name),<Choice key={r.id} label={"Account for " + r.id} value={r.account} options={accounts}
+            change={account => save({ ...r, account })} />, t("Dec " + r.day),(r.amount > 0 ? "+" : "−") + money(Math.abs(r.amount)),editor(r)] }))} />
     </div>
   </AppShell>;
 }

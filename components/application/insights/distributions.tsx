@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useState } from "react";
 import { CartesianGrid, ReferenceLine, ResponsiveContainer, Sankey, Scatter, ScatterChart, XAxis, YAxis,
@@ -10,10 +11,11 @@ import { Dot, KeyRow, useInspect } from "./chart-parts";
 import styles from "./advanced.module.css";
 
 export function SankeyCard({ data = cashFlow }: { data?: Flow }) {
+  const t = useTranslate();
   const inspect = useInspect();
   const flow = measureFlow(data);
-  if (!flow) return <Panel title="Sankey chart"><p role="status" className={secondary}>
-    No valid flow. Check for missing nodes, cycles or unbalanced transfers.</p></Panel>;
+  if (!flow) return <Panel title={t("Sankey chart")}><p role="status" className={secondary}>
+    {t("No valid flow. Check for missing nodes, cycles or unbalanced transfers.")}</p></Panel>;
   const { nodes, links } = data;
   const { total, amounts, ends } = flow;
   const active = inspect.active;
@@ -40,12 +42,12 @@ export function SankeyCard({ data = cashFlow }: { data?: Flow }) {
       {(end || source) && <text x={end ? x - 5 : x + width + 5} y={y + height / 2}
         textAnchor={end ? "end" : "start"} dominantBaseline="central"
         className="fill-text-primary text-caption-1-semibold" paintOrder="stroke"
-        stroke="var(--color-background-primary-default)" strokeWidth="2">{nodes[index].name}{active === index && " · " + percent(amounts[index] / total)}</text>}
+        stroke="var(--color-background-primary-default)" strokeWidth="2">{t(nodes[index].name)}{active === index && " · " + percent(amounts[index] / total)}</text>}
     </g>;
   }
-  return <Panel title="Sankey chart" value={money(amount)}
+  return <Panel title={t("Sankey chart")} value={money(amount)}
     description={name + " · " + percent(amount / total) + " of total flow"}
-    tools={<Choice label="Inspect flow" options={["All flows", ...labels]} value={active === undefined ? "All flows" : labels[active]}
+    tools={<Choice label={t("Inspect flow")} options={["All flows", ...labels]} value={active === undefined ? "All flows" : labels[active]}
       change={label => inspect.select(labels.indexOf(label))} />}>
     <div className={styles.plot} dir="ltr" aria-hidden>
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -64,6 +66,7 @@ const plots = ["Bubbles", "Dots"] as const;
 const tick = { fill: "var(--color-text-secondary)" };
 const pct = (value: number) => value + "%";
 export function ScatterCard({ records = portfolio }: { records?: Investment[] }) {
+  const t = useTranslate();
   const [mode, setMode] = useState<typeof plots[number]>("Bubbles");
   const inspect = useInspect();
   const rows = records.filter(r => Number.isFinite(r.risk) && Number.isFinite(r.change));
@@ -81,11 +84,11 @@ export function ScatterCard({ records = portfolio }: { records?: Investment[] })
       strokeWidth={current === item ? 2 : 1} {...inspect.pointer(index)} />;
   }
   const risk = Math.max(1, ...rows.map(row => row.risk));
-  return <Panel title="Scatter chart" value={current ? current.name : rows.length + " assets"}
+  return <Panel title={t("Scatter chart")} value={current ? current.name : rows.length + " assets"}
     description={current ? "Risk " + pct(current.risk) + " · Return " + pct(current.change) + " · " +
       (current.amount == null ? "No amount" : money(current.amount)) : "Risk (x) vs return (y) · " + (mode === "Dots" ? "Equal markers" : "Area by holding")}
-    tools={<Segments label="Scatter style" items={plots} value={mode} onChange={setMode} />}>
-    {!rows.length ? <p className={secondary}>No measurements</p> : <>
+    tools={<Segments label={t("Scatter style")} items={plots} value={mode} onChange={setMode} />}>
+    {!rows.length ? <p className={secondary}>{t("No measurements")}</p> : <>
       <div className={styles.plot} dir="ltr" aria-hidden>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <ScatterChart margin={{ top: 8, left: 0, right: 12, bottom: 2 }} accessibilityLayer={false}>
@@ -99,13 +102,13 @@ export function ScatterCard({ records = portfolio }: { records?: Investment[] })
           </ScatterChart>
         </ResponsiveContainer>
       </div>
-      <p className={secondary}>Horizontal · Risk (%)　 Vertical · Return (%)</p>
+      <p className={secondary}>{t("Horizontal · Risk (%) Vertical · Return (%)")}</p>
       <div className={styles.legend}>
         {groups.map((group, i) => <Dot key={group} label={group} color={colors[i % colors.length]} />)}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={secondary}>Inspect a holding</span>
-        <Choice label="Holding" value={current?.name ?? "All assets"} options={["All assets", ...names]}
+        <span className={secondary}>{t("Inspect a holding")}</span>
+        <Choice label={t("Holding")} value={current?.name ?? "All assets"} options={["All assets", ...names]}
           change={name => inspect.select(names.indexOf(name))} />
       </div>
     </>}

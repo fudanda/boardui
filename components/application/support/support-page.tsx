@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -45,6 +46,7 @@ function metrics(tickets: Ticket[]): Stat[] {
 }
 
 export function SupportPage() {
+  const t = useTranslate();
   const { value } = useAppearance();
   const [tickets, setTickets] = useState(sampleTickets);
   const [chat, setChat] = useState(demoChat);
@@ -128,8 +130,8 @@ export function SupportPage() {
   }
 
   return (
-    <AppShell title="Support" icon={RiCustomerServiceLine} showOffer={false} className={styles.shell}
-      actions={<Button leadingIcon={RiAddLine} onClick={() => setCreating(true)}>New request</Button>}>
+    <AppShell title={t("Support")} icon={RiCustomerServiceLine} showOffer={false} className={styles.shell}
+      actions={<Button leadingIcon={RiAddLine} onClick={() => setCreating(true)}>{t("New request")}</Button>}>
       <StatCards stats={metrics(tickets)} className="gap-2 sm:gap-4" />
       <div ref={list} className="min-w-0">
         <RequestList key={tickets[0]?.id} tickets={tickets} view={view} notice={notice} notify={setNotice}
@@ -141,7 +143,7 @@ export function SupportPage() {
       <SupportPanels diagnostics={diagnostics} onDiagnostics={setDiagnostics}
         chat={() => view(chat.id)} create={() => setCreating(true)} />
       <p className="text-caption-1-medium text-text-secondary">
-        Demo workspace · Requests, messages and preferences reset on refresh. No external notifications are sent.
+        {t("Demo workspace · Requests, messages and preferences reset on refresh. No external notifications are sent.")}
       </p>
       <NewRequest open={creating} onClose={() => setCreating(false)} create={create}
         diagnostics={diagnostics ? "Board team · " + value.preset : undefined} />

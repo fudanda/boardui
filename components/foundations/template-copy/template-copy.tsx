@@ -5,6 +5,13 @@ import { cloneElement, createContext, isValidElement, useContext, useMemo, type 
 export type TemplateCopyTranslator = (text: string) => string;
 type CopySettings = { translate: TemplateCopyTranslator; render?: <T>(node: T) => T };
 const CopyContext = createContext<CopySettings | null>(null);
+const identity = (text: string) => text;
+
+/** Translate only a display label, without changing the underlying collection value. */
+export function useTranslate() {
+  return useContext(CopyContext)?.translate ?? identity;
+}
+
 const MenuContext = createContext<ReactNode>(null);
 
 /** Optional application language control shared by template account menus. */
@@ -26,11 +33,11 @@ export function TemplateCopyProvider({ translate, render, children }: CopySettin
 // event handlers and application state retain their original values.
 const textProps = new Set([
   "children", "title", "subtitle", "description", "label", "textValue", "placeholder", "alt",
-  "aria-label", "aria-description", "metricLabel", "emptyMessage", "caption", "heading", "text", "content", "renderValue",
+  "aria-label", "aria-description", "aria-valuetext", "hint", "closeLabel", "metricLabel", "emptyMessage", "caption", "heading", "content", "renderValue",
 ]);
 const dataProps = new Set(["items", "options", "tabs", "columns", "series", "ranges", "stats", "data", "nodes", "bar", "line"]);
 const dataText = new Set(["label", "title", "description", "subtitle", "header", "role", "joined"]);
-const renderProps = new Set(["children", "cell", "header", "formatter", "tickFormatter", "labelFormatter", "renderItem", "node", "link", "tick", "label", "content", "renderValue"]);
+const renderProps = new Set(["renderEmptyState", "children", "cell", "header", "formatter", "tickFormatter", "labelFormatter", "renderItem", "node", "link", "tick", "label", "content", "renderValue"]);
 
 /** Translate rendered copy while preserving React nodes, collection IDs and callbacks. */
 export function translateTemplateCopy<T>(value: T, translate: TemplateCopyTranslator): T {
@@ -41,7 +48,8 @@ export function translateTemplateCopy<T>(value: T, translate: TemplateCopyTransl
       return result.every((item, index) => item === value[index]) ? value : result;
     }
     if (isValidElement<Record<string, unknown>>(value)) {
-      if (typeof value.type === "string" && ["pre", "code", "kbd", "script", "style"].includes(value.type)) return value;
+      if (value.props.translate === "no" || (typeof value.type === "string" &&
+        ["pre", "code", "kbd", "script", "style", "textarea"].includes(value.type))) return value;
       const updates: Record<string, unknown> = {};
       for (const [key, original] of Object.entries(value.props)) {
         if (textProps.has(key)) updates[key] = renderProps.has(key) && typeof original === "function"

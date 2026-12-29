@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useId, useState } from "react";
 import {
@@ -19,13 +20,14 @@ export interface PeriodControl {
 }
 
 export function PeriodPicker({ label, period, onPeriod }: PeriodControl & { label: string }) {
+  const t = useTranslate();
   return (
-    <SegmentedControl aria-label={label} selectedKeys={[period]}
+    <SegmentedControl aria-label={t(label)} selectedKeys={[period]}
       className={styles.period} onSelectionChange={keys => {
         const next = periods.find(key => keys.has(key));
         if (next && next !== period) onPeriod(next);
       }}>
-      {periods.map(key => <SegmentedControlItem key={key} id={key}>{key}</SegmentedControlItem>)}
+      {periods.map(key => <SegmentedControlItem key={key} id={key}>{t(key)}</SegmentedControlItem>)}
     </SegmentedControl>
   );
 }
@@ -55,6 +57,7 @@ export function EarningsChartCard({ data, period, onPeriod, metric = "earnings" 
   data: Point[];
   metric?: "earnings" | "revenue";
 }) {
+  const t = useTranslate();
   const bars = metric === "earnings";
   const title = bars ? "Earned so far" : "Revenue";
   const name = bars ? "Earnings" : "Revenue";
@@ -77,28 +80,28 @@ export function EarningsChartCard({ data, period, onPeriod, metric = "earnings" 
   }
 
   return (
-    <section data-slot={bars ? "earnings-chart-card" : "revenue-chart-card"} aria-label={name}
+    <section data-slot={bars ? "earnings-chart-card" : "revenue-chart-card"} aria-label={t(name)}
       className={cx(styles.card, styles.chart)}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-body-medium text-text-secondary">{point ? name + " · " + point.label : title}</h2>
+          <h2 className="text-body-medium text-text-secondary">{point ? t(name + " · " + point.label) : t(title)}</h2>
           <div className="flex flex-wrap items-center gap-2">
             <Amount key={empty ? "empty" : "value"} value={amount} />
-            <Chip color={delta.color} variant="bold" title={ranges[period].comparison + " · " + money.format(previous)}>
+            <Chip color={delta.color} variant="bold" title={t(ranges[period].comparison + " · " + money.format(previous))}>
               {delta.label}
             </Chip>
           </div>
         </div>
-        <PeriodPicker label={name + " period"} period={period} onPeriod={onPeriod} />
+        <PeriodPicker label={t(name + " period")} period={period} onPeriod={onPeriod} />
       </div>
       {empty ? (
         <div className="flex flex-1 items-center justify-center py-10 text-body-regular text-text-secondary">
-          No completed purchases in this period.
+          {t("No completed purchases in this period.")}
         </div>
       ) : (
-        <div role="slider" tabIndex={0} aria-label={name + " by period"}
+        <div role="slider" tabIndex={0} aria-label={t(name + " by period")}
           aria-valuemin={0} aria-valuemax={data.length} aria-valuenow={active + 1}
-          aria-valuetext={(point?.label ?? ranges[period].label) + " · " + money.format(amount)}
+          aria-valuetext={t((point?.label ?? ranges[period].label) + " · " + money.format(amount))}
           className="relative min-h-44 min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           onBlur={() => setSelection(null)} onMouseLeave={() => setSelection(null)}
           onKeyDown={event => {
@@ -117,7 +120,7 @@ export function EarningsChartCard({ data, period, onPeriod, metric = "earnings" 
               <ComposedChart key={period} data={data} accessibilityLayer={false} margin={{ top: 6, right: 8, bottom: 2, left: 0 }}
                 onMouseMove={readPosition} onClick={readPosition} onTouchMove={readPosition}>
                 <YAxis width={48} tickCount={4} tickFormatter={axisMoney.format} tickLine={false} axisLine={false} tick={axisTick} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10}
+                <XAxis dataKey="label" tickFormatter={t} tickLine={false} axisLine={false} tickMargin={10}
                   interval="preserveStartEnd" minTickGap={6} tick={axisTick} />
                 <Tooltip cursor={false} content={() => null} />
                 {bars ? (
@@ -145,7 +148,7 @@ export function EarningsChartCard({ data, period, onPeriod, metric = "earnings" 
         </div>
       )}
       <p className="text-caption-1-medium text-text-secondary">
-        {ranges[period].label} · {bars ? "After 15% demo fee" : "Completed sales"}
+        {t(ranges[period].label)} · {bars ? t("After 15% demo fee") : t("Completed sales")}
       </p>
     </section>
   );

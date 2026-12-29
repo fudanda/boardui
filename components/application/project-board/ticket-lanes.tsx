@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -25,18 +26,19 @@ type Actions = {
 type Drag = { ticket: Ticket; target: Slot | null; keyboard: boolean };
 
 function Contents({ ticket, grip, actions }: { ticket: Ticket; grip?: ReactNode; actions?: Actions }) {
+  const t = useTranslate();
   return <>
     <div className="flex flex-wrap items-center gap-1.5">
       {grip ?? <RiDraggable className="size-6 text-foreground-icon-tertiary" aria-hidden />}
       <bdi dir="ltr" className="text-caption-1-medium text-text-secondary">{ticket.id}</bdi>
-      <Chip color={tones[ticket.priority]} variant="caption" className="ms-auto">{ticket.priority}</Chip>
+      <Chip color={tones[ticket.priority]} variant="caption" className="ms-auto">{t(ticket.priority)}</Chip>
     </div>
     <Button variant="ghost" aria-label={"Open " + ticket.id} className={styles.open}
       onClick={() => actions?.edit(ticket)}><bdi dir="auto">{ticket.title}</bdi></Button>
-    <p className={secondary}>{ticket.project}</p>
+    <p className={secondary}>{t(ticket.project)}</p>
     <div className="my-3 flex flex-wrap items-center gap-1.5">
       <Avatar size="xs" initials={ticket.owner[0]} color="blue" aria-hidden />
-      <span className="text-caption-1-medium text-text-secondary">{ticket.owner.split(" ")[0]}{ticket.collaborators?.length ? " +" + ticket.collaborators.length : ""}</span>
+      <span className="text-caption-1-medium text-text-secondary">{t(ticket.owner.split(" ")[0])}{ticket.collaborators?.length ? " +" + ticket.collaborators.length : ""}</span>
       <RiChat1Line className="ms-auto size-4 text-foreground-icon-tertiary" aria-hidden />
       <span className="text-caption-1-medium">{ticket.comments.length}</span>
     </div>
@@ -75,18 +77,19 @@ function Card({ ticket, actions, picked, destination, keyboard, onKey }: {
 function Lane({ lane, count, add, children }: {
   lane: string; count: number; add: () => void; children: ReactNode;
 }) {
+  const t = useTranslate();
   const { setNodeRef } = useDroppable({ id: lane });
   return (
-    <section ref={setNodeRef} data-lane={lane} aria-label={lane} className={styles.lane}>
+    <section ref={setNodeRef} data-lane={lane} aria-label={t(lane)} className={styles.lane}>
       <div className="flex flex-wrap items-center gap-1.5 p-1">
         <span className="size-2 rounded-full" style={{ background: colors[lanes.indexOf(lane)] }} />
-        <h2 className="text-body-medium text-text-primary">{lane}</h2>
+        <h2 className="text-body-medium text-text-primary">{t(lane)}</h2>
         <span className="text-caption-1-medium text-text-secondary">{count}</span>
         <Button className="ms-auto" size="xs" variant="ghost" leadingIcon={RiAddLine} iconOnly
           aria-label={"New ticket in " + lane} onClick={add} />
       </div>
       <div className={styles.cards}>{children}</div>
-      {!count && <p data-empty className="py-4 text-center text-body-2-regular text-text-secondary">No matching tickets</p>}
+      {!count && <p data-empty className="py-4 text-center text-body-2-regular text-text-secondary">{t("No matching tickets")}</p>}
     </section>
   );
 }
@@ -109,6 +112,7 @@ export function TicketLanes({ rows, columns, order, actions, add, notice, announ
   rows: Ticket[]; columns: string[]; order: string; actions: Actions; add: (lane: string) => void;
   notice: string; announce: (message: string) => void;
 }) {
+  const t = useTranslate();
   const [drag, setDrag] = useState<Drag>();
   const board = useRef<HTMLDivElement>(null);
   const cells = useRef(new Map<string, Cell[]>());
@@ -211,7 +215,7 @@ export function TicketLanes({ rows, columns, order, actions, add, notice, announ
 
   const target = drag?.target;
   const instructions = order === "Manual"
-    ? "Drag to reorder. Keyboard: Space to lift or drop, arrows to move, Esc to cancel."
+    ? t("Drag to reorder. Keyboard: Space to lift or drop, arrows to move, Esc to cancel.")
     : "Sorted by " + order.toLowerCase() + ". Move between stages only. Select Manual to reorder.";
   return (
     <DndContext id={contextId} sensors={sensors} collisionDetection={detect}

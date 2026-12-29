@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -23,14 +24,15 @@ function settingsPage(active: SettingsKey, base: string) {
 }
 
 export function SettingsNav({ active }: { active: SettingsKey }) {
+  const t = useTranslate();
   const { title, page, items } = settingsPage(active, useStarterBase());
   return (
-    <nav aria-label={title} className={styles.nav}>
+    <nav aria-label={t(title)} className={styles.nav}>
       {items.map(({ key, label, icon: Icon, href }) => (
         <Link key={key} href={href} aria-current={page.key === key ? "page" : undefined}
           className={cx("flex min-w-0 items-center justify-center gap-1.5 rounded-(--bui-menu-item-radius) px-2 py-2 text-center text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             page.key === key ? "bg-background-inner-default text-text-primary shadow-xs" : "text-text-secondary hover:bg-background-secondary-hover")}>
-          <Icon className="size-4 shrink-0" aria-hidden />{label}
+          <Icon className="size-4 shrink-0" aria-hidden />{t(label)}
         </Link>
       ))}
     </nav>
@@ -40,13 +42,14 @@ export function SettingsNav({ active }: { active: SettingsKey }) {
 export function Page({ active, actions, children }: {
   active: SettingsKey; actions?: ReactNode; children: ReactNode;
 }) {
+  const t = useTranslate();
   const { page, title } = settingsPage(active, useStarterBase());
   return (
-    <AppShell title={page.label} heading={title} icon={page.icon} showOffer={false}
+    <AppShell title={t(page.label)} heading={t(title)} icon={page.icon} showOffer={false}
       actions={actions ?? null} columnClassName="max-w-[1120px]">
       <SettingsNav active={active} />
       <div data-slot="team-settings" className={styles.content}>
-        <p className="text-caption-1-medium text-text-secondary">Demo only · Changes reset when you refresh or leave settings. No external actions.</p>
+        <p className="text-caption-1-medium text-text-secondary">{t("Demo only · Changes reset when you refresh or leave settings. No external actions.")}</p>
         {children}
       </div>
     </AppShell>
@@ -56,11 +59,12 @@ export function Page({ active, actions, children }: {
 export function Section({ title, description, children, wide = false }: {
   title: string; description: string; children: ReactNode; wide?: boolean;
 }) {
+  const t = useTranslate();
   return (
-    <section aria-label={title} className={cx(styles.section, !wide && styles.split)}>
+    <section aria-label={t(title)} className={cx(styles.section, !wide && styles.split)}>
       <div className="flex flex-col gap-1">
-        <h2 className="text-headline-medium text-text-primary">{title}</h2>
-        <p className="text-body-2-regular text-text-secondary">{description}</p>
+        <h2 className="text-headline-medium text-text-primary">{t(title)}</h2>
+        <p className="text-body-2-regular text-text-secondary">{t(description)}</p>
       </div>
       <SettingsCard className={styles.card}>{children}</SettingsCard>
     </section>
@@ -68,8 +72,9 @@ export function Section({ title, description, children, wide = false }: {
 }
 
 export function Row({ label, description, children }: { label: string; description?: string; children: ReactNode }) {
+  const t = useTranslate();
   return (
-    <SettingsRow label={label} description={description}>
+    <SettingsRow label={t(label)} description={description && t(description)}>
       <div className={styles.control}>{children}</div>
     </SettingsRow>
   );
@@ -82,6 +87,7 @@ export function Field({ label, value, change, kind = "text", description, valida
   label: string; value: string; change: (value: string) => void; kind?: string; description?: string;
   validate?: (value: string) => string;
 }) {
+  const t = useTranslate();
   const [draft, setDraft] = useState<{ base: string; text: string }>();
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -100,7 +106,7 @@ export function Field({ label, value, change, kind = "text", description, valida
   return (
     <Row label={label} description={description}>
       <div className="w-full max-w-80">
-        <Input aria-label={label} size="small" type={kind === "email" ? "email" : "text"}
+        <Input aria-label={t(label)} size="small" type={kind === "email" ? "email" : "text"}
           inputDir={kind === "slug" || kind === "tax" ? "ltr" : undefined}
           value={draft?.text ?? value} onChange={text => {
             setDraft({ base: draft?.base ?? value, text }); setError(""); setSaved(false);
@@ -108,7 +114,7 @@ export function Field({ label, value, change, kind = "text", description, valida
             if (event.key === "Escape") reset();
             if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur();
           }} isInvalid={!!error} errorMessage={error} />
-        {saved && <span role="status" className="text-caption-1-medium text-text-secondary">Saved</span>}
+        {saved && <span role="status" className="text-caption-1-medium text-text-secondary">{t("Saved")}</span>}
       </div>
     </Row>
   );
@@ -118,16 +124,17 @@ export function Action({ label, title, description, confirm, danger, disabled, v
   label: string; title: string; description: string; confirm?: string; danger?: boolean; disabled?: boolean;
   valid?: boolean; children?: ReactNode; onOpen?: () => void; onConfirm: () => void;
 }) {
+  const t = useTranslate();
   return (
     <ModalTrigger onOpenChange={open => { if (open) onOpen?.(); }}>
-      <Button size="small" variant={danger ? "danger" : "secondary"} disabled={disabled}>{label}</Button>
+      <Button size="small" variant={danger ? "danger" : "secondary"} disabled={disabled}>{t(label)}</Button>
       <Modal size="sm">
         {({ close }) => (
           <>
-            <ModalHeader title={title} description={description} />
+            <ModalHeader title={t(title)} description={t(description)} />
             {children && <ModalBody><div className="flex flex-col gap-3">{children}</div></ModalBody>}
             <ModalFooter>
-              <Button variant="secondary" onClick={close}>Cancel</Button>
+              <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
               <Button variant={danger ? "danger" : "primary"} disabled={!valid} onClick={() => { onConfirm(); close(); }}>
                 {confirm ?? "Confirm"}
               </Button>
