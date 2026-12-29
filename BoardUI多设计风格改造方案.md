@@ -751,3 +751,17 @@ M1 的逐步估算及交付条件见[第 7.1 节](#pilot)。M1-01 对应基线�
 | V-06 | 默认侧抽屉最大宽度和 Ant 居中弹窗留白 | 显式宽度优先，上下抽屉和手机安全区逻辑不变 |
 
 各项均可独立回退。V-01 和 V-02 共用日期组件，回退时一并核对触发器和已打开面板的断言。V-04～06 同步回退样式变量与对应测量预期。没有新增持久化字段或依赖。
+
+## 17. M5.2 Team Members 成员管理
+
+M5.1 评估的首个业务模板。参考 [People 公开演示](https://www.boardui.com/templates/settings/people)，沿用当前项目英文文案、React Aria 和本地组件，独立实现。入口为侧栏 **Team members** 和团队菜单 **People**，均指向 [成员管理页面](app/settings/people/page.tsx) 的 `/settings/people` 路由。原有 `/style-pilot/members` 保留用于回归测试。
+
+| 模块 | 实现和边界 |
+|---|---|
+| [页面与列表](components/application/team-members/team-members.tsx) | 使用 AppShell、StatCards、SegmentedControl、SearchField、Table 和 Pagination。成员、邀请、停用三个视图分别展示计数，切换时重置过滤条件。搜索姓名或邮箱，可与角色过滤叠加，每页 10 条。修改后离开筛选范围时提示并聚焦结果区域 |
+| [成员操作](components/application/team-members/member-actions.tsx) | 所有者只读。可修改成员和邀请的角色，复制邮箱，批量邀请、重发、撤回、停用、恢复和移除。危险操作需二次确认。保存时禁止重复提交，失败保留原数据 |
+| [业务规则](components/application/team-members/team.ts) | 成员数包含所有者，管理员数只含在用的 Admin。席位上限 30，邀请未接受不占席位。邮箱去空格、忽略大小写，整批通过校验才写入。统计不受当前筛选和分页影响 |
+| [样例数据](components/application/team-members/sample-team.ts) | 初始 24 名成员、6 个剩余席位、3 个待处理邀请、4 名管理员、2 名停用成员。指标变化量与固定的上期样例比较。角色、团队、最近活动和双重验证为前端演示字段 |
+| [响应式布局](components/application/team-members/team-members.module.css) | 结构、语义色和字号沿用 BoardUI、Ant、Semi 现有预设。由内容区宽度控制布局，53rem 及以下重排表格，27rem 及以下为手机排列。共用同一张表和同一份表单状态 |
+
+当前范围为单页前端试点，刷新后恢复样例，无真实发信、加入链接、接受邀请端点或服务端权限变更。后续接入时以工作区和不可变用户 ID 划分数据，在服务端校验操作权限、邀请唯一性和席位并发，再替换页面内的样例加载与保存逻辑。未新增外部依赖或存储键。见 [M5.2 验收记录](tests/appearance/README.md#m52)。

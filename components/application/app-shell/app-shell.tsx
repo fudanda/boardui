@@ -9,6 +9,7 @@ import {
   RiCloseLine,
   RiDashboardLine,
   RiFilter3Fill,
+  RiGroupLine,
   RiLayoutGridLine,
   RiLoginBoxLine,
   RiMenuLine,
@@ -62,6 +63,7 @@ export function starterNav(base: string): DashboardNavItem[] {
   return [
     { key: "chat", label: "Chat", icon: RiChatAiLine, href: base || "/" },
     { key: "dashboard", label: "Dashboard", icon: RiDashboardLine, href: `${base}/dashboard` },
+    { key: "settings-people", label: "Team members", icon: RiGroupLine, href: `${base}/settings/people` },
     { key: "components", label: "Components and Blocks", icon: RiLayoutGridLine, href: `${base}/components` },
     // Auth screens, as examples: full-page, so nothing is selected while on them.
     { key: "login", label: "Sign in", icon: RiLoginBoxLine, href: `${base}/login` },
@@ -75,6 +77,7 @@ export function useStarterSelected(): string {
   const base = useStarterBase();
   const rest = pathname.slice(base.length);
   if (rest.startsWith("/dashboard")) return "dashboard";
+  if (rest.startsWith("/settings/people")) return "settings-people";
   if (rest.startsWith("/components")) return "components";
   return "chat";
 }
@@ -92,6 +95,7 @@ export function AppShell({
   heading = title,
   icon: Icon = RiDashboardLine,
   actions,
+  showOffer = true,
   children,
   className,
   columnClassName,
@@ -104,6 +108,7 @@ export function AppShell({
   icon?: IconComponent;
   /** Header actions on the right; the Pro dashboard's set by default, `null` for none. */
   actions?: ReactNode;
+  showOffer?: boolean;
   children: ReactNode;
   className?: string;
   /** Overrides the 1300px content column, e.g. `max-w-[964px]` for the catalogue's grids. */
@@ -200,7 +205,7 @@ export function AppShell({
           </div>
         </div>
       </main>
-      {!navOpen && <ProOfferCard />}
+      {!navOpen && showOffer && <ProOfferCard />}
     </div>
   ));
 }

@@ -283,3 +283,27 @@ for (const run of [verifyPilot, verifyMenuDensity]) {
 - **交互与边界**　门户、键盘输入、表格和 DataGrid 回归通过。开发模式 DataGrid 仍出现已有的 React Aria Focusable 警告。未做实体设备、其他浏览器引擎或读屏软件验证，未重新构建三套独立样例。
 - **工程验证**　11 项单测和 TypeScript 检查通过。静态审计覆盖 45 个目录、80 个文件、130 个部件名、91 个变量。默认配置的 Next.js webpack 生产构建通过。
 - **正式页面**　本地生产服务的 `verifyApplication` 通过三套预设各五个路由的偏好和宽度检查。仪表盘、组件目录、登录、注册和聊天页面的页面及主内容水平溢出均为 0。`verifyThemeInterruptions` 主题连点和 `verifyStylePicker` 320、390 宽度风格选择均通过。
+
+<a id="m52"></a>
+
+## M5.2 成员管理
+
+前端示例入口 [Team members](http://127.0.0.1:3187/settings/people)。以 Node 24.13、Next.js 16.4.6 和 ego-lite 在本地开发服务验证。页面使用内存样例，每项复测可通过刷新重新开始，无需登录或发信。
+
+1. 执行 `node --test tests/appearance/*.test.mjs`、`npm run typecheck` 和 `npm run build`。本次 16 项测试、类型检查和默认 Turbopack 构建均通过。新增 [5 项业务规则测试](team-members.test.mjs)，含重复地址、邀请不占位、所有者保护、恢复时席位不足及末页收缩。
+2. 按本文开头启动本地服务。在隔离的 ego-browser 任务页执行下方代码。脚本依次切换该测试源的外观键，结束后恢复原值。结果为 48 组布局和 6 次窄屏邀请弹窗检查通过。
+
+```js
+const { verifyTeamLayouts } = await import("file:///D:/boardui/tests/appearance/team-members.mjs");
+await p.goto("http://127.0.0.1:3187/settings/people", { timeout: 60000 });
+console.log(await verifyTeamLayouts(p));
+```
+
+| 项目 | 覆盖范围和结果 |
+|---|---|
+| 布局 | BoardUI、Ant、Semi 分别测浅色常规密度默认字号、深色紧凑密度大字号。宽度 320、390、480、768、900、1024、1180、1366。页头、内容区、指标卡、列表和分段控件无横向溢出。每种组合在 320 下打开邀请弹窗，检查焦点及边界并按 Escape 关闭 |
+| 成员 | 在 Ant 筛选 Admin，将 John 的角色改成 Viewer，结果从 4 变为 3，提示移出当前筛选且焦点回到 People 区域。无筛选时改角色保留焦点。已停用状态可恢复，取消移除返回操作按钮，确认移除后记录消失 |
+| 邀请 | 已邀请邮箱触发错误并禁止提交。一次加入两个示例地址，待邀请从 3 变 5。重发后仍为 5，撤回一项后为 4，焦点回到 People 区域 |
+| 导航与搜索 | 侧栏 Team members 与团队菜单 People 指向成员页且有当前项标记。BoardUI 下搜索无匹配记录并清除筛选，第 3 页显示 4 行 |
+
+交互为分场景抽查。未覆盖真实邮件、后端鉴权、跨工作区数据、读屏软件或实体移动设备。生产构建已验证，浏览器交互在开发服务上执行。

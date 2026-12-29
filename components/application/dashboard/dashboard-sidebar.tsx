@@ -1087,12 +1087,14 @@ export interface DashboardSidebarProps {
  */
 export function DashboardSidebar(props: DashboardSidebarProps = {}) {
   const base = useTeamSettingsBase();
+  const people = props.items?.find((item) => item.key === teamSettingsNavKey("people"));
   const page = TEAM_SETTINGS_PAGES.find((item) => item.menuLabel === props.teamMenuSelected);
   return (
     <SidebarPanel
       {...props}
       tabs={props.items ? undefined : (props.tabs ?? [HOME_TAB, CHAT_TAB, teamSettingsNavTab(base)])}
-      teamMenuLinks={props.teamMenuLinks ?? teamMenuLinksFor(base)}
+      teamMenuLinks={props.teamMenuLinks ?? { ...teamMenuLinksFor(base), ...(people?.href && { People: people.href }) }}
+      teamMenuSelected={props.teamMenuSelected ?? (people && props.selected === people.key ? "People" : undefined)}
       supportHref={props.supportHref ?? `${base}${TEAM_SUPPORT_PAGE.path}`}
       selected={page ? teamSettingsNavKey(page.key) : props.selected}
     />
