@@ -556,7 +556,7 @@ console.log(await verifyCatalog(p));
 
 ## Sidebar 五种布局验收
 
-[菜单模型单测](navigation.test.mjs) 随全套测试运行，覆盖空分组、失效选中项、搜索、导航层级和窄屏回退。[交互巡检](navigation.mjs) 在 ego-lite 的本地 Sidebar 详情页运行，入口使用 Layouts 示例。
+[菜单模型单测](navigation.test.mjs) 随全套测试运行，覆盖空分组、失效选中项、只有分区的选项卡、嵌套会话、组名和分区名搜索词继承、布局映射及窄屏回退。[交互巡检](navigation.mjs) 在 ego-lite 的本地 Sidebar 详情页运行，入口使用 Layouts 示例。使用独立任务空间并在同一轮内完成视口切换与交互。脚本结束时恢复原外观和视口。
 
 ```js
 await p.goto("http://127.0.0.1:3194/components/sidebar");
@@ -565,4 +565,9 @@ const { verifyNavigation } = await import("file:///D:/boardui/tests/appearance/n
 console.log(await verifyNavigation(p));
 ```
 
-本轮生产预览通过 1440px 桌面 30 组（五种布局 × 三套风格 × 明暗两种模式）及 375px 深色抽屉 15 组（五种布局 × 三套风格）。检查搜索、折叠菜单、Enter 打开、Esc 关闭与焦点恢复、布局切换保留选中页和内容筛选、抽屉选中后关闭及恢复桌面。另检查了混合和双列一级菜单联动，及 Layouts、Default、Flat 的实现引用。模拟视口与交互在同一轮执行，未覆盖真机触控和读屏软件。
+本地生产预览的验收范围如下。
+
+- **1440px 桌面共 30 组**。五种布局 × BoardUI、Ant、Semi × 浅色、深色。核对原生侧栏、选项卡、一级菜单和分组结构，检查切换后仍选中 Archive、Active 筛选仍有效、分组内选中项滚动可见，预览无横向溢出。
+- **375px 深色抽屉共 15 组**。五种布局 × 三套风格。检查原生侧栏和嵌套选中项、关闭按钮、Esc、选择 Inbox 后收起以及恢复桌面布局。
+- **专项交互**。用 Ctrl + L 检查宿主搜索隔离，用 Quick Search 跨选项卡定位并打开嵌套会话。检查折叠到 60px 时外层侧栏仍为 260px，点击文件夹可展开，顶部菜单可通过 Enter 打开、Esc 关闭并恢复焦点，Mixed 和 Double 的一级菜单能切换内容。
+- **补充检查**。手动核对 Default 和 Flat 仍为单独的原生示例。容器实测 599px 展示抽屉，600px 恢复双列。以上均为桌面浏览器与模拟视口，未覆盖真机触控和读屏软件。

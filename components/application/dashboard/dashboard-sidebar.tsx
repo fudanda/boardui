@@ -42,6 +42,7 @@ import {
 import { usePathname } from "next/navigation";
 import { Button as AriaButton } from "react-aria-components";
 import Link from "next/link";
+import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { SettingsModal } from "@/components/application/settings/settings-modal";
 import { Counter } from "@/components/base/badges/counter";
 import { CloseButton } from "@/components/base/buttons/close-button";
@@ -136,7 +137,7 @@ function NavItem({
   collapsed?: boolean;
   href?: string;
   /** Action rows (e.g. Settings → modal) intercept the navigation. */
-  onClick?: () => void;
+  onClick?: () => boolean | void;
 }) {
   const localize = useTemplateCopy();
   return localize((
@@ -146,8 +147,7 @@ function NavItem({
       onClick={
         onClick
           ? (event) => {
-              event.preventDefault();
-              onClick();
+              if (onClick() !== false || href === "#") event.preventDefault();
             }
           : undefined
       }
@@ -197,13 +197,15 @@ export interface DashboardNavSubItem {
   current?: boolean;
 }
 
-/** A primary navigation row. Rows without an `href` are decoration only. */
+/** A primary navigation row or a folder containing nested links. */
 export interface DashboardNavItem {
   key: string;
   label: string;
   icon: IconComponent;
   href?: string;
   badge?: string | number;
+  /** Additional terms such as a parent group's name for Quick Search. */
+  searchKeywords?: readonly string[];
   /** Rows nested under this one. The row then opens and closes them instead of navigating. */
   children?: DashboardNavSubItem[];
   /** The icon while the nested rows show, an open folder for a folder. */
@@ -384,12 +386,13 @@ const CHAT_TAB: DashboardNavTab = {
  */
 export const DASHBOARD_NAV_TABS: DashboardNavTab[] = [HOME_TAB, CHAT_TAB, teamSettingsNavTab()];
 
-/**
- * Called with a nested row's key when one is picked, in place of following
- * its link; `false` back means the screen doesn't hold that thread, and a row
- * with a link then follows it. From the sidebar's `onSubItemSelect`.
- */
-const NavPickContext = createContext<((key: string) => boolean | void) | undefined>(undefined);
+type PickRow = (key: string) => boolean | void;
+
+const NavPickContext = createContext<{
+  onItemSelect?: PickRow;
+  onSubItemSelect?: PickRow;
+  expand?: () => void;
+}>({});
 
 /** Every thread's route as boardui.com hosts it: "/templates/gen-ui-weather-storm". */
 const THREAD_ROUTES = new Set(
@@ -433,11 +436,16 @@ function NavFolder({
   startOpen?: boolean;
 }) {
   const localize = useTemplateCopy();
-  const pick = useContext(NavPickContext);
+  const { onSubItemSelect: pick, expand } = useContext(NavPickContext);
   const threadHref = useThreadHref();
   const isCurrent = (child: DashboardNavSubItem) => child.current || child.key === selected;
   // Open at first when asked to be, or when it holds the current row.
   const [ownOpen, setOpen] = useState(startOpen ?? item.defaultOpen ?? item.children?.some(isCurrent) ?? false);
+  // A search result can select a child in an already mounted, inactive tab.
+  const reveal = expand && item.children?.some(isCurrent) ? selected : undefined;
+  useIsomorphicLayoutEffect(() => {
+    if (reveal !== undefined) setOpen(true);
+  }, [reveal]);
   const open = forceOpen || ownOpen;
   const groupId = useId();
   const Icon = open ? (item.openIcon ?? item.icon) : item.icon;
@@ -447,11 +455,16 @@ function NavFolder({
       <button
         type="button"
         data-slot="sidebar-item"
-        aria-expanded={open}
+        aria-expanded={expand ? shown : open}
         aria-controls={groupId}
         aria-label={item.label}
         title={collapsed ? item.label : undefined}
-        onClick={() => setOpen(!ownOpen)}
+        onClick={() => {
+          if (collapsed && expand) {
+            expand();
+            setOpen(true);
+          } else setOpen(!ownOpen);
+        }}
         className={cx(
           "flex cursor-pointer items-center gap-2 overflow-hidden rounded-(--bui-menu-item-radius) p-2 text-start outline-none",
           "transition-[width,background-color] duration-300 ease-in-out hover:bg-background-secondary-hover",
@@ -532,11 +545,12 @@ function NavRows({
   secondaryMatch: boolean;
 }) {
   const localize = useTemplateCopy();
+  const { onItemSelect } = useContext(NavPickContext);
   const has = (label: string) => label.toLocaleLowerCase().includes(query);
   // A row shows for its own label, or for its nested rows that match: then
   // only those, under their row.
   const shown = items.flatMap((item) => {
-    if (has(item.label)) return [item];
+    if (has(item.label) || item.searchKeywords?.some(has)) return [item];
     const children = item.children?.filter((child) => has(child.label));
     return children?.length ? [{ ...item, children }] : [];
   });
@@ -568,6 +582,7 @@ function NavRows({
           icon={item.icon}
           label={item.label}
           href={item.href}
+          onClick={onItemSelect && (() => onItemSelect(item.key))}
           isSelected={isSelected}
           collapsed={collapsed}
           badge={
@@ -583,7 +598,7 @@ function NavRows({
 /**
  * A titled group under a tab's rows (Figma node 5319:16203): the title sits on
  * the content's own edge, 6px above its rows. The collapsed rail has no room
- * for a title or nested rows, so a section folds away there.
+ * for a title. Embedded layouts keep the icons so folders remain reachable.
  */
 function NavSection({
   section,
@@ -596,21 +611,23 @@ function NavSection({
 }) {
   const localize = useTemplateCopy();
   const titleId = useId();
+  const { expand } = useContext(NavPickContext);
+  const hidden = collapsed && !expand;
   return localize((
     <div
-      inert={collapsed || undefined}
+      inert={hidden || undefined}
       className={cx(
         "grid w-full transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none",
-        collapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+        hidden ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
       )}
     >
       <div className="min-h-0 overflow-hidden">
         <div role="group" aria-labelledby={titleId} className="flex w-full flex-col gap-1.5">
-          <p id={titleId} className="text-body-medium whitespace-nowrap text-text-secondary">
+          <p id={titleId} className={cx("text-body-medium whitespace-nowrap text-text-secondary", collapsed && expand && "sr-only")}>
             {section.title}
           </p>
           <div className="flex w-full flex-col gap-1">
-            <NavRows items={section.items} query="" selected={selected} collapsed={false} secondaryMatch />
+            <NavRows items={section.items} query="" selected={selected} collapsed={collapsed && !!expand} secondaryMatch />
           </div>
         </div>
       </div>
@@ -1042,7 +1059,53 @@ function CollapseGlyph({ className }: { className?: string }) {
   );
 }
 
+/** Shared native rows for flat lists, titled sections and header popovers. */
+function SectionRows({ items, sections, selected, collapsed, query, secondaryMatch }: {
+  items: DashboardNavItem[];
+  sections?: DashboardNavSection[];
+  selected: string;
+  collapsed: boolean;
+  query: string;
+  secondaryMatch: boolean;
+}) {
+  if (!sections?.length || query) {
+    const rows = sections?.length ? [...items, ...sections.flatMap(section => section.items)] : items;
+    return <NavRows items={rows} query={query} selected={selected} collapsed={collapsed} secondaryMatch={secondaryMatch} />;
+  }
+  return <div className={cx("flex w-full flex-col", collapsed ? "gap-1" : "gap-6")}>
+    {items.length > 0 && <div className="flex flex-col gap-1">
+      <NavRows items={items} query="" selected={selected} collapsed={collapsed} secondaryMatch />
+    </div>}
+    {sections.map(section => <NavSection key={section.key} section={section} selected={selected} collapsed={collapsed} />)}
+  </div>;
+}
+
+/** Render the sidebar's navigation inside a header popover, without the panel chrome. */
+export function DashboardSidebarMenu({ items, sections, selected, onItemSelect }: {
+  items: DashboardNavItem[];
+  sections?: DashboardNavSection[];
+  selected?: string;
+  onItemSelect?: PickRow;
+}) {
+  return <NavPickContext value={{ onItemSelect, onSubItemSelect: onItemSelect }}>
+    <SectionRows items={items} sections={sections} selected={selected ?? ""} collapsed={false} query="" secondaryMatch />
+  </NavPickContext>;
+}
+
 export interface DashboardSidebarProps {
+  /** Controlled desktop rail. Omit to use the original internal collapse state. */
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Optional titled groups following a flat items list. */
+  sections?: DashboardNavSection[];
+  /** Handle rows locally. Return false to follow an item's href. */
+  onItemSelect?: PickRow;
+  /** Keep embedded panels from claiming the host application's keyboard shortcut. */
+  searchShortcut?: boolean;
+  /** Accessible name for an embedded navigation panel. */
+  label?: string;
+  /** Override the support destination for a local selection. */
+  onSupportSelect?: () => boolean | void;
   /** Rendered inside the mobile drawer: always expanded, close button instead of collapse. */
   mobile?: boolean;
   onClose?: () => void;
@@ -1096,7 +1159,7 @@ export function DashboardSidebar(props: DashboardSidebarProps = {}) {
   return (
     <SidebarPanel
       {...props}
-      tabs={props.items ? undefined : (props.tabs ?? [HOME_TAB, CHAT_TAB, teamSettingsNavTab(base)])}
+      tabs={props.items || props.sections ? undefined : (props.tabs ?? [HOME_TAB, CHAT_TAB, teamSettingsNavTab(base)])}
       teamMenuLinks={props.teamMenuLinks ?? teamMenuLinksFor(settings ?? base)}
       teamMenuSelected={props.teamMenuSelected ?? (current ? current.menuLabel : undefined)}
       supportHref={props.supportHref ?? `${base}${TEAM_SUPPORT_PAGE.path}`}
@@ -1114,13 +1177,53 @@ function SidebarPanel(props: DashboardSidebarProps) {
   );
 }
 
+function SidebarScroll({ embedded, flat, selected, collapsed, searching, children }: {
+  embedded: boolean;
+  flat: boolean;
+  selected: string;
+  collapsed: boolean;
+  searching: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fade = useScrollFade();
+  // Only scroll the embedded panel, never its host page or the application shell.
+  useIsomorphicLayoutEffect(() => {
+    const panel = ref.current;
+    if (!embedded || !panel || searching) return;
+    const item = panel.querySelector('[aria-current="page"]');
+    if (!item || item.closest("[inert]")) return;
+    const bounds = panel.getBoundingClientRect();
+    const row = item.getBoundingClientRect();
+    if (row.bottom > bounds.bottom) panel.scrollTop += row.bottom - bounds.bottom + 6;
+    else if (row.top < bounds.top + 24) panel.scrollTop += row.top - bounds.top - 24;
+  }, [embedded, selected, collapsed, searching]);
+
+  const body = <div ref={ref} onScroll={embedded ? fade.onScroll : undefined}
+    className="-m-[5px] flex min-h-0 w-[calc(100%+10px)] flex-col overflow-y-auto p-[5px] [scrollbar-width:none]">
+    {children}
+  </div>;
+  if (!embedded) return body;
+  return <div className="relative flex min-h-0 w-full flex-col">
+    {body}
+    <ScrollFade progress={fade.progress} surfaceClassName={flat ? "from-background-full" : "from-background-secondary-default"} />
+  </div>;
+}
+
 function SidebarBody({
+  collapsed: controlledCollapsed,
+  onCollapsedChange,
+  sections,
+  onItemSelect,
+  searchShortcut = true,
+  label,
+  onSupportSelect,
   mobile = false,
   onClose,
   fluid = false,
   showThemeToggle = true,
   selected = "home",
-  items = DASHBOARD_NAV,
+  items = sections ? [] : DASHBOARD_NAV,
   flat = false,
   className,
   tabs,
@@ -1137,7 +1240,12 @@ function SidebarBody({
   const hasSearch = !bare;
   const showsUser = !nav || nav.tabs.some((tab) => (tab.header ?? "user") === "user");
   const showsTeam = nav?.tabs.some((tab) => tab.header === "team") ?? false;
-  const [collapsedState, setCollapsed] = useState(false);
+  const [ownCollapsed, setOwnCollapsed] = useState(false);
+  const collapsedState = controlledCollapsed ?? ownCollapsed;
+  const setCollapsed = useCallback((next: boolean) => {
+    if (controlledCollapsed === undefined) setOwnCollapsed(next);
+    onCollapsedChange?.(next);
+  }, [controlledCollapsed, onCollapsedChange]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [suppressUserHover, setSuppressUserHover] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
@@ -1152,9 +1260,9 @@ function SidebarBody({
   const secondaryMatch = secondaryLabels.some(matches);
 
   const activateSearch = useCallback(() => {
-    if (!mobile) setCollapsed(false);
+    if (!mobile && collapsed) setCollapsed(false);
     setSearchActive(true);
-  }, [mobile]);
+  }, [mobile, collapsed, setCollapsed]);
 
   const deactivateSearch = useCallback((restoreFocus: boolean) => {
     setQuery("");
@@ -1185,7 +1293,7 @@ function SidebarBody({
 
   useEffect(() => {
     // A tab without the search leaves the shortcut to the browser.
-    if (!hasSearch) return;
+    if (!hasSearch || !searchShortcut) return;
     const onShortcut = (event: KeyboardEvent) => {
       if (event.key.toLocaleLowerCase() === "l" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
@@ -1195,7 +1303,7 @@ function SidebarBody({
 
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
-  }, [activateSearch, hasSearch]);
+  }, [activateSearch, hasSearch, searchShortcut]);
 
   const teamOnTop = header === "team";
   // Support and Settings, drawn once over the team card and once without it.
@@ -1206,6 +1314,7 @@ function SidebarBody({
           icon={RiCustomerServiceLine}
           label="Support"
           href={supportHref}
+          onClick={onSupportSelect}
           isSelected={selected === "support"}
           collapsed={collapsed}
         />
@@ -1222,7 +1331,7 @@ function SidebarBody({
   );
 
   return localize((
-    <aside data-slot="sidebar"
+    <aside data-slot="sidebar" aria-label={label}
       className={cx(
         "flex h-full shrink-0 flex-col justify-between overflow-hidden",
         // 6px from the panel's outer edge to the tab row: the 1px border and
@@ -1245,8 +1354,12 @@ function SidebarBody({
           the panel's border; the matching negative margin borrows that space
           back from the rail's own padding, leaving every child exactly where
           it was. */}
-      <NavPickContext value={onSubItemSelect}>
-      <div className="-m-[5px] flex min-h-0 w-[calc(100%+10px)] flex-col overflow-y-auto p-[5px] [scrollbar-width:none]">
+      <NavPickContext value={{
+        onItemSelect,
+        onSubItemSelect: onSubItemSelect ?? onItemSelect,
+        expand: onItemSelect ? () => setCollapsed(false) : undefined,
+      }}>
+      <SidebarScroll embedded={!!onItemSelect} flat={flat} selected={selected} collapsed={collapsed} searching={searchActive}>
         {/* The tab row, at the very top and as wide as the panel's inset allows. */}
         {tabs && <NavTabList folded={collapsed} />}
 
@@ -1481,7 +1594,7 @@ function SidebarBody({
                   </Collapsible>
                 </span>
                 <Collapsible collapsed={collapsed}>
-                  <Kbd>⌘L</Kbd>
+                  {searchShortcut && <Kbd>⌘L</Kbd>}
                 </Collapsible>
               </button>
             )}
@@ -1506,8 +1619,9 @@ function SidebarBody({
                   bareLift={collapsed ? 0 : ((mobile && flat ? 36 : 32) + 36) / 2 + 12 + (flat ? 0 : 48)}
                 />
               ) : (
-                <NavRows
+                <SectionRows
                   items={items}
+                  sections={sections}
                   query={normalizedQuery}
                   selected={selected}
                   collapsed={collapsed}
@@ -1517,7 +1631,7 @@ function SidebarBody({
             </nav>
           </div>
         </div>
-      </div>
+      </SidebarScroll>
       </NavPickContext>
 
       {/* Inset 6px like the content above it: 236px rows and team card. The

@@ -8,7 +8,6 @@ import { ComposerLoader } from "@/components/application/composer-loader/compose
 import { NotificationCenter } from "@/components/application/notification-center/notification-center";
 import { NotificationCenterDemo } from "@/components/application/notification-center/notification-center-demo";
 import { SettingsModal } from "@/components/application/settings/settings-modal";
-import { Avatar } from "@/components/base/avatar/avatar";
 import { NavigationLayout, type NavLayout } from "@/components/application/dashboard/navigation-layout";
 import { NavigationLayoutPicker } from "@/components/application/dashboard/navigation-layout-picker";
 import { workspaceGroups, WorkspacePage } from "@/components/application/docs/examples/navigation-example";
@@ -135,15 +134,15 @@ export const blockSamples = {
           </p>
           <NavigationLayout groups={workspaceGroups} layout={layout}
             brand={<span className="text-headline-medium">Studio</span>}
-            headerActions={<Avatar size="xs" initials="MC" color="blue" />}
-            className="h-104 overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default">
+            teamMenuLinks={{}} supportItemKey="inbox"
+            className="h-[32rem] overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default">
             {item => <WorkspacePage item={item} />}
           </NavigationLayout>
         </div>
       );
     },
-    "Default": () => <div className="h-[32rem]"><DashboardSidebar /></div>,
-    "Flat": () => <div className="h-[32rem]"><DashboardSidebar flat /></div>,
+    "Default": () => <div className="h-[32rem]"><DashboardSidebar searchShortcut={false} /></div>,
+    "Flat": () => <div className="h-[32rem]"><DashboardSidebar flat searchShortcut={false} /></div>,
   }, { Default: DashboardSidebar, Flat: DashboardSidebar }],
   "stat-cards": [StatCards, {
     "Plain": () => <StatCards variant="plain" columns={2} count={2} />,

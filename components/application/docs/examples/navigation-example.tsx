@@ -2,32 +2,40 @@
 
 import { useState } from "react";
 import {
-  RiApps2Line, RiArchiveLine, RiCalendarLine, RiCheckboxCircleLine, RiCustomerService2Line,
-  RiFolder3Line, RiGroupLine, RiMailLine, RiMessage2Line, RiTeamLine, RiUserAddLine, RiUserLine,
+  RiCalendarLine, RiCheckboxCircleLine, RiFolder3Line, RiFolderOpenLine, RiGroupLine,
+  RiMailLine, RiMessage2Line, RiUserAddLine, RiUserLine,
 } from "@remixicon/react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+import { DASHBOARD_NAV_TABS } from "@/components/application/dashboard/dashboard-sidebar";
 import type { NavigationGroup, NavigationItem } from "@/components/application/dashboard/navigation-layout";
 
-export const workspaceGroups = [
-  { key: "work", label: "Workspace", icon: RiApps2Line, items: [
+// Use the native Home, Chat and Team tabs and header behavior, with local destinations.
+const [home, chat, team] = DASHBOARD_NAV_TABS;
+export const workspaceGroups: NavigationGroup[] = [
+  { ...home, items: [
     { key: "projects", label: "Projects", icon: RiFolder3Line },
     { key: "tasks", label: "My tasks", icon: RiCheckboxCircleLine, badge: 2 },
     { key: "calendar", label: "Calendar", icon: RiCalendarLine },
   ] },
-  { key: "people", label: "Team", icon: RiTeamLine, items: [
+  { ...chat, items: [
+    { key: "inbox", label: "Inbox", icon: RiMailLine, badge: 2 },
+    { key: "replies", label: "Replies", icon: RiMessage2Line },
+  ], sections: [{ key: "recent", title: "Recents", items: [
+    { key: "history", label: "Team conversations", icon: RiFolder3Line, openIcon: RiFolderOpenLine,
+      children: [
+        { key: "notes", label: "Design review", badge: "12m" },
+        { key: "archive", label: "Archive" },
+      ] },
+  ] }] },
+  { ...team, items: [
     { key: "members", label: "Members", icon: RiGroupLine },
     { key: "invites", label: "Invitations", icon: RiUserAddLine },
     { key: "profile", label: "Profile", icon: RiUserLine },
   ] },
-  { key: "messages", label: "Support", icon: RiCustomerService2Line, items: [
-    { key: "inbox", label: "Inbox", icon: RiMailLine, badge: 2 },
-    { key: "replies", label: "Replies", icon: RiMessage2Line },
-    { key: "archive", label: "Archive", icon: RiArchiveLine },
-  ] },
-] as const satisfies readonly NavigationGroup[];
+];
 
 const records: Record<string, readonly string[]> = {
   projects: ["Design system", "Mobile workspace", "Website refresh"],
@@ -38,6 +46,7 @@ const records: Record<string, readonly string[]> = {
   profile: ["Contact details", "Personal preferences", "Account setup"],
   inbox: ["Export request", "Dashboard access", "Billing question"],
   replies: ["Account changes", "Report delivery", "Project permissions"],
+  notes: ["Typography", "Navigation", "Accessibility"],
   archive: ["Migration notes", "Onboarding", "Release checklist"],
 };
 

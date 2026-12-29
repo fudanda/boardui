@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { layouts, resolveNavigation, navigationMode, filterNavigation } from "../../components/application/dashboard/navigation-model.ts";
+import { layouts, resolveNavigation, navigationMode, sidebarContent, destinations } from "../../components/application/dashboard/navigation-model.ts";
 
 const groups = [
   { key: "empty", label: "Empty", items: [] },
@@ -34,10 +34,46 @@ test("layout determines exactly which navigation levels are visible", () => {
   }
 });
 
-test("search includes child matches or a whole matching group without changing input", () => {
-  assert.deepEqual(filterNavigation(groups, "  arCH "), [{ ...groups[2], items: [groups[2].items[1]] }]);
-  assert.deepEqual(filterNavigation(groups, "support"), [groups[2]]);
-  assert.deepEqual(filterNavigation(groups, "n/a"), []);
-  assert.equal(filterNavigation(groups, " "), groups);
-  assert.equal(groups[2].items.length, 2);
+test("section-only tabs resolve nested links across all five layouts", () => {
+  const child = { key: "details", label: "Details", href: "/details", badge: "New" };
+  const folder = { key: "folder", icon: "folder-icon", label: "Folder", children: [child] };
+  const section = { key: "list", title: "List", items: [folder] };
+  const library = { key: "library", label: "Library", items: [], sections: [section] };
+  const tabs = [...groups, library];
+  const state = resolveNavigation(tabs, child.key);
+  assert.equal(state.active.key, library.key);
+  assert.deepEqual(state.selected, { ...child, icon: folder.icon });
+  assert.equal(state.pages.has(folder.key), false);
+  assert.deepEqual(destinations(library), [state.selected]);
+  assert.deepEqual(sidebarContent(state.available, state.active, "vertical").tabs.map(tab => tab.key), ["work", "support", "library"]);
+  for (const layout of ["mixed", "double"]) {
+    const content = sidebarContent(state.available, state.active, layout);
+    assert.deepEqual(content.items, []);
+    assert.deepEqual(content.sections[0].items[0].children, [child]);
+  }
+  const grouped = sidebarContent(state.available, state.active, "grouped").sections;
+  assert.deepEqual(grouped.map(s => s.title), ["Work", "Support", "List"]);
+  assert.deepEqual(grouped.at(-1).items[0], { ...folder, searchKeywords: ["Library", "List"] });
+  assert.equal(section.key, "list");
+  assert.equal(navigationMode("horizontal", false).side, false);
+});
+
+test("native search inherits group and section names without mutating the source", () => {
+  const item = { key: "june", label: "June", searchKeywords: ["Summer"] };
+  const tab = { key: "chat", label: "Chat", items: [{ key: "inbox", label: "Inbox" }],
+    sections: [{ key: "history", title: "History", items: [item] }] };
+  for (const layout of ["vertical", "mixed", "double", "grouped"]) {
+    const panel = sidebarContent([tab], tab, layout);
+    const menu = panel.tabs?.[0] ?? panel;
+    const rows = [...menu.items, ...menu.sections.flatMap(section => section.items)];
+    assert.deepEqual(rows.map(row => row.searchKeywords), [["Chat"], ["Summer", "Chat", "History"]]);
+  }
+  assert.deepEqual(item.searchKeywords, ["Summer"]);
+  assert.equal(tab.items[0].searchKeywords, undefined);
+});
+
+test("an empty menu never falls back to the default application sidebar", () => {
+  const state = resolveNavigation([{ key: "empty", items: [{ key: "closed", children: [] }] }]);
+  assert.deepEqual(state.available, []);
+  for (const layout of layouts) assert.deepEqual(sidebarContent([], undefined, layout).items, []);
 });

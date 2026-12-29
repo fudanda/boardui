@@ -971,19 +971,24 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 3. [文档生成脚本](scripts/catalog-docs.mjs) 使用 TypeScript 读取实现模块、参数类型、注释和解构默认值，生成 200 份可复制的示例。Props 展示主导出的组件属性和常用继承属性。Source 展示对应的本地实现文件，组合文件会包含同文件的其他导出。示例依赖项目内的组件、别名及全局样式。
 4. 使用 Node.js 22.18 以上支持原生 TypeScript 类型剥离的版本。本次使用 Node.js 24。执行 `npm run dev` 或 `npm run build` 时自动更新忽略目录 `.boardui-docs/`。开发服务运行中调整示例或类型后，执行 `npm run docs:generate` 并刷新页面。新增条目须通过[目录验收](tests/appearance/README.md)。
 
-## 27. Sidebar 多布局组件
+## 27. 基于原生 DashboardSidebar 的五种导航布局
 
-在本地 `/components/sidebar` 的 Layouts 示例中，通过缩略图切换五种导航。应用外壳、聊天页和全站外观存储均沿用原有行为。布局由示例自己的状态控制，切换不改变全站导航。切换设计风格和明暗模式仍遵循第 26 节的工作区偏好设置。
+在本地 `/components/sidebar` 的 Layouts 示例中选择布局。先打开 Chat → Recents → Team conversations → Archive，再切换五个缩略图，可以对比同一条会话在不同布局中的位置。布局只在当前示例中生效，刷新或重置示例会恢复 Left。BoardUI、Ant、Semi 和明暗模式沿用第 26 节的工作区偏好，应用外壳和聊天页继续使用各自的导航。
 
-| 选择器 | layout | 一级导航 | 二级导航 |
+| 选择器 | layout | 一级导航 | 原生组件的使用方式 |
 | --- | --- | --- | --- |
-| Left | vertical | 单列，可折叠分组 | 当前展开组下的子项 |
-| Top | horizontal | 顶部菜单 | 点击分组打开下拉菜单 |
-| Mixed | mixed | 顶部菜单 | 侧栏显示当前组 |
-| Double | double | 侧边图标栏 | 相邻侧栏显示当前组 |
-| Grouped | grouped | 侧栏内的组标题 | 分组平铺 |
+| Left | vertical | Home、Chat、Team 选项卡 | 完整 DashboardSidebar，保留各选项卡的头部、切换动画和菜单 |
+| Top | horizontal | 顶部下拉触发器 | 复用 DashboardSidebarMenu 菜单行、文件夹及用户和团队菜单，内容区用满宽度 |
+| Mixed | mixed | 顶部一级菜单 | DashboardSidebar 只显示当前组的条目和分区 |
+| Double | double | 起始侧图标栏 | 相邻的 DashboardSidebar 显示当前组，与图标栏联动 |
+| Grouped | grouped | 共用一列 | DashboardSidebar 用带标题的分区展示全部组，保留嵌套文件夹 |
 
-- [NavigationLayout](components/application/dashboard/navigation-layout.tsx) 负责导航和内容区域。通过 `groups` 传入两级菜单，每组和每个页面各有唯一的 key。页面可提供 href，也可用 onSelect 驱动宿主路由。用 selectedKey 同步当前路由，独立使用时可传 defaultSelectedKey。空组自动跳过，失效选中项回退到第一个可用页面。
-- [NavigationLayoutPicker](components/application/dashboard/navigation-layout-picker.tsx) 接收 value 和 onChange，可独立放在设置页或示例工具栏。五种布局共用同一组数据和内容插槽，切换布局保留当前页面及内容状态。示例使用[本地工作区数据](components/application/docs/examples/navigation-example.tsx)，不发起业务请求。
-- 组件根据自身可用宽度响应。小于 600px 时使用起始侧抽屉，保留 Grouped 的分组展示，其余布局使用可展开菜单。回到宽屏后恢复所选布局和折叠状态。外部可通过 collapsed 和 onCollapsedChange 控制折叠。
-- 原有 Default 和 Flat 示例仍使用 DashboardSidebar。示例、Props 和 Source 按当前实现切换。[回归说明](tests/appearance/README.md) 包括布局组合及键盘验收。
+### 27.1 组件分工
+
+- [DashboardSidebar](components/application/dashboard/dashboard-sidebar.tsx) 负责选项卡、搜索、菜单行、角标、文件夹、账号和团队菜单、设置弹窗与折叠动画。新增的 `sections`、`onItemSelect`、`collapsed` 和 `onCollapsedChange` 均可选。处理本地选择时拦截跳转，回调返回 `false` 时允许跟随已有链接。聊天页已有的 `onSubItemSelect` 优先处理子项。
+- [NavigationLayout](components/application/dashboard/navigation-layout.tsx) 编排导航与内容区域。[导航模型](components/application/dashboard/navigation-model.ts) 接收与 `DashboardNavTab` 兼容的 `groups`，支持 `items`、`sections` 和一层文件夹子项。各页面使用全局唯一的 key。文件夹仅负责展开，空组跳过，失效选中项回退到第一个可用页面。通过 `selectedKey` 和 `onSelect` 同步宿主路由，也可用 `defaultSelectedKey` 管理本地选择。有 `href` 的条目会继续跳转。
+- [NavigationLayoutPicker](components/application/dashboard/navigation-layout-picker.tsx) 只负责布局选择。内容插槽在切换布局时保留当前页面和筛选状态。容器宽度小于 600px 时，Grouped 使用分组抽屉，其余布局使用原生选项卡抽屉。选中后自动关闭，恢复宽屏时沿用原布局和折叠状态。
+
+### 27.2 详情页边界
+
+[本地示例](components/application/docs/examples/navigation-example.tsx) 复用原生三个选项卡的配置，提供本地页面、角标和最近会话。Layouts 将 Support 映射到 Inbox，团队菜单传入空链接表。Layouts、Default 和 Flat 均关闭示例内的全局搜索快捷键监听，保留点击搜索，避免与宿主争抢 Ctrl/⌘ + L。Default 和 Flat 仍可单独对比原生外观。[回归说明](tests/appearance/README.md) 记录交互与布局检查范围。
