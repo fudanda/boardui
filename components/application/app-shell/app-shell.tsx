@@ -27,7 +27,7 @@ import { NotificationBell } from "@/components/application/app-shell/notificatio
 import { ProOfferCard } from "@/components/application/app-shell/pro-offer-card";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Breadcrumb, BreadcrumbItem } from "@/components/base/breadcrumb/breadcrumb";
-import { Button } from "@/components/base/buttons/button";
+import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
 
 /**
@@ -78,6 +78,7 @@ export function useStarterSelected(): string {
   const rest = pathname.slice(base.length);
   if (rest.startsWith("/dashboard")) return "dashboard";
   if (rest.startsWith("/settings/people")) return "settings-people";
+  if (rest.startsWith("/settings/support")) return "support";
   if (rest.startsWith("/components")) return "components";
   return "chat";
 }
@@ -117,7 +118,9 @@ export function AppShell({
   const localize = useTemplateCopy();
   const fade = useScrollFade();
   const [navOpen, setNavOpen] = useState(false);
-  const items = starterNav(useStarterBase());
+  const base = useStarterBase();
+  const items = starterNav(base);
+  const supportHref = `${base}/settings/support`;
   const selected = useStarterSelected();
 
   return localize((
@@ -127,7 +130,7 @@ export function AppShell({
         className,
       )}
     >
-      <DashboardSidebar items={items} selected={selected} className="hidden lg:flex" />
+      <DashboardSidebar items={items} selected={selected} supportHref={supportHref} className="hidden lg:flex" />
 
       {/* Below lg the sidebar rides in as an overlay drawer. */}
       {navOpen && (
@@ -142,6 +145,7 @@ export function AppShell({
             <DashboardSidebar
               mobile
               items={items}
+              supportHref={supportHref}
               selected={selected}
               onClose={() => setNavOpen(false)}
               className="flex"
@@ -188,9 +192,9 @@ export function AppShell({
                     <Button variant="secondary" size="medium" leadingIcon={RiFilter3Fill}>
                       Filters
                     </Button>
-                    <Button variant="primary" size="medium" leadingIcon={RiAddFill}>
+                    <ButtonLink href={`${supportHref}#new`} variant="primary" size="medium" leadingIcon={RiAddFill}>
                       Create ticket
-                    </Button>
+                    </ButtonLink>
                   </>
                 )}
               </div>

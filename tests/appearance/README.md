@@ -307,3 +307,33 @@ console.log(await verifyTeamLayouts(p));
 | 导航与搜索 | 侧栏 Team members 与团队菜单 People 指向成员页且有当前项标记。BoardUI 下搜索无匹配记录并清除筛选，第 3 页显示 4 行 |
 
 交互为分场景抽查。未覆盖真实邮件、后端鉴权、跨工作区数据、读屏软件或实体移动设备。生产构建已验证，浏览器交互在开发服务上执行。
+
+<a id="m53"></a>
+
+## M5.3 支持工单
+
+使用 Node 24.13、Next.js 16.4.6 和 ego-lite 运行本地开发服务。打开 [Support](http://127.0.0.1:3187/settings/support)，默认展示 8 条样例，每页 7 条。业务数据只保留到刷新前。独立生产构建包含 `/settings/support` 静态页面。
+
+```sh
+node --test tests/appearance/*.test.mjs
+npm run typecheck
+npm run build
+```
+
+本次 21 项测试通过，包括 [5 项新增单测](support.test.mjs)，覆盖必填、编号、组合搜索、分页、回复、解决、重开、评分与统计。TypeScript 检查和默认 Turbopack 构建通过。运行本地服务后，在独立的 ego-browser 测试页执行以下代码。脚本临时切换测试源的外观偏好，退出时还原原值。
+
+```js
+const { verifySupportLayouts } = await import("file:///D:/boardui/tests/appearance/support.mjs");
+await p.goto("http://127.0.0.1:3187/settings/support", { timeout: 60000 });
+console.log(await verifySupportLayouts(p));
+```
+
+| 检查 | 结果 |
+|---|---|
+| 布局 | BoardUI、Ant、Semi 分别覆盖浅色常规密度默认字号和深色紧凑密度大字号。320、390、480、768、900、1024、1180、1366 像素共 48 组，内容区、表格、筛选栏和卡片横向边界检查通过。桌面断言 Support 导航选中 |
+| 弹窗与键盘 | 每组外观在 320 像素打开新建弹窗和详情抽屉，共 12 次。检查内容边界和初始焦点。发送后焦点在回复框，解决后在重开按钮，重开后返回回复框。Escape 关闭并归还焦点 |
+| 创建与查询 | 实测仪表盘 Create ticket 直达新建弹窗，紧急请求、120 字符连续标题、长对话滚动、状态与 ID 过滤、末页及空态。筛选后原行消失，关闭抽屉回到列表 |
+| 回复与失败 | SUP-2318 和 SUP-2311 的两份草稿来回切换互不覆盖。仅在本地测试页模拟离线，确认保留草稿，重连重试只新增一条消息。解决后评价改变满意度，重开后恢复可回复状态 |
+| 联系支持 | 抽查模拟咨询回复、关闭后回到 Start chat、诊断开关与新建表单联动、通知开关。不外发消息，不收集真实诊断信息 |
+
+浏览器交互验证使用开发服务。未连接真实工单、咨询、通知或监控系统，未做实体设备、其他浏览器引擎或读屏软件验收。

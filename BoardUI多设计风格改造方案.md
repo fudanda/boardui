@@ -765,3 +765,20 @@ M5.1 评估的首个业务模板。参考 [People 公开演示](https://www.boar
 | [响应式布局](components/application/team-members/team-members.module.css) | 结构、语义色和字号沿用 BoardUI、Ant、Semi 现有预设。由内容区宽度控制布局，53rem 及以下重排表格，27rem 及以下为手机排列。共用同一张表和同一份表单状态 |
 
 当前范围为单页前端试点，刷新后恢复样例，无真实发信、加入链接、接受邀请端点或服务端权限变更。后续接入时以工作区和不可变用户 ID 划分数据，在服务端校验操作权限、邀请唯一性和席位并发，再替换页面内的样例加载与保存逻辑。未新增外部依赖或存储键。见 [M5.2 验收记录](tests/appearance/README.md#m52)。
+
+## 18. M5.3 Support 支持工单管理
+
+沿用 M5.1 的前端试点范围，参考 [Support 公开演示](https://www.boardui.com/templates/settings/support)。[页面入口](app/settings/support/page.tsx)为 `/settings/support`。应用外壳和聊天页复用侧栏已有的 Support，手机抽屉共用同一地址。仪表盘 Create ticket 通过 `#new` 打开新建表单，首次打开后移除该标记。工单独立于团队设置页签。
+
+| 模块 | 设计与约束 |
+|---|---|
+| [页面和状态](components/application/support/support-page.tsx) | 列表与抽屉共用一个工单集合，选中项、回复草稿、错误及发送锁按工单 ID 隔离。咨询对话单独存储，不进入统计。切换工单或关闭抽屉保留未发送草稿 |
+| [工单规则](components/application/support/tickets.ts) | 新建为 In progress。Waiting on you 回复后转为 In progress，未解决工单可标记 Solved，重开后回到 In progress 并清除原评价。已解决时只允许评价与重开 |
+| [请求表](components/application/support/request-list.tsx) | 每页 7 条。状态可与编号、标题、负责人或分类搜索组合。包含空态、清除筛选、查看会话、复制编号、解决和重开。新建成功后回到未筛选的第一页 |
+| [表单和会话](components/application/support/request-dialogs.tsx) | 标题和描述必填，支持分类、普通及紧急优先级。使用现有 Modal、Drawer 和 Textarea，消息区独立滚动，发送后聚焦输入区。离线失败可重试，关闭后回到原入口，若行已移出筛选则回到列表 |
+| [联系与监控](components/application/support/support-panels.tsx) | 在线咨询使用本地固定回复。示例地址仅供复制。诊断开关默认关闭，开启仅附带示例工作区和预设名。服务可用性和邮件订阅为界面演示 |
+| [多风格与布局](components/application/support/support.module.css) | 复用 StatCards、Table、Pagination、语义色、组合字体和预设变量。按列表可用宽度重排，51rem 以下改为分行布局，34rem 以下标题占整行，23rem 以下筛选控件纵向排列 |
+
+**指标口径**　按未筛选的[示例数据](components/application/support/sample-tickets.ts)统计。未解决数包含等待本人回复的请求。已解决统计全部已解决工单，示例没有可靠的跨月时间戳。满意度为已解决且已评价工单中的好评占比，无评价显示横线。变化值与固定的演示基期比较，满意度变化单位为百分点。
+
+**接入边界**　数据仅保存在页面内，刷新恢复初始样例。没有创建真实工单、外发消息、上传诊断或订阅监控。生产接入需按工作区鉴权，使用服务端工单 ID、时间戳、幂等发送和状态版本校验，再对接客服、监控、通知和评价接口。未引入新的依赖或存储键。见 [M5.3 验收记录](tests/appearance/README.md#m53)。

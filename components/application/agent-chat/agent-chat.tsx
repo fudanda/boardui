@@ -80,7 +80,9 @@ export function AgentChat({
   const [input, setInput] = useState("");
   const [navOpen, setNavOpen] = useState(false);
   // The sidebar links only to pages the starter has; see app-shell.
-  const navItems = starterNav(useStarterBase());
+  const base = useStarterBase();
+  const navItems = starterNav(base);
+  const supportHref = `${base}/settings/support`;
   const [threads, setThreads] = useState<StoredThread[]>([]);
   // Empty until the mount effect assigns one: an id generated during render
   // would differ between server and client and break hydration.
@@ -376,7 +378,7 @@ export function AgentChat({
         className,
       )}
     >
-      <DashboardSidebar items={navItems} selected="chat" className="hidden lg:flex" />
+      <DashboardSidebar items={navItems} selected="chat" supportHref={supportHref} className="hidden lg:flex" />
 
       {/* Below lg the sidebar rides in as an overlay drawer. The Pro template
           pushes the workspace across instead; this is the plain version. */}
@@ -392,6 +394,7 @@ export function AgentChat({
             <DashboardSidebar
               mobile
               items={navItems}
+              supportHref={supportHref}
               selected="chat"
               onClose={() => setNavOpen(false)}
               className="flex"
