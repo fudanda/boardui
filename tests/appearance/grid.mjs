@@ -118,7 +118,7 @@ export async function verifyTable(p) {
   await settle(p);
   const row = () => p.evaluate(() => document.querySelector("[data-slot=data-table] tbody tr").offsetHeight);
   // The actions column is 32px even when the compact Select is only 24px.
-  for (const [preset, normal, compact] of [["boardui", 59, 45], ["ant", 45, 41], ["semi", 49, 45]]) {
+  for (const [preset, normal, compact] of [["boardui", 59, 45], ["ant", 65, 41], ["semi", 65, 45]]) {
     if (preset !== "boardui") await p.keyboard.press("Alt+Shift+s");
     await settle(p);
     assert.equal(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), preset);

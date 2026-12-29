@@ -203,7 +203,9 @@ export async function verifyPilot(p) {
   await click("保存修改");
   await click("当前项目 生效范围");
   await toggle();
-  await checkFonts(p, [["[role=dialog] h2", 500], ["[data-slot=select-item]", 500]]);
+  const current = await p.evaluate(() => document.documentElement.dataset.boarduiPreset);
+  const strong = current === "boardui" ? 500 : 600;
+  await checkFonts(p, [["[data-slot=modal-title]", strong], ["[data-slot=select-item][data-selected]", strong]]);
   assert.ok(await p.evaluate(() => document.querySelector('[role=dialog]') &&
     document.activeElement.dataset.slot === "select-item"));
   for (const slot of ["select-trigger", "button"]) {
@@ -255,11 +257,15 @@ export async function verifyMenuDensity(p) {
         return [
           document.documentElement.dataset.boarduiPreset,
           selected.innerText, focused.innerText, getComputedStyle(focused).outlineStyle,
-          getComputedStyle(focused).paddingBlockStart,
+          focused.offsetHeight, getComputedStyle(focused).paddingInlineStart,
+          getComputedStyle(focused).fontWeight, getComputedStyle(selected).fontWeight,
           getComputedStyle(selected).backgroundColor !== getComputedStyle(focused).backgroundColor,
         ];
       });
-      assert.deepEqual(result, [id, "设计师", "开发者", "solid", compact ? "4px" : "6px", true]);
+      const height = compact ? 28 : id === "semi" ? 36 : 32;
+      assert.deepEqual(result, [id, "设计师", "开发者", "solid", height,
+        compact || id === "boardui" ? "8px" : "12px",
+        id === "boardui" ? "500" : "400", id === "boardui" ? "500" : "600", true]);
       await p.keyboard.press("Alt+Shift+s");
       await settle(p);
     }

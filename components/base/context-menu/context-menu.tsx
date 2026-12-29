@@ -26,7 +26,7 @@ import type {
   MenuSectionProps as AriaMenuSectionProps,
 } from "react-aria-components";
 import { RiArrowRightSLine, RiCheckLine } from "@remixicon/react";
-import { MENU_ITEM, MENU_ITEM_ACTIVE } from "@/components/base/dropdown/menu-styles";
+import { MENU_ITEM, MENU_ITEM_ACTIVE, MENU_ITEM_COMPACT } from "@/components/base/dropdown/menu-styles";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
@@ -333,7 +333,8 @@ export function ContextMenuItem({ icon: Icon, shortcut, variant = "default", cla
       className={({ isFocused, isOpen, isDisabled }) =>
         cx(
           MENU_ITEM,
-          "px-2 py-1.5 text-body-medium",
+          MENU_ITEM_COMPACT,
+          "text-body-medium",
           variant === "danger" && "text-text-destructive",
           (isFocused || isOpen) && MENU_ITEM_ACTIVE,
           isDisabled && "cursor-not-allowed text-text-disabled",

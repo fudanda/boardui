@@ -260,10 +260,8 @@ export function ModalHeader({
             <Icon className="size-5" aria-hidden />
           </span>
         ) : null}
-        {/* A label, not a headline: Body 1/Medium in a 28px row (py-1), so
-            what the panel holds leads. The row is also what the 24px close
-            button centres on, and its bottom 4px spaces the description. */}
-        <AriaHeading slot="title" className="py-1 text-body-medium text-text-primary">
+        {/* Keep the title row aligned with the close button across presets. */}
+        <AriaHeading data-slot="modal-title" slot="title" className="py-1 text-body-medium text-text-primary">
           {title}
         </AriaHeading>
         {hasDescription ? (

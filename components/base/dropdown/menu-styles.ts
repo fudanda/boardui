@@ -27,7 +27,7 @@ export const MENU_POPOVER_WIDTH = "w-[266px]";
  */
 export const MENU_POPOVER_COMPACT = "rounded-(--bui-menu-radius) p-1";
 
-export const MENU_ITEM_COMPACT = "px-2 py-[var(--bui-menu-py,0.375rem)]";
+export const MENU_ITEM_COMPACT = "px-[var(--bui-menu-px,0.5rem)] py-[var(--bui-menu-py,0.375rem)]";
 
 /**
  * `DropdownDivider` bleeds through the default p-2.5 panel; in the compact
@@ -38,7 +38,7 @@ export const MENU_DIVIDER_COMPACT = "-mx-1 my-0";
 export const MENU_ITEMS_CONTAINER = "flex w-full flex-col gap-1 outline-none";
 
 export const MENU_ITEM = [
-  "flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-2 py-[var(--bui-menu-py,0.5rem)] text-start",
+  "flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-[var(--bui-menu-px,0.5rem)] py-[var(--bui-menu-py,0.5rem)] text-start",
   "text-text-primary outline-none transition-colors",
 ].join(" ");
 

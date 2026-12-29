@@ -67,6 +67,9 @@ html[data-boardui-preset="boardui"] [data-slot="input-control"]:not([data-disabl
   --tw-ring-color: var(--bui-hairline);
   --tw-ring-shadow: inset 0 0 0 1px var(--tw-ring-color);
 }
+html[data-boardui-preset="boardui"] [data-slot="input-control"][data-hovered]:where(:not([data-disabled], [data-focus-within], [data-invalid])) {
+  --tw-ring-shadow: inset 0 0 0 2px var(--tw-ring-color);
+}
 html[data-boardui-preset="boardui"] [data-slot="input-control"][data-focus-within] {
   --tw-ring-color: var(--bui-emphasis);
   --tw-ring-shadow: inset 0 0 0 2px var(--tw-ring-color);

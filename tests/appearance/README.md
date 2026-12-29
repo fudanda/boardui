@@ -109,9 +109,9 @@ node tests/appearance/standalone.mjs --base --ant
 动态验收使用开启试点的构建与独立测试端口，避免重置个人偏好。使用 ego-browser 时，先创建任务空间，取其页面为 p。目录按本机路径调整。使用桌面视口，保持系统正常动画和 100% 缩放。先运行矩阵以恢复默认偏好，再分别打开新文档运行交互用例。
 
 ```js
-const { verifyGallery } = await import("file:///D:/boardui/tests/appearance/gallery.mjs");
+const { verifyGallery, verifyFieldStates } = await import("file:///D:/boardui/tests/appearance/gallery.mjs");
 const { verifyPortals, verifyInputs } = await import("file:///D:/boardui/tests/appearance/interactions.mjs");
-for (const run of [verifyGallery, verifyPortals, verifyInputs]) {
+for (const run of [verifyGallery, verifyFieldStates, verifyPortals, verifyInputs]) {
   await p.goto("http://127.0.0.1:3190/style-pilot/base");
   console.log((await p.snapshot()).slice(0, 120));
   await run(p);
@@ -215,3 +215,16 @@ for (const run of [verifyGrid, verifyTable]) {
 - `verifyTable(p)` 追加检查每行三个操作按钮与加载骨架的宽高、圆角。三套风格下操作区最小高度均为 32px，按钮分别为 32px、28px、24px，行高和 M4 一致。成员筛选与编辑、万行虚拟表格草稿、选区、锚点和撤销回归通过。
 - 11 项单测、静态审计、类型检查、试点和默认生产构建通过。默认构建五个正式页面返回 200，四个试点页面返回 404。24 组基础矩阵和试点表单在首次构建通过。随后调整了统计图标、缩略图和操作菜单选中底色，重建后复测了应用、菜单、成员及表格。三个独立样例使用 `standalone.mjs --base`，分别不加参数、加 `--ant` 或 `--semi`。均通过构建及 1440 × 1050 浅色、舒适、LTR 下的 45 个目录检查。
 - 手机宽度通过浏览器模拟，未验证实体设备、其他浏览器、读屏软件和逐像素差异。预览仅展示代表性控件，不挂载独立外观 Provider。
+
+<a id="m42"></a>
+
+## M4.2 第一批精细化验收
+
+2026-12-29，以 `0ed60e3` 为基线，在 Windows 和 ego-lite 0.6.6.28 上验证。参见[实施范围](../../BoardUI多设计风格改造方案.md#m42)和[当前规格](../../styles/presets/README.md#m42)。前面各节记录对应阶段的实测值。
+
+- **试点开发服务**　1440 × 1050 下，`verifyGallery` 通过 3 套预设 × 2 种明暗 × 2 种密度 × 2 种方向共 24 组检查，每组覆盖 45 个基础组件目录。增加按钮、选择器、表格与页码字重，表格行高、开关、页码、翻页按钮和线形标签页尺寸断言。
+- **表单和浮层**　`verifyFieldStates` 在浅色和深色下检查 BoardUI 输入框悬停与聚焦、Semi 输入框填充、选择器及两种日期入口的悬停、展开和关闭，以及三套风格的错误色和弹窗标题。菜单密度、选中与焦点、开关两端定位、字体、嵌套浮层和输入交互回归通过。
+- **应用与表格**　成员页、客户表格和虚拟表格试点通过，覆盖局部密度、骨架、编辑、撤销与滚动锚点。DataGrid 开发页出现 React Aria 的 `<Focusable> child must be focusable` 警告，键盘用例通过。警告成因尚未确认，本批未调整虚拟表格逻辑。
+- **正式构建**　`verifyApplication` 通过三套风格各五个页面的偏好和溢出检查。`verifyThemeInterruptions` 快速切换与 `verifyStylePicker` 的 320px、390px 模拟窄屏检查通过。
+- **独立接入**　分别用 `standalone.mjs --base --ant`、`standalone.mjs --base --semi` 构建。两者均在 1440 × 1050、浅色、舒适、LTR 下通过 `checkGallery` 的 45 个目录检查。本次未重建独立 BoardUI 样例。
+- **工程检查**　11 项单测、类型检查、默认生产构建和静态审计通过。审计覆盖 80 个源码文件、128 个静态部件名和 75 个变量名。未做其他浏览器、实体移动设备、读屏软件或官网截图逐像素比较。

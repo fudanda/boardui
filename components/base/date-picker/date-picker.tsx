@@ -136,6 +136,8 @@ export function DatePicker({
     <>
       {!isExternal && (
         <button data-slot="date-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
           ref={ownTriggerRef}
           type="button"
           disabled={isDisabled}

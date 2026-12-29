@@ -1,3 +1,5 @@
+@reference "../../typography.css";
+
 /* Optional entry. Load after core.css, including for static, provider-free use. */
 :root { --bui-ant-ready: 1; }
 html[data-boardui-preset="ant"] {
@@ -36,8 +38,8 @@ html[data-boardui-preset="ant"] {
   --bui-menu-radius: 8px;
   --bui-menu-surface-radius: 8px;
   --bui-table-heading: var(--color-text-primary);
-  --bui-table-header-py: 0.5rem;
-  --bui-table-row-py: 0.375rem;
+  --bui-table-header-py: 1rem;
+  --bui-table-row-py: 1rem;
   --bui-table-px: 1rem;
   --bui-table-sm-py: 0.25rem;
   --bui-table-sm-px: 0.75rem;
@@ -56,10 +58,59 @@ html[data-boardui-preset="ant"] {
   --bui-modal-shadow: var(--shadow-lg);
   --bui-tint: color-mix(in srgb, var(--bui-emphasis) 12%, var(--color-background-primary-default));
 }
-html[data-boardui-preset="ant"]:not([data-density="compact"]) { --bui-menu-py: 0.375rem; }
+html[data-boardui-preset="ant"]:not([data-density="compact"]) {
+  --bui-tab-py: 0.75rem;
+  --bui-menu-px: 0.75rem;
+  --bui-menu-py: 0.3125rem;
+  & [data-slot="pagination"] {
+    --bui-control-height-sm: 2rem;
+    --bui-control-radius-sm: var(--bui-control-radius);
+  }
+}
 html.dark[data-boardui-preset="ant"] {
   --bui-control-shadow: 0 0 transparent;
   --bui-tint: color-mix(in srgb, var(--bui-emphasis) 18%, var(--color-background-primary-default));
+}
+
+/* Only the standard text roles change. Preserve xs and explicit type overrides. */
+:where(html[data-boardui-preset="ant"]) {
+  & :is([data-slot="button"], [data-slot="button-group-item"], [data-slot="dropdown-trigger"],
+        [data-slot="select-trigger"], [data-slot="select-item"], [data-slot="combobox-item"]).text-body-medium,
+  & [data-slot="dropdown-item"], & [data-slot="context-item"], & [data-slot="tabs-label"],
+  & [data-slot="pagination-page"] {
+    @apply text-body-regular;
+    line-height: 1.375rem;
+  }
+  & :is([data-slot="select-trigger"], [data-slot="select-item"], [data-slot="combobox-item"]).text-body-2-medium {
+    @apply text-body-2-regular;
+  }
+  & :is([data-slot="select-item"], [data-slot="combobox-item"])[data-selected].text-body-medium,
+  & [data-slot="dropdown-item"][aria-pressed="true"], & [data-slot="pagination-page"][aria-current="page"] {
+    @apply text-body-semibold;
+    line-height: 1.375rem;
+  }
+  & :is([data-slot="select-item"], [data-slot="combobox-item"])[data-selected].text-body-2-medium {
+    @apply text-body-2-semibold;
+  }
+  & [data-slot="modal-title"] {
+    @apply text-headline-semibold;
+    line-height: 1.5rem;
+    padding-block: 0.125rem;
+  }
+  & .bui-table:not(.bui-table-sm) th { @apply text-body-semibold; line-height: 1.375rem; }
+  & .bui-table:not(.bui-table-sm) td { @apply text-body-regular; line-height: 1.375rem; }
+  & .bui-table.bui-table-sm th { @apply text-body-2-semibold; }
+  & .bui-table.bui-table-sm td { @apply text-body-2-regular; }
+}
+
+/* Compact keeps a 20px line box. Explicit table sizes and small options
+   keep their own type scale, even when global density changes. */
+html[data-boardui-preset="ant"][data-density="compact"] {
+  & [data-slot="table"][data-auto-size] :is(th, td),
+  & [data-slot="tabs-label"], & [data-slot="dropdown-item"], & [data-slot="context-item"],
+  & :is([data-slot="select-item"], [data-slot="combobox-item"]).text-body-medium {
+    line-height: 1.25rem;
+  }
 }
 
 /* Match utilities in their own layer. Only target the actual field,

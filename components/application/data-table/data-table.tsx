@@ -367,7 +367,7 @@ export function DataTableExample({
               ) : (
                 <Avatar size={avatarSize} color={c.initialsColor} initials={initialsOf(c.name)} />
               )}
-              <span className="truncate text-body-medium text-text-primary">{c.name}</span>
+              <span className="truncate text-text-primary">{c.name}</span>
             </div>
           ));
         },
@@ -394,7 +394,7 @@ export function DataTableExample({
         accessorKey: "updatedTs",
         header: "Last updated",
         cell: ({ row }) => localize((
-          <span className="whitespace-nowrap text-body-medium text-text-primary">{row.original.updated}</span>
+          <span className="whitespace-nowrap text-text-primary">{row.original.updated}</span>
         )),
       },
       {
