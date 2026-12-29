@@ -8,6 +8,10 @@ import {
   RiChatAiLine,
   RiCloseLine,
   RiDashboardLine,
+  RiAdvertisementLine,
+  RiBarChartBoxLine,
+  RiLayoutColumnLine,
+  RiRobot2Line,
   RiGroupLine,
   RiLayoutGridLine,
   RiLoginBoxLine,
@@ -63,6 +67,10 @@ export function starterNav(base: string): DashboardNavItem[] {
   return [
     { key: "chat", label: "Chat", icon: RiChatAiLine, href: base || "/" },
     { key: "dashboard", label: "Dashboard", icon: RiDashboardLine, href: `${base}/dashboard` },
+    { key: "marketing", label: "Marketing", icon: RiAdvertisementLine, href: `${base}/marketing` },
+    { key: "project-board", label: "Project board", icon: RiLayoutColumnLine, href: `${base}/project-board` },
+    { key: "ai-workbench", label: "AI workbench", icon: RiRobot2Line, href: `${base}/ai-workbench` },
+    { key: "charts", label: "Chart gallery", icon: RiBarChartBoxLine, href: `${base}/charts` },
     { key: "settings-people", label: "Team members", icon: RiGroupLine, href: `${base}/settings/people` },
     { key: "team-settings", label: "Team settings", icon: RiSettings3Line, href: `${base}/settings` },
     { key: "components", label: "Components and Blocks", icon: RiLayoutGridLine, href: `${base}/components` },
@@ -78,6 +86,7 @@ export function useStarterSelected(): string {
   const base = useStarterBase();
   const rest = pathname.slice(base.length);
   if (rest.startsWith("/dashboard")) return "dashboard";
+  if (["/marketing", "/project-board", "/ai-workbench", "/charts"].includes(rest)) return rest.slice(1);
   if (rest.startsWith("/settings/people")) return "settings-people";
   if (rest.startsWith("/settings/support")) return "support";
   if (rest === "/settings" || rest.startsWith("/settings/")) return "team-settings";

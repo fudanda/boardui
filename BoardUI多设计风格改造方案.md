@@ -831,3 +831,28 @@ Revenue 只累计已完成的购买。Earned so far 按每笔扣除 15% 演示�
 - 企业地址和税号供账单读取，个人资料供成员和通知读取。账单复用[已有样例](components/application/settings/settings-billing-data.ts)的定价、模型用量和发票。按成员分组使用模拟分摊，合计仍为 61,240。Enterprise 仅展示询价提示。个人设置弹窗独立维护示例状态。
 - [响应式样式](components/application/team-settings/settings.module.css)使用 BoardUI、Ant、Semi 现有预设。页签随可用宽度换行，窄屏设置行变为上下结构，每组事件重复显示通道名称。
 - 本期只有一个演示工作区。没有接入实际登录、授权、资金交易、消息投递、云端文件或删除任务。生产接入需以工作区和用户标识隔离状态，服务端校验权限、并发版本、席位和幂等请求，接入身份、支付、通知及文件服务。演示密钥和验证码不能用于认证。见 [M5.5 验收记录](tests/appearance/README.md#m55)。
+
+## 21. M5.6 通用图表、营销仪表盘、项目看板和 AI 工作台
+
+本期将四组候选一起实施，范围对应 M5.1 第 63、64、75、79、82、83、84、88、89、98、110 和 115 项。营销页额外实现第 87 项的漏斗视图。参考 [Marketing](https://www.boardui.com/templates/marketing) 和 [Project Board](https://www.boardui.com/templates/project-board) 公开演示的功能与布局，沿用本仓库的 React Aria、Recharts、Motion 和 BoardUI 组件。四页共用 [AppShell](components/application/app-shell/app-shell.tsx) 的桌面及移动导航。
+
+### 21.1 入口和操作
+
+| 页面 | 功能 | 实现 |
+| --- | --- | --- |
+| `/charts` | 面积图支持堆叠、重叠、百分比。面积图与折线图可切换直线和平滑曲线。双轴图显示支出和广告回报倍数。排行按渠道、活动或落地页切换，支持展开。热力图按星期和 UTC 时间展示，阶段条展示转化 | [图表页](components/application/insights/charts.tsx)、[时间序列](components/application/insights/timeseries.tsx)、[面板和分组图表](components/application/insights/panels.tsx) |
+| `/marketing` | 四项指标和上期对比、获客漏斗、渠道支出、双轴图、访问量、来源排行、支出变化和活动表。按名称、渠道、目标和支出筛选。80 条初始活动，每页 8 条，可排序、编辑、切换投放状态和新建草稿 | [营销页](components/application/insights/marketing.tsx)、[模拟数据与统计](components/application/insights/model.ts) |
+| `/project-board` | 15 张初始卡片分布在五个阶段。按编号、标题、项目搜索，按阶段、优先级和负责人筛选。支持手动、优先级和最新排序。详情抽屉可改属性、追加评论、查看历次令牌用量。从任一列新建时预选该阶段 | [看板](components/application/project-board/project-board.tsx)、[排序与移动](components/application/project-board/tickets.ts) |
+| `/ai-workbench` | 上下文分桶、团队额度和成员明细、分步问卷、任务进度及日志。支持直接回放样例或按答案生成本地步骤，暂停、继续、停止和重放。完成后展示简报 | [工作台](components/application/ai-workbench/ai-workbench.tsx)、[问卷](components/application/ai-workbench/questionnaire.tsx)、[回放数据](components/application/ai-workbench/run.ts) |
+
+### 21.2 数据与交互约定
+
+- 图表周期为 7 天、30 天或 12 个月，模拟统计截止日固定在 2026 年 12 月 31 日。年视图按月汇总。营销筛选先确定本期命中的活动，再对同一组活动计算上期值。分页和排序只作用于表格。样例预算和状态会重算历史，新增活动没有历史流量。注册和试用数按访问量模拟。
+- 时间序列支持指针、方向键、Home、End 和 Esc。缺测保留空值，比例分母为零时显示破折号，全零百分比面积按零绘制。ROAS 只对有收入记录且支出为正的点计算总收入除以总支出。排行按完整分组计算占比，漏斗和阶段条都以访问量为分母。热力图的短横线代表缺测。
+- 手动排序按稳定的工单编号定位，拖至卡片前插入，拖至列空白处追加。筛选不改隐藏项相对顺序。排序视图按排序键展示。键盘和触屏可通过卡片阶段菜单跨列。评论随抽屉保存一起提交，取消丢弃未保存内容。浏览器报告离线时阻止移动或保存。
+- 问卷在焦点范围内支持数字键 1–4，填写其他文本时忽略数字快捷键。执行时保留本次答案快照，新一轮重新计时，折叠不影响推进，停止保留已显示事件。团队额度取现有账单样例，回放不扣费。资源名和简报为示例文本。
+- [共用选择器](components/application/choice.tsx)由团队设置提取。[图表布局](components/application/insights/insights.module.css)与[看板布局](components/application/project-board/board.module.css)按容器宽度换列，窄屏营销表按行重排。面板通过 `data-slot="insight-card"` 接入 [Ant 和 Semi 卡片样式](styles/components/application.css)，颜色、排版和动效复用现有预设。
+
+### 21.3 接入边界
+
+四页均在浏览器内模拟，刷新或卸载页面后重置，页面之间不共享编辑结果。未新增存储键、依赖或外部请求接口。接入实际业务时需提供按工作区鉴权的查询和写入接口、广告归因与时区口径、看板并发版本与移动失败恢复、模型任务事件流、资源授权及用量结算。详见 [M5.6 验收记录](tests/appearance/README.md#m56)。

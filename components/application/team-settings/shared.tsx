@@ -8,7 +8,6 @@ import { SettingsCard, SettingsRow } from "@/components/application/settings/set
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader, ModalTrigger } from "@/components/base/modal/modal";
-import { Select, SelectItem } from "@/components/base/select/select";
 import { cx } from "@/utils/cx";
 import { validateField } from "./model";
 import styles from "./settings.module.css";
@@ -66,17 +65,7 @@ export function Row({ label, description, children }: { label: string; descripti
   );
 }
 
-export function Choice({ label, options, value, change, disabled, showLabel }: {
-  label: string; options: readonly string[]; value: string; change: (value: string) => void; disabled?: boolean;
-  showLabel?: boolean;
-}) {
-  return (
-    <Select aria-label={label} label={showLabel ? label : undefined} size="sm" selectedKey={value || null} isDisabled={disabled} className="min-w-0 max-w-full"
-      onSelectionChange={key => { if (key != null) change(String(key)); }}>
-      {options.map(text => <SelectItem key={text} id={text}>{text}</SelectItem>)}
-    </Select>
-  );
-}
+export { Choice } from "@/components/application/choice";
 
 // Keep drafts local. A blur commits only a changed, valid value. Never overwrite a newer edit.
 export function Field({ label, value, change, kind = "text", description, validate }: {
