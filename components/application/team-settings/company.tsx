@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+import { useSection, useWorkspace } from "./workspace";
+import { Action, Choice, Field, Page, Row, Section } from "./shared";
+import { DeleteRequest, Picture, languages, zones } from "./profile";
+import { Button } from "@/components/base/buttons/button";
+
+const industries = ["Software", "Agency", "Retail", "Finance", "Healthcare", "Education", "Media", "Other"];
+const countries = ["Australia", "Belgium", "Brazil", "Canada", "China", "France", "Germany", "Ireland", "Italy", "Japan", "Netherlands", "Spain", "Sweden", "Türkiye", "United Kingdom", "United States"];
+
+export function Company() {
+  const [c, patch] = useSection("company");
+  const { data: { people } } = useWorkspace();
+  const [target, setTarget] = useState("");
+  const candidates = people.filter(person => person.status === "Members" && person.role === "Admin").map(person => person.email);
+  return (
+    <Page active="company">
+      <Section title="Profile" description="Your workspace identity. Edit a field and press Enter or click away to save. Esc discards a draft.">
+        <Picture logo name={c.name} src={c.logo} change={logo => patch({ logo })} />
+        <Field label="Company name" value={c.name} change={name => patch({ name })} />
+        <Field label="Workspace address" kind="slug" description={"boardui.com/" + c.slug} value={c.slug} change={slug => patch({ slug })} />
+        <Row label="Industry"><Choice label="Industry" options={industries} value={c.industry} change={industry => patch({ industry })} /></Row>
+        <Row label="Company size"><Choice label="Company size" options={["1–10", "11–50", "51–200", "201–1,000", "1,001+"]} value={c.size} change={size => patch({ size })} /></Row>
+      </Section>
+      <Section title="Business address" description="These details also appear in Billing.">
+        <Row label="Country or region"><Choice label="Country or region" options={countries} value={c.country} change={country => patch({ country })} /></Row>
+        <Field label="Street address" value={c.street} change={street => patch({ street })} />
+        <Field label="City" value={c.city} change={city => patch({ city })} />
+        <Field label="Postal code" value={c.postal} change={postal => patch({ postal })} />
+      </Section>
+      <Section title="Tax" description="Optional invoice reference. This demo checks formatting only.">
+        <Field label="VAT or tax ID" kind="tax" value={c.tax} change={tax => patch({ tax })} />
+      </Section>
+      <Section title="Preferences" description="Defaults for new teammates. Personal preferences are under Account.">
+        <Row label="Default language"><Choice label="Default language" options={languages} value={c.language} change={language => patch({ language })} /></Row>
+        <Row label="Time zone"><Choice label="Time zone" options={zones} value={c.zone} change={zone => patch({ zone })} /></Row>
+        <Row label="Week starts on"><Choice label="Week starts on" options={["Monday", "Sunday", "Saturday"]} value={c.week} change={week => patch({ week })} /></Row>
+      </Section>
+      <Section title="Danger zone" description="Owner actions for this demo workspace.">
+        <Row label="Transfer ownership" description={c.transfer ? "Pending acceptance by " + c.transfer : "Choose an active admin to take over."}>
+          {c.transfer ? <Button size="small" variant="secondary" onClick={() => patch({ transfer: "" })}>Withdraw</Button> :
+            <Action label="Transfer" title="Transfer ownership?" description="The owner remains unchanged until the new owner accepts."
+              disabled={!candidates.length || c.deletion} valid={candidates.includes(target)} onOpen={() => setTarget("")}
+              onConfirm={() => patch({ transfer: target })} confirm="Request transfer">
+              <Choice showLabel label="New owner" options={candidates} value={target} change={setTarget} />
+            </Action>}
+        </Row>
+        {!c.transfer && <DeleteRequest name={c.name} target="workspace" requested={c.deletion} change={deletion => patch({ deletion })} />}
+      </Section>
+    </Page>
+  );
+}

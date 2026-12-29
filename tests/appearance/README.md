@@ -361,3 +361,32 @@ console.log((await verifyHomeDashboard(p)).length);
 | 团队抽查 | 翻至最近入职的第 2 页，选择 Engineering 后回到第 1 页显示 4 人 |
 
 演示数据、时间范围和 15% 费用假设见[改造方案第 19 节](../../BoardUI多设计风格改造方案.md)。浏览器验收使用开发服务及模拟视口，未测试实体手机、其他浏览器引擎、读屏软件或真实订单与结算服务。
+
+<a id="m55"></a>
+
+## M5.5 团队设置
+
+[实施范围和数据边界](../../BoardUI多设计风格改造方案.md)见第 20 节。[规则测试](team-settings.test.mjs)新增 7 项，覆盖成员席位和重新激活、按周期续费、分组总额一致性、通道依赖、跨午夜免打扰、资料校验和 Webhook 地址。开发环境和生产构建共用同一份套餐及发票样例。
+
+### 复测步骤
+
+1. 在根目录运行 `node --test tests/appearance/*.test.mjs` 和 `node tests/appearance/audit.mjs`。新增路由后先执行 `npm run build` 生成路由类型，再执行 `npm run typecheck`。
+2. 用 ego-browser 打开本地服务的独立 `/settings` 标签页，将下列代码中的路径替换为实际仓库路径。脚本依赖当前 Page 对象 `p`。运行前结束本地演示编辑，脚本会导航和刷新页面。
+3. 对成员管理的回归检查，在 `/settings/people` 调用 [verifyTeamLayouts](team-members.mjs)。检查个人设置时，仍使用侧栏底部的 Settings。
+
+```js
+const { verifySettings, verifySettingsFlows } = await import("file:///D:/boardui/tests/appearance/team-settings.mjs");
+console.log((await verifySettings(p)).length);
+await verifySettingsFlows(p);
+```
+
+### 本地验收记录
+
+| 项目 | 结果 |
+| --- | --- |
+| 自动化与构建 | 34 项测试通过，样式审计、类型检查和生产构建通过，生成 19 个页面 |
+| [布局脚本](team-settings.mjs) | 生产预览使用 ego-lite。5 个新页面 × BoardUI、Ant、Semi × 浅色常规密度默认字号与深色紧凑大字号 × 1366、1180、1024、900、768、480、390、320，共 240 组通过。校验六个链接、当前页标识、内容区、卡片和操作控件的横向边界。脚本完成后恢复原外观偏好和视口 |
+| 共用导航回归 | 开发服务上成员管理 48 组回归检查通过，包含邀请弹窗。生产预览上 [首页](dashboard.mjs) 48 组回归检查通过，包含移动导航、外观设置和键盘焦点恢复 |
+| 移动端跨页 | 开发服务上 320 像素宽度下 `verifySettingsFlows` 通过。企业城市改为 Rotterdam 后账单同步。取消换卡保留原卡，将 30 席调为 24 席后 Pro 年续费 €14,112，People 显示 0 空位。断开 Slack 后提及开关保持选中并禁用。安全邮件不可关闭。账户验证弹窗取消后状态保持 |
+| 手动抽查 | 首页手机侧栏的团队菜单显示六个本地链接，Company Details 跳到企业资料页。修改姓名同步到成员表，头像文件可预览。无效工作区地址有提示。转移和删除在条件未满足时无法确认。演示验证码可切换双因素状态。失败发票模拟重试后从筛选结果中消失。免打扰期间模拟提及通知显示推送排队 |
+| 验收边界 | 基于本地模拟数据与 Chromium 视口。未接入真实支付、身份、授权、通知或 Webhook 服务，未做真实设备、读屏软件、跨浏览器或多工作区验收 |

@@ -16,7 +16,8 @@ import { Select, SelectItem } from "@/components/base/select/select";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
 import { cx } from "@/utils/cx";
 import { InviteMembers, MemberActions, RolePicker } from "./member-actions";
-import { sampleTeam } from "./sample-team";
+import { useWorkspace } from "@/components/application/team-settings/workspace";
+import { SettingsNav } from "@/components/application/team-settings/shared";
 import { counts, results, roles, updateTeam, type Person, type Status, type TeamAction } from "./team";
 import styles from "./team-members.module.css";
 
@@ -68,13 +69,13 @@ const messages = {
   invite: "Pending invitations updated.",
 };
 
-async function saveDemo(people: Person[], action: TeamAction) {
+async function saveDemo(people: Person[], action: TeamAction, capacity: number) {
   await new Promise(resolve => setTimeout(resolve, 250));
-  return updateTeam(people, action);
+  return updateTeam(people, action, capacity);
 }
 
 export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
-  const [people, setPeople] = useState(sampleTeam);
+  const { data: { people, billing }, update } = useWorkspace();
   const [view, setView] = useState<Status>("Members");
   const [role, setRole] = useState("All roles");
   const [query, setQuery] = useState("");
@@ -83,7 +84,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const region = useRef<HTMLElement>(null);
-  const team = counts(people);
+  const team = counts(people, billing.seats);
   const { rows, matches, pages, current } = results(people, view, role, query, page);
   const filtered = !!query.trim() || role !== "All roles";
 
@@ -108,8 +109,8 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
     setBusy(true);
     setNotice("");
     try {
-      const next = await save(people, action);
-      setPeople(next);
+      const next = await save(people, action, billing.seats);
+      update("people", previous => previous === people ? next : previous);
       let message = messages[action.type];
       if (action.type === "invite") {
         reset("Invited");
@@ -131,7 +132,8 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
 
   return (
     <AppShell title="People" heading="Team members" icon={RiGroupLine} showOffer={false}
-      actions={<InviteMembers people={people} available={team.available} submit={submit} busy={busy} />}>
+      actions={<InviteMembers people={people} capacity={billing.seats} available={team.available} submit={submit} busy={busy} />}>
+      <SettingsNav active="people" />
       <StatCards stats={metrics(team)} className="gap-2 sm:gap-4" />
       <section aria-label="People" data-slot="data-table" ref={region} tabIndex={-1}
         className={cx(styles.panel, "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>

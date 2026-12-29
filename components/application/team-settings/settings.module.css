@@ -1,0 +1,93 @@
+.nav {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--bui-app-card, var(--radius-2xl));
+  background: var(--color-background-secondary-default);
+}
+.nav a[aria-current] {
+  box-shadow: var(--bui-control-shadow);
+}
+.apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+  padding-inline-end: .75rem;
+  padding-block-end: .75rem;
+}
+.matrix {
+  padding-inline-end: .75rem;
+  padding-block: .5rem;
+}
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(4rem, 12%));
+  align-items: center;
+  padding-block: .75rem;
+  border-block-end: 1px solid var(--color-separator-border);
+}
+.line > span:not(:first-child) { text-align: center; }
+.line > div:not(:first-child) > span { display: none; }
+@container (max-width: 32rem) {
+  .line { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .line[aria-hidden] { display: none; }
+  .line > div:first-child { grid-column: 1 / -1; }
+  .line > div:not(:first-child) > span { display: block; }
+}
+.content {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+.section + .section {
+  border-block-start: 1px solid var(--color-separator-border);
+}
+.card {
+  container-type: inline-size;
+  min-width: 0;
+  align-self: start;
+}
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+  width: 49%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.control [data-slot="select-trigger"] {
+  max-width: 100%;
+  min-width: 0;
+}
+@container (min-width: 52rem) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 2rem; }
+}
+@container (max-width: 31rem) {
+  .card > div:has(> .control) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .5rem;
+  }
+  .control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 56rem), (min-width: 64rem) and (max-width: 76rem) {
+  .nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .nav a { padding-inline: 0; }
+  .nav svg { display: none; }
+}
+@media (max-width: 25rem) {
+  .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

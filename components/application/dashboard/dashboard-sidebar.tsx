@@ -41,6 +41,7 @@ import {
 } from "@remixicon/react";
 import { usePathname } from "next/navigation";
 import { Button as AriaButton } from "react-aria-components";
+import Link from "next/link";
 import { SettingsModal } from "@/components/application/settings/settings-modal";
 import { Counter } from "@/components/base/badges/counter";
 import { CloseButton } from "@/components/base/buttons/close-button";
@@ -139,7 +140,8 @@ function NavItem({
 }) {
   const localize = useTemplateCopy();
   return localize((
-    <a
+    <Link
+      prefetch={false}
       href={href}
       onClick={
         onClick
@@ -180,7 +182,7 @@ function NavItem({
         </Collapsible>
       </span>
       {badge && <Collapsible collapsed={collapsed}>{badge}</Collapsible>}
-    </a>
+    </Link>
   ));
 }
 
@@ -1087,14 +1089,16 @@ export interface DashboardSidebarProps {
  */
 export function DashboardSidebar(props: DashboardSidebarProps = {}) {
   const base = useTeamSettingsBase();
-  const people = props.items?.find((item) => item.key === teamSettingsNavKey("people"));
+  const pathname = usePathname();
+  const settings = props.items?.find(item => item.key === "team-settings")?.href;
+  const current = settings && TEAM_SETTINGS_PAGES.find(item => pathname === settings + item.path);
   const page = TEAM_SETTINGS_PAGES.find((item) => item.menuLabel === props.teamMenuSelected);
   return (
     <SidebarPanel
       {...props}
       tabs={props.items ? undefined : (props.tabs ?? [HOME_TAB, CHAT_TAB, teamSettingsNavTab(base)])}
-      teamMenuLinks={props.teamMenuLinks ?? { ...teamMenuLinksFor(base), ...(people?.href && { People: people.href }) }}
-      teamMenuSelected={props.teamMenuSelected ?? (people && props.selected === people.key ? "People" : undefined)}
+      teamMenuLinks={props.teamMenuLinks ?? teamMenuLinksFor(settings ?? base)}
+      teamMenuSelected={props.teamMenuSelected ?? (current ? current.menuLabel : undefined)}
       supportHref={props.supportHref ?? `${base}${TEAM_SUPPORT_PAGE.path}`}
       selected={page ? teamSettingsNavKey(page.key) : props.selected}
     />

@@ -34,7 +34,8 @@ export function RolePicker({ value, onChange, name, disabled }: {
   );
 }
 
-export function InviteMembers({ people, available, submit, busy }: {
+export function InviteMembers({ people, available, capacity = seats, submit, busy }: {
+  capacity?: number;
   people: Person[];
   available: number;
   submit: Submit;
@@ -75,7 +76,7 @@ export function InviteMembers({ people, available, submit, busy }: {
                   onChange={value => { setAddresses(value); setError(""); }} />
                 <RolePicker value={role} onChange={setRole} disabled={busy} />
                 <p className="text-body-2-regular text-text-secondary">
-                  {available} of {seats} seats left. Each person takes a seat when they accept.
+                  {available} of {capacity} seats left. Each person takes a seat when they accept.
                 </p>
                 {error && <p role="alert" className="text-body-regular text-text-error-primary">{error}</p>}
               </div>

@@ -12,6 +12,7 @@ import {
   RiLayoutGridLine,
   RiLoginBoxLine,
   RiMenuLine,
+  RiSettings3Line,
   RiUserAddLine,
 } from "@remixicon/react";
 import type { ComponentType } from "react";
@@ -63,6 +64,7 @@ export function starterNav(base: string): DashboardNavItem[] {
     { key: "chat", label: "Chat", icon: RiChatAiLine, href: base || "/" },
     { key: "dashboard", label: "Dashboard", icon: RiDashboardLine, href: `${base}/dashboard` },
     { key: "settings-people", label: "Team members", icon: RiGroupLine, href: `${base}/settings/people` },
+    { key: "team-settings", label: "Team settings", icon: RiSettings3Line, href: `${base}/settings` },
     { key: "components", label: "Components and Blocks", icon: RiLayoutGridLine, href: `${base}/components` },
     // Auth screens, as examples: full-page, so nothing is selected while on them.
     { key: "login", label: "Sign in", icon: RiLoginBoxLine, href: `${base}/login` },
@@ -78,6 +80,7 @@ export function useStarterSelected(): string {
   if (rest.startsWith("/dashboard")) return "dashboard";
   if (rest.startsWith("/settings/people")) return "settings-people";
   if (rest.startsWith("/settings/support")) return "support";
+  if (rest === "/settings" || rest.startsWith("/settings/")) return "team-settings";
   if (rest.startsWith("/components")) return "components";
   return "chat";
 }

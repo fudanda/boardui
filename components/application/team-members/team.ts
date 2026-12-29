@@ -17,7 +17,7 @@ export interface Person {
 export const seats = 30;
 export const pageSize = 10;
 
-export function counts(people: Person[]) {
+export function counts(people: Person[], capacity = seats) {
   const active = people.filter(p => p.status === "Members");
   const invited = people.filter(p => p.status === "Invited").length;
   return {
@@ -25,7 +25,7 @@ export function counts(people: Person[]) {
     Invited: invited,
     Deactivated: people.length - active.length - invited,
     admins: active.filter(p => p.role === "Admin").length,
-    available: seats - active.length,
+    available: capacity - active.length,
   };
 }
 
@@ -61,7 +61,7 @@ export type TeamAction =
   | { type: "deactivate" | "reactivate" | "remove" | "revoke" | "resend"; email: string };
 
 // This demo is managed by its owner. A production API must authorize each action independently.
-export function updateTeam(people: Person[], action: TeamAction): Person[] {
+export function updateTeam(people: Person[], action: TeamAction, capacity = seats): Person[] {
   if (action.type === "invite") {
     const error = inviteError(action.addresses, people);
     if (error) throw new Error(error);
@@ -82,7 +82,7 @@ export function updateTeam(people: Person[], action: TeamAction): Person[] {
     if (action.type === "remove") return people.filter(p => p !== target);
     if (action.type === "deactivate" && target.status === "Members") return replace({ status: "Deactivated" });
     if (action.type === "reactivate" && target.status === "Deactivated") {
-      if (!counts(people).available) throw new Error("No seats left. Free a seat before reactivating this member.");
+      if (counts(people, capacity).available <= 0) throw new Error("No seats left. Free a seat before reactivating this member.");
       return replace({ status: "Members" });
     }
   }

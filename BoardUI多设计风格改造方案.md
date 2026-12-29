@@ -807,3 +807,27 @@ M5.1 评估的首个业务模板。参考 [People 公开演示](https://www.boar
 Revenue 只累计已完成的购买。Earned so far 按每笔扣除 15% 演示费用后四舍五入至整美元再求和。对比期使用相同筛选，基期为零且当期有值显示 New，两期均为零显示 0%。默认月视图收入为 $214,838，收益为 $182,617。
 
 **接入边界**　购买状态仅在当前页面内变更，刷新恢复样例。没有新增依赖、存储键或后端写入。接入业务时需明确订单与客户去重规则、入账时间与时区、币种精度、手续费和退款口径。使用服务端按相同条件返回全量聚合与分页明细，避免仅汇总当前页。见 [M5.4 验收记录](tests/appearance/README.md#m54)。
+
+## 20. M5.5 Team Settings 团队设置合集
+
+本期覆盖 M5.1 的 T19。对照 [BoardUI 团队设置公开演示](https://www.boardui.com/templates/settings)，新增账单、企业资料、集成、通知、账户五页，复用 M5.2 成员管理和 M5.3 支持工单。仍采用 React Aria 和现有 BoardUI 组件。个人外观设置仍从侧栏 Settings 弹窗进入。
+
+### 20.1 页面与交互
+
+| 路径 | 功能和边界 |
+| --- | --- |
+| [Billing](components/application/team-settings/billing.tsx) · `/settings` | 套餐、月付与年付、席位、取消与恢复续费、用量分组、模拟增购、切换样例卡片、发票筛选分页和 CSV 导出。模拟付款后同步更新失败提示和筛选结果 |
+| [People](components/application/team-members/team-members.tsx) · `/settings/people` | 沿用成员和邀请流程。可用席位取已购数减在职人数，变更方案不能低于现有人数。邀请不占位，重新激活时检查可用席位 |
+| [Company](components/application/team-settings/company.tsx) · `/settings/company` | 公司名称、工作区地址、行业、规模、注册地址、税号及默认语言、时区和周起始日。向在职管理员提出转移请求，允许撤回。输入名称核对后可模拟预约删除，允许撤销 |
+| [Integrations](components/application/team-settings/integrations.tsx) · `/settings/integrations` | 12 项应用支持搜索、分类、连接、修改配置和断开。演示密钥支持创建、查看、隐藏、撤销。Webhook 可增改、移除及模拟测试，校验 HTTPS 地址、重复项和内嵌登录信息 |
+| [Notifications](components/application/team-settings/notifications.tsx) · `/settings/notifications` | 10 种事件 × 邮箱、推送、Slack 三个通道，支持重置。新登录邮件不可关闭。关闭推送或断开 Slack 时保留偏好。摘要、音效、免打扰可配置，支持跨午夜，起止时间相同会提示错误。Send test 按账户时区模拟一次提及事件 |
+| [Account](components/application/team-settings/account.tsx) · `/settings/account` | 头像、个人资料、语言、时区、重置请求、双因素验证演示、恢复码、通行密钥标签、会话、关联账号及导出与删除请求。使用页面提供的演示码，不收集真实密码 |
+| [Support](app/settings/support/page.tsx) · `/settings/support` | 保留独立支持入口和新建工单深链，不列入六个设置页签 |
+
+### 20.2 状态、样式和接入边界
+
+- [设置布局](app/settings/layout.tsx)持有[工作区演示状态](components/application/team-settings/workspace.tsx)。使用 Next.js 链接在设置区内切换时保留已提交的修改。刷新或离开设置区后重新初始化。成员筛选、未提交表单草稿和工单会话仍属于各自页面。未增加浏览器存储键或依赖。
+- [导航与表单](components/application/team-settings/shared.tsx)复用团队设置路由表、AppShell、SettingsCard、SettingsRow、Input、Select 和 Modal。文本失焦或按 Enter 校验，Esc 放弃草稿。只提交有变化的有效字段。读取头像或标志时检查文件类型、字节数和尺寸，只接受最新选择。仅本地预览 PNG、JPEG 和 WebP，标志上限 2 MB 且至少 256 像素，头像上限 5 MB，均需正方形。
+- 企业地址和税号供账单读取，个人资料供成员和通知读取。账单复用[已有样例](components/application/settings/settings-billing-data.ts)的定价、模型用量和发票。按成员分组使用模拟分摊，合计仍为 61,240。Enterprise 仅展示询价提示。个人设置弹窗独立维护示例状态。
+- [响应式样式](components/application/team-settings/settings.module.css)使用 BoardUI、Ant、Semi 现有预设。页签随可用宽度换行，窄屏设置行变为上下结构，每组事件重复显示通道名称。
+- 本期只有一个演示工作区。没有接入实际登录、授权、资金交易、消息投递、云端文件或删除任务。生产接入需以工作区和用户标识隔离状态，服务端校验权限、并发版本、席位和幂等请求，接入身份、支付、通知及文件服务。演示密钥和验证码不能用于认证。见 [M5.5 验收记录](tests/appearance/README.md#m55)。

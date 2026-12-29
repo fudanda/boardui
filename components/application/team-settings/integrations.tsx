@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import {
+  RiSlackFill, RiMicrosoftFill, RiDiscordFill, RiGithubFill, RiGitlabFill, RiTaskLine,
+  RiPenNibLine, RiBookOpenLine, RiDriveFill, RiDropboxFill, RiShieldCheckLine, RiLockLine,
+} from "@remixicon/react";
+import { Button } from "@/components/base/buttons/button";
+import { Chip } from "@/components/base/badges/chip";
+import { Input } from "@/components/base/input/input";
+import { useSection } from "./workspace";
+import { Action, Choice, Page, Row, Section } from "./shared";
+import { apps, events, validEndpoint } from "./model";
+import styles from "./settings.module.css";
+
+const icons = [RiSlackFill, RiMicrosoftFill, RiDiscordFill, RiGithubFill, RiGitlabFill, RiTaskLine,
+  RiPenNibLine, RiBookOpenLine, RiDriveFill, RiDropboxFill, RiShieldCheckLine, RiLockLine];
+
+function Apps() {
+  const [state, patch] = useSection("integrations");
+  const { connections } = state;
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [target, setTarget] = useState("");
+  const matches = apps.filter(([name, group]) => (category === "All" || category === group) &&
+    name.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <Section title="Apps" wide description={Object.keys(connections).length + " of " + apps.length + " apps connected"}>
+      <div className="flex flex-wrap items-center gap-2 py-3 pe-3">
+        <Input aria-label="Search apps" placeholder="Search apps" size="small" value={query} onChange={setQuery} />
+        <Choice label="Category" options={["All", ...new Set(apps.map(app => app[1]))]} value={category} change={setCategory} />
+      </div>
+      <div className={styles.apps}>
+        {!matches.length && <Button variant="secondary" onClick={() => { setQuery(""); setCategory("All"); }}>No apps found · Clear filters</Button>}
+        {matches.map(app => {
+          const [name, group, description] = app;
+          const Icon = icons[apps.indexOf(app)];
+          const connected = connections[name];
+          return (
+            <article key={name} aria-label={name} className="flex min-w-0 flex-col gap-3 rounded-(--bui-menu-item-radius) border border-separator-border bg-background-primary-default p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Icon className="size-6 text-foreground-icon-primary" aria-hidden />
+                <h3 className="text-body-medium text-text-primary">{name}</h3>
+                {connected && <Chip color="lime" variant="caption">Connected</Chip>}
+              </div>
+              <p className="flex-1 text-body-2-regular text-text-secondary">{group} · {description}</p>
+              {connected && <p className="truncate text-caption-1-medium text-text-secondary">{connected}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Action label={connected ? "Configure" : "Connect"} title={(connected ? "Configure " : "Connect ") + name}
+                  description="Enter a demo workspace label. No service will be contacted."
+                  onOpen={() => setTarget(connected || "")} valid={!!target.trim() && target.length <= 60}
+                  onConfirm={() => patch({ connections: { ...connections, [name]: target.trim() } })}>
+                  <Input label="Workspace label" value={target} onChange={setTarget} />
+                </Action>
+                {connected && <Action danger label="Disconnect" title={"Disconnect " + name + "?"}
+                  description="This removes the demo connection. Notification choices are retained."
+                  onConfirm={() => {
+                    const next = { ...connections };
+                    delete next[name];
+                    patch({ connections: next });
+                  }} />}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+function Keys() {
+  const [{ keys }, patch] = useSection("integrations");
+  const [name, setName] = useState("");
+  const [scope, setScope] = useState("Read");
+  const [shown, setShown] = useState("");
+  const duplicate = keys.some(key => key.name.toLowerCase() === name.trim().toLowerCase());
+  return (
+    <Section title="API keys" description="These are fictional identifiers. They cannot authenticate requests.">
+      <Row label="Workspace keys">
+        <Action label="Create key" title="Create demo key" description="Choose a name and a scope."
+          onOpen={() => { setName(""); setScope("Read"); }} valid={!!name.trim() && name.length <= 60 && !duplicate}
+          onConfirm={() => {
+            const suffix = crypto.randomUUID().slice(0, 8);
+            patch({ keys: [...keys, { name: name.trim(), scope, suffix }] });
+            setShown(suffix);
+          }}>
+          <Input label="Key name" value={name} onChange={setName} isInvalid={duplicate} errorMessage="Choose a unique name." />
+          <Choice showLabel label="Scope" value={scope} change={setScope} options={["Read", "Write", "Billing", "Members", "Webhooks"]} />
+        </Action>
+      </Row>
+      {keys.map(key => (
+        <Row key={key.suffix} label={key.name} description={key.scope}>
+          <code dir="ltr" className="text-caption-1-medium">{shown === key.suffix ? "demo_only_" + key.suffix : "••••" + key.suffix.slice(-4)}</code>
+          <Button size="small" variant="secondary" onClick={() => setShown(shown === key.suffix ? "" : key.suffix)}>{shown === key.suffix ? "Hide" : "Show"}</Button>
+          <Action label="Revoke" danger title={"Revoke " + key.name + "?"} description="Remove this key from the demo."
+            onConfirm={() => patch({ keys: keys.filter(item => item !== key) })} />
+        </Row>
+      ))}
+    </Section>
+  );
+}
+
+function Hooks() {
+  const [{ hooks }, patch] = useSection("integrations");
+  const [url, setUrl] = useState("");
+  const [event, setEvent] = useState("");
+  function editor(hook?: typeof hooks[number]) {
+    const valid = validEndpoint(url.trim()) && !hooks.some(item => item !== hook && item.url === url.trim());
+    return (
+      <Action label={hook ? "Edit" : "Add endpoint"} title={hook ? "Edit endpoint" : "Add endpoint"}
+        description="Use an example HTTPS address without credentials." valid={valid}
+        onOpen={() => { setUrl(hook?.url ?? ""); setEvent(hook?.event ?? "All events"); }}
+        onConfirm={() => {
+          const item = { url: url.trim(), event, status: "Untested" };
+          patch({ hooks: hook ? hooks.map(h => h === hook ? item : h) : [...hooks, item] });
+        }}>
+        <Input label="Endpoint URL" type="url" value={url} onChange={setUrl} isInvalid={!!url && !valid} errorMessage="Enter a unique HTTPS URL." />
+        <Choice showLabel label="Event" options={["All events", ...events.map(([, name]) => name)]} value={event} change={setEvent} />
+      </Action>
+    );
+  }
+  return (
+    <Section title="Webhooks" description="Test deliveries run locally. No network requests are made.">
+      <Row label="Endpoints">{editor()}</Row>
+      {hooks.map(hook => (
+        <Row key={hook.url} label={hook.url} description={hook.event + " · " + hook.status}>
+          {editor(hook)}
+          <Button size="small" variant="secondary" onClick={() => patch({ hooks: hooks.map(h =>
+            h === hook ? { ...h, status: "Demo test passed" } : h) })}>Test</Button>
+          <Action label="Remove" danger title="Remove endpoint?" description={hook.url}
+            onConfirm={() => patch({ hooks: hooks.filter(h => h !== hook) })} />
+        </Row>
+      ))}
+    </Section>
+  );
+}
+
+export function Integrations() {
+  return <Page active="integrations"><Apps /><Keys /><Hooks /></Page>;
+}
