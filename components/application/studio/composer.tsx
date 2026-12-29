@@ -16,7 +16,7 @@ import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/
 import { advance, canSubmit, models, type Prompt, type Upload } from "./prompts";
 import styles from "./studio.module.css";
 
-function Attachment({ item, remove }: { item: Upload; remove: () => void }) {
+export function Attachment({ item, remove }: { item: Upload; remove: () => void }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     if (!item.file.type.startsWith("image/")) return;
@@ -59,16 +59,16 @@ function ModelPicker({ current, pick, close }: { current: string; pick: (v: stri
   </Modal>;
 }
 
-export function Composer({ busy, text, change, submit, stop, mentions, branch, project, branchName, used = 0 }: {
+export function Composer({ busy, text, change, submit, stop, mentions, branch, project, branchName, defaultCompact = false, used = 0 }: {
   busy: boolean; text: string; change: (value: string) => void; submit: (value: Prompt) => void;
-  stop: () => void; mentions: string[]; branch?: () => void; project?: string; branchName?: string; used?: number;
+  stop: () => void; mentions: string[]; branch?: () => void; project?: string; branchName?: string; defaultCompact?: boolean; used?: number;
 }) {
   const [queue, setQueue] = useState<Upload[]>([]);
   const [error, setError] = useState("");
   const [model, pick] = useState(models[1]);
   const [picker, setPicker] = useState(false);
   const [options, configure] = useState(false);
-  const [pill, toggle] = useState(false);
+  const [pill, toggle] = useState(defaultCompact);
   const [mode, setMode] = useState("Auto");
   const [effort, setEffort] = useState("Medium");
   const [web, search] = useState(false);

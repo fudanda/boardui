@@ -1,4 +1,5 @@
 node_modules
+/.boardui-docs/
 .next
 out
 dist

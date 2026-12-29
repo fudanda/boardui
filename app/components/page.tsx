@@ -10,11 +10,11 @@ import {
   type CatalogTier,
 } from "@/components/application/app-shell/app-shell";
 
-/** The starter's catalogue page: boardui.com/components, linking out. */
 export default function ComponentsPage() {
   const [tier, setTier] = useState<CatalogTier>("all");
   return (
     <AppShell
+      showOffer={false}
       title="Components and Blocks"
       icon={RiLayoutGridLine}
       actions={<CatalogTierFilter tier={tier} onChange={setTier} />}

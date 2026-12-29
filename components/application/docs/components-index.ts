@@ -1,10 +1,6 @@
 import { RiFontSize, RiPaletteLine } from "@remixicon/react";
 
-/**
- * The catalogue behind boardui.com/components: every component, block, chart
- * and template with its docs page. Plain data, so the starter can show the same
- * list (linking out to the site) without carrying any component source.
- */
+/** Shared catalogue for navigation and static local documentation. */
 export type Entry = {
   name: string;
   href: string;
@@ -87,6 +83,7 @@ const components: Entry[] = [
 ];
 
 const blocks: Entry[] = [
+  { name: "Composer", tier: "pro", status: "shipped", href: "/components/composer", description: "Compose messages with mentions, attachments and search." },
   { name: "Agent Thinking", href: "/components/agent-thinking", description: "Agent thinking indicators for chat composers.", tier: "free", status: "shipped", isNew: true },
   { name: "Composer Loader", href: "/components/composer-loader", description: "Orbiting light band for a working composer.", tier: "free", status: "shipped", isNew: true },
   { name: "Composer Panel", href: "/components/composer-panel", description: "Two-row chat input with permission modes.", tier: "pro", status: "shipped", isNew: true },
@@ -155,13 +152,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Weather Chat", href: "/components/weather-chat", description: "Assistant chat that answers with the weather over a live sky.", tier: "pro", status: "shipped", isNew: true },
 ];
 
-/**
- * The seven pages of Team Settings, each with a docs page of its own. The
- * /components index shows them as seven cards where Team Settings would be
- * one (`TEMPLATE_INDEX_ENTRIES`); the docs navigation, docs search and the
- * /templates page list them from here too. They still install as that one
- * template, which keeps its own entry in `TEMPLATE_ENTRIES` and its own page.
- */
+/** The index lists the settings overview and each of its seven pages. */
 export const TEAM_SETTINGS_PAGE_ENTRIES: Entry[] = [
   { name: "Billing Page", href: "/components/billing-page", description: "Plan, usage, payment method, and invoices.", tier: "pro", status: "shipped", isNew: true },
   { name: "Team Members", href: "/components/team-members", description: "Members table with roles, invites, and seats.", tier: "pro", status: "shipped", isNew: true },
@@ -172,9 +163,9 @@ export const TEAM_SETTINGS_PAGE_ENTRIES: Entry[] = [
   { name: "Support Page", href: "/components/support-page", description: "Support requests, conversations, and system status.", tier: "pro", status: "shipped", isNew: true },
 ];
 
-/** The Templates section of the index: Team Settings as its seven pages, in its place. */
+/** The Templates section of the index: Team Settings and its seven pages. */
 const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
-  entry.href === "/components/team-settings" ? TEAM_SETTINGS_PAGE_ENTRIES : [entry],
+  entry.href === "/components/team-settings" ? [entry, ...TEAM_SETTINGS_PAGE_ENTRIES] : [entry],
 );
 
 /**
@@ -190,3 +181,11 @@ export const COMPONENT_SECTIONS: { title: string; blurb: string; entries: Entry[
   { title: "Charts", blurb: "Data cards for dashboards.", entries: charts },
   { title: "Templates", blurb: "Complete screens, wired together.", entries: TEMPLATE_INDEX_ENTRIES, wide: true },
 ];
+
+export const slugOf = (entry: Entry) => entry.href.slice("/components/".length);
+export const isGenerative = (entry: Entry) =>
+  generativeUi.some(item => entry.href === item.href || entry.href === item.href + "-chat");
+
+export const localEntries = COMPONENT_SECTIONS.flatMap(section =>
+  section.entries.filter(entry => entry.status === "shipped" && !isGenerative(entry))
+);

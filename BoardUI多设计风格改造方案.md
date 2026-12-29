@@ -948,3 +948,25 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 | M5.27 | [交互与布局验收](tests/appearance/depth.mjs) 和 [业务回归](tests/appearance/depth.test.mjs)。外观回归在隔离的本地预览端口执行。 |
 
 除显式选择保存的聊天、个人智能体和外观偏好外，新增编辑数据为页面内存状态。演示中的权限选项、用量、消息、上传、检索、命令、图片和健康信息均为示例。没有真实终端、模型服务、支付、邮件、临床系统或远程写操作。接入后台时应替换样例数据来源并在服务端实施授权、校验和审计。
+
+## 26. 组件目录本地化
+
+在 [组件目录](app/components/page.tsx) 中按名称、路径、说明或分组搜索，支持 All、Free 和 Pro 筛选。点击卡片进入 `/components/[slug]`，可直接分享路径或刷新。45 个 Pro 条目保留快速预览和打开完整页面。详情页右上方的 Official docs 单独打开官网。Places Map、Weather 及各自的 Chat 模板保留原入口。
+
+| 范围 | 数量 | 本地预览 |
+| --- | ---: | --- |
+| Foundations | 2 | 语义色及复合字体工具类 |
+| Base | 48 | 项目内的 React Aria 控件及组合用法 |
+| Blocks | 19 | 18 个独立组件预览，Calendar 嵌入完整页面 |
+| Charts | 18 | 共享业务图表及本地样例数据 |
+| Templates | 19 | 站内页面预览，可选自适应、平板、手机宽度。团队设置总览可进入七个子页 |
+| 合计 | 106 | 61 个免费条目、45 个本地实现的 Pro 条目 |
+
+[组件详情](components/application/docs/component-detail.tsx) 复用现有外观提供器。切换 BoardUI、Ant、Semi 和浅色、深色、跟随系统时，全站工作区偏好及同源模板同步更新。重置按钮重新挂载当前示例或重载预览页，保留外观和所选变体，不清理浏览器存储。嵌入页面沿用各业务页的权限、数据及原有保存行为。
+
+### 文档和组件的维护
+
+1. [目录清单](components/application/docs/components-index.ts) 定义入口和分组。[静态路由](app/components/%5Bslug%5D/page.tsx) 只读取清单允许的本地文档，未知路径返回 404。
+2. 组件示例分别维护在 [基础控件](components/application/docs/catalog-base.tsx)、[组合组件](components/application/docs/catalog-blocks.tsx) 和 [图表](components/application/docs/catalog-charts.tsx)。每项指定主导出和变体函数。示例使用具名导入，状态及局部变量写在函数内部。整页示例使用 [路由映射](components/application/app-shell/local-examples.ts)，设置子页带 WorkspaceProvider。
+3. [文档生成脚本](scripts/catalog-docs.mjs) 使用 TypeScript 读取实现模块、参数类型、注释和解构默认值，生成 199 份可复制的示例。Props 展示主导出的组件属性和常用继承属性。Source 展示对应的本地实现文件，组合文件会包含同文件的其他导出。示例依赖项目内的组件、别名及全局样式。
+4. 使用 Node.js 22.18 以上支持原生 TypeScript 类型剥离的版本。本次使用 Node.js 24。执行 `npm run dev` 或 `npm run build` 时自动更新忽略目录 `.boardui-docs/`。开发服务运行中调整示例或类型后，执行 `npm run docs:generate` 并刷新页面。新增条目须通过[目录验收](tests/appearance/README.md)。

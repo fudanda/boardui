@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { SearchField } from "@/components/base/search-field/search-field";
 import { useState } from "react";
 import { useOptionalAppearance } from "@/components/foundations/appearance/provider";
 import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/base/modal/modal";
@@ -10,7 +12,7 @@ import { useTemplateCopy } from "@/components/foundations/template-copy/template
 
 import { RiArrowRightLine } from "@remixicon/react";
 
-import { COMPONENT_SECTIONS, TEMPLATE_ENTRIES, type Entry } from "@/components/application/docs/components-index";
+import { COMPONENT_SECTIONS, localEntries, isGenerative, slugOf, type Entry } from "@/components/application/docs/components-index";
 import {
   FREE_COMPONENT_PREVIEWS,
   FREE_PREVIEW_OPTIONS,
@@ -55,27 +57,30 @@ export function CatalogTierFilter({
 
 export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
   const localize = useTemplateCopy();
-  const library = COMPONENT_SECTIONS.map(section => {
-    const entries = [...section.entries];
-    if (section.title === "Blocks" && !entries.some(e => slugOf(e) === "composer"))
-      entries.push({ name: "Composer", tier: "pro", status: "shipped", href: "/components/composer", description: "Switch between compact and panel layouts in Composer options." });
-    if (entries.some(e => slugOf(e) === "billing-page")) entries.unshift(...TEMPLATE_ENTRIES.filter(e => slugOf(e) === "team-settings"));
-    return { ...section,entries };
-  });
-  const shipped = library.flatMap((s) => s.entries).filter((e) => e.status === "shipped");
-  const free = shipped.filter((e) => e.tier === "free").length;
-  const sections = library.map((section) => ({
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const sections = COMPONENT_SECTIONS.map((section) => ({
     ...section,
-    entries: section.entries.filter((entry) => tier === "all" || entry.tier === tier),
+    entries: section.entries.filter(entry =>
+      (tier === "all" || entry.tier === tier) &&
+      [entry.name, slugOf(entry), entry.description, section.title].some(text => text.toLowerCase().includes(term))
+    ),
   })).filter((section) => section.entries.length > 0);
   return localize((
     // The shell's column is narrowed to 964px for this page (two 472px
     // template cards and a gap), so the heading and every grid share one edge.
     <div className="flex w-full flex-col gap-10">
-      <p className="max-w-2xl text-body-regular text-text-secondary">
-        Every component, block, chart and template in BoardUI, {shipped.length} in all. The{" "}
-        {free} free components include source. Open local examples to try the current design style, or view the original documentation.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-xl text-body-regular text-text-secondary">
+          Explore {localEntries.length} local components, blocks, charts and templates.
+          Try styles, inspect props and copy examples. Generative UI opens on BoardUI.com.
+        </p>
+        <SearchField aria-label="Search components" placeholder="Search components" value={query}
+          onChange={setQuery} className="max-w-xs" />
+      </div>
+      {!sections.length && <p role="status" className="text-body-regular text-text-secondary">
+        No matches. Try another name or change the tier.
+      </p>}
       {sections.map((section) => (
         <section key={section.title} id={section.title.toLowerCase()} className="flex flex-col gap-4">
           <div className="flex items-baseline gap-2">
@@ -105,10 +110,9 @@ export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
   ));
 }
 
-const slugOf = (entry: Entry) => entry.href.replace("/components/", "");
 const hasImage = (entry: Entry) =>
   entry.status === "shipped" &&
-  (Boolean(livePreview(entry)) || PREVIEW_IMAGE_SLUGS.has(slugOf(entry)));
+  (Boolean(livePreview(entry)) || (isGenerative(entry) && PREVIEW_IMAGE_SLUGS.has(slugOf(entry))));
 
 const livePreview = (entry: Entry) => FREE_COMPONENT_PREVIEWS[entry.href as PreviewHref];
 
@@ -118,13 +122,15 @@ function LocalExample({ entry }: { entry: Entry }) {
   const [open, show] = useState(false);
   const [path,section] = examples[slugOf(entry)];
   const url = base + path;
-  return <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-headline-medium">{entry.name}</h3><Tag>Local</Tag></div>
+  return <article className="relative flex min-w-0 flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-headline-medium">
+      <Link prefetch={false} href={base + entry.href} className="after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-2 focus-visible:after:ring-border-focus-ring">{entry.name}</Link>
+    </h3><Tag>Local</Tag></div>
     <p className="flex-1 text-body-2-regular text-text-secondary">{entry.description}</p>
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="relative flex flex-wrap items-center gap-2">
+      <ButtonLink size="small" href={base + entry.href}>Details</ButtonLink>
       <Button size="small" variant="secondary" aria-label={"Preview " + entry.name} onClick={() => show(true)}>Preview</Button>
-      <ButtonLink size="small" href={url}>Open page</ButtonLink>
-      <a className="text-body-2-medium underline" href={SITE + entry.href} target="_blank" rel="noreferrer">Docs</a>
+      <Link prefetch={false} href={url} className="text-body-2-medium underline">Open page</Link>
     </div>
     {open && <Modal size="xl" isOpen onOpenChange={show}>
       <ModalHeader title={entry.name} description="Live local page · Appearance changes apply across this workspace." />
@@ -152,11 +158,12 @@ function PreviewCard({ entry }: { entry: Entry }) {
   const localize = useTemplateCopy();
   const Preview = FREE_COMPONENT_PREVIEWS[entry.href as PreviewHref];
   const slug = slugOf(entry);
+  const base = useStarterBase();
 
   return localize((
     <ShowcaseCard
-      external
-      href={`${SITE}${entry.href}`}
+      external={isGenerative(entry)}
+      href={(isGenerative(entry) ? SITE : base) + entry.href}
       title={entry.name}
       description={entry.description}
       {...(Preview ? (FREE_PREVIEW_OPTIONS[entry.href] ?? {}) : {})}
@@ -181,6 +188,7 @@ function PreviewCard({ entry }: { entry: Entry }) {
 
 function CatalogCard({ entry }: { entry: Entry }) {
   const localize = useTemplateCopy();
+  const base = useStarterBase();
   if (entry.status !== "shipped") {
     return localize((
       <div className="flex flex-col gap-1 rounded-(--bui-menu-item-radius) border border-dashed border-border-button-default p-4">
@@ -193,10 +201,10 @@ function CatalogCard({ entry }: { entry: Entry }) {
     ));
   }
   return localize((
-    <a
-      href={`${SITE}${entry.href}`}
-      target="_blank"
-      rel="noreferrer"
+    <Link
+      prefetch={false}
+      href={(isGenerative(entry) ? SITE : base) + entry.href}
+      {...(isGenerative(entry) ? { target: "_blank", rel: "noreferrer" } : {})}
       className={cx(
         "group relative flex flex-col gap-1 rounded-(--bui-menu-item-radius) border border-border-button-default bg-background-primary-default p-4",
         "transition-[background-color,box-shadow] duration-150 ease",
@@ -221,7 +229,7 @@ function CatalogCard({ entry }: { entry: Entry }) {
           "group-hover:translate-x-0 group-hover:opacity-100",
         )}
       />
-    </a>
+    </Link>
   ));
 }
 

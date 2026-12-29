@@ -1,0 +1,171 @@
+"use client";
+
+import { useEffect, useState, type ComponentType } from "react";
+import { RiArrowRightUpLine, RiCheckLine, RiFileCopyLine, RiLayoutGridLine, RiRefreshLine } from "@remixicon/react";
+import { AppShell, useStarterBase } from "@/components/application/app-shell/app-shell";
+import { examples } from "@/components/application/app-shell/local-examples";
+import { Choice } from "@/components/application/choice";
+import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/base/tabs/tabs";
+import { useAppearance } from "@/components/foundations/appearance/provider";
+import { cx } from "@/utils/cx";
+import { baseSamples } from "./catalog-base";
+import { blockSamples } from "./catalog-blocks";
+import { chartSamples } from "./catalog-charts";
+import { COMPONENT_SECTIONS, TEAM_SETTINGS_PAGE_ENTRIES, slugOf } from "./components-index";
+
+type Prop = { name: string; type: string; required: boolean; description: string; defaultValue?: string };
+export type ComponentDoc = {
+  path: string;
+  name?: string;
+  source: string;
+  props: Prop[];
+  snippets: Record<string, string>;
+};
+
+const samples: Record<string, readonly [unknown, Record<string, ComponentType>]> = {
+  ...baseSamples, ...blockSamples, ...chartSamples,
+};
+
+function StyleControls() {
+  const { value, change } = useAppearance();
+  return <div className="flex flex-wrap gap-2">
+    <SegmentedControl aria-label="Design style" selectedKeys={[value.preset]} onSelectionChange={keys => {
+      const [preset] = keys;
+      if (preset === "boardui" || preset === "ant" || preset === "semi") change({ preset });
+    }}>
+      <SegmentedControlItem id="boardui">BoardUI</SegmentedControlItem>
+      <SegmentedControlItem id="ant">Ant</SegmentedControlItem>
+      <SegmentedControlItem id="semi">Semi</SegmentedControlItem>
+    </SegmentedControl>
+    <SegmentedControl aria-label="Appearance" selectedKeys={[value.mode]} onSelectionChange={keys => {
+      const [mode] = keys;
+      if (mode === "light" || mode === "dark" || mode === "system") change({ mode });
+    }}>
+      <SegmentedControlItem id="light">Light</SegmentedControlItem>
+      <SegmentedControlItem id="dark">Dark</SegmentedControlItem>
+      <SegmentedControlItem id="system">System</SegmentedControlItem>
+    </SegmentedControl>
+  </div>;
+}
+
+function Code({ label, code }: { label: string; code: string }) {
+  const [status, setStatus] = useState<"Copy" | "Copied" | "Select text to copy">("Copy");
+  useEffect(() => {
+    if (status === "Copy") return;
+    const timer = window.setTimeout(() => setStatus("Copy"), 2400);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setStatus("Copied");
+    } catch {
+      setStatus("Select text to copy");
+    }
+  }
+  return <div className="grid min-w-0 gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <bdi dir="ltr" className="min-w-0 text-body-2-medium wrap-anywhere text-text-secondary">{label}</bdi>
+      <Button size="small" variant="secondary" onClick={copy} leadingIcon={status === "Copied" ? RiCheckLine : RiFileCopyLine}>
+        <span aria-live="polite">{status}</span>
+      </Button>
+    </div>
+    <pre dir="ltr" tabIndex={0} aria-label={label}
+      className="max-w-full rounded-xl bg-background-secondary-default p-4 text-body-2-regular wrap-anywhere whitespace-pre-wrap text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+      <code>{code}</code>
+    </pre>
+  </div>;
+}
+
+function Props({ doc }: { doc: ComponentDoc }) {
+  if (!doc.props.length) return <p className="text-body-regular text-text-secondary">
+    {doc.name ? doc.name + " has no public props." : "These CSS utilities are applied with className."}
+  </p>;
+  return <div className="grid gap-3">
+    <p className="text-body-2-regular text-text-secondary">{doc.name} · Component props and common inherited attributes</p>
+    <dl className="divide-y divide-separator-border">
+      {doc.props.map(prop => <div key={prop.name} className="grid min-w-0 gap-2 py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+        <dt className="text-body-medium wrap-anywhere text-text-primary">
+          <bdi dir="ltr">{prop.name}</bdi>
+          {prop.required && <span className="ms-2 text-caption-1-semibold text-text-secondary">Required</span>}
+        </dt>
+        <dd className="grid min-w-0 gap-1 text-body-2-regular wrap-anywhere text-text-secondary">
+          <code dir="ltr" className="text-text-primary">{prop.type}</code>
+          {prop.defaultValue && <span>Default <code dir="ltr">{prop.defaultValue}</code></span>}
+          {prop.description && <p>{prop.description}</p>}
+        </dd>
+      </div>)}
+    </dl>
+  </div>;
+}
+
+export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc }) {
+  const section = COMPONENT_SECTIONS.find(group => group.entries.some(entry => slugOf(entry) === slug))!;
+  const entry = section.entries.find(item => slugOf(item) === slug)!;
+  const base = useStarterBase();
+  const path = slug === "chat-starter" ? "/" : examples[slug]?.[0];
+  const url = path && base + path;
+  const variants = Object.keys(doc.snippets);
+  const [variant, select] = useState(variants[0]);
+  const [width, resize] = useState("Fit");
+  const [revision, reset] = useState(0);
+  const Sample = samples[slug]?.[1][variant];
+  const wide = ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
+
+  return <AppShell title={entry.name} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
+    columnClassName="max-w-5xl" actions={<>
+      <ButtonLink variant="secondary" size="small" href={base + "/components"}>All components</ButtonLink>
+      {url && <ButtonLink size="small" href={url}>Open page</ButtonLink>}
+    </>}>
+    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+      <p className="text-body-regular text-text-secondary">
+        <span className="me-2 text-body-medium text-text-primary">{section.title}</span>{entry.description}
+      </p>
+      <a href={"https://www.boardui.com" + entry.href} target="_blank" rel="noreferrer"
+        className="inline-flex items-center gap-1 rounded-md text-body-2-medium text-text-secondary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+        Official docs <RiArrowRightUpLine className="size-4" aria-hidden />
+      </a>
+    </div>
+    {slug === "team-settings" && <nav aria-label="Settings documentation" className="flex flex-wrap gap-2">
+      {TEAM_SETTINGS_PAGE_ENTRIES.map(page =>
+        <ButtonLink key={page.href} size="small" variant="secondary" href={base + page.href}>{page.name}</ButtonLink>)}
+    </nav>}
+    <section aria-label="Live preview" className="min-w-0 rounded-3xl border border-border-button-default bg-background-primary-default">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-separator-border p-4">
+        <div className="grid gap-1">
+          <StyleControls />
+          <span className="text-caption-1-medium text-text-tertiary">Style and appearance apply across this workspace.</span>
+        </div>
+        <div className="flex min-w-0 items-center gap-2">
+          {!Sample && <Choice label="Preview width" options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
+          {variants.length > 1 && <Choice label="Variant" options={variants} value={variant} change={select} />}
+          <Button variant="secondary" size="small" leadingIcon={RiRefreshLine} iconOnly aria-label="Reset preview"
+            onClick={() => reset(n => n + 1)} />
+        </div>
+      </div>
+      <div data-slot="catalog-stage" className={cx("flex min-h-64 min-w-0 items-center justify-center rounded-b-3xl p-3 sm:p-6",
+        !Sample && "bg-background-secondary-default")}>
+        {Sample ? <div className={cx("min-w-0 max-w-full", wide ? "w-full" :
+          section.title === "Base" || section.title === "Foundations" ? "flex w-full max-w-sm flex-col items-center gap-3" : "w-full max-w-xl")}>
+          <Sample key={variant + revision} />
+        </div> : <iframe key={revision} title={entry.name + " local preview"} src={url}
+          className={cx("h-[70vh] w-full rounded-xl border border-separator-border bg-background-primary-default",
+            width === "Mobile" && "max-w-96", width === "Tablet" && "max-w-3xl")} />}
+      </div>
+    </section>
+    <div className="min-w-0 rounded-3xl border border-border-button-default bg-background-primary-default px-4 pb-4 sm:px-6 sm:pb-6">
+      <Tabs defaultSelectedKey="example" className="min-w-0">
+        <TabList aria-label="Documentation">
+          <Tab id="example">Example</Tab>
+          <Tab id="props">Props</Tab>
+          <Tab id="source">Source</Tab>
+        </TabList>
+        <TabPanel id="example"><Code key={variant} label={entry.name + " · " + variant} code={doc.snippets[variant]} /></TabPanel>
+        <TabPanel id="props"><Props doc={doc} /></TabPanel>
+        <TabPanel id="source"><Code label={doc.path} code={doc.source} /></TabPanel>
+      </Tabs>
+    </div>
+  </AppShell>;
+}

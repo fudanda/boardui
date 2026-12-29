@@ -1,0 +1,537 @@
+"use client";
+
+import { useState } from "react";
+import { CalendarDate, Time } from "@internationalized/date";
+import { Pressable } from "react-aria-components";
+import { Accordion, AccordionItem } from "@/components/base/accordion/accordion";
+import { Announcement } from "@/components/base/announcement/announcement";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { Breadcrumb, BreadcrumbItem } from "@/components/base/breadcrumb/breadcrumb";
+import { Button, buttonStyles } from "@/components/base/buttons/button";
+import { ButtonGroup, ButtonGroupItem } from "@/components/base/buttons/button-group";
+import { Carousel, CarouselItem } from "@/components/base/carousel/carousel";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
+import { CheckboxCard } from "@/components/base/checkbox/checkbox-card";
+import { Chip } from "@/components/base/badges/chip";
+import { ColorWell } from "@/components/base/color-picker/color-picker";
+import { ComboBox, ComboBoxSection, ComboBoxItem } from "@/components/base/combobox/combobox";
+import { CommandPalette, CommandPaletteItem } from "@/components/base/command-palette/command-palette";
+import { ContextMenuTrigger, ContextMenu, ContextMenuItem, ContextMenuSubmenu } from "@/components/base/context-menu/context-menu";
+import { DatePicker } from "@/components/base/date-picker/date-picker";
+import { DateRangePicker } from "@/components/base/date-picker/date-range-picker";
+import { Divider } from "@/components/base/divider/divider";
+import { DrawerTrigger, Drawer, DrawerHeader, DrawerBody, DrawerFooter } from "@/components/base/drawer/drawer";
+import { Dropdown, DropdownTrigger, DropdownPopover, DropdownItem } from "@/components/base/dropdown/dropdown";
+import { FileUpload } from "@/components/base/file-upload/file-upload";
+import { Input } from "@/components/base/input/input";
+import { InputOtp } from "@/components/base/input-otp/input-otp";
+import { Meter } from "@/components/base/meter/meter";
+import { ModalTrigger, Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/base/modal/modal";
+import { Notification } from "@/components/base/notification/notification";
+import { NumberField } from "@/components/base/number-field/number-field";
+import { Pagination } from "@/components/base/pagination/pagination";
+import { PillTabList, PillTab } from "@/components/base/tabs/pill-tab";
+import { PopoverTrigger, Popover, PopoverHeader } from "@/components/base/popover/popover";
+import { ProgressBar, ProgressCircle } from "@/components/base/progress/progress";
+import { RadioGroup, Radio } from "@/components/base/radio/radio";
+import { RadioCard } from "@/components/base/radio/radio-card";
+import { SearchField } from "@/components/base/search-field/search-field";
+import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+import { Select, SelectItem } from "@/components/base/select/select";
+import { Skeleton, SkeletonText } from "@/components/base/skeleton/skeleton";
+import { Slider, RangeSlider } from "@/components/base/slider/slider";
+import { SocialButton } from "@/components/base/social-button/social-button";
+import { Spinner } from "@/components/base/spinner/spinner";
+import { Switch } from "@/components/base/switch/switch";
+import { SwitchCard } from "@/components/base/switch/switch-card";
+import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@/components/base/table/table";
+import { Tabs, TabList, Tab, TabPanel } from "@/components/base/tabs/tabs";
+import { TagGroup, Tag } from "@/components/base/tag-group/tag-group";
+import { Textarea } from "@/components/base/textarea/textarea";
+import { TimeField } from "@/components/base/time-field/time-field";
+import { Toaster, toast } from "@/components/base/toast/toast";
+import { TokenInput } from "@/components/base/token-input/token-input";
+import { TooltipTrigger, Tooltip } from "@/components/base/tooltip/tooltip";
+import { TreeView, TreeViewItem } from "@/components/base/tree-view/tree-view";
+import { cx } from "@/utils/cx";
+import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
+import { CloseButton } from "@/components/base/buttons/close-button";
+import { LinkButton } from "@/components/base/buttons/link-button";
+import { DateCalendar, DateRangeCalendar } from "@/components/base/date-picker/date-calendar";
+
+// Each tuple names the documented export and the live examples used to generate the snippets.
+export const baseSamples = {
+  "button": [Button, {
+    "Primary": () => <Button>Save changes</Button>,
+    "Secondary": () => <Button variant="secondary">Cancel</Button>,
+    "Danger": () => <Button variant="danger" leadingIcon={RiDeleteBinLine}>Delete</Button>,
+    "Small": () => <Button size="small" leadingIcon={RiAddLine}>New project</Button>,
+    "Disabled": () => <Button disabled>Save changes</Button>,
+  }],
+  "button-group": [ButtonGroup, {
+    "Toggle": function Example() {
+      const [editing, setEditing] = useState(true);
+      return (
+        <ButtonGroup aria-label="页面操作">
+          <ButtonGroupItem selected={editing} onClick={() => setEditing(true)}>编辑</ButtonGroupItem>
+          <ButtonGroupItem selected={!editing} onClick={() => setEditing(false)}>预览</ButtonGroupItem>
+        </ButtonGroup>
+      );
+    },
+    "Actions": () => <ButtonGroup aria-label="History"><ButtonGroupItem>Undo</ButtonGroupItem><ButtonGroupItem disabled>Redo</ButtonGroupItem></ButtonGroup>,
+  }],
+  "input": [Input, {
+    "Default": () => <Input label="项目名称" defaultValue="研发空间" />,
+    "Invalid": () => <Input label="项目编号" size="small" isInvalid errorMessage="该编号已被使用" defaultValue="CN-02" />,
+  }],
+  "checkbox": [Checkbox, {
+    "Default": () => <Checkbox defaultSelected>共享给团队</Checkbox>,
+    "Card": () => <CheckboxCard title="更新通知" description="通过邮件接收" defaultSelected />,
+  }],
+  "switch": [Switch, {
+    "Default": () => <Switch defaultSelected>自动保存</Switch>,
+    "Card": () => <SwitchCard title="保存版本" description="保留修改记录" />,
+  }],
+  "slider": [Slider, {
+    "Default": () => <Slider label="完成比例" defaultValue={65} />,
+    "Range": () => <RangeSlider label="预算区间" defaultValue={[20, 80]} />,
+  }],
+  "textarea": [Textarea, {
+    "Default": () => <Textarea label="说明" autoResize rows={2} maxRows={4} defaultValue="记录本周的设计变更" />,
+    "Disabled": () => <Textarea label="说明" isDisabled defaultValue="记录本周的设计变更" />,
+  }],
+  "number-field": [NumberField, {
+    "Default": () => <NumberField label="成员上限" minValue={1} maxValue={100} defaultValue={8} />,
+    "At limit": () => <NumberField label="成员上限" minValue={1} maxValue={100} defaultValue={100} />,
+  }],
+  "search-field": [SearchField, {
+    "Default": () => <SearchField aria-label="搜索项目" placeholder="搜索项目" defaultValue="文档" clearLabel="清除" />,
+    "Empty": () => <SearchField aria-label="搜索项目" placeholder="搜索项目" clearLabel="清除" />,
+  }],
+  "time-field": [TimeField, {
+    "Default": () => <TimeField label="提醒时间" hourCycle={24} defaultValue={new Time(9, 30)} />,
+    "12 hour": () => <TimeField label="提醒时间" hourCycle={12} defaultValue={new Time(9, 30)} />,
+  }],
+  "radio": [RadioGroup, {
+    "Default": () => (
+      <RadioGroup aria-label="可见范围" defaultValue="team">
+        <RadioCard value="team" title="团队可见" />
+        <Radio value="me">仅自己</Radio>
+      </RadioGroup>
+    ),
+    "Simple": () => (
+      <RadioGroup aria-label="可见范围" defaultValue="team">
+        <Radio value="team">团队可见</Radio>
+        <Radio value="me">仅自己</Radio>
+      </RadioGroup>
+    ),
+  }],
+  "segmented-control": [SegmentedControl, {
+    "Default": () => (
+      <SegmentedControl aria-label="统计周期" defaultSelectedKeys={["week"]}>
+        <SegmentedControlItem id="day">日</SegmentedControlItem>
+        <SegmentedControlItem id="week">本周</SegmentedControlItem>
+        <SegmentedControlItem id="month">本月</SegmentedControlItem>
+      </SegmentedControl>
+    ),
+    "Monthly": () => (
+      <SegmentedControl aria-label="统计周期" defaultSelectedKeys={["month"]}>
+        <SegmentedControlItem id="day">日</SegmentedControlItem>
+        <SegmentedControlItem id="week">本周</SegmentedControlItem>
+        <SegmentedControlItem id="month">本月</SegmentedControlItem>
+      </SegmentedControl>
+    ),
+  }],
+  "tabs": [Tabs, {
+    "Standard": () => (
+      <Tabs defaultSelectedKey="open">
+        <TabList aria-label="任务"><Tab id="open">进行中</Tab><Tab id="done">已完成</Tab></TabList>
+        <TabPanel id="open">整理交付清单</TabPanel>
+        <TabPanel id="done">复核排版</TabPanel>
+      </Tabs>
+    ),
+    "Pills": function Example() {
+      const [pill, setPill] = useState("全部");
+      return (
+        <PillTabList aria-label="负责人">
+          {["全部", "我的"].map(name => <PillTab key={name} variant="gray" isSelected={pill === name} onSelect={() => setPill(name)}>{name}</PillTab>)}
+        </PillTabList>
+      );
+    },
+  }],
+  "dropdown": [Dropdown, {
+    "Actions": function Example() {
+      const [actions, setActions] = useState(false);
+      const [pinned, setPinned] = useState(false);
+      return (
+        <Dropdown isOpen={actions} onOpenChange={setActions}>
+          <DropdownTrigger className={cx(buttonStyles.base, buttonStyles.size.medium, buttonStyles.variant.secondary)}>更多操作</DropdownTrigger>
+          <DropdownPopover aria-label="更多操作">
+            <DropdownItem selected={pinned} onSelect={() => { setPinned(true); setActions(false); }}>置顶</DropdownItem>
+            <DropdownItem selected={!pinned} onSelect={() => { setPinned(false); setActions(false); }}>取消置顶</DropdownItem>
+          </DropdownPopover>
+        </Dropdown>
+      );
+    },
+  }],
+  "select": [Select, {
+    "Default": () => (
+      <Select label="工作进度" defaultSelectedKey="active">
+        <SelectItem id="active">进行中</SelectItem>
+        <SelectItem id="done">已完成</SelectItem>
+        <SelectItem id="archive" isDisabled>已归档</SelectItem>
+      </Select>
+    ),
+    "Disabled": () => (
+      <Select label="工作进度" isDisabled defaultSelectedKey="done">
+        <SelectItem id="active">进行中</SelectItem>
+        <SelectItem id="done">已完成</SelectItem>
+        <SelectItem id="archive" isDisabled>已归档</SelectItem>
+      </Select>
+    ),
+  }],
+  "context-menu": [ContextMenu, {
+    "Submenu": () => (
+      <>
+      <ContextMenuTrigger>
+        <Button variant="secondary">右键或 Shift + F10</Button>
+        <ContextMenu aria-label="文件操作" onAction={key => toast(String(key))}>
+          <ContextMenuItem id="复制">复制</ContextMenuItem>
+          <ContextMenuSubmenu label="移动到"><ContextMenuItem id="归档">归档</ContextMenuItem></ContextMenuSubmenu>
+        </ContextMenu>
+      </ContextMenuTrigger>
+      <Toaster />
+      </>
+    ),
+  }],
+  "combobox": [ComboBox, {
+    "Default": () => (
+      <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员" selectionMode="multiple" defaultValue={["lin"]}>
+        <ComboBoxSection title="设计组">
+          <ComboBoxItem id="lin" textValue="林知夏">林知夏</ComboBoxItem>
+          <ComboBoxItem id="zhou" textValue="周舟">周舟</ComboBoxItem>
+          <ComboBoxItem id="chen" textValue="陈星河" isDisabled>陈星河</ComboBoxItem>
+        </ComboBoxSection>
+      </ComboBox>
+    ),
+    "Single": () => (
+      <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员">
+        <ComboBoxSection title="设计组">
+          <ComboBoxItem id="lin" textValue="林知夏">林知夏</ComboBoxItem>
+          <ComboBoxItem id="zhou" textValue="周舟">周舟</ComboBoxItem>
+          <ComboBoxItem id="chen" textValue="陈星河" isDisabled>陈星河</ComboBoxItem>
+        </ComboBoxSection>
+      </ComboBox>
+    ),
+  }],
+  "command-palette": [CommandPalette, {
+    "Commands": function Example() {
+      const [commands, setCommands] = useState(false);
+      return (
+        <>
+        <Button variant="secondary" onClick={() => setCommands(true)}>查找命令</Button>
+        <CommandPalette isOpen={commands} onOpenChange={setCommands} placeholder="搜索命令" emptyState="没有匹配的命令" onAction={key => toast(String(key))}>
+          <CommandPaletteItem id="添加成员">添加成员</CommandPaletteItem>
+          <CommandPaletteItem id="导出">导出</CommandPaletteItem>
+          <CommandPaletteItem id="归档" isDisabled>归档</CommandPaletteItem>
+        </CommandPalette>
+        <Toaster />
+        </>
+      );
+    },
+  }],
+  "modal": [Modal, {
+    "Default": () => (
+      <ModalTrigger>
+        <Button>查看详情</Button>
+        <Modal size="sm">
+          {({ close }) => (
+            <>
+              <ModalHeader title="项目详情" closeLabel="关闭" />
+              <ModalBody>已完成初审。</ModalBody>
+              <ModalFooter>
+                <Button variant="secondary" onClick={close}>取消</Button>
+                <Button onClick={close}>确认</Button>
+              </ModalFooter>
+            </>
+          )}
+        </Modal>
+      </ModalTrigger>
+    ),
+    "Large": () => (
+      <ModalTrigger>
+        <Button>查看详情</Button>
+        <Modal size="lg">
+          {({ close }) => (
+            <>
+              <ModalHeader title="项目详情" closeLabel="关闭" />
+              <ModalBody>已完成初审。</ModalBody>
+              <ModalFooter>
+                <Button variant="secondary" onClick={close}>取消</Button>
+                <Button onClick={close}>确认</Button>
+              </ModalFooter>
+            </>
+          )}
+        </Modal>
+      </ModalTrigger>
+    ),
+  }],
+  "drawer": [Drawer, {
+    "end": () => (
+      <DrawerTrigger>
+        <Button>Open drawer</Button>
+        <Drawer placement="end">
+          {({ close }) => <>
+            <DrawerHeader title="Project settings" />
+            <DrawerBody>Review the access permissions for this project.</DrawerBody>
+            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+          </>}
+        </Drawer>
+      </DrawerTrigger>
+    ),
+    "start": () => (
+      <DrawerTrigger>
+        <Button>Open drawer</Button>
+        <Drawer placement="start">
+          {({ close }) => <>
+            <DrawerHeader title="Project settings" />
+            <DrawerBody>Review the access permissions for this project.</DrawerBody>
+            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+          </>}
+        </Drawer>
+      </DrawerTrigger>
+    ),
+    "top": () => (
+      <DrawerTrigger>
+        <Button>Open drawer</Button>
+        <Drawer placement="top">
+          {({ close }) => <>
+            <DrawerHeader title="Project settings" />
+            <DrawerBody>Review the access permissions for this project.</DrawerBody>
+            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+          </>}
+        </Drawer>
+      </DrawerTrigger>
+    ),
+    "bottom": () => (
+      <DrawerTrigger>
+        <Button>Open drawer</Button>
+        <Drawer placement="bottom">
+          {({ close }) => <>
+            <DrawerHeader title="Project settings" />
+            <DrawerBody>Review the access permissions for this project.</DrawerBody>
+            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+          </>}
+        </Drawer>
+      </DrawerTrigger>
+    ),
+  }],
+  "popover": [Popover, {
+    "Default": () => (
+      <PopoverTrigger>
+        <Button variant="secondary">版本说明</Button>
+        <Popover aria-label="版本说明" showArrow><PopoverHeader title="第二版" description="调整了导航和表单。" /></Popover>
+      </PopoverTrigger>
+    ),
+    "No arrow": () => (
+      <PopoverTrigger>
+        <Button variant="secondary">版本说明</Button>
+        <Popover aria-label="版本说明"><PopoverHeader title="第二版" description="调整了导航和表单。" /></Popover>
+      </PopoverTrigger>
+    ),
+  }],
+  "tooltip": [Tooltip, {
+    "Default": () => <TooltipTrigger><Pressable><Button variant="secondary">悬停或聚焦</Button></Pressable><Tooltip showArrow>按回车确认</Tooltip></TooltipTrigger>,
+    "No arrow": () => <TooltipTrigger><Pressable><Button variant="secondary">悬停或聚焦</Button></Pressable><Tooltip>按回车确认</Tooltip></TooltipTrigger>,
+  }],
+  "notification": [Notification, {
+    "Default": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" dismissible={false} />,
+    "Dismissible": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" dismissible />,
+  }],
+  "toast": [Toaster, {
+    "Success": () => <><Button onClick={() => toast.success("Changes saved")}>Show success</Button><Toaster /></>,
+    "Error": () => <><Button onClick={() => toast.error("Unable to save")}>Show error</Button><Toaster /></>,
+  }],
+  "date-calendar": [DateCalendar, {
+    "Single": () => <DateCalendar aria-label="Date" defaultValue={new CalendarDate(2026, 3, 24)} />,
+    "Range": function Example() {
+      const start = new CalendarDate(2026, 3, 24);
+      return (
+        <DateRangeCalendar aria-label="Dates" visibleMonths={1} defaultValue={{ start, end: start.add({ days: 8 }) }} />
+      );
+    },
+  }],
+  "date-picker": [DatePicker, {
+    "Single": () => <DatePicker aria-label="Date" defaultValue={new CalendarDate(2026, 3, 24)} />,
+    "Range": function Example() {
+      const start = new CalendarDate(2026, 3, 24);
+      return (
+        <DateRangePicker aria-label="Dates" defaultValue={{ start, end: start.add({ days: 8 }) }} />
+      );
+    },
+  }],
+  "color-picker": [ColorWell, {
+    "Default": () => <ColorWell aria-label="选择品牌色" />,
+    "Alpha": () => <ColorWell aria-label="选择品牌色" showAlpha />,
+  }],
+  "input-otp": [InputOtp, {
+    "Default": () => <InputOtp aria-label="验证码" length={4} defaultValue="25" />,
+    "Six digits": () => <InputOtp aria-label="验证码" length={6} defaultValue="25" />,
+  }],
+  "token-input": [TokenInput, {
+    "Mention": () => (
+      <div className="w-full">
+        <TokenInput aria-label="提及成员" placeholder="输入 @ 搜索" className="rounded-lg border border-border-button-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          triggers={[{ type: "member", char: "@", title: "成员", items: ["Lin", "Zoe", "Chen"].map(label => ({ id: label, label })) }]} />
+      </div>
+    ),
+    "Topic": () => (
+      <div className="w-full">
+        <TokenInput aria-label="提及成员" placeholder="输入 # 搜索" className="rounded-lg border border-border-button-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          triggers={[{ type: "member", char: "#", title: "成员", items: ["Lin", "Zoe", "Chen"].map(label => ({ id: label, label })) }]} />
+      </div>
+    ),
+  }],
+  "file-upload": [FileUpload, {
+    "Default": () => <FileUpload allowedExtensions={["png", "pdf"]} maxBytes={1024 * 1024} />,
+    "Images": () => <FileUpload allowedExtensions={["png", "jpg"]} maxBytes={1024 * 1024} />,
+  }],
+  "table": [Table, {
+    "Default": () => (
+      <Table aria-label="值班安排">
+        <TableHeader><TableColumn isRowHeader>负责人</TableColumn><TableColumn>时段</TableColumn></TableHeader>
+        <TableBody>{["林知夏", "陈星河"].map((name, i) =>
+          <TableRow key={name} id={name} textValue={name}><TableCell>{name}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
+      </Table>
+    ),
+    "Selectable": () => (
+      <Table selectionMode="multiple" aria-label="值班安排">
+        <TableHeader><TableColumn isRowHeader>负责人</TableColumn><TableColumn>时段</TableColumn></TableHeader>
+        <TableBody>{["林知夏", "陈星河"].map((name, i) =>
+          <TableRow key={name} id={name} textValue={name}><TableCell>{name}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
+      </Table>
+    ),
+  }],
+  "pagination": [Pagination, {
+    "Short": function Example() {
+      const [page, setPage] = useState(1);
+      return (
+        <Pagination page={page} onChange={setPage} totalPages={3} previousLabel="上一页" nextLabel="下一页" pageLabel={n => `第 ${n} 页`} />
+      );
+    },
+    "Long": function Example() {
+      const [page, setPage] = useState(5);
+      return (
+        <Pagination page={page} onChange={setPage} totalPages={12} previousLabel="上一页" nextLabel="下一页" pageLabel={n => `第 ${n} 页`} />
+      );
+    },
+  }],
+  "tree-view": [TreeView, {
+    "Default": () => (
+      <TreeView aria-label="文件目录" defaultExpandedKeys={["root"]} defaultSelectedKeys={["docs"]}>
+        <TreeViewItem id="root" label="工作区">
+          <TreeViewItem id="docs" label="文档" />
+          <TreeViewItem id="media" label="素材" />
+        </TreeViewItem>
+      </TreeView>
+    ),
+    "Collapsed": () => (
+      <TreeView aria-label="文件目录">
+        <TreeViewItem id="root" label="工作区">
+          <TreeViewItem id="docs" label="文档" />
+          <TreeViewItem id="media" label="素材" />
+        </TreeViewItem>
+      </TreeView>
+    ),
+  }],
+  "accordion": [Accordion, {
+    "Default": () => (
+      <Accordion variant="separated">
+        <AccordionItem id="review" title="审核流程">提交后由负责人确认。</AccordionItem>
+        <AccordionItem id="history" title="版本记录">保留最近十次修改。</AccordionItem>
+      </Accordion>
+    ),
+    "Joined": () => (
+      <Accordion>
+        <AccordionItem id="review" title="审核流程">提交后由负责人确认。</AccordionItem>
+        <AccordionItem id="history" title="版本记录">保留最近十次修改。</AccordionItem>
+      </Accordion>
+    ),
+  }],
+  "announcement": [Announcement, {
+    "Default": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" />,
+    "Dismissible": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" dismissible />,
+  }],
+  "avatar": [Avatar, {
+    "Small": () => <Avatar size="sm" initials="IZ" />,
+    "Medium": () => <Avatar size="md" initials="IZ" />,
+    "Large": () => <Avatar size="lg" initials="IZ" />,
+  }],
+  "chip": [Chip, {
+    "Neutral": () => <Chip>Draft</Chip>,
+    "Success": () => <Chip color="lime">Complete</Chip>,
+  }],
+  "breadcrumb": [Breadcrumb, {
+    "Short": () => <Breadcrumb><BreadcrumbItem href="/components">Components</BreadcrumbItem><BreadcrumbItem current>Breadcrumb</BreadcrumbItem></Breadcrumb>,
+  }],
+  "carousel": [Carousel, {
+    "Default": () => (
+      <Carousel aria-label="阶段">
+        {["规划", "开发", "验收"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{name}</div></CarouselItem>)}
+      </Carousel>
+    ),
+    "Five slides": () => (
+      <Carousel aria-label="阶段">
+        {["One", "Two", "Three", "Four", "Five"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{name}</div></CarouselItem>)}
+      </Carousel>
+    ),
+  }],
+  "divider": [Divider, {
+    "Default": () => <Divider>今天</Divider>,
+    "Plain": () => <Divider />,
+  }],
+  "meter": [Meter, {
+    "Default": () => <Meter label="已用空间" value={72} />,
+    "Full": () => <Meter label="已用空间" value={100} />,
+  }],
+  "progress": [ProgressBar, {
+    "Linear": () => <ProgressBar label="Uploading" value={48} />,
+    "Circular": () => <ProgressCircle aria-label="Uploading" value={72} />,
+  }],
+  "skeleton": [Skeleton, {
+    "Block": () => <Skeleton className="h-16 w-full" />,
+    "Text": () => <SkeletonText lines={3} />,
+  }],
+  "social-button": [SocialButton, {
+    "Default": () => <SocialButton brand="google" fullWidth />,
+    "GitHub": () => <SocialButton brand="github" fullWidth />,
+  }],
+  "spinner": [Spinner, {
+    "Default": () => <Spinner aria-label="正在加载" />,
+    "Large": () => <Spinner aria-label="正在加载" size="xl" />,
+  }],
+  "tag-group": [TagGroup, {
+    "Removable": function Example() {
+      const [tags, setTags] = useState(["设计", "工程", "产品"]);
+      return (
+        <TagGroup label="领域" selectionMode="multiple" defaultSelectedKeys={["设计"]} onRemove={keys => setTags(tags.filter(tag => !keys.has(tag)))}>
+          {tags.map(tag => <Tag key={tag} id={tag}>{tag}</Tag>)}
+        </TagGroup>
+      );
+    },
+    "Single": () => <TagGroup label="Status" selectionMode="single"><Tag id="active">Active</Tag><Tag id="away">Away</Tag></TagGroup>,
+  }],
+  "close-button": [CloseButton, {
+    "Default": function Example() {
+      const [open, setOpen] = useState(true);
+      return (
+        open ? <CloseButton aria-label="Dismiss" onClick={() => setOpen(false)} /> : <Button onClick={() => setOpen(true)}>Restore</Button>
+      );
+    },
+    "Small": () => <CloseButton size="xs" aria-label="Close" />,
+  }],
+  "link-button": [LinkButton, {
+    "Link": () => <LinkButton href="/components">Browse components</LinkButton>,
+    "Action": () => <LinkButton onClick={() => window.print()}>Print this page</LinkButton>,
+  }],
+} as const;

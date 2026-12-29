@@ -528,3 +528,28 @@ for (const style of ["boardui", "ant", "semi"]) {
 本轮已通过类型检查、样式审计、71 项单测与生产构建（31 个静态页面）。在本机 ego-lite 生产预览上执行上述流程，并通过 `verifySettingsFlows`、`verifyWorkspaceFlows`、`verifyAdvancedCharts`（6 组）和 `verifyBoardDrag`（6 组）。首轮构建发现表内复选框上下文冲突，已显式设置独立插槽并复测。
 
 576 组布局巡检通过。最后调整宽屏聊天布局、窄屏表格字段名和设置页面后，重新构建并对 12 条相关路由复测 288 组，通过。另在桌面检查了表头勾选整页、隐藏已完成列和目录预览内外的三套风格及明暗同步。浏览器使用桌面内核模拟宽度，未覆盖真机触控或读屏软件。
+
+## 组件目录和本地文档
+
+在仓库根目录执行以下命令。生产构建的 prebuild 会同步生成本地文档。
+
+```powershell
+npm run typecheck
+node tests/appearance/audit.mjs
+node --test tests/appearance/*.test.mjs
+npm run build
+node tests/appearance/catalog-docs.mjs
+```
+
+[catalog.test.mjs](catalog.test.mjs) 检查路由、四个保留的生成式条目和示例覆盖。[catalog-docs.mjs](catalog-docs.mjs) 将生成文档和磁盘源码逐项对照，并在内存中将每个示例作为独立 TSX 模块编译，防止复制后缺少导入。
+
+在 ego-lite 新建的测试页 `p` 打开本地生产预览，选择要验证的风格及明暗模式。在同一任务空间中执行下列代码。按本机工作区调整文件路径。全量耗时较长，可传入第二个参数 `{ start: 0, end: 30 }` 分批巡检。
+
+```js
+const { verifyCatalog } = await import("file:///D:/boardui/tests/appearance/catalog.mjs");
+console.log(await verifyCatalog(p));
+```
+
+[浏览器巡检](catalog.mjs) 从实际链接收集路径，核对 106 个本地详情入口、45 个快速预览和四个保留外链，逐页检查预览、示例、外部文档入口及内容是否横向溢出。另需交互复核搜索与筛选、切换组件变体和源码、预览重置、模板宽度以及同源框架的外观同步。巡检不提交业务表单，也不调用聊天接口。
+
+本轮在本地生产预览逐页检查了 Semi 深色 375px、Ant 浅色桌面和 BoardUI 浅色 390px，每组 106 页。前两组在补充搜索、枚举提示和设置子页导航前完成。最后一组使用更新后的构建，另实测筛选与搜索、HR 快速预览和宽度切换、输入重置及企业资料跳转。支持工单模板验证了三套风格与两种明暗模式的内外同步。以上均为桌面浏览器与模拟视口测试。
