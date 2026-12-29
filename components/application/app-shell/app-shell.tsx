@@ -6,6 +6,14 @@ import { useTemplateCopy } from "@/components/foundations/template-copy/template
 import {
   RiAddFill,
   RiChatAiLine,
+  RiTeamLine,
+  RiWallet3Line,
+  RiCalendarLine,
+  RiCodeBoxLine,
+  RiGroup2Line,
+  RiUserStarLine,
+  RiImageLine,
+  RiStethoscopeLine,
   RiCloseLine,
   RiDashboardLine,
   RiAdvertisementLine,
@@ -70,6 +78,14 @@ export function starterNav(base: string): DashboardNavItem[] {
     { key: "marketing", label: "Marketing", icon: RiAdvertisementLine, href: `${base}/marketing` },
     { key: "project-board", label: "Project board", icon: RiLayoutColumnLine, href: `${base}/project-board` },
     { key: "ai-workbench", label: "AI workbench", icon: RiRobot2Line, href: `${base}/ai-workbench` },
+    { key: "hr", label: "HR management", icon: RiTeamLine, href: base + "/hr" },
+    { key: "finance", label: "Finance", icon: RiWallet3Line, href: base + "/finance" },
+    { key: "calendar", label: "Calendar", icon: RiCalendarLine, href: base + "/calendar" },
+    { key: "ai-chat", label: "AI chat", icon: RiCodeBoxLine, href: base + "/ai-chat" },
+    { key: "multi-agent", label: "Multi-agent chat", icon: RiGroup2Line, href: base + "/multi-agent" },
+    { key: "ai-profile", label: "AI profile", icon: RiUserStarLine, href: base + "/ai-profile" },
+    { key: "image-studio", label: "Image studio", icon: RiImageLine, href: base + "/image-studio" },
+    { key: "medical-profile", label: "Medical profile", icon: RiStethoscopeLine, href: base + "/medical-profile" },
     { key: "charts", label: "Chart gallery", icon: RiBarChartBoxLine, href: `${base}/charts` },
     { key: "settings-people", label: "Team members", icon: RiGroupLine, href: `${base}/settings/people` },
     { key: "team-settings", label: "Team settings", icon: RiSettings3Line, href: `${base}/settings` },
@@ -86,7 +102,8 @@ export function useStarterSelected(): string {
   const base = useStarterBase();
   const rest = pathname.slice(base.length);
   if (rest.startsWith("/dashboard")) return "dashboard";
-  if (["/marketing", "/project-board", "/ai-workbench", "/charts"].includes(rest)) return rest.slice(1);
+  const exact = starterNav(base).find(item => item.href === pathname);
+  if (exact) return exact.key;
   if (rest.startsWith("/settings/people")) return "settings-people";
   if (rest.startsWith("/settings/support")) return "support";
   if (rest === "/settings" || rest.startsWith("/settings/")) return "team-settings";

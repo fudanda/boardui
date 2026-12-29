@@ -29,7 +29,11 @@ const DETAILS: Detail[] = [
   { icon: RiStethoscopeLine, label: "GP Doctor", value: "Mattheus Clarkson" },
 ];
 
-export function PatientInfoCard({ className }: { className?: string } = {}) {
+export function PatientInfoCard({ className, patient }: {
+  className?: string;
+  patient?: { name: string; born: string; gender: string; blood: string; doctor: string };
+} = {}) {
+  const values = patient && [patient.born, patient.gender, patient.blood, patient.doctor];
   const localize = useTemplateCopy();
   return localize((
     <section data-slot="patient-info-card"
@@ -39,19 +43,19 @@ export function PatientInfoCard({ className }: { className?: string } = {}) {
       )}
     >
       <div className="relative">
-        <Avatar size="lg" initials="M" className="size-[66px] text-[24.75px]" />
-        <Button
+        <Avatar size="lg" initials={patient?.name[0] ?? "M"} className="size-[66px] text-[24.75px]" />
+        {!patient && <Button
           variant="secondary"
           size="xs"
           iconOnly
           leadingIcon={RiAddLine}
           aria-label="Add profile photo"
           className="absolute -top-0.5 -end-0.5 rounded-full"
-        />
+        />}
       </div>
-      <p className="text-title-2-medium whitespace-nowrap text-text-primary">Mertcan Esmergül</p>
+      <p className="text-title-2-medium whitespace-nowrap text-text-primary">{patient?.name ?? "Mertcan Esmergül"}</p>
       <div className="flex w-full flex-1 flex-col gap-2.5">
-        {DETAILS.map((detail) => (
+        {DETAILS.map((detail, index) => (
           <div
             key={detail.label}
             className="flex w-full flex-wrap items-center justify-between gap-x-2 rounded-(--bui-menu-item-radius) bg-background-inner-default px-2.5 py-2"
@@ -62,7 +66,7 @@ export function PatientInfoCard({ className }: { className?: string } = {}) {
                 {detail.label}
               </span>
             </div>
-            <span className="text-body-medium text-text-primary">{detail.value}</span>
+            <span className="text-body-medium text-text-primary">{values?.[index] ?? detail.value}</span>
           </div>
         ))}
       </div>

@@ -53,8 +53,8 @@ export function weekLabel(offset: number) {
   return `${start.getDate()} ${abbr(start)} - ${end.getDate()} ${abbr(end)}`;
 }
 
-export function ringPct(month: number, day: number, ring: number) {
-  const h = hash(month * 1000 + day * 10 + ring);
+export function ringPct(month: number, day: number, ring: number, sample = 0) {
+  const h = hash(sample * 100000 + month * 1000 + day * 10 + ring);
   if (ring === 0) return 0.18 + h * h * 0.77;
   return 0.3 + h * 0.66;
 }

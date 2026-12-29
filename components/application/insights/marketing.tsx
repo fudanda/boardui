@@ -10,53 +10,10 @@ import { Pagination } from "@/components/base/pagination/pagination";
 import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
-import { campaigns, channels, objectives, periods, ratio, report, statuses, type Amount, type Campaign, type Period } from "./model";
-import { BarList, colors, count, money, NumberValue, Panel, percent, secondary, Segments, StageBars } from "./panels";
+import { campaigns, channels, objectives, periods, ratio, report, statuses, type Campaign, type Period } from "./model";
+import { BarList, count, money, Spend, Panel, percent, secondary, Segments, StageBars } from "./panels";
 import { TimeSeries } from "./timeseries";
 import styles from "./insights.module.css";
-
-function Spend({ rows }: { rows: Amount[] }) {
-  const [label, setLabel] = useState("");
-  const current = rows.find(row => row.label === label);
-  const total = rows.reduce((s, r) => s + r.value, 0);
-  let offset = 0;
-  return (
-    <Panel title="Spend by channel" value={<NumberValue value={current?.value ?? total} format={money} />}
-      description={current ? current.label : "All matching campaigns"}>
-      <div className={styles.donut}>
-        <div className="relative mx-auto w-full max-w-48">
-          <svg viewBox="0 0 120 120" className="w-full" aria-hidden>
-            <circle cx="60" cy="60" r="48" stroke="var(--color-chart-track)" strokeWidth="16" fill="none" />
-            {rows.map(({ label: key, value }, i) => {
-              const size = 100 * (ratio(value, total) ?? 0);
-              const start = offset;
-              offset += size;
-              return size > 0 && <circle key={key} cx="60" cy="60" r="48" pathLength="100" fill="none" transform="rotate(-90 60 60)"
-                stroke={colors[i] ?? "var(--color-text-secondary)"} strokeWidth={label === key ? 20 : 16}
-                strokeDasharray={Math.max(0.1, size - 0.5) + " 100"} strokeDashoffset={-start}
-                onPointerEnter={() => setLabel(key)} onPointerLeave={() => setLabel("")} />;
-            })}
-          </svg>
-          <span className="pointer-events-none absolute inset-0 grid place-items-center text-title-3-semibold">
-            {percent(ratio(current?.value ?? total, total))}
-          </span>
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          {rows.map((row, i) => (
-            <Button key={row.label} variant="ghost" size="small" className={styles.stage}
-              onFocus={() => setLabel(row.label)} onBlur={() => setLabel("")} onMouseEnter={() => setLabel(row.label)}
-              onMouseLeave={() => setLabel("")} onClick={() => setLabel(row.label)}>
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="size-2 rounded-full" style={{ background: colors[i] ?? "var(--color-text-secondary)" }} />
-                {row.label}<span className="ms-auto">{money(row.value)}</span>
-              </span>
-            </Button>
-          ))}
-        </div>
-      </div>
-    </Panel>
-  );
-}
 
 function metrics(current: ReturnType<typeof report>["totals"], previous: typeof current): Stat[] {
   const stat = (label: string, icon: Stat["icon"], tone: Stat["tone"], a: number | null, b: number | null, currency = false): Stat => {

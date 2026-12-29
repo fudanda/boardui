@@ -53,14 +53,57 @@ export function NumberValue({ value, format = count }: { value: number; format?:
   return <span data-value={value}>{format(Math.round(shown))}</span>;
 }
 
-export function BarList({ groups }: { groups: Record<string, Amount[]> }) {
+export function Spend({ rows, title = "Spend by channel", summary = "All matching campaigns" }: { rows: Amount[]; title?: string; summary?: string }) {
+  const [label, setLabel] = useState("");
+  const current = rows.find(row => row.label === label);
+  const total = rows.reduce((s, r) => s + r.value, 0);
+  let offset = 0;
+  return (
+    <Panel title={title} value={<NumberValue value={current?.value ?? total} format={money} />}
+      description={current ? current.label : summary}>
+      <div className={styles.donut}>
+        <div className="relative mx-auto w-full max-w-48">
+          <svg viewBox="0 0 120 120" className="w-full" aria-hidden>
+            <circle cx="60" cy="60" r="48" stroke="var(--color-chart-track)" strokeWidth="16" fill="none" />
+            {rows.map(({ label: key, value }, i) => {
+              const size = 100 * (ratio(value, total) ?? 0);
+              const start = offset;
+              offset += size;
+              return size > 0 && <circle key={key} cx="60" cy="60" r="48" pathLength="100" fill="none" transform="rotate(-90 60 60)"
+                stroke={colors[i] ?? "var(--color-text-secondary)"} strokeWidth={label === key ? 20 : 16}
+                strokeDasharray={Math.max(0.1, size - 0.5) + " 100"} strokeDashoffset={-start}
+                onPointerEnter={() => setLabel(key)} onPointerLeave={() => setLabel("")} />;
+            })}
+          </svg>
+          <span className="pointer-events-none absolute inset-0 grid place-items-center text-title-3-semibold">
+            {percent(ratio(current?.value ?? total, total))}
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
+          {rows.map((row, i) => (
+            <Button key={row.label} variant="ghost" size="small" className={styles.stage}
+              onFocus={() => setLabel(row.label)} onBlur={() => setLabel("")} onMouseEnter={() => setLabel(row.label)}
+              onMouseLeave={() => setLabel("")} onClick={() => setLabel(row.label)}>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="size-2 rounded-full" style={{ background: colors[i] ?? "var(--color-text-secondary)" }} />
+                {row.label}<span className="ms-auto">{money(row.value)}</span>
+              </span>
+            </Button>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+export function BarList({ groups, title = "Sessions" }: { title?: string; groups: Record<string, Amount[]> }) {
   const names = Object.keys(groups);
   const [group, setGroup] = useState(names[0]);
   const [expanded, setExpanded] = useState(false);
   const rows = groups[group] ?? [];
   const total = rows.reduce((sum, row) => sum + row.value, 0);
   return (
-    <Panel title="Sessions" value={<NumberValue value={total} />}
+    <Panel title={title} value={<NumberValue value={total} />}
       tools={<Segments label="Rank by" items={names} value={group} onChange={g => { setGroup(g); setExpanded(false); }} />}>
       {rows.slice(0, expanded ? rows.length : 5).map(({ label, value }) => (
         <div key={label} className="relative flex items-center justify-between gap-2 px-2 py-1.5 text-body-medium">
@@ -70,22 +113,22 @@ export function BarList({ groups }: { groups: Record<string, Amount[]> }) {
           <span className="relative shrink-0 tabular-nums">{count(value)} · {percent(ratio(value, total))}</span>
         </div>
       ))}
-      {!rows.length && <p className={secondary}>No sessions</p>}
+      {!rows.length && <p className={secondary}>No records</p>}
       {rows.length > 5 && <Button variant="secondary" size="small" aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Show all (" + rows.length + ")"}</Button>}
     </Panel>
   );
 }
 
-export function StageBars({ stages, funnel = false }: { stages: Amount[]; funnel?: boolean }) {
+export function StageBars({ stages, funnel = false, title, unit = "visits" }: { title?: string; unit?: string; stages: Amount[]; funnel?: boolean }) {
   const [active, setActive] = useState(-1);
   const current = stages[active] ?? stages[0];
   const base = stages[0]?.value ?? 0;
   const share = (n: number) => ratio(n, base);
   return (
-    <Panel title={funnel ? "Acquisition funnel" : "Conversion stages"}
+    <Panel title={title ?? (funnel ? "Acquisition funnel" : "Conversion stages")}
       value={current ? <NumberValue value={current.value} /> : "—"}
-      description={current && current.label + " · " + percent(share(current.value)) + " of visits"}>
+      description={current && current.label + " · " + percent(share(current.value)) + " of " + unit}>
       {funnel && stages.length > 0 && <svg className="h-32 w-full" viewBox={"0 0 " + stages.length * 100 + " 100"} preserveAspectRatio="none" aria-hidden>
         {stages.map((stage, i) => {
           const height = (v: number) => Math.min(50, 50 * (share(v) ?? 0));
@@ -115,7 +158,7 @@ export function StageBars({ stages, funnel = false }: { stages: Amount[]; funnel
   );
 }
 
-export function Heatmap({ rows, columns }: { rows: Series[]; columns: string[] }) {
+export function Heatmap({ rows, columns, title = "Activity by day", unit = "events" }: { title?: string; unit?: string; rows: Series[]; columns: string[] }) {
   const [active, setActive] = useState<[number, number]>();
   const [tabStop, setTabStop] = useState(0);
   const forward = useDirection() === "rtl" ? -1 : 1;
@@ -123,8 +166,8 @@ export function Heatmap({ rows, columns }: { rows: Series[]; columns: string[] }
   const [y, x] = active ?? [-1, -1];
   const current = rows[y]?.values[x];
   return (
-    <Panel title="Activity by day" value={active ? current == null ? "Missing" : count(current) : count(max)}
-      description={rows[y] && columns[x] ? rows[y].label + " · " + columns[x] + " UTC" : "Peak events · UTC"}>
+    <Panel title={title} value={active ? current == null ? "Missing" : count(current) : count(max)}
+      description={rows[y] && columns[x] ? rows[y].label + " · " + columns[x] + " UTC" : "Peak " + unit + " · UTC"}>
       <div className={styles.matrix} style={{ gridTemplateColumns: "auto repeat(" + columns.length + ", minmax(0, 1fr))" }}>
         <span />
         {columns.map((column, i) => <span key={column} className={i === x ? "text-text-primary" : undefined}>{column}</span>)}
@@ -164,7 +207,7 @@ export function Heatmap({ rows, columns }: { rows: Series[]; columns: string[] }
           </div>
         ))}
       </div>
-      <p className={secondary}>Stronger colors show more events. A dash marks missing data. Use arrow keys to explore.</p>
+      <p className={secondary}>Stronger colors show more {unit}. A dash marks missing data. Use arrow keys to explore.</p>
     </Panel>
   );
 }

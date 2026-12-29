@@ -19,10 +19,10 @@ const goals = [
   { label: "Exercise", color: colors[1], target: 45, unit: "min" },
   { label: "Running", color: colors[4], target: 8, unit: "km" },
 ];
-function measures({ month, day }: SelectedDay) {
+function measures({ month, day }: SelectedDay, sample = 0) {
   return goals.map((goal, i) => {
     const scale = i === 2 ? 10 : 1;
-    const value = Math.round(ringPct(month, day, i) * goal.target * scale) / scale;
+    const value = Math.round(ringPct(month, day, i, sample) * goal.target * scale) / scale;
     return { ...goal, value, portion: fraction(value, goal.target) };
   });
 }
@@ -34,9 +34,9 @@ function Rings({ rows, inspect }: { rows: ReturnType<typeof measures>; inspect?:
   </svg>;
 }
 
-export function ActivityRings({ selected }: { selected: SelectedDay }) {
+export function ActivityRings({ selected, sample = 0 }: { selected: SelectedDay; sample?: number }) {
   const inspect = useInspect();
-  const rows = measures(selected);
+  const rows = measures(selected, sample);
   const row = inspect.active === undefined ? null : rows[inspect.active];
   return <Panel title="Activity rings" value={row ? row.label + " · " + percent(row.portion) : dateLabel(Date.UTC(YEAR, selected.month, selected.day))}
     description={row ? dateLabel(Date.UTC(YEAR, selected.month, selected.day)) : "Daily goals · Select a day in the calendar"}>
@@ -50,7 +50,8 @@ export function ActivityRings({ selected }: { selected: SelectedDay }) {
   </Panel>;
 }
 
-export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect }: {
+export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect, sample = 0 }: {
+  sample?: number;
   selected: SelectedDay; onSelect: (day: SelectedDay) => void;
 }) {
   const [months, setMonths] = useState(3);
@@ -95,7 +96,7 @@ export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect 
                   if (needed > months) setMonths(needed);
                   requestAnimationFrame(() => root?.querySelector<HTMLElement>('[data-date="' + next + '"]')?.focus());
                 }}>
-                <Rings rows={measures(item)} />
+                <Rings rows={measures(item, sample)} />
                 <span className="text-caption-1-medium">{i + 1}</span>
               </Button>;
             })}
@@ -167,16 +168,16 @@ export function StepsChart({ days, ...week }: WeekProps & { days: DaySteps[] }) 
   </Panel>;
 }
 
-export function ActivityCharts() {
+export function ActivityCharts({ sample = 0 }: { sample?: number } = {}) {
   const [selected, select] = useState<SelectedDay>({ month: 11, day: 15 });
   const [offset, change] = useState(-1);
   const days = weekDates(offset).map(date => ({
-    date, value: date > lastDay || date === lastDay - dayMs ? null : Math.round(2600 + hash(date / dayMs) * 11500),
+    date, value: date > lastDay || date === lastDay - dayMs ? null : Math.round(2600 + hash(date / dayMs + sample * 1000) * 11500),
   }));
   return <>
-    <MostActiveDays selected={selected} onSelect={select} />
-    <ActivityRings selected={selected} />
-    <SleepScore offset={offset} change={change} sleep={sleepSample(offset)} />
+    <MostActiveDays sample={sample} selected={selected} onSelect={select} />
+    <ActivityRings sample={sample} selected={selected} />
+    <SleepScore offset={offset} change={change} sleep={sleepSample(offset, sample)} />
     <StepsChart offset={offset} change={change} days={days} />
   </>;
 }

@@ -457,3 +457,46 @@ await verifyWorkspaceFlows(p);
 | [布局和原页面回归](workspace.mjs) | 6 组外观各测 1366、1180、1024、900、768、480、390、320 共 48 组，未检出页面或卡片横向越界。原图表、营销、看板、AI 工作台四页交互通过 |
 | 工程检查 | 类型检查、外观审计、生产构建通过，生成 23 个静态页面 |
 | 验证范围 | 使用 ego-lite 的 Chromium 内核与前端样例。未覆盖真机触控、其他浏览器内核、读屏软件或真实数据接口 |
+
+<a id="m514"></a>
+
+## M5.14 视觉与交互回归
+
+使用 Windows、ego-lite 0.6.6.28（Chromium 160）与本地 Next.js 生产预览。普通构建下检查 24 个业务和示例路由，另在开发环境检查 4 个试点路由。接口路由、框架错误页不计入页面数。
+
+### 如何复测
+
+在本机隔离预览中打开 `/hr`。下例的 `p` 为 ego-browser 任务页面，`directory` 为已有截图目录的绝对路径，可省略截图参数。会话测试要求该预览没有已保存的身份和多智能体记录，测试结束删除本次创建的两项演示数据。附件使用仓库两份 Markdown，仅在模拟输入器中选择文件。
+
+```js
+const { routes, existing, survey, verifyExpansion, verifyAttachments } =
+  await import("file:///D:/boardui/tests/appearance/expansion.mjs");
+const { verifyWorkspace, verifyWorkspaceFlows } =
+  await import("file:///D:/boardui/tests/appearance/workspace.mjs");
+for (const path of routes) console.log((await verifyWorkspace(p, [path])).length);
+console.log(await survey(p, existing, "ant", "light", 1440, directory));
+for (const [preset, mode, width] of [["boardui","light",1440], ["ant","light",1440], ["semi","dark",390]]) {
+  console.log(await survey(p, routes, preset, mode, width, directory));
+}
+console.log(await verifyExpansion(p));
+await verifyAttachments(p, "D:/boardui");
+await verifyWorkspaceFlows(p);
+```
+
+开发端口使用 `survey(p, pilots, "ant", "light", 1366, directory)`，其中 `pilots` 由相同模块导出。默认生产构建不开放这四个路由。单独运行 `grid.mjs` 的 `verifyGrid` 时先记录再恢复开发预览的外观设置。
+
+### 验收记录
+
+| 范围 | 实测结果 |
+| --- | --- |
+| 工程 | `npm run typecheck`、`node tests/appearance/audit.mjs`、`npm run build` 通过。生成 31 个静态页面。运行 `node --test tests/appearance/*.test.mjs` 共 64 项通过，含 [10 项新增测试](expansion.test.mjs) |
+| 视口 | 8 个新增页面 × BoardUI、Ant、Semi × 浅色舒适默认字号、深色紧凑大字号 × 1366、1180、1024、900、768、480、390、320 宽度，共 384 组。检查侧栏选中、内容容器、卡片及操作控件越界。此项测布局，不做像素相似度评分 |
+| 截图 | 8 个新增页面分别查看 BoardUI、Ant 浅色 1440 和 Semi 深色 390 的首屏。16 个既有页面及 4 个开发试点页用 Ant 浅色巡检。组件库抽屉示例原封面缺失，改用已有 sunrise.webp 后复测无图片加载错误 |
+| 窄屏流程 | 在 Semi 深色紧凑、大字号、390 × 940 视口重跑全部 8 个新增页面的关键交互。模拟鼠标键盘输入，不等同于真机触控 |
+| HR / 财务 | 验证空团队、周期、办公室排行、筛选清空、阶段选择。财务原本使用重复 React 键导致换周期出现多张相同图表。修正后依次切换 7、14、31、7 天，每次只保留一张桑基图。核对交易行数和收入筛选、流向、日支出及散点 |
+| Calendar | 桌面事件名在按钮内超宽，调整文字收缩和省略，窄屏显示可换行议程。验证拥挤日期、会议入口、跨年事件、新增及删除 |
+| Composer / AI | 验证文件排队、单项取消、发送、切模型、切会话保留草稿、命令、搜索来源、停止与分支。验证插件选择、多方回复隔离、移除成员后查看历史、保存及恢复、身份取消与保存、2 月和闲置日 |
+| 图片 / 医疗 | 验证跨会话完成、取消、复用提示词与下载地址。验证标记提醒、选日、切周、切患者后重置和患者表入口 |
+| 既有交互 | 图表、营销、项目看板、AI 工作台和团队设置交互回归通过。原首页、团队成员、支持工单各通过 48 组检查，高级图表专项通过 6 组。开发表格试点可完成编辑、校验、单次提交、撤销、失焦、密度切换和滚动定位。开发控制台仍有 React Aria Focusable 子元素的焦点警告，未做读屏软件验收 |
+
+以上结果基于本地模拟数据和单一浏览器内核。未验证真实上传、联网检索、模型推理、图片生成、在线会议、医疗系统或真机触屏。

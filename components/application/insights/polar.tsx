@@ -13,12 +13,12 @@ import styles from "./advanced.module.css";
 const modes = ["Filled", "Outline", "Dotted", "Score"];
 const series = ["current", "previous"] as const;
 
-export function RadarCard({ axes = skills }: { axes?: Axis[] }) {
+export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axis[]; title?: string }) {
   const [mode, setMode] = useState(modes[0]);
   const inspect = useInspect();
   const selected = inspect.active === undefined ? null : axes[inspect.active];
   if (axes.length < 3 || axes.some(a => series.some(key => fraction(a[key], a.max) === null))) {
-    return <Panel title="Radar chart"><p className={secondary}>Provide three or more axes with positive scales.</p></Panel>;
+    return <Panel title={title}><p className={secondary}>Provide three or more axes with positive scales.</p></Panel>;
   }
   const score = (key: typeof series[number]) => axes.reduce((n, a) => n + fraction(a[key], a.max)!, 0) / axes.length;
   function point(i: number, distance: number) {
@@ -31,7 +31,7 @@ export function RadarCard({ axes = skills }: { axes?: Axis[] }) {
   }
   const current = selected ? fraction(selected.current, selected.max)! : score("current");
   const previous = selected ? fraction(selected.previous, selected.max)! : score("previous");
-  return <Panel title="Radar chart" value={percent(current)}
+  return <Panel title={title} value={percent(current)}
     description={selected ? selected.label + " · " + count(selected.current) + " of " + count(selected.max) : "Team performance · Average score"}
     tools={<Choice label="Radar style" options={modes} value={mode} change={setMode} />}>
     <div className={styles.radar} dir="ltr">

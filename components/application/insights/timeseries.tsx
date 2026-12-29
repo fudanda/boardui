@@ -16,6 +16,7 @@ const modes = ["Stacked", "Overlap", "Percent"];
 
 type ChartProps =
   | { kind: "area"; rows: Series[]; labels: string[] }
+  | { kind: "dual"; rows: Series[]; labels: [string, string] }
   | { kind: "line"; rows: Series[]; labels?: [string] }
   | { kind: "combo"; rows: ComboPoint[]; labels?: never };
 
@@ -27,6 +28,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
   const id = useId();
   const area = props.kind === "area";
   const combo = props.kind === "combo";
+  const dual = props.kind === "dual";
   const normalized = area && mode === "Percent";
   const labels = props.labels ?? (combo ? ["Ad spend", "ROAS"] : ["Change"]);
   const data = props.rows.map(row => {
@@ -38,7 +40,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
   const totals = props.kind === "combo" ? returns(props.rows) : null;
   const values = point?.raw ?? (totals ? [totals.spend, totals.roas] : labels.map((_, i) =>
     data.some(row => row.raw[i] != null) ? data.reduce((sum, row) => sum + (row.raw[i] ?? 0), 0) : null));
-  const total = combo ? values[0] : values.every(v => v == null) ? null : values.reduce<number>((a, b) => a + (b ?? 0), 0);
+  const total = dual ? null : combo ? values[0] : values.every(v => v == null) ? null : values.reduce<number>((a, b) => a + (b ?? 0), 0);
   const format = combo ? money : count;
   const type = smooth ? "monotone" : "linear";
   const visible = data.some(d => d.raw[0] != null || (area && d.raw.some(n => n != null)));
@@ -57,9 +59,9 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
     return label + " " + value;
   });
   return (
-    <Panel title={title} value={total == null || !visible ? "—" : <NumberValue value={total} format={format} />}
+    <Panel title={title} value={dual ? text.join(" · ") : total == null || !visible ? "—" : <NumberValue value={total} format={format} />}
       description={point?.label ?? (combo ? "Total spend · weighted ROAS" : "Period total")}
-      tools={!combo && <div className="flex flex-wrap gap-1">
+      tools={!dual && !combo && <div className="flex flex-wrap gap-1">
         {area && <Select size="sm" aria-label="Area mode" selectedKey={mode} onSelectionChange={key => setMode(String(key))}>
           {modes.map(name => <SelectItem key={name} id={name}>{name}</SelectItem>)}
         </Select>}
@@ -91,9 +93,9 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
                 <YAxis {...common} width={46} tickCount={4} domain={normalized ? [0, 100] : combo ? [0, "auto"] : ["auto", "auto"]}
                   tickFormatter={n => normalized ? n + "%" : (combo ? "$" : "") + compact.format(n)} />
                 <Tooltip cursor={false} content={() => null} />
-                {combo && <YAxis {...common} yAxisId="ratio" orientation="right" width={38} tickCount={4} tickFormatter={multiple} />}
+                {(combo || dual) && <YAxis {...common} yAxisId="ratio" orientation="right" width={38} tickCount={4} tickFormatter={dual ? count : multiple} />}
                 {point && <ReferenceLine x={point.label} stroke="var(--color-text-secondary)" strokeDasharray="4 4" />}
-                {combo ? <>
+                {combo || dual ? <>
                   <Bar dataKey="plot[0]" radius={[4, 4, 0, 0]} maxBarSize={34} fill={colors[0]} isAnimationActive={false}
                     shape={({ x, y, width, height, index }) => <rect x={x} y={y} width={width} height={Math.max(0, height)}
                       rx={4} fill={colors[0]} opacity={active < 0 || active === index ? 1 : .48} />} />
@@ -116,7 +118,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
         </div>}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-body-2-regular text-text-secondary">
         {text.map((label, i) => <span className="flex items-center gap-1.5" key={labels[i]}>
-          <span className="size-2 rounded-full" style={{ background: colors[combo && i === 1 ? 2 : i] }} />{label}
+          <span className="size-2 rounded-full" style={{ background: colors[(combo || dual) && i === 1 ? 2 : i] }} />{label}
         </span>)}
       </div>
     </Panel>

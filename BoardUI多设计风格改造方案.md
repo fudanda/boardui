@@ -896,3 +896,36 @@ Revenue 只累计已完成的购买。Earned so far 按每笔扣除 15% 演示�
 - [贡献日历](components/application/insights/contributions.tsx)和[活动图表](components/application/insights/activity.tsx)使用 [UTC 日期模型](components/application/insights/activity-model.ts)。日历选日与切周彼此独立。演示数据截至 2026 年 12 月 31 日，周统计排除未来日期和未同步值。
 - [共用交互](components/application/insights/chart-parts.tsx)处理指针预览、键盘聚焦和选择。菜单收起时保持选择，移动指针可预览其他点，移出后恢复。三套风格共用现有组件和[语义样式](components/application/insights/advanced.module.css)，月份列表复用 ScrollFade。
 - 本期使用本地示例数据，刷新后重置。无新增依赖、存储键或接口。接入真实数据时需明确时区、同步截止日、评分来源和金额单位。验证步骤见 [M5.7 验收记录](tests/appearance/README.md#m57)。
+
+## 24. M5.8～M5.14 业务页面与回归
+
+沿用 M5.1 的前端试点范围。新增 8 个页面和 [共用导航](components/application/app-shell/app-shell.tsx)，复用 React Aria、Recharts 和本地 BoardUI 组件。三套风格共用路由与状态模型。原来的首页聊天及 `/api/chat` 保持原有行为。新增页面不调用远端模型或业务服务。
+
+### 24.1 仪表盘与日历
+
+| 阶段 | 入口 | 操作和数据口径 |
+| --- | --- | --- |
+| M5.8 | [HR management](components/application/insights/people.tsx) · `/hr` | 部门和 3、6、12 个月范围。人数和敬业度为期末快照，新入职、离职及招聘为期间数据。雷达维度及招聘各阶段使用演示分布，双轴图展示每月入离职。支持按团队和办公地排行、在职状态筛选和搜索。Labs 用于验收空部门 |
+| M5.8 | [Finance](components/application/insights/finance.tsx) · `/finance` | 2026 年 12 月，美元整数。7、14、31 天共用同一本[示例账本](components/application/insights/business.ts)，期初余额加收入减支出等于期末余额。资金流、分类环、每日支出和交易表共用本期明细。交易筛选仅影响列表。组合风险收益是独立的月末快照 |
+| M5.9 | [Calendar](components/application/schedule/calendar.tsx) · `/calendar` | 选择日历源、切月、议程、事件增删改。日期按 UTC 计算，起止日都包含，周一为首列。桌面单日先显示两条，窄屏在月历下方列出议程。选择 12 月 15 日查看四条事件，12 月 31 日的跨年事件延续到次年 1 月 2 日。参会人、会议码和候会室使用本地数据 |
+
+### 24.2 AI 工作区
+
+| 阶段 | 页面或组件 | 交互范围 |
+| --- | --- | --- |
+| M5.10 | [Composer](components/application/studio/composer.tsx) | 双行面板、模型与供应商、权限和推理偏好、提及、命令、上下文计数、分支、停止、模拟语音转写。Enter 发送，Shift+Enter 换行，中文输入法合成时不发送 |
+| M5.10 | [附件与搜索](components/application/studio/prompts.ts) | 附件最多六个，单个不超过 10 MiB。展示本地图片缩略图、逐项进度和取消，移除时释放对象 URL。发送仅保留文件名。Web search 展示模拟访问过程、站点分组和可打开的示例来源，按完整地址去重并忽略片段 |
+| M5.11 | [AI chat](components/application/studio/chat.tsx) · `/ai-chat` | 仓库会话树、草稿、文件切换、静态差异和网页预览，支持评价、停止、分支。代码和预览均为固定示例，不读取真实仓库 |
+| M5.11 | [Multi-agent chat](components/application/studio/chat.tsx) · `/multi-agent` | 选择单个或多个参与者，按会话启用演示插件。发送时记录当时的身份和参与者，按会话编号逐条回复。切换会话不改变回复归属。停止清空未交付回复。移除成员不改写历史 |
+| M5.11 | [AI profile](components/application/studio/profile.tsx) · `/ai-profile` | 月贡献日历、智能体用量和活跃日排行、令牌趋势。与多智能体会话共用 [Agent creator](components/application/studio/identity.tsx)，支持九种造型、表情、颜色、名称、专长、语音、语言和通知偏好。取消丢弃本次编辑 |
+| M5.12 | [Image studio](components/application/studio/images.tsx) · `/image-studio` | 两组会话独立草稿、画布比例、倒计时、取消、结果揭示与分栏历史。可以复用、复制提示词或下载原始 WebP。画布比例只影响展示。演示任务从仓库已有插画和照片中选样，不生成新图片 |
+
+**浏览器存储**　保存智能体使用 `boardui:agent:v1`。多智能体页默认使用内存，开启 Save in browser 后使用 `boardui:group-chat:v1`，最多 30 个会话，每个保存最近 100 条消息、文件名、草稿、参与者和插件选择。Remove saved copy 删除该页本地历史副本并关闭后续保存。恢复时校验结构，未完成的任务不自动重放。请仅输入演示数据。
+
+### 24.3 医疗档案与接入边界
+
+M5.13 [Medical profile](components/application/medical/profile.tsx) 位于 `/medical-profile`。使用五位虚构患者。支持患者表搜索、按医生筛选、选择档案、查看和标记提醒。选日联动活动环，切周同步睡眠与步数。切换患者重建时间选择及图表，保留当前页面内每位患者的提醒标记。无真实病历、医疗建议或诊断计算。
+
+实际接入需另行提供员工与账本查询、日历同步与会议服务、文件安全存储、模型与权限校验、语音服务、检索和引用事件、智能体编排、图片生成和医疗数据访问控制。新增页面展示的权限、插件、搜索和生成均为演示，不会在后台执行操作。
+
+M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范围](tests/appearance/README.md#m514)。

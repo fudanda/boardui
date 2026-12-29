@@ -29,9 +29,9 @@ export function weekTotal(days: DaySteps[], through = lastDay) {
 }
 
 export type Sleep = { score: number | null; duration: number | null; quality: number | null; regularity: number | null };
-export function sleepSample(offset: number): Sleep {
-  if (offset === 0) return { score: null, duration: 435, quality: 80, regularity: null };
-  const week = Math.abs(offset);
+export function sleepSample(offset: number, sample = 0): Sleep {
+  if (offset === 0) return { score: null, duration: 435 + sample, quality: 80 - sample, regularity: null };
+  const week = Math.abs(offset) + sample;
   return { score: 70 + week * 13 % 26, duration: 370 + week * 87 % 125,
     quality: 65 + week * 15 % 33, regularity: 60 + week * 31 % 37 };
 }
