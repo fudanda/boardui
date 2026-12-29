@@ -60,15 +60,16 @@ export function ScrollArea({ children, className }: { children: ReactNode; class
   </div>;
 }
 
-const row = "flex h-auto min-h-9 min-w-0 items-center justify-start gap-2 rounded-(--bui-menu-item-radius) bg-transparent p-2 text-start text-body-medium text-text-secondary hover:bg-background-secondary-hover outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring [&>[data-slot=button-label]]:contents";
+const row = "flex h-auto whitespace-nowrap min-h-9 min-w-0 items-center justify-start gap-2 rounded-(--bui-menu-item-radius) bg-transparent p-2 text-start text-body-medium text-text-secondary hover:bg-background-secondary-hover outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring [&>[data-slot=button-label]]:contents";
 
 function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuState }) {
   const [open, setOpen] = useState(false);
   const Icon = group.icon;
   return <Dropdown isOpen={open} onOpenChange={setOpen}>
-    <DropdownTrigger aria-label={group.label}
+    <DropdownTrigger aria-label={group.label} aria-current={state.active?.key === group.key ? "true" : undefined}
       className={cx(row, "shrink-0", state.active?.key === group.key && "bg-background-secondary-default text-(--bui-emphasis)")}>
-      <Icon className="size-5 shrink-0" aria-hidden />{group.label}<RiArrowDownSLine aria-hidden className="size-4" />
+      <Icon className="size-5 shrink-0 @max-[78rem]/toolbar:hidden" aria-hidden />
+      {group.label}<RiArrowDownSLine aria-hidden className="size-4 @max-[65rem]/toolbar:hidden" />
     </DropdownTrigger>
     <DropdownPopover aria-label={group.label} className="w-[260px]" placement="bottom start">
       <ScrollArea className="flex-auto">
@@ -98,7 +99,7 @@ export function PrimaryNav({ state, mode, label }: { state: MenuState; mode: Nav
         className: cx(row, "shrink-0", rail && "size-10 justify-center", current
           ? "bg-background-tertiary-default text-(--bui-emphasis)" : undefined),
         onClick: () => state.choose(target.key),
-        children: <><Icon aria-hidden className="size-5 shrink-0" />{!rail && group.label}</>,
+        children: <><Icon aria-hidden className="size-5 shrink-0 @max-[64rem]/toolbar:hidden" />{!rail && group.label}</>,
       };
       return target.href ? <Link key={group.key} prefetch={false} href={target.href} {...props} />
         : <Button key={group.key} variant="ghost" {...props} />;

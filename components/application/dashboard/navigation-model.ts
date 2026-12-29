@@ -13,6 +13,21 @@ export function destinations(group: NavigationGroup): DashboardNavItem[] {
     : [row]);
 }
 
+/** A route can own subpages. Ignore actions, partial segment matches and the root prefix. */
+export function selectedRoute(groups: readonly NavigationGroup[], pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  let match: DashboardNavItem | undefined;
+  for (const group of groups) {
+    for (const item of destinations(group)) {
+      const href = item.href;
+      if (!href || !href.startsWith("/")) continue;
+      if (path === href) return item.key;
+      if (href !== "/" && path.startsWith(href + "/") && href.length > (match?.href?.length ?? 0)) match = item;
+    }
+  }
+  return match?.key;
+}
+
 /** Keep selection independent of where the layout places its navigation. */
 export function resolveNavigation(groups: readonly NavigationGroup[], key?: string) {
   const pages = new Map<string, DashboardNavItem>();
@@ -61,6 +76,18 @@ export function sidebarContent(tabs: DashboardNavTab[], active: DashboardNavTab 
   if (!active) return { items: [] };
   const { items, sections } = searchableTab(active);
   return { items, sections };
+}
+
+/** A workspace uses expandable sections on the left, never the template's tab switcher. */
+export function workspaceSidebar(groups: DashboardNavTab[], active: DashboardNavTab | undefined, mode: NavLayout) {
+  const visible = mode === "mixed" || mode === "double" ? (active ? [active] : []) : groups;
+  const sections = visible.map(group => ({
+    key: group.key,
+    title: group.label,
+    disclosureIcon: mode === "vertical" ? group.icon : undefined,
+    items: searchableTab(group).items,
+  }));
+  return { items: [], sections };
 }
 
 export function navigationMode(layout: NavLayout, narrow: boolean) {

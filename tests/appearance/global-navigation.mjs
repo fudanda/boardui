@@ -3,6 +3,8 @@ import { settle } from "./pilot.mjs";
 
 const layouts = { Left: "vertical", Top: "horizontal", Mixed: "mixed", Double: "double", Grouped: "grouped" };
 
+const modules = ["Dashboard", "Applications", "AI Center", "Team", "Components", "Pages", "System"];
+
 // Run in a dedicated ego-lite preview. All preference changes use the actual controls.
 export async function verifyGlobalNavigation(page, origin) {
   const viewport = width => page.cdp("Emulation.setDeviceMetricsOverride", {
@@ -46,22 +48,29 @@ export async function verifyGlobalNavigation(page, origin) {
             const frame = document.querySelector("[data-slot=app-shell]");
             const panel = frame.querySelector(":scope > aside");
             const main = frame.querySelector("main");
+            const primary = frame.querySelector('nav[aria-label="Main navigation"]');
+            const names = primary?.querySelectorAll(":scope > a, :scope > button") ??
+              panel.querySelectorAll("button[data-section], [role=group] > p");
             return {
               style: document.documentElement.dataset.boarduiPreset,
               dark: document.documentElement.classList.contains("dark"),
               header: !!frame.querySelector("[data-slot=navigation-header]"),
-              primary: !!frame.querySelector('nav[aria-label="Main navigation"]'),
+              primary: !!primary,
+              names: [...names].map(el => el.getAttribute("aria-label") ?? el.textContent.trim()),
+              active: frame.dataset.activeModule,
+              expanded: panel?.querySelector("button[data-section][aria-expanded=true]")?.dataset.section ?? null,
               sidebar: !!panel, tabs: !!panel?.querySelector("[role=tablist]"),
               selected: panel?.querySelector('[aria-current=page]')?.getAttribute("href") ?? null,
-              grouped: !!panel?.querySelector('[role=group] a[href="/dashboard"]'),
+              fitsPrimary: !primary || primary.scrollWidth <= primary.clientWidth + 1,
               fits: frame.scrollWidth <= frame.clientWidth + 1 && main.getBoundingClientRect().right <= window.innerWidth,
               dialog: !!document.querySelector("[data-slot=settings-appearance]"),
             };
           });
           assert.deepEqual(info, {
             style: preset.toLowerCase(), dark: theme === "Dark", header: ["horizontal", "mixed"].includes(mode),
-            primary: ["horizontal", "mixed", "double"].includes(mode), sidebar: name !== "Top", tabs: name === "Left",
-            selected: name === "Top" ? null : "/dashboard", grouped: name === "Grouped", fits: true, dialog: true,
+            primary: ["horizontal", "mixed", "double"].includes(mode), sidebar: name !== "Top", tabs: false,
+            names: modules, active: "dashboards", expanded: name === "Left" ? "dashboards" : null,
+            selected: name === "Top" ? null : "/dashboard", fitsPrimary: true, fits: true, dialog: true,
           }, [preset, theme, name].join(" "));
           report.desktop++;
         }
@@ -78,10 +87,11 @@ export async function verifyGlobalNavigation(page, origin) {
           const drawer = document.querySelector('[role=dialog][aria-label=Navigation]');
           const picker = document.querySelector('[aria-label="Global navigation layout"]');
           return [document.querySelector("[data-navigation-mode=drawer]")?.dataset.navigationLayout,
-            !!drawer?.querySelector("[role=tablist]"), drawer?.querySelector('[aria-current=page]')?.getAttribute("href"),
+            !!drawer?.querySelector("[role=tablist]"), drawer?.querySelectorAll("[data-section]").length,
+            drawer?.querySelector('[aria-current=page]:not([inert] *)')?.getAttribute("href"),
             [picker, ...picker.querySelectorAll("button")].every(item => item.scrollWidth <= item.clientWidth + 1)];
         });
-        assert.deepEqual(mobile, [layout, name !== "Grouped", "/dashboard", true], preset + " " + name + " drawer");
+        assert.deepEqual(mobile, [layout, false, name === "Grouped" ? 0 : modules.length, "/dashboard", true], preset + " " + name + " drawer");
         report.drawer++;
       }
       await close();
@@ -109,16 +119,27 @@ export async function verifyGlobalNavigation(page, origin) {
   }
 }
 
-// Crawl only the local routes exposed by the real tabs. No forms or chat prompts are submitted.
+// Crawl only the local routes exposed by the real menu tree. No forms or chat prompts are submitted.
 export async function verifyStarterRoutes(page, origin) {
   await page.goto(origin + "/dashboard");
   await settle(page);
-  const routes = await page.evaluate(() => [...new Set(
-    [...document.querySelectorAll('aside[aria-label="Workspace sidebar"] a[href^="/"]')].map(a => a.getAttribute("href")),
-  )]);
-  assert.equal(routes.length, 24, "Start on a desktop with Left selected");
+  const routes = await page.evaluate(() => [...document.querySelectorAll('aside[aria-label="Workspace sidebar"] button[data-section]')]
+    .flatMap(button => [...document.getElementById(button.getAttribute("aria-controls")).querySelectorAll('a[href^="/"]')]
+      .map(a => [a.getAttribute("href"), button.dataset.section])));
+  const expected = {
+    dashboards: ["/dashboard", "/marketing", "/hr", "/finance"],
+    applications: ["/project-board", "/calendar", "/settings/support"],
+    "ai-center": ["/", "/ai-workbench", "/ai-chat", "/multi-agent", "/ai-profile", "/image-studio"],
+    team: ["/settings/people", "/settings", "/settings/company", "/settings/integrations", "/settings/notifications"],
+    resources: ["/components", "/charts"],
+    pages: ["/medical-profile", "/login", "/signup"],
+    system: ["/settings/account"],
+  };
+  assert.deepEqual(routes, Object.entries(expected).flatMap(([moduleKey, paths]) =>
+    paths.map(path => [path, moduleKey])), "Start on a desktop with Left selected");
   const auth = ["/login", "/signup"];
-  for (const route of routes) {
+  assert.equal(new Set(routes.map(([route]) => route)).size, routes.length);
+  for (const [route, moduleKey] of routes) {
     assert.equal(new URL(route, origin).origin, origin);
     await page.goto(origin + route);
     await page.snapshot();
@@ -126,10 +147,13 @@ export async function verifyStarterRoutes(page, origin) {
     const current = await page.evaluate(() => {
       const frame = document.querySelector("[data-navigation-mode]");
       const row = frame?.querySelector(':scope > aside a[aria-current=page]:not([inert] *)');
-      return [location.pathname, frame?.dataset.navigationMode ?? null, row?.getAttribute("href") ?? null,
+      return [location.pathname, frame?.dataset.activeModule ?? null,
+        frame?.querySelector("aside button[data-section][aria-expanded=true]")?.dataset.section ?? null,
+        frame?.dataset.navigationMode ?? null, row?.getAttribute("href") ?? null,
         document.documentElement.scrollWidth <= window.innerWidth + 1, !!document.title && !document.title.includes("404")];
     });
-    assert.deepEqual(current, auth.includes(route) ? [route, null, null, true, true] : [route, "vertical", route, true, true], route);
+    assert.deepEqual(current, auth.includes(route) ? [route, null, null, null, null, true, true] :
+      [route, moduleKey, moduleKey, "vertical", route, true, true], route);
   }
   return routes.length;
 }

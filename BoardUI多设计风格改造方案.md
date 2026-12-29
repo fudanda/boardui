@@ -997,20 +997,35 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 
 在后台或聊天页打开 **Settings → Appearance → Navigation layout**。默认选中 Left。在 Top 布局中通过顶栏的齿轮进入设置。切换即时生效，当前页面、输入内容和设置弹窗保留。组件详情页内的 Layouts 缩略图仍然只操作示例。
 
-### 28.1 路由与布局
+### 28.1 统一业务菜单树
 
 [StarterFrame](components/application/app-shell/starter-frame.tsx) 供 [AppShell](components/application/app-shell/app-shell.tsx) 和 [AgentChat](components/application/agent-chat/agent-chat.tsx) 共用。两类页面各自保留业务标题、操作区、滚动区域和内容状态。外层框架使用第 27 节的布局模型、一级菜单和原生 DashboardSidebar。全站设置弹窗由框架持有，切换为 Top 并移除侧栏时仍保持打开。
 
 | 入口 | 页面 |
 | --- | --- |
-| Home | 后台首页、营销、看板、日程、人力、财务、图表、医疗档案、组件目录 |
-| Chat | 首页聊天、AI 工作台、AI 聊天、多智能体会话、AI 档案、图片工作台 |
-| Team | 团队成员、团队设置、企业资料、集成、通知、账号，以及登录和注册入口 |
-| Support | 支持工单。在侧栏底部或 Top 顶栏单独进入 |
-| Settings | 本地设置弹窗，包含外观和导航布局偏好 |
+| Dashboard | Overview 后台首页、营销、人力、财务 |
+| Applications | 项目看板、日程、支持工单 |
+| AI Center | 首页聊天、AI 工作台、AI 聊天、多智能体会话、AI 档案、图片工作台 |
+| Team | 团队成员、团队设置、企业资料、集成、通知 |
+| Components | 组件与模板目录、图表库 |
+| Pages | 医疗档案、登录、注册 |
+| System | 账号、外观设置 |
 
-- [starter-routes.ts](components/application/app-shell/starter-routes.ts) 统一维护本地入口、选中键和托管路径前缀。组件详情高亮组件目录，团队设置子页分别高亮。登录和注册保留独立全屏布局。样式试验页沿用专用界面。
-- Left 使用 Home、Chat、Team 三个原生选项卡。Top 使用分组下拉，保留账号、团队、支持和设置入口。Mixed 和 Double 通过一级入口进入该组首页，侧栏列出当前组。Grouped 保留所有分组，长菜单只滚动条目区。Quick Search 支持 Ctrl/⌘ + L，Top 在顶栏弹出搜索框，Mixed 和 Double 搜索当前组。
-- 全站沿用原有 `lg` 断点。视口小于 64rem 时从页面标题旁打开抽屉，Grouped 保留分组，其他布局改用选项卡。抽屉始终展开，回到桌面恢复原布局和折叠状态。抽屉内打开设置后，第一次按 Esc 返回设置入口，第二次返回页面菜单按钮。组件示例仍按自身 600px 容器断点处理。
+[starterGroups](components/application/app-shell/starter-routes.ts) 统一声明七个模块的顺序、图标和子项。24 个本地页面各有一个主入口，另有一个直接打开外观弹窗的操作。支持工单归入 Applications，原有地址 `/settings/support` 保持不变。侧栏底部或顶栏的 Settings 仍可打开完整设置。登录和注册保留独立全屏布局。样式试验页沿用专用界面。
+
+[导航模型](components/application/dashboard/navigation-model.ts) 先按完整路径匹配页面，其次按路径段匹配最长父路径。选中项所属模块来自菜单树。例如 `/components/sidebar` 高亮 Components 下的组件目录，`/settings/account` 高亮 System 下的 Account。增加页面时将唯一键、标签、图标和本地地址加入对应模块，并在巡检中补充预期的路由和父级。
+
+### 28.2 五种布局共用同一份业务数据
+
+| 布局 | 一级入口 | 二级入口 |
+| --- | --- | --- |
+| Left | 原生可展开菜单，自动展开当前页面的父级 | 在模块下方缩进显示，收起侧栏后点击模块图标重新展开 |
+| Top | 顶栏显示七个模块，窄桌面优先保留文字 | 下拉菜单复用原生菜单行 |
+| Mixed | 顶栏切换模块 | 侧栏显示当前模块标题和页面 |
+| Double | 图标列切换模块 | 相邻侧栏显示当前模块标题和页面 |
+| Grouped | 同一侧栏显示七个分组标题 | 展示所有页面，长菜单只滚动条目区 |
+
+- Mixed 和 Double 进入新模块时打开该组首页。Quick Search 支持 Ctrl/⌘ + L，Top 在顶栏弹出搜索框，Mixed 和 Double 搜索当前模块。Home、Chat、Team 三个原生选项卡继续用于第 27 节的组件示例。
+- 全站沿用原有 `lg` 断点。视口小于 64rem 时从页面标题旁打开抽屉，Grouped 保留分组，其他布局使用 Left 的可展开菜单。抽屉始终展开，回到桌面恢复原布局和折叠状态。抽屉内打开设置后，第一次按 Esc 返回设置入口，第二次返回页面菜单按钮。组件示例仍按自身 600px 容器断点处理。
 - [外观偏好](components/foundations/appearance/preferences.ts) 沿用 `boardui:appearance:v1`。新增 `navigationLayout` 和 `navigationCollapsed`，分别保存五种布局值和桌面折叠状态。旧记录缺失或字段无效时逐项回退到 `vertical` 和 `false`，不影响其他外观选项。复用现有跨标签页同步和重置逻辑，无需迁移存储。偏好保存在当前浏览器。
 - [全站回归](tests/appearance/global-navigation.mjs) 覆盖布局切换、设置弹窗、抽屉、焦点恢复、刷新和路由高亮。运行方式见[验收说明](tests/appearance/README.md)。

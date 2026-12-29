@@ -2,7 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import {
+  RiApps2Line,
   RiChatAiLine,
+  RiDashboardFill,
+  RiFileList2Line,
+  RiPaletteLine,
+  RiSettings4Line,
+  RiSparklingLine,
+  RiStackLine,
   RiTeamLine,
   RiWallet3Line,
   RiCalendarLine,
@@ -22,8 +29,9 @@ import {
   RiSettings3Line,
   RiUserAddLine,
 } from "@remixicon/react";
-import { DASHBOARD_NAV_TABS, type DashboardNavTab } from "@/components/application/dashboard/dashboard-sidebar";
-import { TEAM_SETTINGS_PAGES, teamSettingsNavKey } from "@/components/application/dashboard/dashboard-team-links";
+import type { DashboardNavItem } from "@/components/application/dashboard/dashboard-sidebar";
+import { TEAM_SETTINGS_PAGES, TEAM_SUPPORT_PAGE, teamSettingsNavKey } from "@/components/application/dashboard/dashboard-team-links";
+import { selectedRoute } from "@/components/application/dashboard/navigation-model";
 
 export const STARTER_SITE_PREFIX = "/templates/chat-starter";
 
@@ -35,22 +43,28 @@ export function useStarterBase(): string {
   return pathname.match(/^((?:\/[a-z]{2}(?:-[a-zA-Z]{2})?)?\/templates\/chat-starter)(?:\/|$)/)?.[1] ?? "";
 }
 
-/** Keep the native tab icons, replacing the hosted template URLs with starter routes. */
-export function starterGroups(base: string): DashboardNavTab[] {
-  const [home, chat, team] = DASHBOARD_NAV_TABS;
+/** The application owns the menu hierarchy. Sidebar tabs remain a separate component API. */
+export type StarterGroup = Pick<DashboardNavItem, "key" | "label" | "icon"> & { items: DashboardNavItem[] };
+export const appearanceMenuKey = "open-appearance";
+
+export function starterGroups(base: string): StarterGroup[] {
+  const settings = base + "/settings";
+  const team = TEAM_SETTINGS_PAGES.map(page => ({
+    key: teamSettingsNavKey(page.key), label: page.label, icon: page.icon, href: settings + page.path,
+  }));
   return [
-    { ...home, items: [
-      { key: "dashboard", label: "Dashboard", icon: RiDashboardLine, href: `${base}/dashboard` },
+    { key: "dashboards", label: "Dashboard", icon: RiDashboardFill, items: [
+      { key: "dashboard", label: "Overview", icon: RiDashboardLine, href: `${base}/dashboard` },
       { key: "marketing", label: "Marketing", icon: RiAdvertisementLine, href: `${base}/marketing` },
-      { key: "project-board", label: "Project board", icon: RiLayoutColumnLine, href: `${base}/project-board` },
-      { key: "calendar", label: "Calendar", icon: RiCalendarLine, href: base + "/calendar" },
       { key: "hr", label: "HR management", icon: RiTeamLine, href: base + "/hr" },
       { key: "finance", label: "Finance", icon: RiWallet3Line, href: base + "/finance" },
-      { key: "charts", label: "Chart gallery", icon: RiBarChartBoxLine, href: `${base}/charts` },
-      { key: "medical-profile", label: "Medical profile", icon: RiStethoscopeLine, href: base + "/medical-profile" },
-      { key: "components", label: "Components and Blocks", icon: RiLayoutGridLine, href: `${base}/components` },
     ] },
-    { ...chat, header: "user", sections: [], items: [
+    { key: "applications", label: "Applications", icon: RiApps2Line, items: [
+      { key: "project-board", label: "Project board", icon: RiLayoutColumnLine, href: `${base}/project-board` },
+      { key: "calendar", label: "Calendar", icon: RiCalendarLine, href: base + "/calendar" },
+      { ...TEAM_SUPPORT_PAGE, href: settings + TEAM_SUPPORT_PAGE.path },
+    ] },
+    { key: "ai-center", label: "AI Center", icon: RiSparklingLine, items: [
       { key: "chat", label: "Chat", icon: RiChatAiLine, href: base || "/" },
       { key: "ai-workbench", label: "AI workbench", icon: RiRobot2Line, href: `${base}/ai-workbench` },
       { key: "ai-chat", label: "AI chat", icon: RiCodeBoxLine, href: base + "/ai-chat" },
@@ -58,33 +72,34 @@ export function starterGroups(base: string): DashboardNavTab[] {
       { key: "ai-profile", label: "AI profile", icon: RiUserStarLine, href: base + "/ai-profile" },
       { key: "image-studio", label: "Image studio", icon: RiImageLine, href: base + "/image-studio" },
     ] },
-    { ...team, items: [
+    { key: "team", label: "Team", icon: RiGroupLine, items: [
       { key: "settings-people", label: "Team members", icon: RiGroupLine, href: `${base}/settings/people` },
       { key: "team-settings", label: "Team settings", icon: RiSettings3Line, href: `${base}/settings` },
-      ...TEAM_SETTINGS_PAGES.filter(page => page.key !== "billing" && page.key !== "people")
-        .map(page => ({ key: teamSettingsNavKey(page.key), label: page.label, icon: page.icon, href: base + "/settings" + page.path })),
-    ], sections: [{ key: "auth", title: "Authentication", items: [
+      ...team.filter(page => ["settings-company", "settings-integrations", "settings-notifications"].includes(page.key)),
+    ] },
+    { key: "resources", label: "Components", icon: RiStackLine, items: [
+      { key: "components", label: "Components and Blocks", icon: RiLayoutGridLine, href: `${base}/components` },
+      { key: "charts", label: "Chart gallery", icon: RiBarChartBoxLine, href: `${base}/charts` },
+    ] },
+    { key: "pages", label: "Pages", icon: RiFileList2Line, items: [
+      { key: "medical-profile", label: "Medical profile", icon: RiStethoscopeLine, href: base + "/medical-profile" },
       { key: "login", label: "Sign in", icon: RiLoginBoxLine, href: `${base}/login` },
       { key: "signup", label: "Sign up", icon: RiUserAddLine, href: `${base}/signup` },
-    ] }] },
+    ] },
+    { key: "system", label: "System", icon: RiSettings4Line, items: [
+      ...team.filter(page => page.key === "settings-account"),
+      { key: appearanceMenuKey, label: "Appearance", icon: RiPaletteLine },
+    ] },
   ];
 }
 
 export function starterNav(base: string) {
-  return starterGroups(base).flatMap(group => [...group.items, ...(group.sections ?? []).flatMap(section => section.items)]);
+  return starterGroups(base).flatMap(group => group.items);
 }
 
-/** The nav key of the page at the current URL. */
-export function useStarterSelected(): string {
-  const pathname = (usePathname() ?? "").replace(/\/$/, "") || "/";
+/** Use the longest route prefix so a settings child wins over the billing page. */
+export function useStarterSelected(groups?: StarterGroup[]): string {
+  const pathname = usePathname() ?? "/";
   const base = useStarterBase();
-  const rest = pathname.slice(base.length);
-  if (rest.startsWith("/dashboard")) return "dashboard";
-  const exact = starterNav(base).find(item => item.href === pathname);
-  if (exact) return exact.key;
-  if (rest.startsWith("/settings/people")) return "settings-people";
-  if (rest.startsWith("/settings/support")) return "support";
-  if (rest === "/settings" || rest.startsWith("/settings/")) return "team-settings";
-  if (rest.startsWith("/components")) return "components";
-  return "chat";
+  return selectedRoute(groups ?? starterGroups(base), pathname) ?? "chat";
 }

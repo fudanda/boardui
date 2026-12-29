@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { settle } from "./pilot.mjs";
 
 // Use on the local Sidebar documentation page in a dedicated ego-lite task space.
 export async function verifyNavigation(page) {
@@ -131,6 +132,8 @@ export async function verifyNavigation(page) {
         await radio(name);
         await button("Open Workspace navigation");
         await page.waitForSelector("css:[role=dialog] aside[data-slot=sidebar]");
+        // The drawer mounts offscreen. Wait for its controls to finish sliding into position.
+        await settle(page);
         assert.ok(await page.evaluate(() => window.innerWidth === 375 &&
           document.querySelector('[role=dialog] aside [aria-current=page]')?.textContent.trim() === "Archive" &&
           !!document.querySelector('[role=dialog] button[aria-label="Close sidebar"]') &&
@@ -141,6 +144,8 @@ export async function verifyNavigation(page) {
         result.mobile++;
       }
       await button("Open Workspace navigation");
+      await page.waitForSelector("css:[role=dialog] aside[data-slot=sidebar]");
+      await settle(page);
       await click('css:[role=dialog] [aria-label="Inbox"]');
       await selected("Inbox");
       await page.waitForSelector("css:[role=dialog]", { state: "hidden" });

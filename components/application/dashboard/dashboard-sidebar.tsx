@@ -19,6 +19,7 @@ import {
 import {
   RiAddFill,
   RiAsterisk,
+  RiArrowDownSLine,
   RiBankLine,
   RiCalendarLine,
   RiChatAiLine,
@@ -216,6 +217,8 @@ export interface DashboardNavItem {
 
 /** A titled group of rows under a tab's own rows. */
 export interface DashboardNavSection {
+  /** Render the section as a native expandable menu with this leading icon. */
+  disclosureIcon?: IconComponent;
   key: string;
   title: string;
   items: DashboardNavItem[];
@@ -426,7 +429,10 @@ function NavFolder({
   collapsed,
   forceOpen = false,
   startOpen,
+  rows,
 }: {
+  /** Sections use full navigation rows. Native thread folders keep their compact links. */
+  rows?: DashboardNavItem[];
   item: DashboardNavItem;
   selected: string;
   collapsed: boolean;
@@ -439,10 +445,10 @@ function NavFolder({
   const { onSubItemSelect: pick, expand } = useContext(NavPickContext);
   const threadHref = useThreadHref();
   const isCurrent = (child: DashboardNavSubItem) => child.current || child.key === selected;
-  // Open at first when asked to be, or when it holds the current row.
-  const [ownOpen, setOpen] = useState(startOpen ?? item.defaultOpen ?? item.children?.some(isCurrent) ?? false);
+  const current = rows?.some(row => rowOwns(row, selected)) ?? item.children?.some(isCurrent) ?? false;
+  const [ownOpen, setOpen] = useState(startOpen ?? item.defaultOpen ?? current);
   // A search result can select a child in an already mounted, inactive tab.
-  const reveal = expand && item.children?.some(isCurrent) ? selected : undefined;
+  const reveal = expand && current ? selected : undefined;
   useIsomorphicLayoutEffect(() => {
     if (reveal !== undefined) setOpen(true);
   }, [reveal]);
@@ -455,6 +461,8 @@ function NavFolder({
       <button
         type="button"
         data-slot="sidebar-item"
+        data-section={rows ? item.key : undefined}
+        data-active={rows && current || undefined}
         aria-expanded={expand ? shown : open}
         aria-controls={groupId}
         aria-label={item.label}
@@ -470,12 +478,16 @@ function NavFolder({
           "transition-[width,background-color] duration-300 ease-in-out hover:bg-background-secondary-hover",
           "focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset",
           collapsed ? "w-9" : "w-full",
+          rows && current && !shown && "bg-background-tertiary-default",
         )}
       >
-        <Icon className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
+        <Icon className={cx("size-5 shrink-0", rows && current ? "text-(--bui-emphasis)" : "text-foreground-icon-secondary")} aria-hidden />
         <Collapsible collapsed={collapsed}>
-          <span className="min-w-0 truncate text-body-medium text-text-secondary">{item.label}</span>
+          <span className={cx("min-w-0 truncate text-body-medium", rows && current ? "text-(--bui-emphasis)" : "text-text-secondary")}>{item.label}</span>
         </Collapsible>
+        {rows && !collapsed && <RiArrowDownSLine aria-hidden
+          className={cx("ms-auto size-4 shrink-0 text-foreground-icon-tertiary transition-transform motion-reduce:transition-none",
+            !shown && "-rotate-90 rtl:rotate-90")} />}
       </button>
       <div
         id={groupId}
@@ -486,7 +498,8 @@ function NavFolder({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="flex w-full flex-col gap-0.5 pt-0.5">
+          <div className={cx("flex w-full flex-col gap-0.5 pt-0.5", rows && "ps-4")}>
+            {rows && <NavRows items={rows} query="" selected={selected} collapsed={false} secondaryMatch />}
             {item.children?.map((child) => (
               <a
                 key={child.key}
@@ -613,6 +626,10 @@ function NavSection({
   const titleId = useId();
   const { expand } = useContext(NavPickContext);
   const hidden = collapsed && !expand;
+  if (section.disclosureIcon) {
+    return <NavFolder item={{ key: section.key, label: section.title, icon: section.disclosureIcon }}
+      rows={section.items} selected={selected} collapsed={collapsed} />;
+  }
   return localize((
     <div
       inert={hidden || undefined}
@@ -1072,7 +1089,7 @@ function SectionRows({ items, sections, selected, collapsed, query, secondaryMat
     const rows = sections?.length ? [...items, ...sections.flatMap(section => section.items)] : items;
     return <NavRows items={rows} query={query} selected={selected} collapsed={collapsed} secondaryMatch={secondaryMatch} />;
   }
-  return <div className={cx("flex w-full flex-col", collapsed ? "gap-1" : "gap-6")}>
+  return <div className={cx("flex w-full flex-col", collapsed || sections[0].disclosureIcon ? "gap-1" : "gap-6")}>
     {items.length > 0 && <div className="flex flex-col gap-1">
       <NavRows items={items} query="" selected={selected} collapsed={collapsed} secondaryMatch />
     </div>}
@@ -1108,6 +1125,8 @@ export interface DashboardSidebarProps {
   label?: string;
   /** Override the support destination for a local selection. */
   onSupportSelect?: () => boolean | void;
+  /** Disable the fixed footer link when Support already belongs to the main menu. */
+  showSupport?: boolean;
   /** A shell can keep Settings open across changes to the navigation layout. */
   onSettingsSelect?: () => void;
   /** Rendered inside the mobile drawer: always expanded, close button instead of collapse. */
@@ -1224,6 +1243,7 @@ function SidebarBody({
   searchShortcut = true,
   label,
   onSupportSelect,
+  showSupport = true,
   onSettingsSelect,
   mobile = false,
   onClose,
@@ -1263,8 +1283,7 @@ function SidebarBody({
   const collapsed = mobile ? false : collapsedState;
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matches = (label: string) => label.toLocaleLowerCase().includes(normalizedQuery);
-  const secondaryLabels = ["Support", "Settings"];
-  const secondaryMatch = secondaryLabels.some(matches);
+  const secondaryMatch = matches("Settings") || (showSupport && matches("Support"));
 
   const activateSearch = useCallback(() => {
     if (!mobile && collapsed) setCollapsed(false);
@@ -1347,7 +1366,7 @@ function SidebarBody({
   // Support and Settings, drawn once over the team card and once without it.
   const secondaryNav = (
     <nav className="flex w-full flex-col gap-1">
-      {matches("Support") && (
+      {showSupport && matches("Support") && (
         <NavItem
           icon={RiCustomerServiceLine}
           label="Support"

@@ -1,12 +1,44 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { layouts, resolveNavigation, navigationMode, sidebarContent, destinations } from "../../components/application/dashboard/navigation-model.ts";
+import { layouts, resolveNavigation, navigationMode, sidebarContent, destinations, selectedRoute, workspaceSidebar } from "../../components/application/dashboard/navigation-model.ts";
 
 const groups = [
   { key: "empty", label: "Empty", items: [] },
   { key: "work", label: "Work", items: [{ key: "a", label: "Projects" }] },
   { key: "support", label: "Support", items: [{ key: "b", label: "Inbox" }, { key: "c", label: "Archive" }] },
 ];
+
+test("workspace menu uses business disclosures on the left, titled groups or one active section elsewhere", () => {
+  const work = { ...groups[1], icon: "work-icon" };
+  const support = { ...groups[2], icon: "service-icon" };
+  const { available, active } = resolveNavigation([groups[0], work, support], "c");
+  for (const layout of ["vertical", "grouped", "mixed", "double"]) {
+    const { sections, tabs } = workspaceSidebar(available, active, layout);
+    assert.equal(tabs, undefined);
+    assert.deepEqual(sections.map(group => group.title),
+      ["mixed", "double"].includes(layout) ? ["Support"] : ["Work", "Support"]);
+    assert.equal(sections.at(-1).disclosureIcon, layout === "vertical" ? support.icon : undefined);
+    assert.deepEqual(sections.at(-1).items[0].searchKeywords, ["Support"]);
+  }
+  assert.deepEqual(workspaceSidebar([], undefined, "double").sections, []);
+});
+
+test("route matching respects path segments, hosted prefixes and non-route actions", () => {
+  for (const base of ["", "/zh-CN/templates/chat-starter"]) {
+    const tree = [{ items: [
+      { key: "chat", href: base || "/" }, { key: "billing", href: base + "/settings" },
+      { key: "people", href: base + "/settings/people" }, { key: "account", href: base + "/settings/account" },
+      { key: "catalog", href: base + "/components" }, { key: "appearance" },
+    ] }];
+    assert.equal(selectedRoute(tree, base + "/"), "chat");
+    assert.equal(selectedRoute(tree, base + "/settings/account/"), "account");
+    assert.equal(selectedRoute(tree, base + "/settings/people/members"), "people");
+    assert.equal(selectedRoute(tree, base + "/settings/people-other"), "billing");
+    assert.equal(selectedRoute(tree, base + "/components/sidebar"), "catalog");
+    assert.notEqual(selectedRoute(tree, base + "/components-old"), "catalog");
+  }
+  assert.equal(selectedRoute([], "/"), undefined);
+});
 
 test("navigation keeps deep links and resolves missing or empty selections", () => {
   const state = resolveNavigation(groups, "c");
