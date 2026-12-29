@@ -411,3 +411,49 @@ await verifyWorkspaceFlows(p);
 | 看板 | 将 UI-100 拖到 To do 的 UI-103 之前。新建 UI-115 时加入评论，保存后重新打开仍可见 |
 | AI 工作台 | 验证暂停、继续、停止和新一轮回放。问卷多选回退后保留两项，其他文本输入 Team 3 不触发快捷键。折叠进度与日志后运行至第 6 步并展示对应简报 |
 | 边界 | 使用本地模拟数据和 Chromium 视口。交互流程在默认外观下单独验证，192 组只统计布局。未覆盖真机触控、读屏、跨浏览器、真实广告账户、多人同步或外部模型 |
+
+<a id="m561"></a>
+
+## M5.6.1 看板拖动验收
+
+在 ego-lite 使用独立的本地看板标签页。脚本重新加载演示数据、临时切换外观，结束后恢复视口和原偏好。可为 `verifyBoardDrag` 的第二个参数传入截图目录的绝对路径。
+
+```js
+const { verifyBoardDrag } = await import("file:///D:/boardui/tests/appearance/project-board.mjs");
+const { verifyWorkspace, verifyWorkspaceFlows } = await import("file:///D:/boardui/tests/appearance/workspace.mjs");
+console.log(await verifyBoardDrag(p));
+console.log((await verifyWorkspace(p, ["/project-board"])).length);
+await verifyWorkspaceFlows(p);
+```
+
+| 检查 | 本地结果 |
+| --- | --- |
+| [数据模型](project-board.test.mjs) | 新增 5 项，覆盖中点、相邻间隙、空列、换行、RTL、筛选保序、排序预览、原位不写入。全套 47 项通过 |
+| [拖动专项](project-board.mjs) | 生产预览上 BoardUI、Ant、Semi 各跑浅色常规动效与深色减少动效，共 6 组通过。检查悬浮预览、落点、提示区高度、键盘确认、取消与焦点恢复。另在 1440 × 570 视口验证下边缘自动滚动后 Esc 取消 |
+| 两个原始错位 | UI-100 放到 UI-101 下半部，Backlog 前两项变为 UI-101、UI-100。跨列松在 UI-103 与 UI-104 之间，To do 顺序变为 UI-103、UI-100、UI-104、UI-105。松手前后列顶部保持一致 |
+| 布局与兼容 | 看板 3 套外观 × 2 组模式与字号 × 8 档宽度，共 48 组通过。M5.6 的四页交互流程通过，包括快速拖放、工单创建和评论复查 |
+| 交互抽查 | 390 × 910 Chromium 触屏模拟通过手柄完成换位。仅筛选 UI-100 后可用键盘移到空列。Priority 下列内位置保持不变，跨列后按优先级排列。阶段菜单可正常更改阶段。指针移出看板后松手，观察到 190ms 回弹，顺序不变 |
+| 范围 | 使用 ego-lite 和本地模拟数据，未做真机、多浏览器、读屏软件或多人并发验收。RTL 仅覆盖落点算法 |
+
+<a id="m57"></a>
+
+## M5.7 高级图表验收
+
+在 ego-lite 的独立本地页面 `p` 打开 `/charts`。脚本会重新加载页面，结束时恢复原外观偏好和视口。若需留图，可给 `verifyAdvancedCharts` 传入第二个参数，使用已存在的截图目录绝对路径。
+
+```js
+const { verifyAdvancedCharts } = await import("file:///D:/boardui/tests/appearance/advanced-charts.mjs");
+const { verifyWorkspace, verifyWorkspaceFlows } = await import("file:///D:/boardui/tests/appearance/workspace.mjs");
+console.log(await verifyAdvancedCharts(p));
+console.log((await verifyWorkspace(p, ["/charts"])).length);
+await verifyWorkspaceFlows(p);
+```
+
+| 检查 | 本地结果 |
+| --- | --- |
+| [模型测试](advanced-charts.test.mjs) | 新增 7 项，覆盖归一化、流量守恒与非法图、气泡面积、闰日、跨年周和缺测。全套 54 项通过 |
+| [图表交互](advanced-charts.mjs) | 生产预览下 BoardUI、Ant、Semi 各跑浅色舒适默认字号与深色紧凑大字号，均为减少动效。6 组通过，覆盖 15 张卡片及顺序、分组定位、雷达轴聚焦、仪表盘选项、选日联动、跨周同步、月份追加和顶部渐隐复位 |
+| 390 × 910 专项 | Semi 深色下切换四种雷达样式、六种径向布局、桑基流向、重叠散点和贡献图配置。验证菜单关闭后选中值保持、移动预览和移出恢复。验证从 2024 年 2 月 29 日移到 3 月 1 日，全年共 366 个日期格 |
+| [布局和原页面回归](workspace.mjs) | 6 组外观各测 1366、1180、1024、900、768、480、390、320 共 48 组，未检出页面或卡片横向越界。原图表、营销、看板、AI 工作台四页交互通过 |
+| 工程检查 | 类型检查、外观审计、生产构建通过，生成 23 个静态页面 |
+| 验证范围 | 使用 ego-lite 的 Chromium 内核与前端样例。未覆盖真机触控、其他浏览器内核、读屏软件或真实数据接口 |

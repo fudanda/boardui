@@ -27,6 +27,11 @@ export function moveTicket(tickets: Ticket[], id: string, lane: string, before?:
   const rest = tickets.filter(t => t.id !== id);
   const index = before ? rest.findIndex(t => t.id === before && t.lane === lane) : rest.length;
   if (index < 0) return tickets;
+  if (ticket.lane === lane) {
+    const siblings = tickets.filter(t => t.lane === lane);
+    const next = siblings[siblings.indexOf(ticket) + 1];
+    if (next?.id === before) return tickets;
+  }
   rest.splice(index, 0, { ...ticket, lane });
   return rest;
 }
@@ -35,7 +40,51 @@ export function visibleTickets(tickets: Ticket[], search: string, priority: stri
   const term = search.trim().toLowerCase();
   const matches = tickets.filter(t => (priority === "All priorities" || priority === t.priority) &&
     (owner === "All owners" || owner === t.owner) && [t.title, t.id, t.project].some(value => value.toLowerCase().includes(term)));
-  if (sort === "Priority") matches.sort((a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority));
-  if (sort === "Newest") matches.sort((a, b) => b.id.localeCompare(a.id, "en", { numeric: true }));
-  return matches;
+  return sortTickets(matches, sort);
+}
+
+function sortTickets(rows: Ticket[], sort: string) {
+  if (sort === "Priority") rows.sort((a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority));
+  if (sort === "Newest") rows.sort((a, b) => b.id.localeCompare(a.id, "en", { numeric: true }));
+  return rows;
+}
+
+export type Slot = { lane: string; index: number };
+export type Cell = { left: number; top: number; width: number; height: number };
+
+// Measure against the undisturbed layout. A placeholder must not move its own hit target.
+export function insertionIndex(cells: Cell[], x: number, y: number, rtl: boolean) {
+  for (let i = 0; i < cells.length;) {
+    let end = i + 1;
+    while (end < cells.length && cells[end].top === cells[i].top) end++;
+    const row = cells.slice(i, end);
+    if (y < cells[i].top) return i;
+    if (row.length === 1) {
+      if (y <= row[0].top + row[0].height / 2) return i;
+    } else if (y <= Math.max(...row.map(c => c.top + c.height))) {
+      const hit = row.findIndex(c => rtl ? x > c.left + c.width / 2 : x < c.left + c.width / 2);
+      return hit === -1 ? end : i + hit;
+    }
+    i = end;
+  }
+  return cells.length;
+}
+
+export function ticketSlot(rows: Ticket[], ticket: Ticket): Slot {
+  return { lane: ticket.lane, index: rows.filter(t => t.lane === ticket.lane).findIndex(t => t.id === ticket.id) };
+}
+
+// Slot indices exclude the dragged card. Sorted lanes always preview their computed order.
+export function destination(rows: Ticket[], ticket: Ticket, lane: string, index: number, order: string): Slot {
+  const rest = rows.filter(t => t.lane === lane && t.id !== ticket.id);
+  if (order === "Manual") return { lane, index: Math.max(0, Math.min(rest.length, index)) };
+  if (ticket.lane === lane) return ticketSlot(rows, ticket);
+  return { lane, index: sortTickets([...rest, ticket], order).indexOf(ticket) };
+}
+
+export function placeTicket(tickets: Ticket[], rows: Ticket[], ticket: Ticket, target: Slot, order: string) {
+  const origin = ticketSlot(rows, ticket);
+  if (target.lane === origin.lane && (order !== "Manual" || target.index === origin.index)) return tickets;
+  const before = rows.filter(t => t.lane === target.lane && t.id !== ticket.id)[target.index];
+  return moveTicket(tickets, ticket.id, target.lane, order === "Manual" ? before?.id : undefined);
 }

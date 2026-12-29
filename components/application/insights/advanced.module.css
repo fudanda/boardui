@@ -1,0 +1,129 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .375rem 1rem;
+}
+.keys { display: grid; gap: .25rem; min-width: 0; }
+.breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+.key[data-slot="button"], .axis[data-slot="button"], .day[data-slot="button"], .bar[data-slot="button"] {
+  background: transparent;
+  color: var(--color-text-primary);
+  min-width: 0;
+  white-space: normal;
+  height: auto;
+  padding: .375rem;
+}
+.key[data-slot="button"]:is(:hover, [data-active]), .axis[data-slot="button"]:is(:hover, [data-active]),
+.day[data-slot="button"]:is(:hover, [aria-pressed="true"]) { background: var(--color-background-secondary-hover); }
+.key [data-slot="button-label"], .axis [data-slot="button-label"], .day [data-slot="button-label"], .bar [data-slot="button-label"] {
+  flex: 1;
+  min-width: 0;
+  gap: .375rem;
+  white-space: normal;
+  padding: 0;
+}
+.key [data-slot="button-label"] { justify-content: start; flex-wrap: wrap; }
+.mark { cursor: pointer; transition: opacity .16s ease-out; }
+.plot { height: 14rem; min-width: 0; }
+.radar {
+  width: min(70%, 15rem);
+  aspect-ratio: 1;
+  position: relative;
+  margin: auto;
+  margin-block: 1rem;
+}
+.radar .axis {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 36%;
+  padding: .25rem;
+  overflow-wrap: anywhere;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+  flex: 1;
+}
+.dial { position: relative; width: min(100%, 15rem); margin-inline: auto; }
+.center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.half .center { top: 56%; }
+@container (max-width: 24rem) {
+  .split { grid-template-columns: minmax(0,1fr); }
+  .dial { max-width: 12rem; }
+  .breakdown { grid-template-columns: minmax(0, 1fr); }
+  .radar { width: 65%; }
+  .radar .axis { width: 50%; }
+}
+:global([data-motion="reduced"]) .mark { transition: none; }
+@media (prefers-reduced-motion: reduce) { .mark { transition: none; } }
+
+.yearScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: .25rem;
+}
+.year {
+  display: grid;
+  align-items: center;
+  gap: .1875rem;
+  min-width: 47rem;
+  color: var(--color-text-secondary);
+}
+.cell { display: block; aspect-ratio: 1; border-radius: var(--radius-xs); }
+.cell[data-missing] { border: 1px dashed var(--color-chart-cursor); }
+.cell[role="gridcell"] { width: 100%; cursor: pointer; }
+.cell:not([role="gridcell"]) { width: .75rem; }
+.cell:is(:focus-visible, [aria-selected="true"]) {
+  outline: 2px solid var(--color-border-focus-ring);
+  outline-offset: 1px;
+}
+.month, .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+.history {
+  position: relative;
+  height: 18rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: .125rem;
+  scroll-padding-top: 1.5rem;
+}
+.fade { --tw-gradient-from: var(--color-background-secondary-default); }
+:global(html[data-boardui-preset="ant"]) .fade { --tw-gradient-from: var(--color-background-primary-default); }
+:global(html[data-boardui-preset="semi"]) .fade { --tw-gradient-from: var(--color-background-full); }
+.month .day {
+  padding: .125rem;
+  min-height: 0;
+  border-radius: var(--bui-menu-item-radius, var(--radius-md));
+}
+.month .day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-border-focus-ring); }
+.month .day [data-slot="button-label"], .bars .bar [data-slot="button-label"] {
+  flex-direction: column;
+  width: 100%;
+  gap: .125rem;
+}
+.day svg { max-width: 2.375rem; pointer-events: none; }
+.week { min-width: 10.75rem; }
+.week:dir(rtl) svg { transform: scaleX(-1); }
+.bars { flex: 1; min-height: 12rem; align-items: stretch; }
+.bars .bar { align-items: stretch; padding: .1875rem; }
+.track {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  background: var(--color-chart-track);
+  color: var(--color-text-secondary);
+  width: min(90%, 2.75rem);
+  border-radius: var(--radius-md);
+  flex: 1;
+}
+.fill { background: var(--color-chart-1); width: 100%; border-radius: inherit; transition: height .25s ease-out; }
+.bar[data-active] .track { outline: 2px solid var(--color-border-focus-ring); outline-offset: 1px; }
+.bar[data-active] .fill { background: var(--color-chart-1-active); }
+@container (max-width: 22rem) {
+  .month, .bars { gap: .125rem; }
+  .bars .bar { padding-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }

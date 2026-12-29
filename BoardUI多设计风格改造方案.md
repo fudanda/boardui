@@ -856,3 +856,43 @@ Revenue 只累计已完成的购买。Earned so far 按每笔扣除 15% 演示�
 ### 21.3 接入边界
 
 四页均在浏览器内模拟，刷新或卸载页面后重置，页面之间不共享编辑结果。未新增存储键、依赖或外部请求接口。接入实际业务时需提供按工作区鉴权的查询和写入接口、广告归因与时区口径、看板并发版本与移动失败恢复、模型任务事件流、资源授权及用量结算。详见 [M5.6 验收记录](tests/appearance/README.md#m56)。
+
+## 22. M5.6.1 项目看板拖拽交互
+
+本节更新 21.2 中的拖动约定。看板仍在 `/project-board`，使用本地演示工单，刷新后重置。新增 `@dnd-kit/core` 6.3.1，复用现有 Motion、BoardUI 按钮和 React Aria 选择器。
+
+| 场景 | 操作与结果 |
+| --- | --- |
+| 鼠标和触屏 | 鼠标从卡片拖动，移动超过 5 个 CSS 像素才启动。触屏和手写笔使用卡片顶部的手柄，其余区域可滚动。阶段选择器保留独立操作 |
+| 手动排序 | 纵向排列按卡片中点判断前后，间隙指向下一个可见编号。换行网格先判断行，再按行内方向判断位置。空列可以直接接收卡片 |
+| 优先级和最新排序 | 只修改阶段，落点按该列排序键预览。列内重排需切换到 Manual。同一位置不保存、不提示移动成功 |
+| 键盘 | 聚焦手柄，Space 或 Enter 拿起和确认。上下键换位置，左右键换阶段，Home 和 End 移到首尾。Esc 取消，Tab 离开时放弃预览。跨列完成后焦点回到同一工单的手柄 |
+| 视觉反馈 | 拖起时显示悬浮预览，虚线框、插入线和列边框标明落点。相邻卡片平滑让位，释放后吸附，取消后回弹。减少动效时关闭倾斜、让位和落下动画，保留落点提示 |
+| 滚动与取消 | 接近内容区上下边缘时自动滚动。松手时按最新指针位置校准，避免快速拖动只收到一次移动事件。移出有效区域、按 Esc 或浏览器报告离线时不写入新顺序 |
+
+[拖动组件](components/application/project-board/ticket-lanes.tsx)在拖动开始时记录各列内的相对几何位置，滚动时按当前列边界换算指针坐标，避免动画改变判定依据。预览只改变渲染顺序。[工单模型](components/application/project-board/tickets.ts)将可见位置映射到完整列表的稳定编号，保留隐藏项相对顺序。[看板页面](components/application/project-board/project-board.tsx)负责最终提交和提示。[看板样式](components/application/project-board/board.module.css)复用三套预设的表面、边框、阴影和圆角，并给反馈区预留空间。检测方法见 [M5.6.1 验收记录](tests/appearance/README.md#m561)。
+
+## 23. M5.7 补齐九个高级图表
+
+[Chart gallery](components/application/insights/charts.tsx) 仍使用 `/charts`，共 15 张卡片。页首可直接定位到 Overview、Analytics 和 Activity。Overview 保留原有六张图表，时间范围只影响这一组。首页收益、营销漏斗仍在原页面。
+
+### 23.1 图表与交互
+
+| 分组 | 图表 | 行为 |
+| --- | --- | --- |
+| Analytics | Radar Chart | 对比两组不同量纲的数据。各轴按上限归一化，聚焦标签可查看原值。支持填充、轮廓、点线、中心评分四种样式 |
+| Analytics | Radial Chart | 按团队展示支出和预算，整体进度用总支出除以总预算。可切换 Rings、Labels、Grid、Single、Half rings、Gauge |
+| Analytics | Sankey Chart | 查看来源、收入和支出去向。选中节点或连线后突出关联路径，展示金额及占比。中转收入只计算一次 |
+| Analytics | Scatter Chart | 比较风险和收益。气泡面积编码金额，可改用等大圆点。下拉框可分别选中坐标相同的记录，金额缺失时单独提示 |
+| Analytics | Contributions | 2024 至 2026 年的贡献强度，可选择周一或周日起始、Accent / Ocean / Iris 配色。支持方向键和 Home / End，窄屏可横向浏览全年 |
+| Activity | Most Active Days | 从 12 月向前滚动，初始展示三个月，接近末尾时追加历史月份，标题随滚动更新。点击日期选择当天 |
+| Activity | Activity Rings | 接收日历选中日期，联动消耗、锻炼时间和跑步距离。聚焦明细可突出对应进度环 |
+| Activity | Sleep Score | 分段圆弧展示时长、质量和规律性。总分及各项允许单独缺测 |
+| Activity | Steps Chart | 展示每日步数、周合计和已同步天数。与睡眠评分共用切周状态，区分零值、未同步和未来日期 |
+
+### 23.2 实现与接入边界
+
+- [极坐标图](components/application/insights/polar.tsx)、[分布与流向](components/application/insights/distributions.tsx)复用 [分析模型](components/application/insights/analytics-model.ts)。数据传入 Recharts 前检查节点索引、正流量、环路和中转收支平衡。
+- [贡献日历](components/application/insights/contributions.tsx)和[活动图表](components/application/insights/activity.tsx)使用 [UTC 日期模型](components/application/insights/activity-model.ts)。日历选日与切周彼此独立。演示数据截至 2026 年 12 月 31 日，周统计排除未来日期和未同步值。
+- [共用交互](components/application/insights/chart-parts.tsx)处理指针预览、键盘聚焦和选择。菜单收起时保持选择，移动指针可预览其他点，移出后恢复。三套风格共用现有组件和[语义样式](components/application/insights/advanced.module.css)，月份列表复用 ScrollFade。
+- 本期使用本地示例数据，刷新后重置。无新增依赖、存储键或接口。接入真实数据时需明确时区、同步截止日、评分来源和金额单位。验证步骤见 [M5.7 验收记录](tests/appearance/README.md#m57)。

@@ -1,21 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { RiAddLine, RiChat1Line, RiDraggable, RiLayoutColumnLine } from "@remixicon/react";
+import { RiAddLine, RiLayoutColumnLine } from "@remixicon/react";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { Choice } from "@/components/application/choice";
-import { Avatar } from "@/components/base/avatar/avatar";
-import { Chip, type ChipColor } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
 import { Input } from "@/components/base/input/input";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { TimeSeries } from "@/components/application/insights/timeseries";
-import { colors, secondary } from "@/components/application/insights/panels";
-import { initialTickets, lanes, members, moveTicket, priorities, projects, visibleTickets, type Ticket } from "./tickets";
+import { TicketLanes } from "./ticket-lanes";
+import { initialTickets, lanes, members, placeTicket, priorities, projects, visibleTickets, type Slot, type Ticket } from "./tickets";
 import styles from "./board.module.css";
 
-const tones: Record<string, ChipColor> = { Urgent: "rose", High: "orange", Medium: "blue", Low: "neutral" };
 const blank: Ticket = { id: "", title: "", description: "", lane: lanes[0], owner: "Unassigned", project: projects[0],
   priority: "Medium", comments: [], usage: [] };
 
@@ -65,8 +62,6 @@ export function ProjectBoard() {
   const [order, setOrder] = useState("Manual");
   const [stage, setStage] = useState("All stages");
   const [editing, setEditing] = useState<Ticket>();
-  const [drag, setDrag] = useState("");
-  const [over, setOver] = useState("");
   const [notice, setNotice] = useState("");
   const matches = visibleTickets(tickets, query, priority, owner, order);
   const columns = lanes.filter(lane => stage === "All stages" || stage === lane);
@@ -85,13 +80,13 @@ export function ProjectBoard() {
     }
     setEditing(undefined);
   }
-  function move(id: string, lane: string, before?: string) {
-    if (before === id) return;
+  function move(ticket: Ticket, target: Slot) {
     if (!navigator.onLine) return setNotice("Offline. The ticket stayed in its original position.");
-    const next = moveTicket(tickets, id, lane, order === "Manual" ? before : undefined);
-    if (next === tickets) return;
+    const next = placeTicket(tickets, matches, ticket, target, order);
+    if (next === tickets) return setNotice(ticket.id + " stayed in its original position.");
     setTickets(next);
-    setNotice(id + " moved to " + lane);
+    const result = target.lane === ticket.lane ? "position " + (target.index + 1) : target.lane;
+    setNotice(ticket.id + " moved to " + result + ".");
   }
   return (
     <AppShell title="Project board" heading="Design & engineering" icon={RiLayoutColumnLine} showOffer={false}
@@ -102,68 +97,11 @@ export function ProjectBoard() {
           <Choice label="Stage" options={["All stages", ...lanes]} value={stage} change={setStage} />
           <Choice label="Priority filter" options={["All priorities", ...priorities]} value={priority} change={setPriority} />
           <Choice label="Owner filter" options={["All owners", ...members]} value={owner} change={setOwner} />
-          <Choice label="Ticket order" options={["Manual", "Priority", "Newest"]} value={order} change={setOrder} />
+          <Choice label="Ticket order" options={["Manual", "Priority", "Newest"]} value={order} change={next => { setOrder(next); setNotice(""); }} />
           <Button size="small" variant="secondary" onClick={() => { clear(); setOrder("Manual"); setNotice(""); }}>Reset</Button>
         </div>
-        <p className={secondary}>Local demo · Drag a card or use its stage menu. Manual order supports dropping before another card.</p>
-        {notice && <p role="status" className="text-body-medium text-text-secondary">{notice}</p>}
-        <div className={columns.length === 1 ? "" : styles.columns}>
-          {columns.map(lane => {
-            const rows = matches.filter(ticket => ticket.lane === lane);
-            return (
-              <section key={lane} aria-label={lane} data-lane={lane} className={styles.lane} data-drop={over === lane || undefined}
-                onDragOver={event => {
-                  if (!drag) return;
-                  event.preventDefault();
-                  event.dataTransfer.dropEffect = "move";
-                  if (over !== lane) setOver(lane);
-                }}
-                onDrop={event => {
-                  if (!drag) return;
-                  event.preventDefault();
-                  const target = (event.target as Element).closest<HTMLElement>("[data-ticket]");
-                  move(drag, lane, target?.dataset.ticket);
-                  setOver(""); setDrag("");
-                }}>
-                <div className="flex flex-wrap items-center gap-1.5 p-1">
-                  <span className="size-2 rounded-full" style={{ background: colors[lanes.indexOf(lane)] }} />
-                  <h2 className="text-body-medium text-text-primary">{lane}</h2>
-                  <span className="text-caption-1-medium text-text-secondary">{rows.length}</span>
-                  <Button className="ms-auto" size="xs" variant="ghost" leadingIcon={RiAddLine} iconOnly
-                    aria-label={"New ticket in " + lane} onClick={() => setEditing({ ...blank, lane })} />
-                </div>
-                <div className={styles.cards}>
-                  {rows.map(ticket => (
-                    <article key={ticket.id} data-ticket={ticket.id} className={styles.ticket} draggable
-                      onDragStart={event => {
-                        event.dataTransfer.effectAllowed = "move";
-                        event.dataTransfer.setData("text/plain", ticket.id);
-                        setDrag(ticket.id);
-                      }} onDragEnd={() => { setDrag(""); setOver(""); }}>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <RiDraggable className="size-4 text-foreground-icon-tertiary" aria-hidden />
-                        <bdi dir="ltr" className="text-caption-1-medium text-text-secondary">{ticket.id}</bdi>
-                        <Chip color={tones[ticket.priority]} variant="caption" className="ms-auto">{ticket.priority}</Chip>
-                      </div>
-                      <Button variant="ghost" aria-label={"Open " + ticket.id} className={styles.open}
-                        onClick={() => setEditing(ticket)}><bdi dir="auto">{ticket.title}</bdi></Button>
-                      <p className={secondary}>{ticket.project}</p>
-                      <div className="my-3 flex flex-wrap items-center gap-1.5">
-                        <Avatar size="xs" initials={ticket.owner[0]} color="blue" aria-hidden />
-                        <span className="text-caption-1-medium text-text-secondary">{ticket.owner.split(" ")[0]}</span>
-                        <RiChat1Line className="ms-auto size-4 text-foreground-icon-tertiary" aria-hidden />
-                        <span className="text-caption-1-medium">{ticket.comments.length}</span>
-                      </div>
-                      <Choice label={"Move " + ticket.id} options={lanes} value={lane}
-                        change={value => { if (value !== lane) move(ticket.id, value); }} />
-                    </article>
-                  ))}
-                </div>
-                {!rows.length && <p className="py-4 text-center text-body-2-regular text-text-secondary">No matching tickets</p>}
-              </section>
-            );
-          })}
-        </div>
+        <TicketLanes rows={matches} columns={columns} order={order} notice={notice} announce={setNotice}
+          actions={{ edit: setEditing, move }} add={lane => setEditing({ ...blank, lane })} />
       </div>
       {editing && <Editor item={editing} close={() => setEditing(undefined)} save={save} />}
     </AppShell>
