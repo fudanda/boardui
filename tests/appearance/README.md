@@ -135,7 +135,7 @@ for (const run of [verifyGallery, verifyFieldStates, verifyControlFeedback, veri
 
 ### 使用与复测
 
-- [Dashboard](http://127.0.0.1:3187/dashboard) 的 Settings → Appearance 是正式入口。窄屏先展开导航。
+- 现在从 [Dashboard](http://127.0.0.1:3194/dashboard) 顶栏的 Preferences 打开偏好抽屉，手机同样可直接进入。旧版 Settings → Appearance 仍可在独立的 Settings Modal 示例查看。
 - [表格与应用卡片](http://127.0.0.1:3187/style-pilot/grid) 上方是 10,000 行、396px 视口的可编辑表格，中间为真实客户表格和加载开关，下方为病人资料、提醒和通知样例。Alt + Shift + D 切换全局密度，Alt + Shift + S 切换预设。快捷键限试点，输入法合成中忽略。
 - 在项目根目录执行 `npm run typecheck`、`node --test tests/appearance/preferences.test.mjs tests/appearance/grid.test.mjs` 和 `node tests/appearance/audit.mjs`。下一步使用开启试点的生产构建，关闭试点后重新构建以检查访问边界。
 - 以下脚本会通过 UI 重置外观，使用隔离端口和测试样例。应用回归在桌面视口执行。使用 ego-browser 时，在已有测试空间中使用同一页 p。
@@ -572,18 +572,21 @@ console.log(await verifyNavigation(p));
 - **专项交互**。用 Ctrl + L 检查宿主搜索隔离，用 Quick Search 跨选项卡定位并打开嵌套会话。检查折叠到 60px 时外层侧栏仍为 260px，点击文件夹可展开，顶部菜单可通过 Enter 打开、Esc 关闭并恢复焦点，Mixed 和 Double 的一级菜单能切换内容。
 - **补充检查**。手动核对 Default 和 Flat 仍为单独的原生示例。容器实测 599px 展示抽屉，600px 恢复双列。以上均为桌面浏览器与模拟视口，未覆盖真机触控和读屏软件。
 
-## 全站导航验收
+## 全站导航与后台外壳验收（M6）
 
-在独立的本地预览中使用 ego-lite，从桌面 Left 展开状态开始。[全站巡检](global-navigation.mjs) 通过 Settings → Appearance 的实际控件切换布局。结束后恢复开始时的设计风格、布局和明暗偏好。此处使用全站的 64rem 断点，Sidebar 示例继续使用自身的容器宽度。
+在独立的本地生产预览中使用 ego-lite，选择桌面 Left 展开、默认顶栏、BoardUI 浅色。下列脚本在同一测试空间运行，页面用 `p` 表示。后台专项会通过界面重置外观，并确认退出到演示登录页。只在测试预览执行，勿在真实用户配置下运行。
 
 ```js
 const origin = "http://127.0.0.1:3194";
-const { verifyGlobalNavigation, verifyStarterRoutes } =
+const { verifyGlobalNavigation, verifyStarterRoutes, verifyAdminShell } =
   await import("file:///D:/boardui/tests/appearance/global-navigation.mjs");
 console.log(await verifyGlobalNavigation(p, origin));
 console.log(await verifyStarterRoutes(p, origin));
+console.log(await verifyAdminShell(p, origin));
 ```
 
-- 1440px 桌面检查五种布局 × 三套设计风格 × 明暗两种模式，共 30 组。核对 Dashboard、Applications、AI Center、Team、Components、Pages、System 的名称和顺序，确认全站侧栏没有示例选项卡、当前路由的父级自动展开、顶栏无横向溢出，切换时设置弹窗保持打开。
-- 320px 深色抽屉检查五种布局 × 三套风格，共 15 组。Grouped 展示所有分组，其他布局使用七个可展开模块。验证两行布局选择器无文字溢出，Esc 先关闭设置，再关闭抽屉。恢复宽屏并刷新后仍使用选中的布局。
-- 将真实菜单与预期路由清单逐项比对，遍历 24 个本地地址，核对 22 个工作区页面的父模块、展开状态和当前项，以及登录、注册的独立布局。另检查 System → Appearance 直接打开外观，Top → Applications → Support 进入工单，Double → AI Center 进入首页聊天，Mixed → Components 进入组件目录。测试不会提交聊天内容或业务表单。移动端采用桌面模拟视口。
+- 1440px 桌面覆盖五种布局 × 三套风格 × 明暗两种模式，共 30 组。检查 Dashboard、Applications、AI Center、Team、Components、Pages 的顺序、当前模块、面包屑、顶栏操作和横向溢出。侧栏不再渲染原示例的账号、搜索、设置和团队卡片。打开 Preferences 即可切换布局，抽屉保持打开。
+- 320px 深色模拟视口覆盖五种布局 × 三套风格，共 15 组。Grouped 保留分组，其余布局展示六个可展开模块。导航与偏好由顶栏分别打开。检查选择器、抽屉宽度、关闭后焦点和恢复桌面布局。全站断点为 64rem，Sidebar 示例仍使用 600px 容器断点。
+- 从真实主菜单和头像菜单提取 26 个本地地址。核对 20 个业务页面、4 个个人页面的父模块、当前项和 2 个独立登录注册页面。个人中心不占据主菜单。目录中的嵌套聊天预览有独立导航，检查宿主时只选取最外层框架。
+- 后台专项覆盖折叠、顶栏开关、刷新与重置、明暗快捷切换、通知已读联动和工单跳转、Ctrl + K 全局搜索、个人资料与安全、密码操作取消、组件详情面包屑返回、取消和确认退出。测试不提交聊天消息、不输入真实凭证。
+- 其他入口见 [应用与主题](application.mjs)、[首页](dashboard.mjs)、[团队和个人设置](team-settings.mjs)、[原生侧栏示例](navigation.mjs)。本节替代前文旧版 Settings → Appearance 的操作步骤。

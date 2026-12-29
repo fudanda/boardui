@@ -67,16 +67,15 @@ export async function verifyHomeDashboard(p) {
         await p.keyboard.press("Escape");
         await p.waitForFunction(() => !document.querySelector('[role=dialog]'));
         await click('button[aria-label="Open navigation"]');
-        await p.waitForSelector('[role=dialog] button[aria-label="Close sidebar"]');
-        await click('role:link[name="Settings"]');
-        await click('button[aria-label="Appearance"]');
-        await p.waitForSelector("[data-slot=settings-appearance]");
-        await p.keyboard.press("Escape");
-        await p.waitForFunction(() => !document.querySelector("[data-slot=settings-modal]") &&
-          document.activeElement?.getAttribute("aria-label") === "Settings", undefined, { timeout: 3000 });
+        await p.waitForSelector('[role=dialog] button[aria-label="Close navigation"]');
         await p.keyboard.press("Escape");
         await p.waitForFunction(() => !document.querySelector('[role=dialog]') &&
           document.activeElement?.getAttribute("aria-label") === "Open navigation", undefined, { timeout: 3000 });
+        await click('button[aria-label="Preferences"]');
+        await p.waitForSelector("[data-slot=settings-appearance]");
+        await p.keyboard.press("Escape");
+        await p.waitForFunction(() => !document.querySelector("[data-slot=drawer-panel]") &&
+          document.activeElement?.getAttribute("aria-label") === "Preferences", undefined, { timeout: 3000 });
         await click('button[aria-label="Jump to customers"]');
         assert.equal(await p.evaluate(() => document.activeElement.getAttribute("aria-label")), "Customer results");
       }

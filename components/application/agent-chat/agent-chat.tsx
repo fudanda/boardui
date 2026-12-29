@@ -363,7 +363,7 @@ export function AgentChat({
   );
 
   return <StarterFrame chat contained={contained} className={className}>
-    {trigger => localize((
+    {localize((
       <div className="relative flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
         <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] bg-background-secondary-default">
             <header
@@ -387,7 +387,6 @@ export function AgentChat({
                   : "border-transparent",
               )}
             >
-              {trigger}
               <span
                 ref={titleRef}
                 className="min-w-0 shrink truncate text-headline-medium text-text-primary"

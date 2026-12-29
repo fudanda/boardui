@@ -1,55 +1,53 @@
-import { RiDownloadCloud2Line, RiGitPullRequestLine, RiShieldCheckLine } from "@remixicon/react";
+import { RiCustomerServiceLine, RiCalendarLine, RiShieldCheckLine } from "@remixicon/react";
 
 import type { NotificationCenterItem } from "@/components/application/notification-center/notification-center";
 
-/** The starter's inbox. Three unread, matching the sidebar badge and the bell. */
+/** Demo actions link to existing admin pages relative to the starter base. */
 export const STARTER_NOTIFICATIONS: NotificationCenterItem[] = [
   {
     id: "mention-notes",
     category: "mentions",
     group: "Today",
     title: "Livia mentioned you",
-    description: "Can you review the new empty state before we ship the dashboard?",
+    description: "Can you check the launch tasks on the project board?",
     timestamp: "2m",
     unread: true,
     avatar: { initials: "LS", alt: "Livia Saris", color: "pink" },
-    actions: [
-      { id: "reply", label: "Reply", variant: "primary" },
-      { id: "view", label: "View thread", variant: "secondary" },
-    ],
+    actions: [{ id: "/project-board", label: "Open board", variant: "secondary" }],
   },
   {
-    id: "backup-ready",
+    id: "ticket-queue",
     category: "system",
     group: "Today",
-    title: "Workspace backup is ready",
-    description: "The nightly backup finished and is ready to download.",
+    title: "New support tickets",
+    description: "Check the queue for conversations waiting for a reply.",
     timestamp: "18m",
     unread: true,
     status: "success",
-    icon: RiDownloadCloud2Line,
-    actions: [{ id: "download", label: "Download", variant: "secondary" }],
+    icon: RiCustomerServiceLine,
+    actions: [{ id: "/settings/support", label: "View tickets", variant: "secondary" }],
   },
   {
-    id: "review-request",
+    id: "calendar-update",
     category: "activity",
     group: "Today",
-    title: "Review requested on the composer changes",
-    description: "Mert opened a pull request that touches the chat composer and the thinking indicator.",
+    title: "Team calendar updated",
+    description: "Review the schedule for upcoming meetings and events.",
     timestamp: "1h",
     unread: true,
-    icon: RiGitPullRequestLine,
-    actions: [{ id: "review", label: "Review", variant: "primary" }],
+    icon: RiCalendarLine,
+    actions: [{ id: "/calendar", label: "View calendar", variant: "primary" }],
   },
   {
-    id: "key-rotated",
+    id: "sign-in",
     category: "system",
     group: "Yesterday",
-    title: "API key rotated",
-    description: "The model provider key was replaced. Deployments pick it up on the next build.",
+    title: "New sign-in",
+    description: "Review recent sessions in account security.",
     timestamp: "1d",
     status: "information",
     icon: RiShieldCheckLine,
+    actions: [{ id: "/settings/account/security", label: "Review sessions", variant: "secondary" }],
   },
   {
     id: "mention-launch",

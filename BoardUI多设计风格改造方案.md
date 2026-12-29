@@ -995,37 +995,91 @@ M5.14 为全量视觉和交互回归，详见 [验收步骤、发现和覆盖范
 
 ## 28. 全站导航
 
-在后台或聊天页打开 **Settings → Appearance → Navigation layout**。默认选中 Left。在 Top 布局中通过顶栏的齿轮进入设置。切换即时生效，当前页面、输入内容和设置弹窗保留。组件详情页内的 Layouts 缩略图仍然只操作示例。
+在后台或聊天页打开顶栏齿轮 **Preferences → Navigation layout**。默认为 Left，切换时保留当前页面、输入内容和偏好抽屉。组件详情页内的 Layouts 缩略图仍然只操作示例。M6 各阶段的改造和验证范围见第 29 节。
 
 ### 28.1 统一业务菜单树
 
-[StarterFrame](components/application/app-shell/starter-frame.tsx) 供 [AppShell](components/application/app-shell/app-shell.tsx) 和 [AgentChat](components/application/agent-chat/agent-chat.tsx) 共用。两类页面各自保留业务标题、操作区、滚动区域和内容状态。外层框架使用第 27 节的布局模型、一级菜单和原生 DashboardSidebar。全站设置弹窗由框架持有，切换为 Top 并移除侧栏时仍保持打开。
+[StarterFrame](components/application/app-shell/starter-frame.tsx) 供 [AppShell](components/application/app-shell/app-shell.tsx) 和 [AgentChat](components/application/agent-chat/agent-chat.tsx) 共用。两类页面各自保留业务标题、操作区、滚动区域和内容状态。外层框架使用第 27 节的布局模型、一级菜单和原生 DashboardSidebar。偏好抽屉由框架持有，切换为 Top 并移除侧栏时仍保持打开。
 
 | 入口 | 页面 |
 | --- | --- |
 | Dashboard | Overview 后台首页、营销、人力、财务 |
 | Applications | 项目看板、日程、支持工单 |
 | AI Center | 首页聊天、AI 工作台、AI 聊天、多智能体会话、AI 档案、图片工作台 |
-| Team | 团队成员、团队设置、企业资料、集成、通知 |
+| Team | 团队成员、账单、企业资料、集成 |
 | Components | 组件与模板目录、图表库 |
 | Pages | 医疗档案、登录、注册 |
-| System | 账号、外观设置 |
+| Personal center（头像） | 个人资料、账号安全、修改密码、通知 |
 
-[starterGroups](components/application/app-shell/starter-routes.ts) 统一声明七个模块的顺序、图标和子项。24 个本地页面各有一个主入口，另有一个直接打开外观弹窗的操作。支持工单归入 Applications，原有地址 `/settings/support` 保持不变。侧栏底部或顶栏的 Settings 仍可打开完整设置。登录和注册保留独立全屏布局。样式试验页沿用专用界面。
+[starterGroups](components/application/app-shell/starter-routes.ts) 统一声明六个业务模块和独立的个人中心，共 26 个本地页面。支持工单仍使用 `/settings/support`。个人入口参与全局搜索和路由匹配，主菜单仅展示业务模块。登录和注册保留独立全屏布局，样式试验页沿用专用界面。
 
-[导航模型](components/application/dashboard/navigation-model.ts) 先按完整路径匹配页面，其次按路径段匹配最长父路径。选中项所属模块来自菜单树。例如 `/components/sidebar` 高亮 Components 下的组件目录，`/settings/account` 高亮 System 下的 Account。增加页面时将唯一键、标签、图标和本地地址加入对应模块，并在巡检中补充预期的路由和父级。
+[导航模型](components/application/dashboard/navigation-model.ts) 先按完整路径匹配页面，其次按路径段匹配最长父路径。选中项所属模块来自菜单树。例如 `/components/sidebar` 高亮 Components 下的组件目录，`/settings/account` 归入 Personal center 下的 Profile。增加页面时将唯一键、标签、图标和本地地址加入对应模块，并在巡检中补充预期的路由和父级。
 
 ### 28.2 五种布局共用同一份业务数据
 
 | 布局 | 一级入口 | 二级入口 |
 | --- | --- | --- |
 | Left | 原生可展开菜单，自动展开当前页面的父级 | 在模块下方缩进显示，收起侧栏后点击模块图标重新展开 |
-| Top | 顶栏显示七个模块，窄桌面优先保留文字 | 下拉菜单复用原生菜单行 |
+| Top | 顶栏显示六个模块，窄桌面优先保留文字 | 下拉菜单复用原生菜单行 |
 | Mixed | 顶栏切换模块 | 侧栏显示当前模块标题和页面 |
 | Double | 图标列切换模块 | 相邻侧栏显示当前模块标题和页面 |
-| Grouped | 同一侧栏显示七个分组标题 | 展示所有页面，长菜单只滚动条目区 |
+| Grouped | 同一侧栏显示六个分组标题 | 展示所有页面，长菜单只滚动条目区 |
 
-- Mixed 和 Double 进入新模块时打开该组首页。Quick Search 支持 Ctrl/⌘ + L，Top 在顶栏弹出搜索框，Mixed 和 Double 搜索当前模块。Home、Chat、Team 三个原生选项卡继续用于第 27 节的组件示例。
-- 全站沿用原有 `lg` 断点。视口小于 64rem 时从页面标题旁打开抽屉，Grouped 保留分组，其他布局使用 Left 的可展开菜单。抽屉始终展开，回到桌面恢复原布局和折叠状态。抽屉内打开设置后，第一次按 Esc 返回设置入口，第二次返回页面菜单按钮。组件示例仍按自身 600px 容器断点处理。
+- Mixed 和 Double 进入新模块时打开该组首页。所有布局均可在顶栏打开 Quick Search，用 Ctrl/⌘ + K 或原有的 Ctrl/⌘ + L 搜索全部模块。Home、Chat、Team 三个原生选项卡继续用于第 27 节的组件示例。
+- 全站沿用原有 `lg` 断点。视口小于 64rem 时从顶栏打开导航抽屉，Grouped 保留分组，其他布局使用 Left 的可展开菜单。抽屉始终展开，回到桌面恢复原布局和折叠状态。导航与偏好使用独立抽屉，Esc 关闭并恢复各自的触发按钮焦点。组件示例仍按自身 600px 容器断点处理。
 - [外观偏好](components/foundations/appearance/preferences.ts) 沿用 `boardui:appearance:v1`。新增 `navigationLayout` 和 `navigationCollapsed`，分别保存五种布局值和桌面折叠状态。旧记录缺失或字段无效时逐项回退到 `vertical` 和 `false`，不影响其他外观选项。复用现有跨标签页同步和重置逻辑，无需迁移存储。偏好保存在当前浏览器。
-- [全站回归](tests/appearance/global-navigation.mjs) 覆盖布局切换、设置弹窗、抽屉、焦点恢复、刷新和路由高亮。运行方式见[验收说明](tests/appearance/README.md)。
+- [全站回归](tests/appearance/global-navigation.mjs) 覆盖布局切换、偏好抽屉、移动导航、焦点恢复、刷新和路由高亮。运行方式见[验收说明](tests/appearance/README.md)。
+
+## 29. M6 后台应用外壳与个人中心
+
+本阶段沿用 React Aria、BoardUI 原生组件和三套设计风格。原估算为 9.5～16 人天，覆盖前端与验收。业务导航、个人账号和浏览器偏好各有独立入口。系统用户、角色、权限、部门、审计和组织切换留待业务模型确定后接入。
+
+| 阶段 | 前端交付 | 计划人天 |
+| --- | --- | --- |
+| M6.1 | 后台与聊天共用品牌、顶栏、全局搜索、明暗切换按钮、通知和头像 | 2～3 |
+| M6.2 | 第 28 节的五种布局共用业务菜单，移动端使用原生 Drawer | 2～3 |
+| M6.3 | 头像菜单、个人中心四个入口、退出确认 | 1～2 |
+| M6.4 | 右侧偏好抽屉、即时预览、持久化、重置 | 2～4 |
+| M6.5 | 业务路由、当前模块、面包屑和组件详情联动 | 1～1.5 |
+| M6.6 | BoardUI、Ant、Semi 的响应式和交互验收 | 1.5～2.5 |
+
+### 29.1 外壳和导航
+
+- [StarterFrame](components/application/app-shell/starter-frame.tsx) 集中组织全站顶栏与布局。Left 和 Grouped 的品牌位于侧栏顶部，折叠入口在顶栏。Double 把品牌放在第一列，第二列显示当前模块名称、折叠按钮和子菜单。Mixed 的二级侧栏相同，品牌和一级菜单放入顶部。Top 只保留顶栏和下拉子菜单。
+- [DashboardSidebar](components/application/dashboard/dashboard-sidebar.tsx) 增加可选 `menuHeader`，让应用提供固定头部并接管全局操作。复用原生菜单行、折叠和滚动渐隐。默认用法保留原先的账号、搜索、团队卡片和设置示例，在 [Sidebar](http://127.0.0.1:3194/components/sidebar) 和 [Settings Modal](http://127.0.0.1:3194/components/settings-modal) 中单独体验。
+- [全局搜索](components/application/app-shell/navigation-search.tsx) 覆盖业务与个人菜单，可搜索模块名或页面名。当前路由驱动面包屑，命中目录子页时再加上实际组件标题。父级指向组内首页，若与当前项或下一级链接相同则只显示文字。小于 40rem 时让出面包屑空间，保留操作按钮。
+- [通知中心](components/application/app-shell/notification-bell.tsx) 复用原生 NotificationCenter，示例通知可进入看板、工单、日历和账号安全。点击操作和全部已读都会更新角标。[InboxProvider](components/application/app-shell/inbox.tsx) 在客户端跳转间保留已读状态，刷新后恢复示例数据。
+
+### 29.2 个人中心
+
+| 头像入口 | 路由 | 行为 |
+| --- | --- | --- |
+| Profile | `/settings/account` | 复用头像、名称、邮箱、语言、时区与演示账号管理，姓名和照片联动成员列表 |
+| Account security | `/settings/account/security` | 两步验证、恢复码、通行密钥、会话、第三方账号 |
+| Change password | `/settings/account/password` | 仅试用强度提示和验证码重置流程，使用虚构文本和页面提示的演示码 |
+| Notifications | `/settings/notifications` | 通知渠道、静默时段和发送测试预览 |
+| Sign out | 确认后返回 `/login` | 可取消。无真实服务端会话，不会撤销外部登录 |
+
+[头像菜单](components/application/app-shell/account-menu.tsx)、[团队及个人页签](components/application/team-settings/shared.tsx) 和外壳读取同一套路由。Mixed、Double 已提供二级菜单，宽屏隐藏重复页签。团队数据仍由 `/settings` 下的 WorkspaceProvider 管理，离开该范围或刷新会丢弃演示修改。未连接真实身份、邮件或消息服务。
+
+### 29.3 偏好抽屉
+
+[PreferencesDrawer](components/application/app-shell/preferences-drawer.tsx) 在阅读方向末端打开，LTR 下从右侧滑入。通过 [SettingsAppearance](components/application/settings/settings-appearance.tsx) 切换风格、布局、明暗或跟随系统、强调色、密度、字号和减少动效。可以折叠桌面侧栏，独立开关面包屑、主题快捷按钮和通知铃铛。Top 无侧栏，会禁用折叠选项且保留原值。
+
+新增 `showBreadcrumbs`、`showThemeToggle`、`showNotifications` 三个布尔字段，默认开启，沿用 `boardui:appearance:v1`、受控覆盖及跨标签同步。缺失或非法值逐项回退。变更立即生效，Done 和 Esc 关闭抽屉。Reset appearance 恢复默认外观及导航，不清理业务数据。
+
+### 29.4 本地验收记录
+
+生产构建生成 139 个静态页面。类型检查、82 项单元测试、样式审计、106 份本地组件文档和 200 个示例编译均通过。浏览器使用 Windows 上的 ego-lite，具体脚本见[验收说明](tests/appearance/README.md#全站导航与后台外壳验收m6)。
+
+| 验收对象 | 覆盖范围 | 结果 |
+| --- | --- | --- |
+| 全站五种布局 | 1440px 三套风格 × 明暗 × 五种布局，320px 三套风格 × 深色 × 五种布局 | 30 组桌面和 15 组移动视口通过 |
+| 原版 Sidebar 示例 | 1440px 和 375px，检查宿主搜索隔离、局部折叠、分组、嵌套选中和抽屉焦点 | 30 组桌面和 15 组移动视口通过 |
+| 菜单路由 | 20 个业务页面、4 个个人页面和独立登录、注册页 | 26 个本地地址通过 |
+| 首页 | 三套风格 × 明暗 × 八种宽度，检查图表、筛选、侧栏、偏好抽屉和客户表焦点 | 48 组通过 |
+| 团队与个人设置 | 账单、公司、集成、个人资料、账号安全、密码、通知，三套风格 × 明暗 × 八种宽度 | 336 组通过 |
+| 顶栏与页面操作 | 折叠、隐藏和恢复按钮、刷新、通知已读与跳转、搜索、密码取消、面包屑、退出确认 | 通过 |
+| 外观 | 三套风格跨页面保留偏好、390px 和 320px 键盘选择、明暗动画中连续点击再切回跟随系统 | 通过 |
+
+以上为桌面浏览器与模拟视口结果。未进行真机触控、读屏软件或线上身份服务验收。

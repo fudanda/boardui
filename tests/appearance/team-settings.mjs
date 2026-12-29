@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { presetIds } from "../../styles/presets/presets.ts";
 import { settle } from "./pilot.mjs";
 
-const paths = ["", "/company", "/integrations", "/notifications", "/account"];
+const paths = ["", "/company", "/integrations", "/notifications", "/account", "/account/security", "/account/password"];
 
 // Run on a local /settings page. Include only the paths needed for a focused rerun.
 export async function verifySettings(p, routes = paths) {
@@ -28,15 +28,15 @@ export async function verifySettings(p, routes = paths) {
           }, data);
           await p.evaluate(async () => { await document.fonts.ready; });
           const nav = await p.evaluate(() => {
-            const links = [...document.querySelectorAll('nav[aria-label="Team settings"] a')];
+            const links = [...document.querySelectorAll('main nav[aria-label="Team settings"] a, main nav[aria-label="Personal center"] a')];
             return [links.length, ...links.filter(a => a.matches('[aria-current=page]')).map(a => a.pathname)];
           });
-          assert.deepEqual(nav, [6, "/settings" + path]);
+          assert.deepEqual(nav, [4, "/settings" + path]);
           for (const width of [1366, 1180, 1024, 900, 768, 480, 390, 320]) {
             await p.cdp("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
             await settle(p);
             const bad = await p.evaluate(() => {
-              const selectors = 'main, main header, [data-slot=shell-content], main section, [data-slot=settings-card], nav[aria-label="Team settings"], main button, main a';
+              const selectors = 'main, main header, [data-slot=shell-content], main section, [data-slot=settings-card], nav[aria-label="Team settings"], nav[aria-label="Personal center"], main button, main a';
               return [...document.querySelectorAll(selectors)].filter(el => el.clientWidth &&
                 (el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > innerWidth + 1 ||
                   el.getBoundingClientRect().left < -1)).map(el => [
@@ -97,17 +97,20 @@ export async function verifySettingsFlows(p) {
     await click('role:option[name="24"]');
     await button("Apply plan");
     assert.match(await p.evaluate(() => document.querySelector("main").innerText), /14,112/);
-    await visit("People");
+    await visit("Team members");
     assert.match(await p.evaluate(() => document.querySelectorAll('[data-slot=stat-card]')[1].innerText), /Seats left\s+0/);
     await visit("Integrations");
     await click('article[aria-label="Slack"] button[data-variant=danger]');
     await button("Confirm");
-    await visit("Notifications");
+    await click('button[aria-label="Account menu"]');
+    await click('[role=dialog][aria-label="Personal center"] a[href="/settings/notifications"]');
+    await p.waitForSelector('main nav[aria-label="Personal center"] a[aria-current=page]');
     assert.ok(await p.evaluate(() => ['Mentions · Slack', 'New sign-in · Email'].every(label => {
       const input = document.querySelector('input[aria-label="' + label + '"]');
       return input.checked && input.disabled;
     })));
-    await visit("Account");
+    await click('main nav[aria-label="Personal center"] a[href="/settings/account/security"]');
+    await p.waitForSelector('main [aria-label="Two-factor authentication"]');
     await button("Disable");
     await cancel();
     assert.ok(await p.evaluate(() => document.querySelector("main").innerText.includes("Disable")));

@@ -4,19 +4,16 @@ import { settle } from "./pilot.mjs";
 
 async function appearance(p) {
   await p.snapshot();
-  await p.click("a[aria-label=Settings]");
-  await p.waitForSelector("button[aria-label=Appearance]", { timeout: 10000 });
-  await settle(p);
-  await p.snapshot();
-  await p.click("button[aria-label=Appearance]");
+  await p.click("button[aria-label=Preferences]");
   await p.waitForSelector("[data-slot=settings-appearance]");
+  await settle(p);
   await p.snapshot({ scope: "full_page" });
 }
 
 async function close(p) {
   await p.keyboard.press("Escape");
-  await p.waitForFunction(() => !document.querySelector("[data-slot=settings-modal]"));
-  assert.equal(await p.evaluate(() => document.activeElement.getAttribute("aria-label")), "Settings");
+  await p.waitForFunction(() => !document.querySelector("[data-slot=drawer-panel]") &&
+    document.activeElement?.getAttribute("aria-label") === "Preferences", undefined, { timeout: 3000 });
 }
 
 export async function verifyApplication(p, origin) {
@@ -85,7 +82,7 @@ async function verifyPreset(p, origin, { id, name }) {
   await p.click("text=Reset appearance");
   await settle(p);
   await p.snapshot();
-  await p.click('loc=role:radio[name="' + name + '"]');
+  await p.click('role:radio[name="' + name + '"]');
   await settle(p);
   const style = await p.evaluate(() => {
     const group = document.querySelector('[aria-label="Design style"]');
@@ -116,7 +113,7 @@ async function verifyPreset(p, origin, { id, name }) {
   await p.click('[data-slot=settings-appearance] [role=radio]:text-is("Compact")');
   await p.click('[data-slot=settings-appearance] button[aria-label="Font size"]');
   await p.snapshot();
-  await p.click('loc=role:option[name="Large"]');
+  await p.click('role:option[name="Large"]');
   await settle(p);
   await p.focus('input[aria-label="Reduce motion"]');
   await p.keyboard.press("Space");
@@ -142,8 +139,7 @@ async function verifyPreset(p, origin, { id, name }) {
         const css = name => getComputedStyle(document.querySelector("[data-slot=" + name + "]"));
         return {
           radius: css("stat-card").borderRadius,
-          search: css("sidebar-search").borderRadius,
-          height: css("sidebar-search").height,
+          search: getComputedStyle(document.querySelector('button[aria-label="Quick Search"]')).borderRadius,
           colors: new Set([...document.querySelectorAll("[data-slot=stat-icon]")].map(el => {
             const style = getComputedStyle(el);
             return [style.backgroundImage, style.backgroundColor].join(" ");
@@ -151,19 +147,12 @@ async function verifyPreset(p, origin, { id, name }) {
         };
       });
       assert.equal(dashboard.radius, { boardui: "16px", ant: "8px", semi: "6px" }[id]);
-      if (id !== "boardui") {
-        assert.equal(dashboard.search, style.fieldRadius);
-        assert.equal(dashboard.height, "32px");
-      }
+      if (id !== "boardui") assert.equal(dashboard.search, style.fieldRadius);
       assert.equal(dashboard.colors, 4);
       await p.click('button[aria-label="Quick Search"]');
-      await p.waitForSelector('[data-slot=sidebar-search] input');
+      await p.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search navigation");
       await settle(p);
-      const active = await p.evaluate(() => {
-        const search = document.querySelector("[data-slot=sidebar-search]");
-        return [getComputedStyle(search).height, search.contains(document.activeElement)];
-      });
-      assert.deepEqual(active, [dashboard.height, true]);
+      assert.ok(await p.evaluate(() => !!document.querySelector('[role=dialog] a[href="/dashboard"]')));
       await p.keyboard.press("Escape");
     }
     console.log(path, route);
@@ -184,13 +173,12 @@ export async function verifyStylePicker(p, origin) {
       await p.cdp("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: false });
       await p.goto(origin + "/dashboard");
       await p.snapshot();
-      await p.click('button[aria-label="Open navigation"]');
       await settle(p);
       await appearance(p);
       await p.click("text=Reset appearance");
       await settle(p);
       await p.snapshot({ scope: "full_page" });
-      await p.focus('loc=role:radio[name="BoardUI"]');
+      await p.focus('role:radio[name="BoardUI"]');
       for (const { id } of presets) {
         if (id !== "boardui") {
           await p.keyboard.press("ArrowRight");

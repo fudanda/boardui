@@ -1112,6 +1112,8 @@ export function DashboardSidebarMenu({ items, sections, selected, onItemSelect, 
 }
 
 export interface DashboardSidebarProps {
+  /** Menu-only shell. The host supplies the pinned header and owns global actions. */
+  menuHeader?: ReactNode;
   /** Controlled desktop rail. Omit to use the original internal collapse state. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -1231,11 +1233,13 @@ function SidebarScroll({ embedded, flat, selected, collapsed, searching, childre
   if (!embedded) return body;
   return <div className="relative flex min-h-0 w-full flex-col">
     {body}
-    <ScrollFade progress={fade.progress} surfaceClassName={flat ? "from-background-full" : "from-background-secondary-default"} />
+    {/* Match the scroller's 5px negative margin so its top never clips above the fade. */}
+    <ScrollFade className="-inset-x-[5px] -top-[5px]" progress={fade.progress} surfaceClassName={flat ? "from-background-full" : "from-background-secondary-default"} />
   </div>;
 }
 
 function SidebarBody({
+  menuHeader,
   collapsed: controlledCollapsed,
   onCollapsedChange,
   sections,
@@ -1264,7 +1268,8 @@ function SidebarBody({
   // What the open tab puts over its rows; without tabs, the user menu and search.
   const header = nav?.active.header ?? "user";
   const bare = header === "none";
-  const hasSearch = !bare;
+  const menuOnly = menuHeader !== undefined;
+  const hasSearch = !menuOnly && !bare;
   const showsUser = !nav || nav.tabs.some((tab) => (tab.header ?? "user") === "user");
   const showsTeam = nav?.tabs.some((tab) => tab.header === "team") ?? false;
   const [ownCollapsed, setOwnCollapsed] = useState(false);
@@ -1416,6 +1421,12 @@ function SidebarBody({
         onSubItemSelect: onSubItemSelect ?? onItemSelect,
         expand: onItemSelect ? () => setCollapsed(false) : undefined,
       }}>
+      {menuOnly ? (
+        <div className="flex min-h-0 flex-1 flex-col p-1.5">
+          {menuHeader}
+          <SidebarScroll {...scroll}>{navigation}</SidebarScroll>
+        </div>
+      ) : (
       <SidebarScroll {...scroll} pinHeader={pinHeader}>
         {/* The tab row, at the very top and as wide as the panel's inset allows. */}
         {tabs && <NavTabList folded={collapsed} />}
@@ -1664,8 +1675,10 @@ function SidebarBody({
           </div>
         </div>
       </SidebarScroll>
+      )}
       </NavPickContext>
 
+      {!menuOnly && <>
       {/* Inset 6px like the content above it: 236px rows and team card. The
           block is the card's height on every tab, so nothing above it moves.
           A tab that shows the team at the top swaps to a second copy of
@@ -1714,6 +1727,7 @@ function SidebarBody({
         // Billing route as the team menu; without them the link is left out.
         billingHref={teamMenuLinks?.Billing}
       />}
+      </>}
     </aside>
   ));
 }

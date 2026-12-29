@@ -7,9 +7,6 @@ import { RiAddFill, RiDashboardLine } from "@remixicon/react";
 import type { ComponentType, ReactNode } from "react";
 import { StarterFrame } from "./starter-frame";
 import { useStarterBase } from "./starter-routes";
-import { NotificationBell } from "@/components/application/app-shell/notification-bell";
-import { Avatar } from "@/components/base/avatar/avatar";
-import { Breadcrumb, BreadcrumbItem } from "@/components/base/breadcrumb/breadcrumb";
 import { ButtonLink } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
 
@@ -29,7 +26,7 @@ type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean
 /**
  * The page standard every BoardUI template follows, free or Pro: content sits
  * directly on the page background inside a 1300px column, so cards and tables
- * carry their own surfaces; above it a breadcrumb trail (team, member, page)
+ * carry their own surfaces; above it the active menu path
  * and the page heading. Pages pass what differs and get the rest.
  */
 export function AppShell({
@@ -38,7 +35,6 @@ export function AppShell({
   icon: Icon = RiDashboardLine,
   actions,
   filterAction,
-  showOffer = true,
   children,
   className,
   columnClassName,
@@ -52,6 +48,7 @@ export function AppShell({
   /** Header actions on the right; the Pro dashboard's set by default, `null` for none. */
   actions?: ReactNode;
   filterAction?: ReactNode;
+  /** @deprecated The admin shell no longer renders promotional overlays. */
   showOffer?: boolean;
   children: ReactNode;
   className?: string;
@@ -62,27 +59,13 @@ export function AppShell({
   const fade = useScrollFade();
   const supportHref = useStarterBase() + "/settings/support";
 
-  return <StarterFrame showOffer={showOffer} className={className}>
-    {trigger => localize((
-      <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full sm:pt-3">
+  return <StarterFrame title={title} icon={Icon} className={className}>
+    {localize((
+      <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full">
         <div className={cx("flex w-full min-w-0 max-w-[1300px] flex-col gap-2.5", columnClassName)}>
           <header className="flex w-full flex-col gap-2">
-            <Breadcrumb>
-              <BreadcrumbItem href="#">
-                <Avatar size="xs" color="blue" initials="B" />
-                Board team
-              </BreadcrumbItem>
-              <BreadcrumbItem href="#">
-                <Avatar size="xs" color="neutral" initials="M" />
-                Mertcan
-              </BreadcrumbItem>
-              <BreadcrumbItem current icon={Icon}>
-                {title}
-              </BreadcrumbItem>
-            </Breadcrumb>
             <div className="flex w-full flex-wrap items-end justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
-                {trigger}
                 <h1 className="px-1 text-title-2-medium text-text-primary">
                   {heading}
                 </h1>
@@ -90,7 +73,6 @@ export function AppShell({
               <div className="flex flex-wrap items-center justify-end gap-2.5">
                 {actions !== undefined ? actions : (
                   <>
-                    <NotificationBell />
                     {filterAction}
                     <ButtonLink href={`${supportHref}#new`} aria-label="Create ticket" variant="primary" size="medium" leadingIcon={RiAddFill}>
                       Create ticket

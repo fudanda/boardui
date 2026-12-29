@@ -2,6 +2,9 @@
 
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
+import { useRouter } from "next/navigation";
+import { useStarterBase } from "./starter-routes";
+import { useInbox } from "./inbox";
 import { RiNotificationLine } from "@remixicon/react";
 import { useRef, useState } from "react";
 import { Dialog, Popover } from "react-aria-components";
@@ -11,6 +14,7 @@ import {
   NotificationCenter,
   type NotificationCenterItem,
 } from "@/components/application/notification-center/notification-center";
+import { Counter } from "@/components/base/badges/counter";
 import { Button } from "@/components/base/buttons/button";
 import { useDismissOnOutsidePress } from "@/utils/use-dismiss-on-outside-press";
 
@@ -24,7 +28,11 @@ export function NotificationBell({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const unread = notifications.filter((item) => item.unread).length;
+  const router = useRouter();
+  const base = useStarterBase();
+  const { read, markRead } = useInbox();
+  const messages = notifications.map(item => read.has(item.id) ? { ...item, unread: false } : item);
+  const unread = messages.filter(item => item.unread).length;
 
   useDismissOnOutsidePress(isOpen, () => setIsOpen(false), [triggerRef, popoverRef]);
 
@@ -32,7 +40,8 @@ export function NotificationBell({
     <>
       <span className="group relative inline-flex">
         <Button
-          variant="secondary"
+          variant="ghost"
+          className="bg-transparent text-foreground-icon-secondary hover:bg-background-secondary-hover active:bg-background-tertiary-default"
           iconOnly
           ref={triggerRef}
           leadingIcon={RiNotificationLine}
@@ -43,9 +52,9 @@ export function NotificationBell({
           onClick={() => setIsOpen((open) => !open)}
         />
         {unread > 0 && (
-          <span className="pointer-events-none absolute top-0.5 start-[18px] flex size-4 items-center justify-center rounded-full border-[1.5px] border-background-primary-default bg-red-600 group-hover:border-0 group-active:border-0">
-            <span className="w-4 text-center text-[10px] leading-4 font-bold text-white">{unread}</span>
-          </span>
+          <Counter className="pointer-events-none absolute top-0 end-0 size-4 rounded-full bg-foreground-icon-error p-0 text-caption-2-medium text-text-white">
+            {unread}
+          </Counter>
         )}
       </span>
       <Popover
@@ -59,7 +68,15 @@ export function NotificationBell({
         className="z-50 w-[440px] max-w-[calc(100vw-24px)] outline-none"
       >
         <Dialog aria-label="Notifications" className="outline-none">
-          <NotificationCenter notifications={notifications} />
+          <NotificationCenter notifications={messages}
+            onMarkAllRead={() => markRead(messages.filter(item => item.unread).map(item => item.id))}
+            onAction={(id, path) => {
+              markRead([id]);
+              if (notifications === STARTER_NOTIFICATIONS) {
+                setIsOpen(false);
+                router.push(base + path);
+              }
+            }} />
         </Dialog>
       </Popover>
     </>

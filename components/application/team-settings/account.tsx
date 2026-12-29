@@ -9,7 +9,7 @@ import { Action, Choice, Field, Page, Row, Section } from "./shared";
 import { DeleteRequest, Picture, languages, zones } from "./profile";
 import { useSection, useWorkspace } from "./workspace";
 
-function Security() {
+function Security({ password }: { password: boolean }) {
   const [a, patch] = useSection("account");
   const { update } = useWorkspace();
   const [otp, setOtp] = useState("");
@@ -26,8 +26,7 @@ function Security() {
       {otp.length === 6 && !valid && <p role="alert" className="text-body-2-regular text-text-error-primary">Demo code does not match.</p>}
     </div>
   );
-  return (
-    <>
+  if (password) return (
       <Section title="Password" description="Try the reset flow without entering a password.">
         <Row label="Strength preview" description="Test made-up text only. Nothing is saved.">
           <div className="grid gap-2">
@@ -43,6 +42,9 @@ function Security() {
           </Action>
         </Row>
       </Section>
+  );
+  return (
+    <>
       <Section title="Two-factor authentication" description="Preview verification and recovery actions. No identity service is connected.">
         <Row label="Ask for a code at sign-in" description={a.twoFactor ? "On" : "Off"}>
           <Action label={a.twoFactor ? "Disable" : "Enable"} title="Change two-factor authentication?"
@@ -91,12 +93,12 @@ function Security() {
   );
 }
 
-export function Account() {
+export function Account({ page = "account" }: { page?: "account" | "security" | "password" }) {
   const [a, patch] = useSection("account");
   const { update } = useWorkspace();
   return (
-    <Page active="account">
-      <Section title="Profile" description="Your personal details. Name, email and photo also appear in People.">
+    <Page active={page}>
+      {page === "account" && <Section title="Profile" description="Your personal details. Name, email and photo also appear in People.">
         <Picture name={a.name} src={a.photo} change={photo => {
           patch({ photo });
           update("people", people => people.map(p => p.role === "Owner" ? { ...p, photo: photo || undefined } : p));
@@ -109,9 +111,9 @@ export function Account() {
         <Field label="Job title" value={a.job} change={job => patch({ job })} />
         <Row label="Language"><Choice label="Language" options={languages} value={a.language} change={language => patch({ language })} /></Row>
         <Row label="Time zone"><Choice label="Time zone" options={zones} value={a.zone} change={zone => patch({ zone })} /></Row>
-      </Section>
-      <Security />
-      <Section title="Sessions" description="Only sample sessions are affected.">
+      </Section>}
+      {page !== "account" && <Security password={page === "password"} />}
+      {page === "security" && <Section title="Sessions" description="Only sample sessions are affected.">
         <Row label="This device" description="Current session">
           <Action label="Sign out others" title="Sign out other sessions?" description="Keep this device signed in."
             disabled={!a.sessions.length} onConfirm={() => patch({ sessions: [] })} />
@@ -122,8 +124,8 @@ export function Account() {
               onConfirm={() => patch({ sessions: a.sessions.filter(item => item !== device) })} />
           </Row>
         ))}
-      </Section>
-      <Section title="Connected accounts" description="Preview third-party sign-in connections.">
+      </Section>}
+      {page === "security" && <Section title="Connected accounts" description="Preview third-party sign-in connections.">
         {["Google", "GitHub", "Microsoft"].map(provider => {
           const linked = a.linked.includes(provider);
           return (
@@ -133,14 +135,14 @@ export function Account() {
             </Row>
           );
         })}
-      </Section>
-      <Section title="Danger zone" description="Manage this demo account.">
+      </Section>}
+      {page === "account" && <Section title="Danger zone" description="Manage this demo account.">
         <Row label="Export your data" description={a.exportRequested ? "Demo export requested" : "Preview an export request."}>
           <Action label="Request export" title="Request export?" description="No files or emails will be sent."
             disabled={a.exportRequested} onConfirm={() => patch({ exportRequested: true })} />
         </Row>
         <DeleteRequest name={a.name} target="account" requested={a.deletion} change={deletion => patch({ deletion })} />
-      </Section>
+      </Section>}
     </Page>
   );
 }

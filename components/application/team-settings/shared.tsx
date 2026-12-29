@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { AppShell, useStarterBase } from "@/components/application/app-shell/app-shell";
-import { TEAM_SETTINGS_PAGES, type TeamSettingsPageKey } from "@/components/application/dashboard/dashboard-team-links";
+import { personalGroup, teamGroup } from "@/components/application/app-shell/starter-routes";
+import { teamSettingsNavKey, type TeamSettingsPageKey } from "@/components/application/dashboard/dashboard-team-links";
 import { SettingsCard, SettingsRow } from "@/components/application/settings/settings-rows";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
@@ -12,14 +13,23 @@ import { cx } from "@/utils/cx";
 import { validateField } from "./model";
 import styles from "./settings.module.css";
 
-export function SettingsNav({ active }: { active: TeamSettingsPageKey }) {
-  const base = useStarterBase();
+type SettingsKey = TeamSettingsPageKey | "security" | "password";
+
+function settingsPage(active: SettingsKey, base: string) {
+  const key = active === "security" || active === "password" ? active : teamSettingsNavKey(active);
+  const personal = active === "security" || active === "password" || active === "account" || active === "notifications";
+  const { label, items } = personal ? personalGroup(base) : teamGroup(base);
+  return { page: items.find(item => item.key === key)!, title: personal ? label : "Team settings", items };
+}
+
+export function SettingsNav({ active }: { active: SettingsKey }) {
+  const { title, page, items } = settingsPage(active, useStarterBase());
   return (
-    <nav aria-label="Team settings" className={styles.nav}>
-      {TEAM_SETTINGS_PAGES.map(({ key, label, icon: Icon, path }) => (
-        <Link key={key} href={base + "/settings" + path} aria-current={active === key ? "page" : undefined}
-          className={cx("flex min-w-0 items-center justify-center gap-1.5 rounded-(--bui-menu-item-radius) px-2 py-2 text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-            active === key ? "bg-background-inner-default text-text-primary shadow-xs" : "text-text-secondary hover:bg-background-secondary-hover")}>
+    <nav aria-label={title} className={styles.nav}>
+      {items.map(({ key, label, icon: Icon, href }) => (
+        <Link key={key} href={href} aria-current={page.key === key ? "page" : undefined}
+          className={cx("flex min-w-0 items-center justify-center gap-1.5 rounded-(--bui-menu-item-radius) px-2 py-2 text-center text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+            page.key === key ? "bg-background-inner-default text-text-primary shadow-xs" : "text-text-secondary hover:bg-background-secondary-hover")}>
           <Icon className="size-4 shrink-0" aria-hidden />{label}
         </Link>
       ))}
@@ -28,15 +38,15 @@ export function SettingsNav({ active }: { active: TeamSettingsPageKey }) {
 }
 
 export function Page({ active, actions, children }: {
-  active: TeamSettingsPageKey; actions?: ReactNode; children: ReactNode;
+  active: SettingsKey; actions?: ReactNode; children: ReactNode;
 }) {
-  const page = TEAM_SETTINGS_PAGES.find(item => item.key === active)!;
+  const { page, title } = settingsPage(active, useStarterBase());
   return (
-    <AppShell title={page.label} heading="Team settings" icon={page.icon} showOffer={false}
+    <AppShell title={page.label} heading={title} icon={page.icon} showOffer={false}
       actions={actions ?? null} columnClassName="max-w-[1120px]">
       <SettingsNav active={active} />
       <div data-slot="team-settings" className={styles.content}>
-        <p className="text-caption-1-medium text-text-secondary">Demo workspace · Changes stay in Settings until you refresh or leave. No external actions.</p>
+        <p className="text-caption-1-medium text-text-secondary">Demo only · Changes reset when you refresh or leave settings. No external actions.</p>
         {children}
       </div>
     </AppShell>

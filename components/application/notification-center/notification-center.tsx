@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import type { ComponentType, HTMLAttributes, Ref } from "react";
@@ -54,6 +55,7 @@ export interface NotificationCenterProps
   defaultTab?: NotificationCenterTab;
   tab?: NotificationCenterTab;
   onTabChange?: (tab: NotificationCenterTab) => void;
+  onMarkAllRead?: () => void;
   onAction?: (notificationId: string, actionId: string) => void;
   title?: string;
   emptyMessage?: string;
@@ -128,6 +130,7 @@ export function NotificationCenter({
   tab,
   onTabChange,
   onAction,
+  onMarkAllRead,
   title = "Notifications",
   emptyMessage = "You’re all caught up.",
   className,
@@ -135,6 +138,7 @@ export function NotificationCenter({
   ...props
 }: NotificationCenterProps) {
   const localize = useTemplateCopy();
+  const fade = useScrollFade();
   const [internalTab, setInternalTab] = useState<NotificationCenterTab>(defaultTab);
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
   const activeTab = tab ?? internalTab;
@@ -165,6 +169,7 @@ export function NotificationCenter({
   );
 
   const markAllRead = () => {
+    onMarkAllRead?.();
     setReadIds(new Set(notifications.filter((item) => item.unread).map((item) => item.id)));
   };
 
@@ -179,7 +184,7 @@ export function NotificationCenter({
       {...props}
     >
       <div className="flex flex-col gap-3 p-4 pb-1.5">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="text-title-3-medium text-text-primary">{title}</h2>
             <p className="text-body-regular text-text-secondary">
@@ -218,8 +223,8 @@ export function NotificationCenter({
       </div>
 
       <div className="bg-notification-center-background p-1.5">
-        <div className="overflow-hidden rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default">
-          <div className="max-h-[516px] overflow-y-auto overscroll-contain bg-background-secondary-default p-2">
+        <div className="relative overflow-hidden rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default">
+          <div onScroll={fade.onScroll} className="max-h-[min(516px,50dvh)] overflow-y-auto overscroll-contain bg-background-secondary-default p-2">
             {visibleNotifications.length === 0 ? (
               <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default px-6 text-center">
                 <span className="flex size-11 items-center justify-center rounded-full bg-background-secondary-default text-foreground-icon-secondary">
@@ -280,6 +285,7 @@ export function NotificationCenter({
               </div>
             )}
           </div>
+          <ScrollFade progress={fade.progress} surfaceClassName="from-background-secondary-default" />
         </div>
       </div>
     </section>

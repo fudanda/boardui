@@ -5,6 +5,9 @@ export type Appearance<Hue extends string = string> = {
   preset: PresetId;
   navigationLayout: NavLayout;
   navigationCollapsed: boolean;
+  showBreadcrumbs: boolean;
+  showThemeToggle: boolean;
+  showNotifications: boolean;
   mode: "light" | "dark" | "system";
   density: "comfortable" | "compact";
   fontSize: "small" | "default" | "large";
@@ -42,6 +45,9 @@ export function readAppearance<Hue extends string>(
     preset: pick("preset", presetIds, "boardui"),
     navigationLayout: pick("navigationLayout", ["vertical", "horizontal", "mixed", "double", "grouped"], "vertical"),
     navigationCollapsed: pick("navigationCollapsed", [true, false], false),
+    showBreadcrumbs: pick("showBreadcrumbs", [true, false], true),
+    showThemeToggle: pick("showThemeToggle", [true, false], true),
+    showNotifications: pick("showNotifications", [true, false], true),
     mode: pick("mode", ["light", "system", "dark"], "light"),
     density: pick("density", ["comfortable", "compact"], "comfortable"),
     fontSize: pick("fontSize", ["default", "small", "large"], "default"),

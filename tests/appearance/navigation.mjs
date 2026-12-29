@@ -37,7 +37,7 @@ export async function verifyNavigation(page) {
     await radio("Active");
     await page.keyboard.press("Control+l");
     await page.waitForFunction(() => document.activeElement.matches('input[type=search]') &&
-      !!document.activeElement.closest("[data-slot=app-shell]>aside"), undefined, { timeout: 5000 });
+      document.activeElement.getAttribute("aria-label") === "Search navigation", undefined, { timeout: 5000 });
     await page.keyboard.press("Escape");
     await search("  tEAm ");
     await page.waitForFunction(() => {

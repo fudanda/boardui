@@ -1,3 +1,4 @@
+import { InboxProvider } from "@/components/application/app-shell/inbox";
 import type { Metadata } from "next";
 import { appearanceBootstrap } from "@/components/foundations/appearance/bootstrap";
 import { BoardUIProvider } from "@/components/foundations/appearance/provider";
@@ -41,7 +42,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-full flex-col font-sans">
         <script dangerouslySetInnerHTML={{ __html: appearanceBootstrap(appearanceKey, ACCENT_SHADES, TAILWIND_RAMPS) }} />
         <BoardUIProvider>
-          <DirectionProvider locale="en-US">{children}</DirectionProvider>
+          <DirectionProvider locale="en-US">
+            <InboxProvider>{children}</InboxProvider>
+          </DirectionProvider>
         </BoardUIProvider>
       </body>
     </html>

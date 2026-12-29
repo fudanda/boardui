@@ -164,7 +164,7 @@ function ThemeTile({
 
 /* --------------------------------------------------------------- page */
 
-export function SettingsAppearance() {
+export function SettingsAppearance({ preferences = false }: { preferences?: boolean } = {}) {
   const localize = useTemplateCopy();
   const theme = useThemeMode();
   const appearance = useOptionalAppearance();
@@ -258,16 +258,35 @@ export function SettingsAppearance() {
           <SettingsSectionLabel>Navigation layout</SettingsSectionLabel>
           <NavigationLayoutPicker label="Global navigation layout" value={appearance.value.navigationLayout}
             onChange={navigationLayout => appearance.change({ navigationLayout })} />
-          <p className="px-3 text-body-2-regular text-text-tertiary">
+          <p className="px-3 text-body-2-regular text-text-secondary">
             Applies across the workspace. On smaller screens, navigation opens in a drawer.
           </p>
         </div>
+      )}
+      {preferences && appearance && (
+        <SettingsCard>
+          <SettingsRow label="Collapse sidebar" description="Applies to desktop sidebars.">
+            <Switch aria-label="Collapse sidebar" isSelected={appearance.value.navigationCollapsed}
+              isDisabled={appearance.value.navigationLayout === "horizontal"}
+              onChange={navigationCollapsed => appearance.change({ navigationCollapsed })} />
+          </SettingsRow>
+          {([
+            ["showBreadcrumbs", "Breadcrumbs"],
+            ["showThemeToggle", "Theme shortcut"],
+            ["showNotifications", "Notification bell"],
+          ] as const).map(([key, label]) => (
+            <SettingsRow key={key} label={label}>
+              <Switch aria-label={label} isSelected={appearance.value[key]}
+                onChange={enabled => appearance.change({ [key]: enabled })} />
+            </SettingsRow>
+          ))}
+        </SettingsCard>
       )}
       {/* Theme */}
       <div className="flex w-full flex-col gap-2">
         <div className="flex w-full flex-col gap-0.5">
           <SettingsSectionLabel>Theme</SettingsSectionLabel>
-          <p className="w-full px-3 text-body-2-regular text-text-tertiary">
+          <p className="w-full px-3 text-body-2-regular text-text-secondary">
             {followsSystem
               ? deviceIsDark
                 ? "Following your device, which is in dark mode."
@@ -393,11 +412,11 @@ export function SettingsAppearance() {
             <Switch aria-label="Reduce motion" isSelected={reduceMotion} onChange={on => appearance
               ? appearance.change({ motion: on ? "reduced" : "normal" }) : setReduceMotion(on)} />
           </SettingsRow>
-          <SettingsRow label="Show tooltips" description="Name icon buttons when you hover them.">
+          {!preferences && <SettingsRow label="Show tooltips" description="Name icon buttons when you hover them.">
             <Switch aria-label="Show tooltips" isSelected={tooltips} onChange={setTooltips} />
-          </SettingsRow>
+          </SettingsRow>}
         </SettingsCard>
-        {appearance && <Button className="self-start" variant="secondary" onClick={appearance.reset}>Reset appearance</Button>}
+        {appearance && !preferences && <Button className="self-start" variant="secondary" onClick={appearance.reset}>Reset appearance</Button>}
       </div>
     </div>
   ));

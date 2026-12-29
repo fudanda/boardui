@@ -6,7 +6,8 @@ import { applyAppearance, captureAppearance } from "../../components/foundations
 import { presetIds, nextPreset } from "../../styles/presets/presets.ts";
 
 const read = data => readAppearance(k => data[k] ?? null, appearanceKey, ["blue", "yellow"], presetIds).value;
-const defaults = { preset: "boardui", navigationLayout: "vertical", navigationCollapsed: false, mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
+const defaults = { preset: "boardui", navigationLayout: "vertical", navigationCollapsed: false,
+  showBreadcrumbs: true, showThemeToggle: true, showNotifications: true, mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
 
 test("all navigation layouts round-trip and invalid values preserve independent preferences", () => {
   for (const navigationLayout of ["vertical", "horizontal", "mixed", "double", "grouped"]) {
@@ -18,6 +19,14 @@ test("all navigation layouts round-trip and invalid values preserve independent 
   const { value } = readAppearance(() => JSON.stringify({ navigationLayout: "double" }), appearanceKey, [], presetIds,
     {}, { navigationLayout: "grouped", navigationCollapsed: true });
   assert.deepEqual(value, { ...defaults, navigationLayout: "grouped", navigationCollapsed: true });
+});
+
+test("header preferences respect explicit false values, host overrides and legacy defaults", () => {
+  const hidden = { showBreadcrumbs: false, showThemeToggle: false, showNotifications: false };
+  assert.deepEqual(read({ [appearanceKey]: JSON.stringify(hidden) }), { ...defaults, ...hidden });
+  assert.deepEqual(read({ [appearanceKey]: '{"showThemeToggle":0,"showBreadcrumbs":"false","showNotifications":null}' }), defaults);
+  const { value } = readAppearance(() => JSON.stringify(hidden), appearanceKey, [], presetIds, {}, { showBreadcrumbs: true });
+  assert.deepEqual(value, { ...defaults, ...hidden, showBreadcrumbs: true });
 });
 
 test("missing, malformed and denied storage", () => {

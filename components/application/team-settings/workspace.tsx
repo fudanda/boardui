@@ -51,6 +51,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={{ data, update }}>{children}</Context.Provider>;
 }
 
+/** Outside /settings the starter has no authenticated session. */
+export function useDemoAccount() {
+  return useContext(Context)?.data.account ?? sampleTeam[0];
+}
+
 export function useWorkspace() {
   const value = useContext(Context);
   if (!value) throw new Error("Settings must be rendered inside WorkspaceProvider");

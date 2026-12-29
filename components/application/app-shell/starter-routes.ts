@@ -6,8 +6,10 @@ import {
   RiChatAiLine,
   RiDashboardFill,
   RiFileList2Line,
-  RiPaletteLine,
-  RiSettings4Line,
+  RiNotification3Line,
+  RiLockPasswordLine,
+  RiShieldCheckLine,
+  RiUserLine,
   RiSparklingLine,
   RiStackLine,
   RiTeamLine,
@@ -26,7 +28,6 @@ import {
   RiGroupLine,
   RiLayoutGridLine,
   RiLoginBoxLine,
-  RiSettings3Line,
   RiUserAddLine,
 } from "@remixicon/react";
 import type { DashboardNavItem } from "@/components/application/dashboard/dashboard-sidebar";
@@ -44,14 +45,32 @@ export function useStarterBase(): string {
 }
 
 /** The application owns the menu hierarchy. Sidebar tabs remain a separate component API. */
-export type StarterGroup = Pick<DashboardNavItem, "key" | "label" | "icon"> & { items: DashboardNavItem[] };
-export const appearanceMenuKey = "open-appearance";
+type Destination = DashboardNavItem & { href: string };
+export type StarterGroup = Pick<DashboardNavItem, "key" | "label" | "icon"> & { items: Destination[] };
+
+export function teamGroup(base: string): StarterGroup {
+  const settings = base + "/settings";
+  const items = TEAM_SETTINGS_PAGES.filter(page => ["billing", "company", "integrations"].includes(page.key))
+    .map(page => ({ key: teamSettingsNavKey(page.key), label: page.label, icon: page.icon, href: settings + page.path }));
+  return { key: "team", label: "Team", icon: RiGroupLine, items: [
+    { key: "settings-people", label: "Team members", icon: RiGroupLine, href: settings + "/people" },
+    ...items,
+  ] };
+}
+
+/** Personal destinations participate in search and route matching, but live under the avatar. */
+export function personalGroup(base: string): StarterGroup {
+  const account = base + "/settings/account";
+  return { key: "personal", label: "Personal center", icon: RiUserLine, items: [
+    { key: "settings-account", label: "Profile", icon: RiUserLine, href: account },
+    { key: "security", label: "Account security", icon: RiShieldCheckLine, href: account + "/security" },
+    { key: "password", label: "Change password", icon: RiLockPasswordLine, href: account + "/password" },
+    { key: "settings-notifications", label: "Notifications", icon: RiNotification3Line, href: base + "/settings/notifications" },
+  ] };
+}
 
 export function starterGroups(base: string): StarterGroup[] {
   const settings = base + "/settings";
-  const team = TEAM_SETTINGS_PAGES.map(page => ({
-    key: teamSettingsNavKey(page.key), label: page.label, icon: page.icon, href: settings + page.path,
-  }));
   return [
     { key: "dashboards", label: "Dashboard", icon: RiDashboardFill, items: [
       { key: "dashboard", label: "Overview", icon: RiDashboardLine, href: `${base}/dashboard` },
@@ -72,11 +91,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "ai-profile", label: "AI profile", icon: RiUserStarLine, href: base + "/ai-profile" },
       { key: "image-studio", label: "Image studio", icon: RiImageLine, href: base + "/image-studio" },
     ] },
-    { key: "team", label: "Team", icon: RiGroupLine, items: [
-      { key: "settings-people", label: "Team members", icon: RiGroupLine, href: `${base}/settings/people` },
-      { key: "team-settings", label: "Team settings", icon: RiSettings3Line, href: `${base}/settings` },
-      ...team.filter(page => ["settings-company", "settings-integrations", "settings-notifications"].includes(page.key)),
-    ] },
+    teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [
       { key: "components", label: "Components and Blocks", icon: RiLayoutGridLine, href: `${base}/components` },
       { key: "charts", label: "Chart gallery", icon: RiBarChartBoxLine, href: `${base}/charts` },
@@ -86,10 +101,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "login", label: "Sign in", icon: RiLoginBoxLine, href: `${base}/login` },
       { key: "signup", label: "Sign up", icon: RiUserAddLine, href: `${base}/signup` },
     ] },
-    { key: "system", label: "System", icon: RiSettings4Line, items: [
-      ...team.filter(page => page.key === "settings-account"),
-      { key: appearanceMenuKey, label: "Appearance", icon: RiPaletteLine },
-    ] },
+    personalGroup(base),
   ];
 }
 

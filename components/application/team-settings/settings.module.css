@@ -1,6 +1,6 @@
 .nav {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: var(--bui-app-card, var(--radius-2xl));
@@ -86,13 +86,11 @@
     justify-content: flex-start;
   }
 }
-@media (max-width: 56rem), (min-width: 64rem) and (max-width: 76rem) {
-  .nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 40rem) {
+@media (max-width: 42rem) {
+  .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav a { padding-inline: 0; }
   .nav svg { display: none; }
 }
-@media (max-width: 25rem) {
-  .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* The split sidebar already contains the same links. */
+:global([data-navigation-mode="mixed"]) .nav,
+:global([data-navigation-mode="double"]) .nav { display: none; }

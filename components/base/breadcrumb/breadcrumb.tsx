@@ -16,7 +16,7 @@ import { cx } from "@/utils/cx";
  *
  * Compose <BreadcrumbItem>s inside <Breadcrumb>; separators are inserted
  * automatically. An item becomes a link when given `href`, a button when given
- * `onClick`, otherwise a plain label (use `current` for the active page).
+ * `onClick`, or a plain label when neither is supplied (use `current` for the active page).
  */
 
 type IconComponent = ComponentType<{
@@ -88,12 +88,13 @@ export function BreadcrumbItem({
     </>
   );
 
-  if (current) {
+  if (current || (!href && !onClick)) {
     return (
       <li
-        aria-current="page"
+        aria-current={current ? "page" : undefined}
         className={cx(
           "flex items-center gap-1.5 text-caption-1-medium whitespace-nowrap text-text-secondary",
+          !current && "text-text-tertiary",
           className,
         )}
       >
