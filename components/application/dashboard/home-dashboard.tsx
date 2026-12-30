@@ -6,6 +6,7 @@ import { RiFilter3Fill, RiGroupLine, RiHomeLine } from "@remixicon/react";
 import { ContributionsCard } from "@/components/application/insights/contributions";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { CustomerFilterFields, DataTableExample } from "@/components/application/data-table/data-table";
+import { CustomerDetails } from "@/components/application/data-table/customer-details";
 import {
   createCustomers, defaultFilters, filterCustomers, type Customer, type CustomerFilters,
 } from "@/components/application/data-table/customer-data";
@@ -61,31 +62,6 @@ function DashboardFilters({ filters, setFilters, period, onPeriod }: PeriodContr
         )}
       </Modal>
     </ModalTrigger>
-  );
-}
-
-function CustomerDetails({ customer, close }: { customer: Customer; close: () => void }) {
-  const t = useTranslate();
-  const details = [
-    ["Product", customer.product], ["Region", customer.region], ["Purchase", customer.purchase],
-    ["Delivery", customer.status.label], ["Last updated", customer.updated],
-    ["Price", "$" + customer.price.toLocaleString("en-US")],
-  ];
-  return (
-    <Modal size="sm" isOpen onOpenChange={open => { if (!open) close(); }}>
-      <ModalHeader title={t(customer.name)} description={t("Customer #" + customer.id)} />
-      <ModalBody>
-        <dl className="flex flex-col gap-3">
-          {details.map(([label, value]) => (
-            <div key={label} className="flex flex-wrap justify-between gap-2">
-              <dt className="text-body-regular text-text-secondary">{t(label)}</dt>
-              <dd className="text-body-medium text-text-primary">{t(value)}</dd>
-            </div>
-          ))}
-        </dl>
-      </ModalBody>
-      <ModalFooter><Button onClick={close}>{t("Done")}</Button></ModalFooter>
-    </Modal>
   );
 }
 

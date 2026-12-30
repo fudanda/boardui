@@ -22,6 +22,7 @@ export const PRICE_BUCKETS: { id: string; label: string; test: (p: number) => bo
 
 export type Customer = {
   id: string;
+  archived?: boolean;
   name: string;
   avatar?: string;
   initialsColor: "neutral" | "blue";
@@ -91,6 +92,10 @@ export function createCustomers(count: number): Customer[] {
     const name = `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
     return { ...base, name, initialsColor: rng() > 0.5 ? ("blue" as const) : ("neutral" as const) };
   });
+}
+
+export function formatPrice(amount: number) {
+  return "$" + amount.toLocaleString("en-US");
 }
 
 export const defaultFilters = { price: "all", product: "all", region: "all", query: "" };

@@ -197,6 +197,7 @@ function translateLabel(key: string): string {
     .replace(/^(\d+) days? selected$/, "已选 $1 天")
     .replace(/^(\d+) of 7 days synced$/, "已同步 $1 / 7 天")
     .replace(/^(\d+) min ago$/, "$1 分钟前")
+    .replace(/^Export (\d+) chats?$/, "导出 $1 个对话")
     .replace(/^(\d+)s$/, "$1 秒")
     .replace(/^(\d+) joined in (\d+) months$/, "近 $2 个月入职 $1 人")
     .replace(/^(\d+) matching invoices?$/, "$1 张匹配的发票")
@@ -591,6 +592,28 @@ const zhCN: Readonly<Record<string, string>> = {
   "Sign out the previous device": "退出原设备",
   "Keep both sessions": "保留两个会话",
   "Demo sign-in completed": "模拟登录成功",
+  "Demo registration completed": "模拟注册成功",
+  "Demo retry succeeded": "模拟重试成功",
+  "The sample routes passed validation.": "示例路由已通过校验。",
+  "Weekly digest enabled for mentions": "提及我的消息已加入每周摘要",
+  "Local replies stay in this preview.": "回复仅保留在当前预览中。",
+  "Version": "版本",
+  "Overlap": "重叠",
+  "Percent": "百分比",
+  "Outline": "轮廓",
+  "Dotted": "虚线",
+  "Score": "评分",
+  "Grid": "网格",
+  "Labels": "标签",
+  "Half rings": "半环",
+  "Gauge": "仪表盘",
+  "Thin": "细环",
+  "Solid": "实心",
+  "Stacked half": "堆叠半环",
+  "Shape": "形状",
+  "Expression": "表情",
+  "Voice": "声音",
+  "Use arrow keys to navigate, Shift and arrows to select cells, and copy with the keyboard. Column headings sort; column separators resize with arrow keys.": "用方向键移动，按住 Shift 并使用方向键选择单元格，可通过键盘复制。点击列标题排序，聚焦分隔线后用方向键调整列宽。",
   "Company sign-in": "使用企业账号登录",
   "External sign-in completed": "模拟外部登录成功",
   "Sign-in cancelled": "已取消登录",
@@ -2019,6 +2042,10 @@ const zhCN: Readonly<Record<string, string>> = {
   "and restart the dev server.": "然后重启开发服务器。",
   "Skip, show me the demo": "跳过，查看演示",
   "Add attachment": "添加附件",
+  "Insert TXT or Markdown into the draft (up to 16 KB)": "将 TXT 或 Markdown 文本插入草稿（最大 16 KB）",
+  "Choose a TXT or Markdown file up to 16 KB.": "请选择不超过 16 KB 的 TXT 或 Markdown 文件。",
+  "Choose a non-empty UTF-8 text file.": "请选择内容非空的 UTF-8 文本文件。",
+  "just now": "刚刚",
   "Ask me anything": "输入你的问题",
   "Stop generating": "停止生成",
   "Send message": "发送消息",

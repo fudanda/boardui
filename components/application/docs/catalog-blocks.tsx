@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { AgentThinking } from "@/components/application/agent-thinking/agent-thinking";
 import { AuthCard } from "@/components/application/auth/auth-card";
+import { AuthDemo } from "@/components/application/auth/auth-demo";
 import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { NotificationCenter } from "@/components/application/notification-center/notification-center";
 import { NotificationCenterDemo } from "@/components/application/notification-center/notification-center-demo";
@@ -105,9 +106,9 @@ export const blockSamples = {
     },
   }],
   "auth-card": [AuthCard, {
-    "Signin": () => <AuthCard mode="signin" />,
-    "Signup": () => <AuthCard mode="signup" />,
-    "Verify": () => <AuthCard mode="verify" email="alex@example.com" />,
+    "Signin": () => <AuthDemo mode="signin" />,
+    "Signup": () => <AuthDemo mode="signup" />,
+    "Verify": () => <AuthDemo mode="verify" />,
   }],
   "data-grid": [DataGrid, {
     "Compact": () => <DataGridExample rowCount={50} height={320} />,
@@ -286,9 +287,11 @@ export const blockSamples = {
   }],
   "questionnaire": [Questionnaire, {
     "Brief": function Example() {
-      const [result, setResult] = useState("");
+      const t = useTranslate();
+      const [result, setResult] = useState<string[]>([]);
       return (
-        result ? <p role="status">{result}</p> : <Questionnaire busy={false} onStart={answers => setResult(plan(answers).map(step => step.title).join(" · "))} />
+        result.length ? <p role="status">{result.map(t).join(" · ")}</p> :
+          <Questionnaire busy={false} onStart={answers => setResult(plan(answers).map(step => step.title))} />
       );
     },
   }],

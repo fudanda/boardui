@@ -34,7 +34,7 @@ export function AgentLimits({ tokens }: { tokens: number }) {
         <Button size="small" variant="secondary" aria-expanded={details} onClick={() => setDetails(!details)}>{t("Token details")}</Button>
       </div>
       {details && buckets.map((b, i) => <div key={b.label} className="flex items-center gap-2 text-body-2-regular">
-        <span className="size-2 rounded-full" style={{ background: colors[i] }} />{b.label}
+        <span className="size-2 rounded-full" style={{ background: colors[i] }} />{t(b.label)}
         <span className="ms-auto">{count(b.value)}</span>
       </div>)}
       <Meter label={t("Pro team · monthly credits")} value={billing.creditsUsed} maxValue={billing.creditsIncluded}
@@ -88,7 +88,7 @@ export function AgentProgress({ steps, revealed, status, seconds }: {
     <Panel title={t("Run progress")} description={revealed + " of " + steps.length + " steps · " + seconds + "s"}
       tools={<ProgressCircle size="lg" aria-label={t("Run progress")} value={revealed} maxValue={steps.length} />}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span role="status" className="text-body-medium">{t(status)}</span>
+        <span role="status" className="text-body-medium">{t(status === "Running" ? "In progress" : status)}</span>
         <Button size="small" variant="secondary" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? t("Collapse") : t("Expand")}
         </Button>

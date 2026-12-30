@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translateChinese as t } from "../../components/foundations/language/messages.ts";
+import { pickDemoAnswer } from "../../components/application/agent-chat/demo-answers.ts";
 import { createCustomers, defaultFilters, filterCustomers } from "../../components/application/data-table/customer-data.ts";
 import { displayTicket, initialTickets, visibleTickets } from "../../components/application/project-board/tickets.ts";
 import { sampleBody, sampleSubject, sampleTickets } from "../../components/application/support/sample-tickets.ts";
@@ -9,6 +10,18 @@ import { memberName, sampleTeam } from "../../components/application/team-member
 import { results } from "../../components/application/team-members/team.ts";
 
 const chinese = /[\u4e00-\u9fff]/;
+
+test("starter suggestions keep the selected language and match the right demo response", () => {
+  for (const [prompt, english, chinese] of [
+    ["Explain what this starter does", "chat starter", "仪表盘"],
+    ["Write a product update in three sentences", "product update", "本次更新"],
+    ["Give me five names for a scheduling app", "Five names", "日程安排应用"],
+  ]) {
+    assert.ok(pickDemoAnswer(prompt).includes(english));
+    assert.ok(pickDemoAnswer(t(prompt)).includes(chinese));
+  }
+  assert.equal(t("Export 1 chats"), "导出 1 个对话");
+});
 
 test("demo customers and team members are searchable in both languages without changing names", () => {
   const customers = createCustomers(100);

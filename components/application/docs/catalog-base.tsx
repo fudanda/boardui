@@ -66,19 +66,34 @@ export const baseSamples = {
   "button": [Button, {
     "Primary": function Example() {
       const t = useTranslate();
-      return <Button>{t("Save changes")}</Button>;
+      const [count, save] = useState(0);
+      return <>
+        <Button onClick={() => save(n => n + 1)}>{t("Save changes")}</Button>
+        <output>{count > 0 && t("Changes saved") + " · " + count}</output>
+      </>;
     },
     "Secondary": function Example() {
       const t = useTranslate();
-      return <Button variant="secondary">{t("Cancel")}</Button>;
+      const [cancelled, cancel] = useState(false);
+      return <>
+        <Button variant="secondary" onClick={() => cancel(!cancelled)}>{t(cancelled ? "Restore" : "Cancel")}</Button>
+        <output>{t(cancelled ? "Cancelled" : "Draft")}</output>
+      </>;
     },
     "Danger": function Example() {
       const t = useTranslate();
-      return <Button variant="danger" leadingIcon={RiDeleteBinLine}>{t("Delete")}</Button>;
+      const [removed, remove] = useState(false);
+      return removed ? <Button variant="secondary" onClick={() => remove(false)}>{t("Undo")}</Button> :
+        <><span className="text-body-medium text-text-primary">{t("Draft")}</span>
+          <Button variant="danger" leadingIcon={RiDeleteBinLine} onClick={() => remove(true)}>{t("Delete")}</Button></>;
     },
     "Small": function Example() {
       const t = useTranslate();
-      return <Button size="small" leadingIcon={RiAddLine}>{t("New project")}</Button>;
+      const [count, create] = useState(0);
+      return <>
+        <Button size="small" leadingIcon={RiAddLine} onClick={() => create(n => n + 1)}>{t("New project")}</Button>
+        <output>{count > 0 && t("Project") + " " + count}</output>
+      </>;
     },
     "Disabled": function Example() {
       const t = useTranslate();
@@ -97,7 +112,14 @@ export const baseSamples = {
     },
     "Actions": function Example() {
       const t = useTranslate();
-      return <ButtonGroup aria-label={t("History")}><ButtonGroupItem>{t("Undo")}</ButtonGroupItem><ButtonGroupItem disabled>{t("Redo")}</ButtonGroupItem></ButtonGroup>;
+      const [revision, change] = useState(2);
+      return <>
+        <ButtonGroup aria-label={t("History")}>
+          <ButtonGroupItem disabled={revision === 1} onClick={() => change(1)}>{t("Undo")}</ButtonGroupItem>
+          <ButtonGroupItem disabled={revision === 2} onClick={() => change(2)}>{t("Redo")}</ButtonGroupItem>
+        </ButtonGroup>
+        <output>{t("Version")} {revision}</output>
+      </>;
     },
     "Split button": function Example() {
       const t = useTranslate();
@@ -620,11 +642,11 @@ export const baseSamples = {
   "social-button": [SocialButton, {
     "Default": function Example() {
       const t = useTranslate();
-      return <SocialButton brand="google" fullWidth>{t("Continue with Google")}</SocialButton>;
+      return <><SocialButton brand="google" fullWidth onClick={() => toast(t("Demo sign-in completed"))}>{t("Continue with Google")}</SocialButton><Toaster /></>;
     },
     "GitHub": function Example() {
       const t = useTranslate();
-      return <SocialButton brand="github" fullWidth>{t("Continue with GitHub")}</SocialButton>;
+      return <><SocialButton brand="github" fullWidth onClick={() => toast(t("Demo sign-in completed"))}>{t("Continue with GitHub")}</SocialButton><Toaster /></>;
     },
   }],
   "spinner": [Spinner, {
@@ -655,7 +677,9 @@ export const baseSamples = {
     },
     "Small": function Example() {
       const t = useTranslate();
-      return <CloseButton size="xs" aria-label={t("Close")} />;
+      const [open, setOpen] = useState(true);
+      return open ? <CloseButton size="xs" aria-label={t("Close")} onClick={() => setOpen(false)} /> :
+        <Button size="small" onClick={() => setOpen(true)}>{t("Restore")}</Button>;
     },
   }],
   "link-button": [LinkButton, {

@@ -80,7 +80,7 @@ export function NewRequest({ open, onClose, create, diagnostics }: {
                 const selected = categories.find(item => item === key);
                 if (selected) setCategory(selected);
               }}>
-              {categories.map(item => <SelectItem key={item} id={item}>{item}</SelectItem>)}
+              {categories.map(item => <SelectItem key={item} id={item}>{t(item)}</SelectItem>)}
             </Select>
             <Select label={t("Priority")} selectedKey={urgent ? "urgent" : "normal"} isDisabled={pending}
               triggerClassName="w-full justify-between" onSelectionChange={key => setUrgent(key === "urgent")}>

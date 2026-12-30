@@ -4,7 +4,7 @@ import { tableDensities, useTableDensity } from "@/components/foundations/appear
 
 import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   RiArchiveLine,
   RiDeleteBin6Line,
@@ -36,7 +36,9 @@ import {
   DropdownPopover,
   DropdownTrigger,
 } from "@/components/base/dropdown/dropdown";
-import { InputBase } from "@/components/base/input/input";
+import { Input, InputBase } from "@/components/base/input/input";
+import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
+import { CustomerDetails } from "./customer-details";
 import { Pagination } from "@/components/base/pagination/pagination";
 import {
   SegmentedControl,
@@ -58,7 +60,7 @@ import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { ChevronSortDown } from "@/components/foundations/icons/chevrons";
 import { cx } from "@/utils/cx";
 import {
-  createCustomers, defaultFilters, filterCustomers, PRICE_BUCKETS, PRODUCTS, REGIONS,
+  createCustomers, defaultFilters, filterCustomers, formatPrice, PRICE_BUCKETS, PRODUCTS, REGIONS,
   type Customer, type CustomerFilters,
 } from "./customer-data";
 
@@ -74,10 +76,6 @@ import {
  * the three actions) at either density, so the rows keep their 59px / 45px
  * height and nothing moves when the data arrives. The rows then fade in.
  */
-
-function formatPrice(n: number) {
-  return n >= 1000 ? `$${Math.floor(n / 1000)}.${String(n % 1000).padStart(3, "0")}` : `$${n}`;
-}
 
 function initialsOf(name: string) {
   return name
@@ -200,15 +198,17 @@ function SortChevron({ dir }: { dir: false | "asc" | "desc" }) {
 function RowActionButton({
   icon,
   label,
+  onClick,
 }: {
   icon: typeof RiEditLine;
   label: string;
+  onClick: () => void;
 }) {
   const localize = useTemplateCopy();
   return localize((
     <TooltipTrigger delay={200}>
       <Focusable>
-        <Button variant="secondary" iconOnly leadingIcon={icon} size="small" aria-label={label} />
+        <Button variant="secondary" iconOnly leadingIcon={icon} size="small" aria-label={label} onClick={onClick} />
       </Focusable>
       <Tooltip size="md">{label}</Tooltip>
     </TooltipTrigger>
@@ -222,10 +222,35 @@ const MORE_MENU_ACTIONS = [
   { icon: RiArchiveLine, label: "Archive customer" },
 ] as const;
 
+type MoreAction = typeof MORE_MENU_ACTIONS[number]["label"];
+type CustomerDialog = { action: "Edit" | "Delete" | "View profile"; customer: Customer };
+
+function CustomerEditor({ customer, close, save }: {
+  customer: Customer; close: () => void; save: (name: string) => void;
+}) {
+  const t = useTranslate();
+  const [name, change] = useState(t(customer.name));
+  return <Modal isOpen size="sm" onOpenChange={open => { if (!open) close(); }}>
+    <ModalHeader title={t("Edit")} description={t("Customer #" + customer.id)} />
+    <form onSubmit={event => {
+      event.preventDefault();
+      if (name.trim()) save(name.trim() === t(customer.name) ? customer.name : name.trim());
+    }}>
+      <ModalBody><Input label={t("Customer name")} isRequired value={name} onChange={change} /></ModalBody>
+      <ModalFooter>
+        <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
+        <Button type="submit" disabled={!name.trim()}>{t("Save")}</Button>
+      </ModalFooter>
+    </form>
+  </Modal>;
+}
+
 /** The "⋮" action: tooltip on hover, contextual dropdown menu on click. The
  *  trigger is styled to match the small secondary icon-only `Button` (nesting
  *  the real Button inside DropdownTrigger would nest <button>s). */
-function RowMoreMenu({ name }: { name: string }) {
+function RowMoreMenu({ name, archived, onAction }: {
+  name: string; archived: boolean; onAction: (action: MoreAction) => void;
+}) {
   const localize = useTemplateCopy();
   const [isOpen, setIsOpen] = useState(false);
   return localize((
@@ -246,9 +271,11 @@ function RowMoreMenu({ name }: { name: string }) {
       <DropdownPopover aria-label={`More actions for ${name}`} placement="bottom end" className="w-[220px] p-2">
         <DropdownGroup>
           {MORE_MENU_ACTIONS.map(({ icon: Icon, label }) => (
-            <DropdownItem key={label} onSelect={() => setIsOpen(false)} className="px-2 py-1.5">
+            <DropdownItem key={label} onSelect={() => { setIsOpen(false); onAction(label); }} className="px-2 py-1.5">
               <Icon className="size-[18px] shrink-0 text-foreground-icon-secondary" aria-hidden />
-              <span className="truncate text-body-medium whitespace-nowrap text-text-primary">{label}</span>
+              <span className="truncate text-body-medium whitespace-nowrap text-text-primary">
+                {archived && label === "Archive customer" ? "Restore" : label}
+              </span>
             </DropdownItem>
           ))}
         </DropdownGroup>
@@ -279,7 +306,15 @@ export function DataTableExample({
   const [localFilters, setLocalFilters] = useState(defaultFilters);
   const filters = model?.filters ?? localFilters;
   const setFilters = model?.onFiltersChange ?? setLocalFilters;
-  const { onPurchase, onView } = model ?? {};
+  const [customers, update] = useState(CUSTOMERS);
+  const [dialog, show] = useState<CustomerDialog>();
+  const close = () => show(undefined);
+  const onView = model?.onView;
+  const patch = useCallback((id: string, fields: Partial<Customer>) => {
+    update(rows => rows.map(row => row.id === id ? { ...row, ...fields } : row));
+  }, []);
+  const changePurchase = useCallback((id: string, purchase: Customer["purchase"]) => patch(id, { purchase }), [patch]);
+  const onPurchase = model?.onPurchase ?? changePurchase;
   const { density, setDensity, compact } = useTableDensity();
   const size: TableSize = compact ? "sm" : "md";
   const avatarSize = size === "sm" ? "xs" : "sm";
@@ -294,13 +329,38 @@ export function DataTableExample({
 
   const externalRows = model?.rows;
   const t = useTranslate();
-  const data = useMemo(() => externalRows ?? filterCustomers(CUSTOMERS, filters, t), [externalRows, filters, t]);
+  const data = useMemo(() => externalRows ?? filterCustomers(customers, filters, t), [customers, externalRows, filters, t]);
+  const more = useCallback((customer: Customer, action: MoreAction) => {
+    switch (action) {
+      case "View profile":
+        show({ action, customer });
+        break;
+      case "Archive customer":
+        patch(customer.id, { archived: !customer.archived });
+        break;
+      case "Duplicate row": {
+        const copy = { ...customer, id: crypto.randomUUID(), name: t(customer.name) + " (" + t("Copy") + ")" };
+        update(rows => rows.flatMap(row => row.id === customer.id ? [row, copy] : [row]));
+        break;
+      }
+      case "Download invoice": {
+        const text = [t("Demo invoice only. No funds move."), t("Invoice") + " #" + customer.id,
+          t(customer.name), t(customer.product), formatPrice(customer.price)].join("\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+        link.download = "invoice-" + customer.id + ".txt";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        break;
+      }
+    }
+  }, [patch, t]);
   const [previousFilters, setPreviousFilters] = useState(filters);
   if (previousFilters !== filters) {
     setPreviousFilters(filters);
     setPagination({ pageIndex: 0, pageSize });
     setRowSelection({});
-  } else if (model && pagination.pageIndex > 0 && pagination.pageIndex * pageSize >= data.length) {
+  } else if (pagination.pageIndex > 0 && pagination.pageIndex * pageSize >= data.length) {
     setPagination({ pageIndex: Math.max(0, Math.ceil(data.length / pageSize) - 1), pageSize });
   }
 
@@ -335,7 +395,7 @@ export function DataTableExample({
         header: "Purchase",
         cell: ({ row }) => localize((
           <PurchaseSelect value={row.original.purchase} name={row.original.name} size={size}
-            onUpdate={onPurchase ? value => onPurchase(row.original.id, value) : undefined} />
+            onUpdate={value => onPurchase(row.original.id, value)} />
         )),
       },
       {
@@ -343,8 +403,8 @@ export function DataTableExample({
         enableSorting: false,
         header: "Status",
         cell: ({ row }) => localize((
-          <Chip variant={size === "sm" ? "caption" : "bold"} color={row.original.status.color}>
-            {row.original.status.label}
+          <Chip variant={size === "sm" ? "caption" : "bold"} color={row.original.archived ? "gray" : row.original.status.color}>
+            {row.original.archived ? "Archived" : row.original.status.label}
           </Chip>
         )),
       },
@@ -360,7 +420,7 @@ export function DataTableExample({
         header: "Price",
         cell: ({ row }) => localize((
           <Chip variant={size === "sm" ? "caption" : "subtle"} color="gray">
-            {onView ? "$" + row.original.price.toLocaleString("en-US") : formatPrice(row.original.price)}
+            {formatPrice(row.original.price)}
           </Chip>
         )),
       },
@@ -373,14 +433,14 @@ export function DataTableExample({
             onClick={() => onView(row.original)}>Details</Button>
         )) : localize((
           <div className="flex min-h-8 items-center justify-end gap-2.5">
-            <RowActionButton icon={RiDeleteBin6Line} label="Delete" />
-            <RowActionButton icon={RiEditLine} label="Edit" />
-            <RowMoreMenu name={row.original.name} />
+            <RowActionButton icon={RiDeleteBin6Line} label="Delete" onClick={() => show({ action: "Delete", customer: row.original })} />
+            <RowActionButton icon={RiEditLine} label="Edit" onClick={() => show({ action: "Edit", customer: row.original })} />
+            <RowMoreMenu name={row.original.name} archived={!!row.original.archived} onAction={action => more(row.original, action)} />
           </div>
         )),
       },
     ],
-    [avatarSize, size, localize, t, onView, onPurchase],
+    [avatarSize, size, localize, t, onView, onPurchase, more],
   );
 
   const table = useReactTable({
@@ -395,7 +455,7 @@ export function DataTableExample({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     enableRowSelection: true,
-    autoResetPageIndex: !model,
+    autoResetPageIndex: false,
   });
 
   const headers = table.getHeaderGroups()[0].headers;
@@ -561,6 +621,21 @@ export function DataTableExample({
         </div>
       )}
     </section>
+
+      {dialog?.action === "View profile" && <CustomerDetails customer={dialog.customer} close={close} />}
+      {dialog?.action === "Edit" && <CustomerEditor customer={dialog.customer} close={close}
+        save={name => { patch(dialog.customer.id, { name }); close(); }} />}
+      {dialog?.action === "Delete" && <AlertDialog isOpen title={t("Delete")} description={t(dialog.customer.name)}
+        confirmLabel={t("Delete")} cancelLabel={t("Cancel")} onOpenChange={open => { if (!open) close(); }}
+        onConfirm={() => {
+          const { id } = dialog.customer;
+          update(rows => rows.filter(row => row.id !== id));
+          setRowSelection(previous => {
+            const next = { ...previous };
+            delete next[id];
+            return next;
+          });
+        }} />}
 
       {showSizeToggle && (
         <SegmentedControl

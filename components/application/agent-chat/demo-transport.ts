@@ -49,7 +49,7 @@ export class DemoTransport implements ChatTransport<UIMessage> {
           controller.enqueue({ type: "start-step" });
           await wait(THINK_MS, abortSignal);
           controller.enqueue({ type: "text-start", id });
-          const words = reply.split(/(?<=\s)/);
+          const words = reply.split(/(?<=[\s\p{Script=Han}，。])/u);
           for (const word of words) {
             await wait(WORD_MS, abortSignal);
             controller.enqueue({ type: "text-delta", id, delta: word });

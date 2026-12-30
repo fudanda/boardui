@@ -57,7 +57,18 @@ export function translateTemplateCopy<T>(value: T, translate: TemplateCopyTransl
         else if (dataProps.has(key)) updates[key] = visit(original, true);
         else if (renderProps.has(key) && typeof original === "function") updates[key] = (...args: unknown[]) => visit(original(...args));
       }
-      return Object.entries(updates).some(([key, result]) => result !== value.props[key]) ? cloneElement(value, updates) : value;
+      if (!Object.entries(updates).some(([key, result]) => result !== value.props[key])) return value;
+      const children = updates.children;
+      // React freezes static JSX siblings in development. Pass translated siblings
+      // as separate arguments so React validates the clones as static children too.
+      if (Array.isArray(children) && children.length > 1 && children !== value.props.children &&
+          Object.isFrozen(value.props.children)) {
+        const clone = cloneElement(value, updates, ...children);
+        // A nested template can translate the same static group a second time.
+        Object.freeze(clone.props.children);
+        return clone;
+      }
+      return cloneElement(value, updates);
     }
     if (data && value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
       const result: Record<string, unknown> = { ...value };

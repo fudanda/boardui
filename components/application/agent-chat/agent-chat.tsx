@@ -1,6 +1,6 @@
 "use client";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -487,6 +487,7 @@ export function AgentChat({
 
 function EmptyState({ onPick, demo = false }: { onPick: (text: string) => void; demo?: boolean }) {
   const localize = useTemplateCopy();
+  const t = useTranslate();
   return localize((
     <div className="flex flex-col items-center gap-4 text-center">
       <div className="flex flex-col gap-1">
@@ -502,7 +503,7 @@ function EmptyState({ onPick, demo = false }: { onPick: (text: string) => void; 
           <button
             key={suggestion}
             type="button"
-            onClick={() => onPick(suggestion)}
+            onClick={() => onPick(t(suggestion))}
             className="cursor-pointer rounded-full bg-background-primary-default px-3.5 py-2 text-body-regular text-text-secondary shadow-xs transition-colors hover:bg-background-primary-hover"
           >
             {suggestion}

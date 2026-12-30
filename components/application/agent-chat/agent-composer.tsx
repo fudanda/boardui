@@ -9,8 +9,10 @@ import {
   RiSparklingLine,
   RiStopFill,
 } from "@remixicon/react";
-import { useRef, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { FileTrigger, Pressable } from "react-aria-components";
 
+import { Button } from "@/components/base/buttons/button";
 import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { cx } from "@/utils/cx";
 
@@ -58,6 +60,31 @@ export function AgentComposer({
 }: AgentComposerProps) {
   const localize = useTemplateCopy();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const [fileError, setFileError] = useState("");
+
+  // This starter sends text only. Make imported content editable before sending.
+  async function importText(file?: File) {
+    if (!file) return;
+    if (!/\.(txt|md)$/i.test(file.name) || file.size > 16 * 1024) {
+      setFileError("Choose a TXT or Markdown file up to 16 KB.");
+      return;
+    }
+    setReading(true);
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()).trim();
+      if (!text || text.includes("\0")) throw new Error("Invalid text");
+      const input = inputRef.current;
+      if (!input) return;
+      onValueChange([input.value, text.replace(/[\r\n]+/g, " ")].filter(Boolean).join(" "));
+      setFileError("");
+      input.focus();
+    } catch {
+      setFileError("Choose a non-empty UTF-8 text file.");
+    } finally {
+      setReading(false);
+    }
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -89,19 +116,13 @@ export function AgentComposer({
             busy ? "bg-transparent" : "bg-background-primary-default shadow-xs",
           )}
         >
-          {/* Attachment slot. Plain on purpose — the plugin panel behind this
-              button in the Pro composer is part of what that component sells. */}
-          {/* Shares the Pro composer's add-button tokens so the two read as the
-              same control. They resolve one step lighter than the pill in dark
-              and one step darker in light, which is why a single pair works for
-              both themes without a dark: override. */}
-          <button
-            type="button"
-            aria-label="Add attachment"
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ai-chat-composer-add-background text-foreground-icon-primary transition-colors duration-150 ease hover:bg-ai-chat-composer-add-hover-background"
-          >
-            <RiAttachment2 className="size-5" aria-hidden />
-          </button>
+          <FileTrigger acceptedFileTypes={[".txt", ".md"]} onSelect={files => void importText(files?.[0])}>
+            <Pressable>
+              <Button variant="ghost" iconOnly leadingIcon={RiAttachment2} disabled={busy || reading}
+                aria-label="Add attachment" title="Insert TXT or Markdown into the draft (up to 16 KB)"
+                className="size-9 shrink-0 rounded-full bg-ai-chat-composer-add-background hover:bg-ai-chat-composer-add-hover-background" />
+            </Pressable>
+          </FileTrigger>
 
           <label className="sr-only" htmlFor="agent-composer-input">
             Message
@@ -111,7 +132,7 @@ export function AgentComposer({
             ref={inputRef}
             type="text"
             value={value}
-            onChange={(event) => onValueChange(event.target.value)}
+            onChange={(event) => { setFileError(""); onValueChange(event.target.value); }}
             onKeyDown={onKeyDown}
             placeholder="Ask me anything"
             autoComplete="off"
@@ -154,6 +175,7 @@ export function AgentComposer({
           </div>
         </form>
       </ComposerLoader>
+      {fileError && <p role="alert" className="text-body-2-regular text-text-error-primary">{fileError}</p>}
 
       <div className="flex h-[26px] w-full items-center justify-between">
         <div className="flex items-center gap-3">

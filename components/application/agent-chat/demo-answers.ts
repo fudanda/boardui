@@ -41,5 +41,14 @@ const FALLBACK =
   "I'm in demo mode, so I can only answer from a short script, and that question isn't in it. Add AI_API_KEY in your Vercel project settings and redeploy, and this same chat will answer properly. Meanwhile, try: what does this starter do, or how do I connect a key.";
 
 export function pickDemoAnswer(prompt: string): string {
+  if (/\p{Script=Han}/u.test(prompt)) {
+    const demo = "（演示模式，以下为预设回复。）";
+    if (/示例项目|项目用途|BoardUI/i.test(prompt)) return demo + "这个项目展示了如何用 BoardUI 搭建流式聊天、仪表盘、收件箱和登录页面。配置 AI_API_KEY 后即可连接真实模型。";
+    if (/产品更新|更新日志|版本公告/.test(prompt)) return demo + "本次更新增加了营收和订单图表。收件箱与登录注册页面也已上线。所有页面均提供源码，方便按需修改。";
+    if (/取名|起名|名字/.test(prompt)) return demo + "日程安排应用可以叫拾刻、日笺、时序、约见或有空。";
+    if (/密钥|模型|API/i.test(prompt)) return demo + "在本地的 .env.local 或部署环境中配置 AI_API_KEY，然后重新启动应用。";
+    if (/你好|您好|早上好/.test(prompt)) return demo + "你好！可以问我这个示例项目的用途，或如何连接模型。";
+    return demo + "我暂时无法回答这个问题。你可以试试“介绍一下这个示例项目的用途”。";
+  }
   return ANSWERS.find((answer) => answer.match.test(prompt))?.reply ?? FALLBACK;
 }

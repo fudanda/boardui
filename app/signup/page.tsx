@@ -2,7 +2,7 @@
 
 import { LanguagePicker } from "@/components/application/app-shell/language-picker";
 import { useStarterBase } from "@/components/application/app-shell/app-shell";
-import { AuthCard } from "@/components/application/auth/auth-card";
+import { AuthDemo } from "@/components/application/auth/auth-demo";
 import { AuthMediaCarousel } from "@/components/application/auth/auth-media-carousel";
 
 /** The starter's sign-up screen: the split layout, form beside artwork. */
@@ -11,7 +11,7 @@ export default function SignupPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background-full px-6 py-14">
       <div className="absolute end-4 top-3"><LanguagePicker /></div>
-      <AuthCard
+      <AuthDemo
         mode="signup"
         layout="grid"
         centered

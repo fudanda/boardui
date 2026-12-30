@@ -289,7 +289,13 @@ export function DataGrid<T extends object>({
   const filterCount = Object.keys(filters).length;
   const visibleSelected = rows.reduce((count, row) => count + Number(selectedRows.has(getRowId(row))), 0);
   const filterColumns = columns.filter((column) => column.filterable || column.type === "select");
-  const filterOptions = useMemo(() => Object.fromEntries(columns.filter((column) => column.filterable || column.type === "select").map((column) => [column.key, column.options ?? Array.from(new Set(data.map((row) => String(row[column.key] ?? "")))).sort()])), [columns, data]);
+  const filterOptions = useMemo(() => Object.fromEntries(columns
+    .filter(column => column.filterable || column.type === "select")
+    .map(column => {
+      if (column.options) return [column.key, column.options];
+      const values = Array.from(new Set(data.map(row => String(row[column.key] ?? ""))));
+      return [column.key, values.sort(column.type === "number" ? (a, b) => Number(a) - Number(b) : undefined)];
+    })), [columns, data]);
   const summaries = useMemo(() => Object.fromEntries(visibleColumns.map((column) => {
     if (!column.summary) return [column.key, null];
     const values = rows.map((row) => row[column.key]).filter((value): value is T[Extract<keyof T, string>] & number => typeof value === "number" && Number.isFinite(value));
@@ -566,7 +572,9 @@ export function DataGrid<T extends object>({
       </div>
 
       <div ref={gridRef} role="grid" aria-label={t(label)} aria-rowcount={rows.length + 1} aria-colcount={visibleColumns.length + 1} aria-multiselectable aria-readonly={!onDataChange} aria-activedescendant={activeId} aria-describedby={`${id}-instructions`} tabIndex={0} onKeyDown={keyDown} onCopy={copy} onPaste={paste} onFocus={(event) => { if (event.target === event.currentTarget && !range && rows.length) selectCell(0, 0); }} className="outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring">
-        <p id={`${id}-instructions`} className="sr-only">{t("Use arrow keys to navigate, Shift and arrows to select cells, and Enter or F2 to edit. Copy and paste cells with your keyboard. Column headings sort; column separators resize with arrow keys.")}</p>
+        <p id={`${id}-instructions`} className="sr-only">{onDataChange
+          ? t("Use arrow keys to navigate, Shift and arrows to select cells, and Enter or F2 to edit. Copy and paste cells with your keyboard. Column headings sort; column separators resize with arrow keys.")
+          : t("Use arrow keys to navigate, Shift and arrows to select cells, and copy with the keyboard. Column headings sort; column separators resize with arrow keys.")}</p>
         <div ref={headerRef} role="rowgroup" className="overflow-hidden border-b border-border-table bg-background-secondary-default">
           <div role="row" aria-rowindex={1} className="grid h-10" style={rowStyle}>
             <div role="columnheader" aria-colindex={1} className="sticky start-0 z-20 flex items-center justify-center border-e border-border-table bg-background-secondary-default">

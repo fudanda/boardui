@@ -46,6 +46,7 @@ import { Button } from "@/components/base/buttons/button";
 import { CheckCard } from "@/components/base/check-card/check-card";
 import { DateTimePicker } from "@/components/base/date-picker/date-time-picker";
 import { TagInput } from "@/components/base/tag-input/tag-input";
+import { Toaster, toast } from "@/components/base/toast/toast";
 import { EditableTable } from "@/components/application/pro-table/editable-table";
 import { Form, type FormGuard } from "@/components/application/pro-form/form";
 import { FormField, FormGrid, FormList, FormSection } from "@/components/application/pro-form/fields";
@@ -994,36 +995,39 @@ export const enterpriseSamples = {
   "form-field": [FormField, {
     "Default": function Example() {
       const t = useTranslate();
-      return <ProForm label={t("Profile")} initialValues={{ email: "" }} onSubmit={() => {}}>
+      return <><Toaster /><ProForm label={t("Profile")} initialValues={{ email: "" }}
+        onSubmit={() => { toast.success(t("Changes saved")); }}>
         {form => <FormField name="email" label={t("Email")} hint={t("Use your work email.")} type="email" required
           validate={text => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? undefined : t("Enter a valid email address.")}
           value={form.values.email} onChange={email => form.patch({ email })} />}
-      </ProForm>;
+      </ProForm></>;
     },
   }],
   "form-grid": [FormGrid, {
     "Default": function Example() {
       const t = useTranslate();
-      return <ProForm label={t("Company")} initialValues={{ name: "", city: "", address: "" }} onSubmit={() => {}}>
+      return <><Toaster /><ProForm label={t("Company")} initialValues={{ name: "", city: "", address: "" }}
+        onSubmit={() => { toast.success(t("Changes saved")); }}>
         {form => <FormGrid>
           <FormField name="name" label={t("Name")} value={form.values.name} onChange={name => form.patch({ name })} />
           <FormField name="city" label={t("City")} value={form.values.city} onChange={city => form.patch({ city })} />
           <FormField name="address" label={t("Address")} className="col-span-full" value={form.values.address}
             onChange={address => form.patch({ address })} />
         </FormGrid>}
-      </ProForm>;
+      </ProForm></>;
     },
   }],
   "form-section": [FormSection, {
     "Default": function Example() {
       const t = useTranslate();
-      return <ProForm label={t("Profile")} initialValues={{ phone: "" }} onSubmit={() => {}}>
+      return <><Toaster /><ProForm label={t("Profile")} initialValues={{ phone: "" }}
+        onSubmit={() => { toast.success(t("Changes saved")); }}>
         {form => <FormSection title={t("Contact details")} collapsible defaultCollapsed
           description={t("Save to locate a missing required field.")}>
           <FormField name="phone" label={t("Phone")} type="tel" required value={form.values.phone}
             onChange={phone => form.patch({ phone })} />
         </FormSection>}
-      </ProForm>;
+      </ProForm></>;
     },
   }],
   "pro-form": [ProForm, {
@@ -1058,16 +1062,21 @@ export const enterpriseSamples = {
     "Loading details": function Example() {
       const t = useTranslate();
       const [record, switchTo] = useState("A");
+      const [names, save] = useState<Record<string, string>>({});
       const guard = useRef<FormGuard>(null);
       return <div className="grid gap-4">
         <Button variant="secondary" onClick={() => guard.current?.requestLeave(() => switchTo(record === "A" ? "B" : "A"))}>
           {t("Switch record")} · {record}
         </Button>
+        <Toaster />
         <ProForm label={t("User details")} guardRef={guard} recordKey={record} initialValues={{ name: "" }}
           load={async () => {
             await new Promise(resolve => setTimeout(resolve, record === "A" ? 1500 : 100));
-            return { name: record === "A" ? t("Robin Jones") : t("Alex Chen") };
-          }} onSubmit={() => {}}>
+            return { name: names[record] ?? (record === "A" ? t("Robin Jones") : t("Alex Chen")) };
+          }} onSubmit={({ name }) => {
+            save(previous => ({ ...previous, [record]: name }));
+            toast.success(t("Changes saved"));
+          }}>
           {form => <FormField name="name" label={t("Name")} value={form.values.name} onChange={name => form.patch({ name })} />}
         </ProForm>
       </div>;
@@ -1108,15 +1117,15 @@ export const enterpriseSamples = {
   "form-list": [FormList, {
     "Default": function Example() {
       const t = useTranslate();
-      return <ProForm label={t("Departments")} initialValues={{ rows: [{ id: "a", name: "" }, { id: "b", name: "" }] }}
-        onSubmit={() => {}}>
+      return <><Toaster /><ProForm label={t("Departments")} initialValues={{ rows: [{ id: "a", name: "" }, { id: "b", name: "" }] }}
+        onSubmit={() => { toast.success(t("Changes saved")); }}>
         {form => <FormList label={t("Departments")} value={form.values.rows} getKey={row => row.id}
           create={() => ({ id: crypto.randomUUID(), name: "" })}
           onChange={(rows, key) => form.patch({ rows }, ["rows." + key])}>
           {(row, update) => <FormField name={"rows." + row.id} required label={t("Department")} value={row.name}
             onChange={name => update({ ...row, name })} />}
         </FormList>}
-      </ProForm>;
+      </ProForm></>;
     },
   }],
   "tag-input": [TagInput, {
@@ -1156,8 +1165,10 @@ export const enterpriseSamples = {
     "Default": function Example() {
       const t = useTranslate();
       return <Form label={t("Profile")} initialValues={{ name: "Robin" }} className="grid gap-4"
-        onSubmit={async () => { await new Promise(resolve => setTimeout(resolve, 800)); }}>
+        onSubmit={async () => { await new Promise(resolve => setTimeout(resolve, 800)); }}
+        onSaved={() => toast.success(t("Changes saved"))}>
         {form => <>
+          <Toaster />
           <FormField name="name" label={t("Full name")} required value={form.values.name}
             onChange={name => form.patch({ name })} />
           <FormActions />
@@ -1295,8 +1306,8 @@ export const enterpriseSamples = {
       })));
       return <VirtualTable aria-label={t("Requests")} data={rows} height={320} getRowId={r => r.id} columns={[
         { key: "id", header: t("Request ID") },
-        { key: "quantity", header: t("Quantity"), type: "number", summary: "sum" },
-        { key: "minutes", header: t("Duration (min)"), type: "number" },
+        { key: "quantity", header: t("Quantity"), type: "number", summary: "sum", filterable: true },
+        { key: "minutes", header: t("Duration (min)"), type: "number", filterable: true },
       ]} />;
     },
   }],

@@ -175,6 +175,7 @@ function UploadArea({
   const boxRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 533, height: 164 });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const rejectionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     const element = boxRef.current;
@@ -189,20 +190,25 @@ function UploadArea({
 
   useEffect(() => {
     const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
+    return () => {
+      pending.forEach(clearTimeout);
+      clearTimeout(rejectionTimer.current);
+    };
   }, []);
 
   const startUpload = (files: File[]) => {
     const nextFile = files[0];
     if (!nextFile || phase !== "idle") return;
     if (onFiles) return onFiles(multiple ? files : [nextFile]);
+    clearTimeout(rejectionTimer.current);
     const problem = fileProblem(nextFile, allowedExtensions, maxBytes);
     if (problem) {
       setRejection(problem === "Unsupported file format" ? "Only listed file types are supported" : problem);
-      timers.current.push(setTimeout(() => setRejection(null), 2600));
+      rejectionTimer.current = setTimeout(() => setRejection(null), 2600);
       return;
     }
 
+    setRejection(null);
     setFile(nextFile);
     setProgress(0);
     setPhase("uploading");
@@ -246,6 +252,7 @@ function UploadArea({
       ref={boxRef}
       role="button"
       tabIndex={busy ? -1 : 0}
+      aria-disabled={busy}
       aria-label={t(multiple ? "Upload files" : "Upload a file")}
       onClick={() => !busy && inputRef.current?.click()}
       onKeyDown={(event) => {
@@ -343,6 +350,7 @@ function UploadArea({
       </div>
 
       <div
+        aria-hidden={busy}
         className={cx(
           "absolute inset-0 flex flex-col items-center justify-center gap-3.5",
           staggerContainer(idleReveal),
@@ -375,6 +383,7 @@ function UploadArea({
       </div>
 
       <div
+        aria-hidden={!busy}
         className={cx(
           "absolute inset-0 flex flex-col items-center justify-center",
           staggerContainer(busyReveal),
@@ -389,6 +398,7 @@ function UploadArea({
         </p>
         <div className="t-stagger-line t-stagger-line--3 relative mt-1 h-[18px] w-full">
           <p
+            aria-hidden={phase !== "uploading"}
             className={cx(
               "absolute inset-x-0 text-center text-body-2-regular text-text-secondary",
               staggerLine(uploadingLine),
@@ -398,6 +408,7 @@ function UploadArea({
             ...
           </p>
           <p
+            aria-hidden={phase !== "complete"}
             className={cx(
               "absolute inset-x-0 text-center text-body-2-regular text-text-secondary",
               staggerLine(completeLine),

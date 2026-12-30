@@ -82,7 +82,7 @@ const styles = sortCx({
 const TABS: { id: NotificationCenterTab; label: string }[] = [
   { id: "all", label: "All" },
   { id: "mentions", label: "Mentions" },
-  { id: "system", label: "System" },
+  { id: "system", label: "System notifications" },
 ];
 
 function NotificationVisual({ item }: { item: NotificationCenterItem }) {

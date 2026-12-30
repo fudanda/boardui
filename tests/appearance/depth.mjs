@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { examples } from "../../components/application/app-shell/local-examples.ts";
 import { settle } from "./pilot.mjs";
 
 // Isolated local demo. No account, network or clipboard operations.
@@ -69,9 +70,10 @@ export async function verifyDepth(p) {
   await click('role:radio[name="Styles"]');
   await has(/Use style/);
   await go("/components");
-  assert.equal(await p.evaluate(() => document.querySelectorAll('article button[aria-label^="Preview "]').length),45);
+  await p.waitForSelector('article button[aria-label="Preview HR Management"]', { timeout: 15000 });
+  assert.equal(await p.evaluate(() => document.querySelectorAll('article button[aria-label^="Preview "]').length), Object.keys(examples).length);
   await button("Preview HR Management");
-  await p.waitForFunction(() => !!document.querySelector('iframe[title="HR Management local preview"]')?.contentDocument?.querySelector("main"));
+  await p.waitForFunction(() => !!document.querySelector('iframe[title="HR Management · Local preview"]')?.contentDocument?.querySelector("main"));
   await p.keyboard.press("Escape");
   return "Depth flows passed";
 }

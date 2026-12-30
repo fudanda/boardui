@@ -125,7 +125,7 @@ export async function verifyExpansion(p, paths = routes, width = 1440) {
         await check(/Risk 8%/);
       } else if (path === "/calendar") {
         await button("Dec 15, 2026 · 4 events");
-        await click('[role="dialog"] button[aria-label="Product review at 11:00"]');
+        await click('[role="dialog"] button[aria-label="Product review · 11:00"]');
         await button("Join demo");
         await p.waitForSelector('[role="dialog"] [role="status"]');
         await p.keyboard.press("Escape");
@@ -137,7 +137,7 @@ export async function verifyExpansion(p, paths = routes, width = 1440) {
         await type("Event name", "Regression event");
         await button("Save event");
         await check(/Regression event/);
-        await click('button[aria-label="Regression event at 10:00"]');
+        await click('button[aria-label="Regression event · 10:00"]');
         await button("Remove");
         await button("Confirm removal");
         assert.doesNotMatch(await read(), /Regression event/);
