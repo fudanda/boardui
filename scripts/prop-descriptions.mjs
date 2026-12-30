@@ -1,5 +1,11 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Optionally discard write-only inputs before updating the draft, reset baseline and onSaved.", "更新草稿、重置基准和调用 onSaved 前，可先移除只写字段的临时输入。"],
+  ["Overrides only. Missing keys inherit the parent value, then fall back to the rule default.", "只传入手动覆盖的策略。缺省项先继承上级值，再回退到规则默认值。"],
+  ["Change this key when the owning record or permission scope changes.", "切换所属记录或权限范围时更换此键，以清除旧的加载状态和筛选。"],
+  ["Resolve labels from live locale data without refetching.", "根据当前语言转换显示文案，避免切换语言时重新请求数据。"],
+  ["Supply custom actions or contextual status. Read mode has no default actions.", "提供自定义操作或状态反馈。只读模式默认隐藏操作区。"],
+  ["Call proceed after checking for unsaved edits.", "检查未保存内容后，调用 proceed 继续切换模块。"],
   ["Return true to handle navigation in the host, including a pending leave guard.", "由宿主接管跳转时返回 true，等待离开确认期间也应如此。"],
   ["The full option keeps its display text even when absent from the current results.", "传入完整选项，即使当前结果不含该选项，仍能显示选中的文字。"],
   ["Use panels when the content owns its own scroll regions.", "内容区由多个面板独立滚动时选择 panels。"],

@@ -8,6 +8,7 @@ export const examples: Record<string, [path:string, section?:string]> = {
   "role-management": ["/enterprise/roles"],
   "global-workspace": ["/enterprise/workspace"],
   "authentication-security": ["/enterprise/security"],
+  "configuration-records": ["/enterprise/configuration"],
   "agent-creator": ["/multi-agent","Participants"],
   "agent-limits-card": ["/ai-workbench","Usage & limits"],
   "agent-progress": ["/ai-workbench","Run progress"],

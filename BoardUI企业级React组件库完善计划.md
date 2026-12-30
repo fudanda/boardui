@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)和[认证与安全交互](#security-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)和[配置与关联详情](#configuration-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 97/138 项，已完成 8/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。下一阶段为 [M7.9 配置与关联详情](#tasks-m7-9)。
+**M7 已验收 107/138 项，已完成 9/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。下一阶段为 [M7.10 导入与导出](#tasks-m7-10)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -27,7 +27,7 @@
 - [x] [M7.6 组织与权限](#tasks-m7-6)　11 项
 - [x] [M7.7 全局工作区](#tasks-m7-7)　10 项
 - [x] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
-- [ ] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
+- [x] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
 - [ ] [M7.10 导入与导出](#tasks-m7-10)　2 项
 - [ ] [M7.11 文件管理](#tasks-m7-11)　12 项
 - [ ] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)、[全局工作区](app/enterprise/workspace/page.tsx)和[认证与安全](app/enterprise/security/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)、[全局工作区](app/enterprise/workspace/page.tsx)、[认证与安全](app/enterprise/security/page.tsx)和[配置与关联详情](app/enterprise/configuration/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -508,6 +508,7 @@
 | 组织与授权 | 角色管理、用户授权、API 密钥 | 用户穿梭、半选回显、范围切换、密钥复制与撤销确认 |
 | 全局工作区 | 用户、部门、角色、菜单、字典及审核员视图 | 切换布局、管理标签、保护草稿、收藏、组织切换与锁屏 |
 | 认证与安全 | 登录验证、密码、设备、敏感信息 | 登录冲突、取消与重试、会话退出确认、密钥查看及敏感值变更 |
+| 配置与关联详情 | 系统设置、MCP 设置、身份策略、版本信息 | 动态校验、继承与重置、未保存保护、关联筛选、受限访问和加载重试 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
 | 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | 上传、预览、详情、图表、筛选与表格联动 |
 
@@ -750,7 +751,34 @@ npm run build
 
 **交付边界**　只使用虚构数据与模拟异步回调。真实认证、挑战签发及校验、会话撤销、密钥存储、授权和审计由宿主和服务端负责。未接入外部身份提供方，未迁移 ArcBase，未做真实读屏软件和 RTL 全量复测。5～8 人天为原估算，未统计实际人天。
 
-### 9.10 后续里程碑记录模板
+<a id="configuration-record"></a>
+
+### 9.10 M7.9 配置与关联详情验收记录 · 2026-12-30
+
+**体验路径**　从“企业管理 → 配置与关联详情”打开[组合示例](components/application/enterprise/configuration.tsx)（`/enterprise/configuration`）。在系统设置修改工作区名称，勾选“模拟下次保存失败”，保存并重试。MCP 设置默认只读，取消“只读预览”可编辑连接参数。身份策略可验证条件显示和上级继承。“关联记录”打开抽屉，选择有权查看的对象后在弹窗查看详情。演示数据在页面内保存，刷新或点击“重置示例”恢复。
+
+| 编号与源码 | 接入约定 |
+|---|---|
+| C48 [SchemaForm](components/application/configuration/schema-form.tsx) | 向 `fields` 传递字段描述。支持文本、数字、布尔值、枚举、字符串数组、嵌套对象、敏感输入和自定义渲染，未知类型显示提示。同级名称唯一且不含点，嵌套错误用 `server.address` 等路径。`initialValues` 仅初始化，切换记录更新 `recordKey`。 |
+| C108 [DetailPanel](components/application/configuration/details.tsx) | `isOpen` 受控，默认抽屉，`presentation="modal"` 使用弹窗。`groups` 和子内容可组合，加载、失败时隐藏旧内容，重试交给宿主。 |
+| C109 [EntityReference](components/application/configuration/details.tsx) | `onOpen` 打开详情，`onNavigate` 接收目标标识。`restricted` 只显示受限提示，宿主只下发可见信息。 |
+| C110 [RelationPanel](components/application/configuration/details.tsx) | 按组调用 `load(groupId, signal)`，切组或卸载时取消旧请求。切换对象或权限范围更新 `recordKey`。当前组内筛选，刷新和重试保留关键词，受限记录不参与搜索。 |
+| C119 [SettingsLayout](components/application/configuration/settings.tsx) | 复用主从布局、可拖动分栏和渐隐滚动区。`selectedKey` 由宿主控制，可在 `beforeChange` 调用表单离开保护，窄屏可返回列表。 |
+| C120～C122 [SettingsSection、SettingRow、SettingsCard](components/application/configuration/settings.tsx) | 分组支持说明和操作，`grouped` 复用原生设置卡片容器。只读行以 `readOnlyValue` 替代可编辑控件。模块入口展示状态，提供 `unavailableReason` 时禁用。 |
+| C123 [PolicyEditor](components/application/configuration/policy-editor.tsx) | `value` 只存手动覆盖值。缺省时按上级值、默认值依次取值。条件判断跟随父级有效值，筛选与条件隐藏保留原草稿。重置只删除本组可编辑的覆盖项。 |
+| C124 [VersionInfo](components/application/configuration/settings.tsx) | 宿主传入版本、说明、检查中状态和检查结果。没有 `onCheck` 时隐藏检查按钮。 |
+
+**数据边界**　[表单](components/application/pro-form/form.tsx)接收宿主校验和保存回调。失败保留草稿，成功后通过 `toSavedValues` 将敏感编辑恢复为保留原值，再更新重置基准并通知 `onSaved`。敏感字段初始只传脱敏提示和编辑意图。字段隐藏仅影响显示，宿主负责整理实际请求、校验和授权。独立组件使用 BoardUI 样式、React Aria 及语言和方向上下文，不依赖演示路由。
+
+**浏览器验收**　在本机 ego-lite 运行[交互与布局回归](tests/appearance/enterprise-configuration.mjs)。`verifyConfigurationLayout` 覆盖四个模块、关联抽屉、嵌套详情弹窗 × 三套风格 × 明暗 × 中英文 × 1440、1024、768、390、320 像素，共 360 组通过。核对了标题、可见性、溢出、输入和筛选保留。修复了筛选触发器随语言切换消失后，关闭弹窗不能继续用 Escape 关闭抽屉的问题。
+
+`verifyConfigurationActions` 在 BoardUI 浅色、Ant 深色、Semi 浅色均通过。覆盖未保存确认、取消、失败重试、只读、嵌套错误定位、敏感输入清理、策略条件和重置、版本检查、关联分组与空态、受限提示、加载失败及重试、键盘焦点恢复、窄屏返回与滚动渐隐。10 个组件及 1 个组合模板在 1440 和 320 像素均能打开预览。新目录项若在运行中的开发服务返回 404，应先确认文档已生成并重新加载本地开发服务的静态路由列表。
+
+**自动检查**　`npm run typecheck`、`node tests/appearance/audit.mjs`、`node --test --test-concurrency=2 --test-reporter=spec tests/appearance/*.test.mjs`（143 项，含 [7 项本期测试](tests/appearance/enterprise-configuration.test.mjs)）、`node tests/appearance/standalone.mjs --tables --ant`、`npm run build`（233 个静态页面）和 `node tests/appearance/catalog-docs.mjs`（191 份文档、297 个示例模块）均通过。
+
+**交付边界**　全部使用本地虚构数据与异步回调。没有连接真实 MCP、保存生产配置、执行身份策略、下载更新或迁移 ArcBase。没有开展真实读屏软件和全量 RTL 复测。原估算 4～7 人天，未统计实际人天。
+
+### 9.11 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -805,7 +833,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.9 清单](#tasks-m7-9) 实施配置与关联详情，完善动态表单、系统设置、MCP 和身份策略示例。
+**下一步**　按 [M7.10 清单](#tasks-m7-10) 实施导入与导出，分离导入预检与正式提交，验证导出格式选择、下载与重试。
 
 <a id="tasks"></a>
 
@@ -978,16 +1006,16 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.9 配置与关联详情
 
-- [ ] [C48](#spec-4) 从配置生成动态字段 · `SchemaForm`
-- [ ] [C108](#spec-8) 组合弹窗和侧栏详情 · `DetailPanel`
-- [ ] [C109](#spec-8) 提供对象引用与跳转 · `EntityReference`
-- [ ] [C110](#spec-8) 按组查看关联记录 · `RelationPanel`
-- [ ] [C119](#spec-9) 组织设置导航与详情 · `SettingsLayout`
-- [ ] [C120](#spec-9) 提炼设置分组 · `SettingsSection`
-- [ ] [C121](#spec-9) 提炼带说明和只读状态的设置行 · `SettingRow`
-- [ ] [C122](#spec-9) 展示设置模块入口 · `SettingsCard`
-- [ ] [C123](#spec-9) 配置、继承和重置策略 · `PolicyEditor`
-- [ ] [C124](#spec-9) 展示版本和更新状态 · `VersionInfo`
+- [x] [C48](#spec-4) 从配置生成动态字段 · `SchemaForm`
+- [x] [C108](#spec-8) 组合弹窗和侧栏详情 · `DetailPanel`
+- [x] [C109](#spec-8) 提供对象引用与跳转 · `EntityReference`
+- [x] [C110](#spec-8) 按组查看关联记录 · `RelationPanel`
+- [x] [C119](#spec-9) 组织设置导航与详情 · `SettingsLayout`
+- [x] [C120](#spec-9) 提炼设置分组 · `SettingsSection`
+- [x] [C121](#spec-9) 提炼带说明和只读状态的设置行 · `SettingRow`
+- [x] [C122](#spec-9) 展示设置模块入口 · `SettingsCard`
+- [x] [C123](#spec-9) 配置、继承和重置策略 · `PolicyEditor`
+- [x] [C124](#spec-9) 展示版本和更新状态 · `VersionInfo`
 
 <a id="tasks-m7-10"></a>
 

@@ -143,6 +143,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Menu management", href: "/components/menu-management", description: "Organize directories, pages and actions.", tier: "pro", status: "shipped", isNew: true },
   { name: "Role management", href: "/components/role-management", description: "Assign users, menu permissions and data scopes to roles.", tier: "pro", status: "shipped", isNew: true },
   { name: "Global workspace", href: "/components/global-workspace", description: "Explore five layouts, tabs, favorites and organization switching.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Configuration and records", href: "/components/configuration-records", description: "Explore system settings, MCP, identity policies and related records.", tier: "pro", status: "shipped", isNew: true },
   { name: "Authentication and security", href: "/components/authentication-security", description: "Try sign-in, password changes, device sessions and secret access.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
@@ -182,6 +183,16 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Schema Form", href: "/components/schema-form", description: "Render typed settings, nested fields and custom controls.", tier: "free", status: "shipped", isNew: true },
+  { name: "Detail Panel", href: "/components/detail-panel", description: "Group fields in a modal or drawer with loading and retry.", tier: "free", status: "shipped", isNew: true },
+  { name: "Entity Reference", href: "/components/entity-reference", description: "Open a record or show restricted access.", tier: "free", status: "shipped", isNew: true },
+  { name: "Relation Panel", href: "/components/relation-panel", description: "Load related groups on demand, filter and refresh records.", tier: "free", status: "shipped", isNew: true },
+  { name: "Settings Layout", href: "/components/settings-layout", description: "Navigate modules with a compact back action on small screens.", tier: "free", status: "shipped", isNew: true },
+  { name: "Settings Section", href: "/components/settings-section", description: "Group settings under a heading with optional actions.", tier: "free", status: "shipped", isNew: true },
+  { name: "Setting Row", href: "/components/setting-row", description: "Pair a control with help text or a read-only value.", tier: "free", status: "shipped", isNew: true },
+  { name: "Settings Card", href: "/components/settings-card", description: "Show module status and unavailable reasons.", tier: "free", status: "shipped", isNew: true },
+  { name: "Policy Editor", href: "/components/policy-editor", description: "Filter conditional policies, override and restore inherited values.", tier: "free", status: "shipped", isNew: true },
+  { name: "Version Info", href: "/components/version-info", description: "Present release notes and update status from the host.", tier: "free", status: "shipped", isNew: true },
   { name: "Password Input", href: "/components/password-input", description: "Toggle password visibility and configure autofill.", tier: "free", status: "shipped", isNew: true },
   { name: "Password Strength", href: "/components/password-strength", description: "Show progress against the supplied password rules.", tier: "free", status: "shipped", isNew: true },
   { name: "Sensitive Text", href: "/components/sensitive-text", description: "Request access before revealing masked text.", tier: "free", status: "shipped", isNew: true },

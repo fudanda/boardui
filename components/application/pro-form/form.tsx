@@ -44,6 +44,8 @@ export interface FormProps<T extends object> {
   load?: (signal: AbortSignal) => Promise<T>;
   validate?: FormHandler<T>;
   onSubmit: FormHandler<T>;
+  /** Optionally discard write-only inputs before updating the draft, reset baseline and onSaved. */
+  toSavedValues?: (values: T) => T;
   onSaved?: (values: T) => void;
   onCancel?: () => void;
   guardRef?: Ref<FormGuard>;
@@ -55,7 +57,7 @@ export function Form<T extends object>(props: FormProps<T>) {
   return <RecordForm key={props.recordKey} {...props} />;
 }
 
-function RecordForm<T extends object>({ label, initialValues, load, validate, onSubmit, onSaved, onCancel,
+function RecordForm<T extends object>({ label, initialValues, load, validate, onSubmit, toSavedValues, onSaved, onCancel,
   guardRef, children, mode = "edit", className }: FormProps<T>) {
   const t = useTranslate();
   const [original, setOriginal] = useState(initialValues);
@@ -142,6 +144,7 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
     if (submission.current || readOnly || leave || loadState !== "ready") return;
     const request = new AbortController();
     submission.current = request;
+    let saved = values;
     setBusy(true);
     setMessage("");
     setErrors({});
@@ -164,7 +167,9 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
         });
         return;
       }
-      setOriginal(values);
+      saved = toSavedValues?.(values) ?? values;
+      setOriginal(saved);
+      setValues(saved);
     } catch {
       if (!request.signal.aborted) {
         setMessage(t("Save failed. Try again."));
@@ -177,7 +182,7 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
         setBusy(false);
       }
     }
-    onSaved?.(values);
+    onSaved?.(saved);
   }
   const form = { values, revision, replace, mode, readOnly, patch, errors, busy, dirty, register, reset, requestLeave,
     clear: (name: string) => clearNames([name]), cancel: () => requestLeave(onCancel ?? reset) };

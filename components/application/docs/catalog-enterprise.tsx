@@ -1,6 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { DetailPanel, EntityReference, RelationPanel } from "@/components/application/configuration/details";
+import { SchemaForm } from "@/components/application/configuration/schema-form";
+import { PolicyEditor } from "@/components/application/configuration/policy-editor";
+import { SettingsCard, SettingsLayout, SettingsSection, SettingRow, VersionInfo } from "@/components/application/configuration/settings";
+import { Switch } from "@/components/base/switch/switch";
 import { PasswordInput, PasswordStrength } from "@/components/base/input/password";
 import { CaptchaInput } from "@/components/application/auth/captcha";
 import { ExternalLogin } from "@/components/application/auth/external-login";
@@ -49,6 +54,122 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "schema-form": [SchemaForm, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [saved, setSaved] = useState(false);
+      return <div className="grid w-full max-w-xl grid-cols-1 gap-3">
+        <SchemaForm label={t("Workspace defaults")} initialValues={{ name: "BoardUI", size: 25, enabled: true }}
+          fields={[
+            { type: "string", name: "name", label: t("Workspace name"), required: true },
+            { type: "number", name: "size", label: t("Rows per page"), min: 1, max: 100 },
+            { type: "boolean", name: "enabled", label: t("Email notifications") },
+          ]} onSubmit={() => {}} onSaved={() => setSaved(true)} />
+        {saved && <Banner tone="success">{t("Configuration saved")}</Banner>}
+      </div>;
+    },
+  }],
+  "detail-panel": [DetailPanel, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, setOpen] = useState(false);
+      const [error, fail] = useState(false);
+      return <div className="flex flex-wrap items-center gap-3">
+        <Checkbox isSelected={error} onChange={fail}>{t("Fail next load")}</Checkbox>
+        <Button onClick={() => setOpen(true)}>{t("Record details")}</Button>
+        <DetailPanel presentation="modal" isOpen={open} onOpenChange={setOpen} title={t("Record details")}
+          error={error ? t("Unable to load this record.") : undefined} onRetry={() => fail(false)}
+          groups={[{ title: t("Module details"), items: [{ label: t("Module"), value: t("System settings") }] }]} />
+      </div>;
+    },
+  }],
+  "entity-reference": [EntityReference, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [id, navigate] = useState("");
+      return <div className="grid gap-2">
+        <EntityReference entity={{ id: "team-01", label: t("Engineering") }} onNavigate={navigate} />
+        <EntityReference entity={{ id: "hidden", label: "", restricted: true }} onNavigate={navigate} />
+        {id && <output>{t("Record ID")} · <bdi dir="ltr">{id}</bdi></output>}
+      </div>;
+    },
+  }],
+  "relation-panel": [RelationPanel, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <div className="w-full max-w-md">
+        <RelationPanel recordKey="sample" label={t("Related records")}
+          groups={[{ id: "teams", label: t("Teams") }, { id: "none", label: t("Exceptions") }]}
+          load={async group => group === "teams" ? [{ id: "1", label: "Engineering" }] : []}
+          format={item => ({ ...item, label: t(item.label) })} />
+      </div>;
+    },
+  }],
+  "settings-layout": [SettingsLayout, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [active, select] = useState("system");
+      return <div className="h-80 w-full min-w-0">
+        <SettingsLayout label={t("Settings")} selectedKey={active} onSelectionChange={select} modules={[
+          { id: "system", title: t("System settings") }, { id: "about", title: t("About") },
+        ]}>{t(active === "about" ? "Version and release notes" : "Language, lists and notifications")}</SettingsLayout>
+      </div>;
+    },
+  }],
+  "settings-section": [SettingsSection, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [enabled, enable] = useState(true);
+      return <div className="w-full max-w-lg">
+        <SettingsSection title={t("System settings")} grouped action={
+          <Button variant="secondary" size="small" onClick={() => enable(true)}>{t("Reset")}</Button>}>
+          <SettingRow label={t("Email notifications")} description={t("Notify administrators about changes.")}>
+            <Switch aria-label={t("Email notifications")} isSelected={enabled} onChange={enable} />
+          </SettingRow>
+        </SettingsSection>
+      </div>;
+    },
+  }],
+  "setting-row": [SettingRow, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <div className="w-full max-w-lg">
+        <SettingRow label={t("Release channel")} description={t("Current workspace")} readOnly readOnlyValue={t("Preview")} />
+      </div>;
+    },
+  }],
+  "settings-card": [SettingsCard, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [selected, setSelected] = useState("");
+      return <div className="grid w-full max-w-sm grid-cols-1 gap-2">
+        <SettingsCard item={{ id: "system", title: t("System settings"), description: t("Language, lists and notifications") }}
+          selected={selected === "system"} onSelect={setSelected} />
+        <SettingsCard item={{ id: "cluster", title: t("Cluster settings"), unavailableReason: t("Unavailable in this environment") }}
+          onSelect={setSelected} />
+      </div>;
+    },
+  }],
+  "policy-editor": [PolicyEditor, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, change] = useState<Record<string, string>>({});
+      return <div className="w-full max-w-xl">
+        <PolicyEditor label={t("Session policies")} value={value} onChange={change} rules={[
+          { id: "idle", label: t("Idle sign-out"), defaultValue: "off", inheritedValue: "on",
+            options: [{ id: "on", label: t("Enabled") }, { id: "off", label: t("Disabled") }] },
+        ]} />
+      </div>;
+    },
+  }],
+  "version-info": [VersionInfo, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [checked, check] = useState(false);
+      return <VersionInfo version="v1.4.0" status={t(checked ? "Demo version is up to date" : "Demo build")}
+        onCheck={() => check(true)} releaseNotes={t("This version adds policy inheritance and related records.")} />;
+    },
+  }],
   "password-input": [PasswordInput, {
     "Default": function Example() {
       const t = useTranslate();

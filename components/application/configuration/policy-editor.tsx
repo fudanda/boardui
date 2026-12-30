@@ -1,0 +1,55 @@
+"use client";
+
+import { useState } from "react";
+import { RiRestartLine } from "@remixicon/react";
+import { Button } from "@/components/base/buttons/button";
+import { Empty } from "@/components/base/feedback/feedback";
+import { SearchField } from "@/components/base/search-field/search-field";
+import { Select, SelectItem } from "@/components/base/select/select";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
+import { effectivePolicy, resetPolicies, visiblePolicies, type PolicyRule, type PolicyValues } from "./model";
+import { SettingRow, SettingsSection } from "./settings";
+
+export type { PolicyRule, PolicyValues };
+
+export function PolicyEditor({ label, rules, value, onChange, readOnly }: {
+  label: string;
+  rules: readonly PolicyRule[];
+  /** Overrides only. Missing keys inherit the parent value, then fall back to the rule default. */
+  value: PolicyValues;
+  onChange: (next: PolicyValues) => void;
+  readOnly?: boolean;
+}) {
+  const t = useTranslate();
+  const [filter, search] = useState("");
+  const shown = visiblePolicies(rules, value, filter);
+  const canReset = rules.some(rule => !rule.readOnly && Object.hasOwn(value, rule.id));
+  return <SettingsSection title={label} action={!readOnly &&
+    <Button size="small" leadingIcon={RiRestartLine} variant="secondary" disabled={!canReset}
+      onClick={() => onChange(resetPolicies(rules, value))}>{t("Reset all policies")}</Button>}>
+    <SearchField aria-label={t("Filter policies")} placeholder={t("Filter policies")} value={filter} onChange={search} />
+    <div className="min-w-0">
+      {!shown.length && <Empty filtered={!!filter} title={t("No policies found")} />}
+      {shown.map(rule => {
+        const explicit = Object.hasOwn(value, rule.id);
+        const source = rule.inheritedValue === undefined ? t("Default") : t("Inherited");
+        const effective = effectivePolicy(rule, value);
+        const display = rule.options.find(o => o.id === effective)?.label ?? t("Unknown");
+        const fallback = rule.options.find(o => o.id === (rule.inheritedValue ?? rule.defaultValue))?.label ?? t("Unknown");
+        return <SettingRow key={rule.id} label={rule.label} readOnly={readOnly || rule.readOnly}
+          description={<>{rule.description}<span className="block">{source} · {fallback}</span></>}
+          readOnlyValue={display}>
+          <Select aria-label={rule.label} selectedKey={explicit ? "option:" + effective : "fallback"}
+            className="w-full min-w-0" onSelectionChange={key => {
+              if (key === "fallback") onChange(resetPolicies([rule], value));
+              const option = rule.options.find(o => "option:" + o.id === key);
+              if (option) onChange({ ...value, [rule.id]: option.id });
+            }}>
+            <SelectItem id="fallback">{source + " · " + fallback}</SelectItem>
+            {rule.options.map(o => <SelectItem key={o.id} id={"option:" + o.id}>{o.label}</SelectItem>)}
+          </Select>
+        </SettingRow>;
+      })}
+    </div>
+  </SettingsSection>;
+}
