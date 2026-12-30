@@ -48,7 +48,8 @@ export interface ProTableProps<T extends object> {
   filtered?: boolean;
   onReset?: () => void;
   selection?: RowSelection<T>;
-  toolbar?: ReactNode;
+  /** Render actions with the sorted rows before local pagination. Remote tables expose only the supplied page. */
+  toolbar?: ReactNode | ((rows: readonly T[]) => ReactNode);
   title?: ReactNode;
   preferenceKey?: string;
   preference?: TablePreference;
@@ -161,7 +162,8 @@ function ManagedTable<T extends object>({
       change({ ...prefs, widths: { ...prefs.widths, [id]: prefs.widths[id] + step } });
     }}
     className="min-w-0 overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default">
-    <TableToolbar title={title ?? label} actions={toolbar} busy={loading} refresh={onRefresh}>
+    <TableToolbar title={title ?? label} actions={typeof toolbar === "function" ? toolbar(sorted.map(row => row.original)) : toolbar}
+      busy={loading} refresh={onRefresh}>
       {loading && populated && <LoadingState inline />}
       <ColumnSettings columns={columns} value={prefs} change={change} reset={() => change(tablePreference(columns))} />
     </TableToolbar>

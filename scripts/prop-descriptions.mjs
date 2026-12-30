@@ -1,5 +1,13 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Change this key to discard a previous scope's file and preview.", "更换作用域键时清除上一次选择的文件和预检结果。"],
+  ["The first available strategy is selected initially.", "初始选择第一个可用的重复处理策略。"],
+  ["Validate without writing. Return the rows and a payload for the confirmed operation.", "只检查数据，返回逐行结果和确认后提交的凭据或数据。"],
+  ["Commit the exact preview payload and return the final status of each row.", "提交本次预检的数据并返回各行最终状态。"],
+  ["Change the key when the filters, data or access scope changes.", "筛选条件、数据或访问权限变化时更新此键，作废旧文件。"],
+  ["Describe which fields the host masks or omits before delivery.", "说明宿主在生成文件时脱敏或排除哪些字段。"],
+  ["Prepare the authorized file. A retry uses the selected format again.", "根据所选格式生成有权下载的文件。重试保留格式。"],
+  ["Render actions with the sorted rows before local pagination. Remote tables expose only the supplied page.", "使用本地分页前的已排序记录渲染操作。服务端分页时仅提供当前传入的一页。"],
   ["Optionally discard write-only inputs before updating the draft, reset baseline and onSaved.", "更新草稿、重置基准和调用 onSaved 前，可先移除只写字段的临时输入。"],
   ["Overrides only. Missing keys inherit the parent value, then fall back to the rule default.", "只传入手动覆盖的策略。缺省项先继承上级值，再回退到规则默认值。"],
   ["Change this key when the owning record or permission scope changes.", "切换所属记录或权限范围时更换此键，以清除旧的加载状态和筛选。"],

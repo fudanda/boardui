@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)和[配置与关联详情](#configuration-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)和[导入与导出](#transfer-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 107/138 项，已完成 9/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。下一阶段为 [M7.10 导入与导出](#tasks-m7-10)。
+**M7 已验收 109/138 项，已完成 10/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。下一阶段为 [M7.11 文件管理](#tasks-m7-11)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -28,7 +28,7 @@
 - [x] [M7.7 全局工作区](#tasks-m7-7)　10 项
 - [x] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
 - [x] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
-- [ ] [M7.10 导入与导出](#tasks-m7-10)　2 项
+- [x] [M7.10 导入与导出](#tasks-m7-10)　2 项
 - [ ] [M7.11 文件管理](#tasks-m7-11)　12 项
 - [ ] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
 - [ ] [M7.13 综合验收](#tasks-m7-13)　5 项整体验收
@@ -509,6 +509,7 @@
 | 全局工作区 | 用户、部门、角色、菜单、字典及审核员视图 | 切换布局、管理标签、保护草稿、收藏、组织切换与锁屏 |
 | 认证与安全 | 登录验证、密码、设备、敏感信息 | 登录冲突、取消与重试、会话退出确认、密钥查看及敏感值变更 |
 | 配置与关联详情 | 系统设置、MCP 设置、身份策略、版本信息 | 动态校验、继承与重置、未保存保护、关联筛选、受限访问和加载重试 |
+| 导入与导出 | 用户管理工具栏 | 下载模板、逐行预检、重复策略、确认导入、按部门和搜索条件跨页导出、脱敏与失败重试 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
 | 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | 上传、预览、详情、图表、筛选与表格联动 |
 
@@ -778,7 +779,30 @@ npm run build
 
 **交付边界**　全部使用本地虚构数据与异步回调。没有连接真实 MCP、保存生产配置、执行身份策略、下载更新或迁移 ArcBase。没有开展真实读屏软件和全量 RTL 复测。原估算 4～7 人天，未统计实际人天。
 
-### 9.11 后续里程碑记录模板
+<a id="transfer-record"></a>
+
+### 9.11 M7.10 导入与导出验收记录 · 2026-12-30
+
+**体验路径**　在[用户管理](components/application/enterprise/user-file-actions.tsx)（`/enterprise/users`）选定部门，点击“导入”下载模板。填入虚构数据，选择重复项处理方式，点击“开始预检”。可勾选“模拟下次导入失败”验证重试。确认后先展示处理结果，关闭弹窗再刷新列表并清空搜索。搜索某个姓名后点击“导出”，切换 CSV 或 JSON，生成并下载文件。清空搜索可以导出当前部门的全部匹配用户。
+
+| 编号与源码 | 接入约定 |
+|---|---|
+| C97 [ImportDialog](components/application/data-transfer/import-dialog.tsx) | 用 `isOpen` 和 `onOpenChange` 控制弹窗。`onPreview({ file, strategy }, signal)` 返回逐行状态与待提交数据，或返回文件级错误。换文件、切换重复策略或改变 `scopeKey` 后需重新预检。存在错误或没有变更时不能提交。`onCommit(payload, signal)` 只接收已预检的数据和取消信号，提交中锁定关闭和重复操作，失败可按原结果重试。 |
+| C98 [ExportButton](components/application/data-transfer/export-button.tsx) | 提供 `formats`、范围说明 `scope` 与脱敏提示 `notice`。`onExport(format, signal)` 返回文件名和 Blob。支持准备中取消、失败重试和手动下载。切换格式清除旧下载，筛选、数据或权限变化时由宿主更新 `scopeKey`。 |
+
+**示例数据规则**　[用户文件处理](components/application/enterprise/user-files.ts)接受不超过 1 MB、最多 500 条数据的 UTF-8 CSV，表头为 `name,email`。文件内邮箱重复会显示行号并阻止整批提交。已有邮箱默认跳过，选择更新时只改当前范围内用户的姓名。新增用户为普通成员。预检和取消均不修改列表，刷新页面恢复初始数据。
+
+[ProTable](components/application/pro-table/pro-table.tsx) 的 `toolbar` 继续接受普通节点，也能通过回调读取本地分页前的已排序记录。导出包含所有匹配页，只保留姓名、脱敏邮箱、角色和状态，排除备用联系人与安全字段。CSV 对引号、分隔符及公式前缀做转义处理。服务端分页时表格只持有当前页，宿主应根据查询条件重新获取有权导出的数据。
+
+**浏览器验收**　在本机 ego-lite 运行[交互与布局回归](tests/appearance/enterprise-transfer.mjs)。`verifyTransferLayout` 覆盖选择文件、预检错误、预检成功、选择导出格式、可下载 5 种状态，交叉验证 BoardUI、Ant、Semi，明暗模式，中英文以及 1440、1024、768、390、320 像素，共 300 组通过。检查了标题、提示、底部操作可见性和横向溢出。
+
+`verifyTransferActions` 在 BoardUI 浅色、Ant 深色、Semi 浅色均通过。验证模板下载、错误行阻断、焦点转移、换文件和切策略后清除旧预检、Escape 取消、导入与导出失败重试、新增和更新、空结果禁用、取消生成。下载后读取实际文件，筛选 JSON 为 1 条，跨页 CSV 为 30 条，邮箱均已脱敏。[独立示例](components/application/docs/catalog-enterprise.tsx)（`/components/import-dialog`、`/components/export-button`）在 1440 和 320 像素均可打开和关闭，示例使用 TXT 导入和 JSON、TXT 导出。
+
+**自动检查**　`npm run typecheck`、`node tests/appearance/audit.mjs`、`node --test --test-concurrency=2 --test-reporter=spec tests/appearance/*.test.mjs`（151 项，含 [8 项本期测试](tests/appearance/enterprise-transfer.test.mjs)）、`node tests/appearance/standalone.mjs --tables --ant`、`npm run build`（235 个静态页面）和 `node tests/appearance/catalog-docs.mjs`（193 份文档、299 个示例模块）均通过。
+
+**交付边界**　通用组件通过外部回调处理数据，不依赖演示路由。用户管理只在浏览器内操作虚构数据，没有对接真实后台或迁移 ArcBase。生产环境由宿主负责权限、服务端校验、写入幂等、脱敏和审计。未执行真实读屏软件和全量 RTL 复测。原估算 3～5 人天，未统计实际人天。
+
+### 9.12 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -833,7 +857,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.10 清单](#tasks-m7-10) 实施导入与导出，分离导入预检与正式提交，验证导出格式选择、下载与重试。
+**下一步**　按 [M7.11 清单](#tasks-m7-11) 实施文件管理，接入外部上传方法、逐文件进度、取消和重试，并复核上传队列与导入预检的交互。
 
 <a id="tasks"></a>
 
@@ -1021,8 +1045,8 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.10 导入与导出
 
-- [ ] [C97](#spec-7) 分开导入预检与正式提交 · `ImportDialog`
-- [ ] [C98](#spec-7) 支持选择格式、下载和重试 · `ExportButton`
+- [x] [C97](#spec-7) 分开导入预检与正式提交 · `ImportDialog`
+- [x] [C98](#spec-7) 支持选择格式、下载和重试 · `ExportButton`
 
 <a id="tasks-m7-11"></a>
 

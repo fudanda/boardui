@@ -183,6 +183,8 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Import Dialog", href: "/components/import-dialog", description: "Download a template, check rows and confirm an import.", tier: "free", status: "shipped", isNew: true },
+  { name: "Export Button", href: "/components/export-button", description: "Choose a format, prepare a file and retry failed exports.", tier: "free", status: "shipped", isNew: true },
   { name: "Schema Form", href: "/components/schema-form", description: "Render typed settings, nested fields and custom controls.", tier: "free", status: "shipped", isNew: true },
   { name: "Detail Panel", href: "/components/detail-panel", description: "Group fields in a modal or drawer with loading and retry.", tier: "free", status: "shipped", isNew: true },
   { name: "Entity Reference", href: "/components/entity-reference", description: "Open a record or show restricted access.", tier: "free", status: "shipped", isNew: true },

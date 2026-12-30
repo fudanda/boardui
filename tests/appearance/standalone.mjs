@@ -86,11 +86,13 @@ export default function Example() {
   const Secret = enterpriseSamples["secret-display"][1].Default;
   const Sessions = enterpriseSamples["session-list"][1].Default;
   const Configuration = enterpriseSamples["schema-form"][1].Default;
+  const Import = enterpriseSamples["import-dialog"][1].Default;
+  const Export = enterpriseSamples["export-button"][1].Default;
   const Policies = enterpriseSamples["policy-editor"][1].Default;
   const Relations = enterpriseSamples["relation-panel"][1].Default;
   const Permissions = enterpriseSamples["permission-tree"][1].Default;
   const Scope = enterpriseSamples["data-scope-picker"][1].Default;
-  return <main><Configuration /><Policies /><Relations /><Login /><Secret /><Sessions /><Shell /><Tabs /><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  return <main><Import /><Export /><Configuration /><Policies /><Relations /><Login /><Secret /><Sessions /><Shell /><Tabs /><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

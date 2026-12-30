@@ -146,7 +146,9 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       <p className="text-body-regular text-text-secondary">
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
-      {enterprise ? !path && (configuration ?
+      {enterprise ? !path && (slug === "import-dialog" || slug === "export-button" ?
+        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/users"}>{t("User management")}</ButtonLink> :
+        configuration ?
         <ButtonLink size="small" variant="secondary" href={base + "/enterprise/configuration"}>{t("Configuration and records")}</ButtonLink> :
         security ?
         <ButtonLink size="small" variant="secondary" href={base + "/enterprise/security"}>{t("Authentication and security")}</ButtonLink> :

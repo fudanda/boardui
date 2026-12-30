@@ -16,6 +16,7 @@ import { Descriptions, StatusTag } from "@/components/base/feedback/details";
 import { SearchField } from "@/components/base/search-field/search-field";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { dictionaries, groups } from "./directories";
+import { UserFileActions } from "./user-file-actions";
 import { createUser, EntryTable, UserEditor, type DirectoryUser, type Entry } from "./directory-forms";
 
 function DictionaryDetail({ dictionary, entries, save, guard }: {
@@ -41,8 +42,9 @@ function DictionaryDetail({ dictionary, entries, save, guard }: {
   ]} />;
 }
 
-function UserDetail({ group, all, save }: {
-  group: { id: string; people: DirectoryUser[] }; all: DirectoryUser[]; save: (user: DirectoryUser) => void;
+function UserDetail({ group, all, save, replace }: {
+  group: { id: string; label: string; people: DirectoryUser[] }; all: DirectoryUser[]; save: (user: DirectoryUser) => void;
+  replace: (users: DirectoryUser[]) => void;
 }) {
   const t = useTranslate();
   const [editor, edit] = useState<{ user: DirectoryUser; readOnly?: boolean }>();
@@ -61,7 +63,11 @@ function UserDetail({ group, all, save }: {
         value={search} onChange={filter} />
       <ProTable label={t("User list")} title={<>{t("User list")}<StatusTag>{people.length}</StatusTag></>}
         data={people} getRowId={person => person.id} query={query} onQueryChange={change} pageSizes={[5, 10, 20]}
-        toolbar={<Button size="small" leadingIcon={RiAddLine} onClick={() => edit({ user: createUser(group.id) })}>{t("Add user")}</Button>}
+        toolbar={rows => <>
+          <UserFileActions department={group.id} label={t(group.label)} all={all} filtered={rows} search={search.trim()}
+            replace={next => { replace(next); filter(""); }} />
+          <Button size="small" leadingIcon={RiAddLine} onClick={() => edit({ user: createUser(group.id) })}>{t("Add user")}</Button>
+        </>}
         filtered={!!term} onReset={() => filter("")} preferenceKey="demo:admin:users"
         columns={[
           { id: "person", label: t("User"), sortable: true, width: 264, minWidth: 180, value: p => memberName(p, t) || p.email,
@@ -152,7 +158,7 @@ function EnterpriseDirectory({ kind }: { kind: "dictionaries" | "users" }) {
               if (id !== selected && guard.current) guard.current.requestLeave(() => open(id));
               else open(id);
             }} />}>
-          {"people" in current ? <UserDetail key={selected} group={current} all={people}
+          {"people" in current ? <UserDetail key={selected} group={current} all={people} replace={setPeople}
             save={user => setPeople(previous => previous.some(row => row.id === user.id) ?
               previous.map(row => row.id === user.id ? user : row) : [user, ...previous])} /> :
             <DictionaryDetail key={selected} dictionary={current} entries={current.values} guard={guard}

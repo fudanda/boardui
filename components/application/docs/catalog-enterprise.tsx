@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ImportDialog, type ImportRow } from "@/components/application/data-transfer/import-dialog";
+import { ExportButton } from "@/components/application/data-transfer/export-button";
 import { DetailPanel, EntityReference, RelationPanel } from "@/components/application/configuration/details";
 import { SchemaForm } from "@/components/application/configuration/schema-form";
 import { PolicyEditor } from "@/components/application/configuration/policy-editor";
@@ -54,6 +56,53 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "import-dialog": [ImportDialog, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, show] = useState(false);
+      const [names, save] = useState<string[]>([]);
+      const [template] = useState(() => ({ name: "names.txt", blob: new Blob(["Lin\nKim\n"], { type: "text/plain" }) }));
+      return <div className="grid min-w-0 grid-cols-1 justify-items-start gap-3">
+        <Button onClick={() => show(true)}>{t("Import")}</Button>
+        <output className="wrap-anywhere">{names.join(" · ")}</output>
+        <ImportDialog<{ rows: ImportRow[]; next: string[] }> isOpen={open} onOpenChange={show} extensions={["txt"]} template={template}
+          description={t("One sample name per line, up to 50 lines.")}
+          strategies={[{ id: "skip", label: t("Skip duplicates") }, { id: "reject", label: t("Reject duplicates") }]}
+          onPreview={async ({ file, strategy }) => {
+            const lines = (await file.text()).trim().split(/\r?\n/);
+            if (lines.length > 50) return { error: "One sample name per line, up to 50 lines." };
+            const seen = new Set(names);
+            const rows = lines.map((line, index): ImportRow => {
+              const label = line.trim();
+              const duplicate = seen.has(label);
+              seen.add(label);
+              return { row: index + 1, label, status: !label ? "error" : !duplicate ? "create" :
+                strategy === "skip" ? "skip" : "error" };
+            });
+            return { rows, payload: { rows, next: [...seen] } };
+          }}
+          onCommit={async plan => { save(plan.next); return plan.rows; }} />
+      </div>;
+    },
+  }],
+  "export-button": [ExportButton, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [fail, simulate] = useState(false);
+      return <ExportButton formats={[{ id: "json", label: "JSON" }, { id: "txt", label: "TXT" }]}
+        scope={t("Sample names")} notice={t("Only display names are included.")}
+        onExport={async (format, signal) => {
+          await new Promise(resolve => setTimeout(resolve, 500));
+          signal.throwIfAborted();
+          if (fail) { simulate(false); throw new Error(); }
+          const names = ["Lin", "Kim"];
+          const text = format === "json" ? JSON.stringify(names) : names.join("\n");
+          return { name: "names." + format, blob: new Blob([text], { type: format === "json" ? "application/json" : "text/plain" }) };
+        }}>
+        <Checkbox isSelected={fail} onChange={simulate}>{t("Fail next export")}</Checkbox>
+      </ExportButton>;
+    },
+  }],
   "schema-form": [SchemaForm, {
     "Default": function Example() {
       const t = useTranslate();
