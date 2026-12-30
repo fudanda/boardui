@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　待实施。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。文中的工期、目录建议和验收条件均为规划，尚未执行页面迁移或运行时验收。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。文中的工期、目录建议和验收条件均为规划，尚未执行页面迁移或运行时验收。
 
 **先交付一张能用的管理列表。** 首批 M7.1 和 M7.2 预计 11～17 人天。在 BoardUI 演示站用模拟数据搭建“在线会话”，验证搜索、分页、列设置、权限差异和异步确认。通过后再用部门、用户和角色管理验证树形、主从布局和授权交互。
 
@@ -12,6 +12,32 @@
 | 启动第一批开发 | [M7.1～M7.2 实施顺序和在线会话用例](#pilot) |
 | 组织示例与验收 | [演示站](#examples) · [验收矩阵](#qa) |
 | 评估工期与后续迁移 | [工作量与 M8](#budget) · [风险和暂缓项](#risks) |
+
+<a id="progress"></a>
+
+## 开发进度
+
+**M7 已验收 0/138 项，已完成 0/13 个里程碑。** 从 [M7.1 通用基础](#tasks-m7-1) 开始，首批按[六步实施](#pilot)推进。点击里程碑名称可跳到对应任务。
+
+- [ ] [M7.1 通用基础](#tasks-m7-1)　15 项
+- [ ] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
+- [ ] [M7.3 后台页面布局](#tasks-m7-3)　5 项
+- [ ] [M7.4 企业表单](#tasks-m7-4)　13 项
+- [ ] [M7.5 树表与树选择](#tasks-m7-5)　7 项
+- [ ] [M7.6 组织与权限](#tasks-m7-6)　11 项
+- [ ] [M7.7 全局工作区](#tasks-m7-7)　10 项
+- [ ] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
+- [ ] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
+- [ ] [M7.10 导入与导出](#tasks-m7-10)　2 项
+- [ ] [M7.11 文件管理](#tasks-m7-11)　12 项
+- [ ] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
+- [ ] [M7.13 综合验收](#tasks-m7-13)　5 项整体验收
+
+**如何标记完成**
+
+1. 按[分项清单](#tasks)开发。对照[能力验收要点](#inventory)和[交付要求](#deliverables)核实后，把对应的 `- [ ]` 改为 `- [x]`，在同一次提交中更新本节计数和[验收记录](#records)。
+2. 只有基础实现、尚未验证或存在阻塞时保留空框，在任务后写明进展或阻塞原因。复测发现回退时重新打开对应任务并修正计数。
+3. 该阶段的任务和适用验收全部通过，再勾选上面的里程碑。138 项只统计 C 编号。试点用例、综合验收和 [M8 迁移](#m8-tasks) 分开跟踪。
 
 <a id="scope"></a>
 
@@ -156,6 +182,8 @@
 
 这 138 项包含组件、子部件和交互能力。名称用于规划，允许合并相近能力。比如树选择的单选与多选可以共享实现，列偏好可以是受控状态和工具函数。目录中的公开 API 以后续验证结果为准。
 
+<a id="spec-1"></a>
+
 ### 5.1 基础交互与反馈
 
 | 编号 | 组件或能力 | 处理 | 主交付 | 验收要点 |
@@ -174,6 +202,8 @@
 | C12 | OverflowTagList | 新增 | M7.1 | 自动收纳、剩余计数、查看隐藏项 |
 | C13 | StatusTag | 增强 | M7.1 | 状态映射为文字、图标与语义色，避免只靠颜色 |
 | C14 | Descriptions | 新增 | M7.1 | 响应式标签值布局、跨列、长文本和缺失值 |
+
+<a id="spec-2"></a>
 
 ### 5.2 企业级表格
 
@@ -196,6 +226,8 @@
 | C29 | TablePreference | 新增 | M7.2 | 输出可保存配置，支持外部恢复、重置和旧配置容错 |
 | C30 | DataGrid | 增强 | M7.2 | 保留编辑、粘贴、校验、汇总和历史记录，验证复用无回退 |
 
+<a id="spec-3"></a>
+
 ### 5.3 查询与筛选
 
 | 编号 | 组件或能力 | 处理 | 主交付 | 验收要点 |
@@ -210,6 +242,8 @@
 | C38 | AdvancedFilter | 新增 | M7.2 | 高级条件收起后保留输入并显示生效数量 |
 | C39 | ActiveFilters | 新增 | M7.2 | 显示生效条件，可逐个移除或清空 |
 | C40 | InstantFilter | 新增 | M7.2 | 即时变化与手动提交模式分离，避免重复查询 |
+
+<a id="spec-4"></a>
 
 ### 5.4 企业表单
 
@@ -232,6 +266,8 @@
 | C55 | DateTimePicker | 增强 | M7.4 | 日期和时间联合输入，明确时区、格式与空值 |
 | C56 | FormActions | 新增 | M7.4 | 保存、取消、重置和忙碌状态，支持弹窗与抽屉共用 |
 
+<a id="spec-5"></a>
+
 ### 5.5 树结构与复杂选择
 
 | 编号 | 组件或能力 | 处理 | 主交付 | 验收要点 |
@@ -249,6 +285,8 @@
 | C67 | PermissionTree | 新增 | M7.6 | 菜单与按钮分层、半选、只读、全选、展开和外部联动规则 |
 | C68 | PermissionPicker | 新增 | M7.6 | 分组检索与计数，筛选保留选中值，标出当前不可授予项 |
 | C69 | DataScopePicker | 新增 | M7.6 | 可配置范围、跟随上级规则、指定部门多选，保留继承和空值差异 |
+
+<a id="spec-6"></a>
 
 ### 5.6 后台布局与导航
 
@@ -270,6 +308,8 @@
 | C83 | PreferenceDrawer | 增强 | M7.7 | 布局、密度、显示选项、即时预览和恢复默认 |
 | C84 | LockScreen | 新增 | M7.7 | 锁定界面、解锁输入和失败反馈，认证交给宿主 |
 
+<a id="spec-7"></a>
+
 ### 5.7 文件管理与数据交换
 
 | 编号 | 组件或能力 | 处理 | 主交付 | 验收要点 |
@@ -288,6 +328,8 @@
 | C96 | AvatarCropper | 新增 | M7.11 | 图片裁剪、缩放、预览、取消和输出结果 |
 | C97 | ImportDialog | 新增 | M7.10 | 模板下载、预检、重复策略、提交、逐行错误与结果汇总 |
 | C98 | ExportButton | 新增 | M7.10 | 格式选择、任务状态、下载、失败重试和脱敏提示 |
+
+<a id="spec-8"></a>
 
 ### 5.8 企业数据展示与安全交互
 
@@ -308,6 +350,8 @@
 | C111 | LogDetail | 新增 | M7.12 | 基本信息、请求参数、响应内容和脱敏字段 |
 | C112 | Timeline | 新增 | M7.12 | 操作历史、事件类型、时间和详情插槽 |
 
+<a id="spec-9"></a>
+
 ### 5.9 登录、身份与系统设置
 
 | 编号 | 组件或能力 | 处理 | 主交付 | 验收要点 |
@@ -324,6 +368,8 @@
 | C122 | SettingsCard | 提炼 | M7.9 | 模块入口、状态和不可用说明 |
 | C123 | PolicyEditor | 新增 | M7.9 | 条件选项、默认值、继承、筛选与重置 |
 | C124 | VersionInfo | 新增 | M7.9 | 版本、更新说明和宿主提供的更新状态 |
+
+<a id="spec-10"></a>
 
 ### 5.10 统计与图表
 
@@ -398,6 +444,8 @@
 | `admin/components/ResponsiveTableActions.tsx` | 操作优先级、窄屏收起、更多菜单和焦点 |
 | `packages/table-antd/src/BasicTable.tsx` | 容器高度、工具栏和表格滚动区域协作 |
 
+<a id="pilot-steps"></a>
+
 ### 7.2 六步实施
 
 路径标有“建议新增”的位置尚待开发。优先查看现有实现，按组件职责确定最终文件名。
@@ -423,6 +471,8 @@
 │   └── Pagination    总数、页大小、当前页
 └── ConfirmDialog     仅此会话 / 该用户全部会话
 ~~~
+
+<a id="pilot-cases"></a>
 
 ### 7.3 可重复的试点验收
 
@@ -461,14 +511,18 @@
 
 示例使用虚构数据，提供可重置的本地状态。危险操作只改变演示数据。独立组件示例和组合页面共享同一实现。M7.13 核对上述场景的组合效果，无需逐页重写 ArcBase 的完整业务流程。
 
+<a id="deliverables"></a>
+
 ### 8.2 每项公开组件的交付物
 
-- [ ] 在 [组件索引](components/application/docs/components-index.ts) 注册本地入口，核对 [预览路径](components/application/docs/component-preview-hrefs.ts) 与 [组件详情](components/application/docs/component-detail.tsx)。
-- [ ] 提供中文名、英文名、用途、适用边界、基础用法和完整企业场景。子部件可在父组件页演示。
-- [ ] 标明属性、类型、默认值、事件、受控与非受控行为、键盘操作和所需依赖。
-- [ ] 提供可复制的示例代码、加载与异常切换。检查 [生成脚本](scripts/catalog-docs.mjs) 与 [属性说明](scripts/prop-descriptions.mjs) 是否覆盖实际导出。
-- [ ] 中英文覆盖按钮、提示、示例数据、无障碍名称、空状态和错误。邮箱、编号、代码和原始数据保持原值。
-- [ ] 记录组件编号、适用场景、测试命令、运行结果和限制，链接到对应验收记录。
+逐项核对以下要求，完成状态统一记在[分项清单](#tasks)。
+
+- 在 [组件索引](components/application/docs/components-index.ts) 注册本地入口，核对 [预览路径](components/application/docs/component-preview-hrefs.ts) 与 [组件详情](components/application/docs/component-detail.tsx)。
+- 提供中文名、英文名、用途、适用边界、基础用法和完整企业场景。子部件可在父组件页演示。
+- 标明属性、类型、默认值、事件、受控与非受控行为、键盘操作和所需依赖。
+- 提供可复制的示例代码、加载与异常切换。检查 [生成脚本](scripts/catalog-docs.mjs) 与 [属性说明](scripts/prop-descriptions.mjs) 是否覆盖实际导出。
+- 中英文覆盖按钮、提示、示例数据、无障碍名称、空状态和错误。邮箱、编号、代码和原始数据保持原值。
+- 记录组件编号、适用场景、测试命令、运行结果和限制，链接到对应验收记录。
 
 <a id="qa"></a>
 
@@ -502,6 +556,8 @@ npm run build
 ~~~
 
 浏览器验收遵循 [项目规则](AGENTS.md)，参考 [多风格验收记录](tests/appearance/README.md)。将类型检查、行为测试、构建、浏览器观察和真实业务联调分开记录。M7 的模拟操作不能代替 M8 的真实接口验收。
+
+<a id="records"></a>
 
 ### 9.3 里程碑记录模板
 
@@ -559,3 +615,254 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
 **第一次开发从哪里开始**　按 [第 7 节](#pilot) 做 M7.1 和 M7.2。先确定在线会话的受控数据与错误状态，再完成六步实施和十条用例。以这次交付结果决定是否调整 M7.3～M7.13 的范围与人天。
+
+<a id="tasks"></a>
+
+## 12. 分项开发清单
+
+[返回进度总览](#progress) · [阶段依赖和工期](#roadmap) · [验收矩阵](#qa)
+
+按里程碑领取任务，点击 C 编号查看第 5 节对应分类的验收要点。任务短标题只用于定位，合并实现多个能力时仍逐项验收。第 8.2 节的通用交付要求适用于每个公开组件。
+
+<a id="tasks-m7-1"></a>
+
+### M7.1 通用基础
+
+按[步骤 1～2](#pilot-steps)统一状态，补齐交互和详情部件。
+
+- [ ] [C01](#spec-1) 防止按钮重复提交 · `Button`
+- [ ] [C02](#spec-1) 组合按钮与分裂按钮 · `ButtonGroup`
+- [ ] [C03](#spec-1) 收纳次要操作 · `ActionMenu`
+- [ ] [C04](#spec-1) 支持异步确认与失败重试 · `ConfirmDialog`
+- [ ] [C05](#spec-1) 统一警告和提示条 · `Alert / Banner`
+- [ ] [C06](#spec-1) 区分空数据与无搜索结果 · `Empty`
+- [ ] [C07](#spec-1) 补齐成功、失败和异常页 · `Result`
+- [ ] [C08](#spec-1) 统一加载状态 · `LoadingState`
+- [ ] [C09](#spec-1) 提供失败重试入口 · `ErrorState`
+- [ ] [C10](#spec-1) 反馈复制结果 · `CopyButton`
+- [ ] [C11](#spec-1) 展示被截断的完整文本 · `EllipsisText`
+- [ ] [C12](#spec-1) 收纳溢出标签 · `OverflowTagList`
+- [ ] [C13](#spec-1) 统一状态标签 · `StatusTag`
+- [ ] [C14](#spec-1) 支持响应式详情布局 · `Descriptions`
+- [ ] [C105](#spec-8) 统一日期、相对时间和时区显示 · `DateTimeText`
+
+<a id="tasks-m7-2"></a>
+
+### M7.2 管理表格与查询
+
+按[步骤 3～6](#pilot-steps)完成列表、查询、工具栏和试点。树形行和行编辑分别见 [M7.5](#tasks-m7-5) 和 [M7.4](#tasks-m7-4)。
+
+**表格与工具栏**
+
+- [ ] [C15](#spec-2) 处理固定表头、固定列和滚动 · `Table`
+- [ ] [C16](#spec-2) 接入受控数据、查询和分页 · `ProTable`
+- [ ] [C19](#spec-2) 复用固定行高虚拟滚动 · `VirtualTable`
+- [ ] [C20](#spec-2) 组合表格工具栏 · `TableToolbar`
+- [ ] [C21](#spec-2) 配置列显隐、顺序和固定列 · `ColumnSettings`
+- [ ] [C22](#spec-2) 切换边框、斑马纹和密度 · `TableDisplaySettings`
+- [ ] [C23](#spec-2) 控制禁选行及跨页选择 · `TableRowSelection`
+- [ ] [C24](#spec-2) 展示批量操作和选中数 · `BatchActionBar`
+- [ ] [C25](#spec-2) 收纳行操作并恢复焦点 · `TableActions`
+- [ ] [C26](#spec-2) 支持总数、页大小和跳页 · `Pagination`
+- [ ] [C27](#spec-2) 区分本页与全量汇总 · `TableSummary`
+- [ ] [C28](#spec-2) 支持拖动和键盘调宽 · `ResizableColumn`
+- [ ] [C29](#spec-2) 保存、恢复和重置表格偏好 · `TablePreference`
+- [ ] [C30](#spec-2) 复测编辑、粘贴和历史记录 · `DataGrid`
+
+**查询与筛选**
+
+- [ ] [C31](#spec-3) 区分条件草稿与已生效查询 · `QueryFilter`
+- [ ] [C32](#spec-3) 适配三种搜索布局 · `SearchToolbar`
+- [ ] [C33](#spec-3) 处理中文输入法、回车和清空 · `KeywordInput`
+- [ ] [C34](#spec-3) 统一单选、多选和全部 · `FilterSelect`
+- [ ] [C35](#spec-3) 按业务状态筛选 · `StatusSelect`
+- [ ] [C36](#spec-3) 支持日期范围和快捷区间 · `DateRangeFilter`
+- [ ] [C37](#spec-3) 校验数值范围和零值 · `NumberRangeFilter`
+- [ ] [C38](#spec-3) 折叠时保留高级条件 · `AdvancedFilter`
+- [ ] [C39](#spec-3) 显示并移除已生效条件 · `ActiveFilters`
+- [ ] [C40](#spec-3) 区分即时查询和手动提交 · `InstantFilter`
+
+**在线会话试点**　按[第 7.3 节](#pilot-cases)的操作和预期结果逐条复测。
+
+- [ ] S01 中文关键词、终端筛选与重置
+- [ ] S02 连续查询，忽略过期结果
+- [ ] S03 页大小、排序、刷新和服务端分页
+- [ ] S04 空数据、无匹配、请求失败与重试
+- [ ] S05 列偏好恢复、重置和用户隔离
+- [ ] S06 只读权限、键盘操作与焦点恢复
+- [ ] S07 区分单会话、全部会话和取消
+- [ ] S08 防止重复提交，失败后重试并修正末页页码
+- [ ] S09 切换风格、明暗与语言后保留输入及弹窗状态
+- [ ] S10 窄屏滚动、键盘可达性和回顶遮罩
+
+<a id="tasks-m7-3"></a>
+
+### M7.3 后台页面布局
+
+- [ ] [C72](#spec-6) 统一页面标题、工具栏和滚动区域 · `PageContainer`
+- [ ] [C73](#spec-6) 实现主从切换、折叠和窄屏返回 · `MasterDetailLayout`
+- [ ] [C74](#spec-6) 支持分隔栏拖动和键盘调整 · `SplitPane`
+- [ ] [C75](#spec-6) 联动左侧列表、搜索和分页 · `NavListPanel`
+- [ ] [C76](#spec-6) 同步活动章节与窄屏导航 · `SectionNavigation`
+
+<a id="tasks-m7-4"></a>
+
+### M7.4 企业表单
+
+- [ ] [C18](#spec-2) 支持行校验、提交和取消 · `EditableTable`
+- [ ] [C41](#spec-4) 统一字段注册和提交状态 · `Form`
+- [ ] [C42](#spec-4) 关联标签、提示与错误 · `FormField`
+- [ ] [C43](#spec-4) 支持多列、跨列和窄屏 · `FormGrid`
+- [ ] [C44](#spec-4) 按表单分组定位错误 · `FormSection`
+- [ ] [C45](#spec-4) 处理异步校验、联动和未保存退出 · `ProForm`
+- [ ] [C46](#spec-4) 支持弹窗新建与编辑 · `ModalForm`
+- [ ] [C47](#spec-4) 支持抽屉编辑与固定操作区 · `DrawerForm`
+- [ ] [C49](#spec-4) 增删字段行并保留正确的错误位置 · `FormList`
+- [ ] [C52](#spec-4) 支持标签录入、去重与删除 · `TagInput`
+- [ ] [C53](#spec-4) 支持卡片单选和多选 · `CheckCard`
+- [ ] [C55](#spec-4) 组合日期、时间与时区 · `DateTimePicker`
+- [ ] [C56](#spec-4) 复用保存、取消和重置操作 · `FormActions`
+
+<a id="tasks-m7-5"></a>
+
+### M7.5 树表与树选择
+
+- [ ] [C17](#spec-2) 支持树形行和批量展开 · `TreeTable`
+- [ ] [C54](#spec-4) 搜索、选择和清空图标 · `IconPicker`
+- [ ] [C57](#spec-5) 支持树搜索、半选与只读 · `TreeView`
+- [ ] [C58](#spec-5) 选择单个树节点 · `TreeSelect`
+- [ ] [C59](#spec-5) 支持独立与联动多选 · `MultiTreeSelect`
+- [ ] [C60](#spec-5) 处理远程检索、分页与过期响应 · `AsyncSelect`
+- [ ] [C101](#spec-8) 按字典映射值和标签 · `DictTag`
+
+<a id="tasks-m7-6"></a>
+
+### M7.6 组织与权限
+
+- [ ] [C61](#spec-5) 实现双向穿梭选择 · `Transfer`
+- [ ] [C62](#spec-5) 通过树分组分配成员 · `TreeTransfer`
+- [ ] [C63](#spec-5) 按字段映射选择实体 · `EntityPicker`
+- [ ] [C64](#spec-5) 按账号和部门选择用户 · `UserPicker`
+- [ ] [C65](#spec-5) 限制可选部门范围 · `DepartmentPicker`
+- [ ] [C66](#spec-5) 提炼通用角色选择 · `RolePicker`
+- [ ] [C67](#spec-5) 回显菜单与按钮权限 · `PermissionTree`
+- [ ] [C68](#spec-5) 按组搜索与汇总权限 · `PermissionPicker`
+- [ ] [C69](#spec-5) 选择继承或指定数据范围 · `DataScopePicker`
+- [ ] [C99](#spec-8) 提炼用户身份展示 · `UserDisplay`
+- [ ] [C100](#spec-8) 支持键盘打开用户预览 · `UserPreviewCard`
+
+<a id="tasks-m7-7"></a>
+
+### M7.7 全局工作区
+
+- [ ] [C70](#spec-6) 开放品牌和操作区插槽 · `AppShell`
+- [ ] [C71](#spec-6) 用一棵菜单树驱动五种布局 · `NavigationLayout`
+- [ ] [C77](#spec-6) 支持标签固定、排序、刷新和关闭 · `WorkspaceTabs`
+- [ ] [C78](#spec-6) 定位与切换已打开页面 · `TabSwitcher`
+- [ ] [C79](#spec-6) 管理菜单收藏 · `FavoriteMenus`
+- [ ] [C80](#spec-6) 切换企业与工作空间 · `OrganizationSwitcher`
+- [ ] [C81](#spec-6) 支持外部路径和链接渲染 · `Breadcrumb`
+- [ ] [C82](#spec-6) 展示导航进度和异常结束 · `NavigationProgress`
+- [ ] [C83](#spec-6) 预览、保存和重置偏好 · `PreferenceDrawer`
+- [ ] [C84](#spec-6) 展示锁屏与解锁反馈 · `LockScreen`
+
+<a id="tasks-m7-8"></a>
+
+### M7.8 认证与安全交互
+
+- [ ] [C50](#spec-4) 支持密码显隐和自动填充 · `PasswordInput`
+- [ ] [C51](#spec-4) 逐条反馈密码规则 · `PasswordStrength`
+- [ ] [C102](#spec-8) 受控查看脱敏信息 · `SensitiveText`
+- [ ] [C103](#spec-8) 区分保留、替换和清空敏感值 · `SensitiveInput`
+- [ ] [C104](#spec-8) 控制密钥显示、复制和清理 · `SecretDisplay`
+- [ ] [C106](#spec-8) 标识设备与终端类型 · `SessionClientTag`
+- [ ] [C113](#spec-9) 提炼登录表单与错误反馈 · `LoginForm`
+- [ ] [C114](#spec-9) 刷新与输入验证码 · `CaptchaInput`
+- [ ] [C115](#spec-9) 接入外部身份登录入口 · `ExternalLogin`
+- [ ] [C116](#spec-9) 处理会话冲突选择 · `SessionConflictDialog`
+- [ ] [C117](#spec-9) 展示当前设备并确认退出 · `SessionList`
+- [ ] [C118](#spec-9) 验证和提交密码修改 · `ChangePasswordForm`
+
+<a id="tasks-m7-9"></a>
+
+### M7.9 配置与关联详情
+
+- [ ] [C48](#spec-4) 从配置生成动态字段 · `SchemaForm`
+- [ ] [C108](#spec-8) 组合弹窗和侧栏详情 · `DetailPanel`
+- [ ] [C109](#spec-8) 提供对象引用与跳转 · `EntityReference`
+- [ ] [C110](#spec-8) 按组查看关联记录 · `RelationPanel`
+- [ ] [C119](#spec-9) 组织设置导航与详情 · `SettingsLayout`
+- [ ] [C120](#spec-9) 提炼设置分组 · `SettingsSection`
+- [ ] [C121](#spec-9) 提炼带说明和只读状态的设置行 · `SettingRow`
+- [ ] [C122](#spec-9) 展示设置模块入口 · `SettingsCard`
+- [ ] [C123](#spec-9) 配置、继承和重置策略 · `PolicyEditor`
+- [ ] [C124](#spec-9) 展示版本和更新状态 · `VersionInfo`
+
+<a id="tasks-m7-10"></a>
+
+### M7.10 导入与导出
+
+- [ ] [C97](#spec-7) 分开导入预检与正式提交 · `ImportDialog`
+- [ ] [C98](#spec-7) 支持选择格式、下载和重试 · `ExportButton`
+
+<a id="tasks-m7-11"></a>
+
+### M7.11 文件管理
+
+- [ ] [C85](#spec-7) 接收外部上传方法 · `FileUpload`
+- [ ] [C86](#spec-7) 支持逐文件进度、取消和重试 · `UploadQueue`
+- [ ] [C87](#spec-7) 管理附件列表与只读操作 · `FileAttachment`
+- [ ] [C88](#spec-7) 补齐文件类型图标和回退 · `FileTypeIcon`
+- [ ] [C89](#spec-7) 组合文件名、大小和预览入口 · `FileNameCell`
+- [ ] [C90](#spec-7) 展示缩略图、选择和菜单 · `FileGridCard`
+- [ ] [C91](#spec-7) 联动文件夹、列表与网格 · `FileBrowser`
+- [ ] [C92](#spec-7) 按格式挂载预览器并处理失败 · `FilePreview`
+- [ ] [C93](#spec-7) 支持缩放、旋转和切换图片 · `ImageViewer`
+- [ ] [C94](#spec-7) 展示文件元数据和关联信息 · `FileDetail`
+- [ ] [C95](#spec-7) 为内容和弹层加水印 · `Watermark`
+- [ ] [C96](#spec-7) 裁剪、预览和导出头像 · `AvatarCropper`
+
+<a id="tasks-m7-12"></a>
+
+### M7.12 数据展示与分析
+
+- [ ] [C107](#spec-8) 查看、折叠和复制 JSON · `JsonViewer`
+- [ ] [C111](#spec-8) 展示脱敏后的日志详情 · `LogDetail`
+- [ ] [C112](#spec-8) 展示操作时间线 · `Timeline`
+- [ ] [C125](#spec-10) 支持点击统计指标 · `StatCard`
+- [ ] [C126](#spec-10) 按视口排列统计卡片 · `StatGrid`
+- [ ] [C127](#spec-10) 复用图表标题与工具栏 · `ChartPanel`
+- [ ] [C128](#spec-10) 绘制多系列折线 · `LineChart`
+- [ ] [C129](#spec-10) 展示面积趋势 · `AreaChart`
+- [ ] [C130](#spec-10) 支持分组、堆叠与横向柱图 · `BarChart`
+- [ ] [C131](#spec-10) 处理饼图、环图和零总量 · `PieChart`
+- [ ] [C132](#spec-10) 区分热力图零值与缺失 · `HeatmapChart`
+- [ ] [C133](#spec-10) 显示散点、气泡和极值 · `ScatterChart`
+- [ ] [C134](#spec-10) 处理流向和同名节点 · `SankeyChart`
+- [ ] [C135](#spec-10) 展示矩形树图与小区域提示 · `TreemapChart`
+- [ ] [C136](#spec-10) 组合柱线图与不同量纲 · `MixedChart`
+- [ ] [C137](#spec-10) 展示表格内比例条 · `DataBar`
+- [ ] [C138](#spec-10) 补齐图表状态和文本摘要 · `ChartState`
+
+<a id="tasks-m7-13"></a>
+
+### M7.13 综合验收
+
+- [ ] 按[演示站清单](#examples)串联用户、角色、文件、日志等页面，复核组合操作。
+- [ ] 复核本地目录、双语文案、属性说明、可复制示例和独立使用依赖。
+- [ ] 在 BoardUI、Ant、Semi 下复测明暗模式、响应式、键盘操作与切换时的状态保持。
+- [ ] 核查类型检查、行为测试、构建和浏览器结果，复测并关闭阻塞问题。
+- [ ] 汇总[验收记录](#records)、实际投入、已知限制和 M8 迁移前需确认的事项。
+
+<a id="m8-tasks"></a>
+
+### M8 后续迁移清单
+
+独立于 M7 计数。进入 [M8](#budget) 后，以 ArcBase 实际接入和业务验收为准。
+
+- [ ] M8.1 接入全局布局、导航、主题和登录。
+- [ ] M8.2 完成 16 个基础业务页面的替换和逐页验证。
+- [ ] M8.3 接入平台管理、插件管理和动态业务页面容器。
+- [ ] M8.4 完成真实接口、权限和原有业务路径的回归验收。
+
+[返回进度总览](#progress)
