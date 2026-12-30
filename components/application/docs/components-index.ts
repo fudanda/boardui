@@ -141,6 +141,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "User management", href: "/components/user-management", description: "Review users and roles by department.", tier: "pro", status: "shipped", isNew: true },
   { name: "Department management", href: "/components/department-management", description: "Arrange departments and assign managers.", tier: "pro", status: "shipped", isNew: true },
   { name: "Menu management", href: "/components/menu-management", description: "Organize directories, pages and actions.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Role management", href: "/components/role-management", description: "Assign users, menu permissions and data scopes to roles.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
   { name: "AI Chat", href: "/components/ai-chat", description: "Full chat app with code panel and composer.", tier: "pro", status: "shipped" },
@@ -179,6 +180,17 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Transfer List", href: "/components/transfer", description: "Filter and move items between two lists.", tier: "free", status: "shipped", isNew: true },
+  { name: "Tree Transfer", href: "/components/tree-transfer", description: "Assign members through a department tree.", tier: "free", status: "shipped", isNew: true },
+  { name: "Entity Picker", href: "/components/entity-picker", description: "Map records to keys and custom labels.", tier: "free", status: "shipped", isNew: true },
+  { name: "User Picker", href: "/components/user-picker", description: "Search by account, name or department.", tier: "free", status: "shipped", isNew: true },
+  { name: "Department Picker", href: "/components/department-picker", description: "Limit selection to allowed department branches.", tier: "free", status: "shipped", isNew: true },
+  { name: "Role Picker", href: "/components/role-picker", description: "Choose one or more roles or show read-only assignments.", tier: "free", status: "shipped", isNew: true },
+  { name: "Permission Tree", href: "/components/permission-tree", description: "Review menu and button grants without changing inherited paths.", tier: "free", status: "shipped", isNew: true },
+  { name: "Permission Picker", href: "/components/permission-picker", description: "Search permission groups and review unavailable actions.", tier: "free", status: "shipped", isNew: true },
+  { name: "Data Scope Picker", href: "/components/data-scope-picker", description: "Choose an inherited scope or specific departments.", tier: "free", status: "shipped", isNew: true },
+  { name: "User Display", href: "/components/user-display", description: "Show a user with an avatar, account and department.", tier: "free", status: "shipped", isNew: true },
+  { name: "User Preview Card", href: "/components/user-preview-card", description: "Preview user details on hover or keyboard focus.", tier: "free", status: "shipped", isNew: true },
   { name: "Tree Table", href: "/components/tree-table", description: "Filter hierarchical rows and control branch expansion.", tier: "free", status: "shipped", isNew: true },
   { name: "Tree Select", href: "/components/tree-select", description: "Search a tree and choose one available node.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi Tree Select", href: "/components/multi-tree-select", description: "Check nodes independently or cascade changes to descendants.", tier: "free", status: "shipped", isNew: true },

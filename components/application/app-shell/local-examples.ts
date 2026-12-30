@@ -5,6 +5,7 @@ export const examples: Record<string, [path:string, section?:string]> = {
   "user-management": ["/enterprise/users"],
   "department-management": ["/enterprise/departments"],
   "menu-management": ["/enterprise/menus"],
+  "role-management": ["/enterprise/roles"],
   "agent-creator": ["/multi-agent","Participants"],
   "agent-limits-card": ["/ai-workbench","Usage & limits"],
   "agent-progress": ["/ai-workbench","Run progress"],

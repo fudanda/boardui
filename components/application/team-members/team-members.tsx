@@ -11,7 +11,7 @@ import {
 } from "@remixicon/react";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
-import { Avatar } from "@/components/base/avatar/avatar";
+import { UserDisplay } from "@/components/application/organization/user-display";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Chip } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
@@ -50,21 +50,8 @@ function Identity({ person }: { person: Person }) {
   const t = useTranslate();
   const { email, photo, role } = person;
   const name = memberName(person, t);
-  const initials = name ? name.split(" ").map(part => part[0]).join("") : email[0].toUpperCase();
-  return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <Avatar size="md" src={photo} initials={initials} color={photo ? "neutral" : "blue"} aria-hidden />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="flex items-center gap-1.5">
-          <bdi dir={name ? "auto" : "ltr"} className="truncate" title={name || email}>{name || email}</bdi>
-          {role === "Owner" && <Chip variant="caption" color="gray">{t("You")}</Chip>}
-        </div>
-        <bdi dir={name ? "ltr" : "auto"} className="truncate text-caption-1-medium text-text-secondary">
-          {name ? email : t("Invited by Mertcan")}
-        </bdi>
-      </div>
-    </div>
-  );
+  return <UserDisplay user={{ name, account: email, photo }} fallback={t("Invited by Mertcan")}
+    badge={role === "Owner" && <Chip variant="caption" color="gray">{t("You")}</Chip>} />;
 }
 
 const messages = {

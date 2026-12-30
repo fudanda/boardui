@@ -8,6 +8,10 @@ import { DictTag } from "@/components/base/feedback/dict-tag";
 import { IconPicker } from "@/components/base/icon-picker/icon-picker";
 import { MultiTreeSelect, TreeSelect } from "@/components/base/tree-select/tree-select";
 import { TreeTable } from "@/components/application/pro-table/tree-table";
+import { Transfer, TreeTransfer } from "@/components/application/organization/transfer";
+import { EntityPicker, UserPicker, DepartmentPicker, RolePicker } from "@/components/application/organization/entity-picker";
+import { PermissionTree, PermissionPicker, DataScopePicker, type ScopeValue } from "@/components/application/organization/permissions";
+import { UserDisplay, UserPreviewCard } from "@/components/application/organization/user-display";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { Button } from "@/components/base/buttons/button";
 import { CheckCard } from "@/components/base/check-card/check-card";
@@ -33,6 +37,156 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "transfer": [Transfer, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["b"]);
+      return <Transfer label={t("Members")} items={[
+        { id: "a", label: t("Zhang Wei"), groupId: "eng" }, { id: "b", label: t("Lin Yu"), groupId: "design" },
+        { id: "c", label: t("Alex Chen"), groupId: "eng", disabled: true, disabledReason: t("Deactivated") },
+        { id: "d", label: t("Robin Jones"), groupId: "design" },
+      ]} value={ids} onChange={setIds} />;
+    },
+  }],
+  "tree-transfer": [TreeTransfer, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["b"]);
+      return <TreeTransfer label={t("Members")} value={ids} onChange={setIds} groups={[
+        { id: "eng", label: t("Engineering") }, { id: "design", label: t("Design") },
+      ]} items={[
+        { id: "a", label: t("Zhang Wei"), groupId: "eng" }, { id: "b", label: t("Lin Yu"), groupId: "design" },
+        { id: "c", label: t("Alex Chen"), groupId: "eng", disabled: true, disabledReason: t("Deactivated") },
+        { id: "d", label: t("Robin Jones"), groupId: "design" },
+      ]} />;
+    },
+  }],
+  "entity-picker": [EntityPicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["product", "legacy"]);
+      return <EntityPicker multiple label={t("Department")} items={[
+        { code: "product", title: t("Product team") }, { code: "design", title: t("Design") },
+      ]} getKey={row => row.code} getLabel={row => row.title} value={ids} onChange={setIds}
+        renderItem={row => <span>{row.title} · <bdi dir="ltr">{row.code}</bdi></span>} />;
+    },
+  }],
+  "user-picker": [UserPicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["lin"]);
+      return <div className="grid min-w-0 grid-cols-1 gap-2">
+        <UserPicker multiple label={t("Users")} value={ids} onChange={setIds} users={[
+        { id: "u1", name: t("Zhang Wei"), department: t("Engineering"), account: "wei@example.com" },
+        { id: "lin", name: t("Lin Yu"), department: t("Design"), account: "lin@example.com" },
+        { id: "alex", name: t("Alex Chen"), department: t("Product team"), account: "alex@example.com", disabled: true },
+      ]}
+          match={(user, term) => user.account === "wei@example.com" && "zhangwei".includes(term.toLowerCase())} />
+        <p className="text-caption-1-regular text-text-secondary">{t("Type zhang to find the example user.")}</p>
+      </div>;
+    },
+  }],
+  "department-picker": [DepartmentPicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["web"]);
+      return <DepartmentPicker multiple label={t("Department access")} rootKeys={["eng"]} nodes={[
+        { id: "hq", label: t("Head office") }, { id: "eng", label: t("Engineering"), parentId: "hq" },
+        { id: "web", label: t("Frontend team"), parentId: "eng" },
+        { id: "qa", label: t("Quality assurance"), parentId: "eng", disabled: true },
+        { id: "ops", label: t("Operations team") },
+      ]}
+        value={ids} onChange={setIds} />;
+    },
+  }],
+  "role-picker": [RolePicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [id, setId] = useState<string | null>("lead");
+      const [ids, setIds] = useState(["member", "locked"]);
+      const roles = [{ id: "lead", label: t("Project lead") }, { id: "member", label: t("Member") },
+        { id: "locked", label: t("System role"), disabled: true }];
+      return <div className="grid min-w-0 grid-cols-1 gap-4">
+        <RolePicker label={t("Single role")} roles={roles} value={id} onChange={setId} />
+        <RolePicker multiple label={t("Assigned roles")} roles={roles} value={ids} onChange={setIds} />
+        <RolePicker multiple isReadOnly label={t("Read-only roles")} roles={roles} value={ids} onChange={setIds} />
+      </div>;
+    },
+  }],
+  "permission-tree": [PermissionTree, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["edit"]);
+      const [readOnly, setReadOnly] = useState(false);
+      const [cascade, setCascade] = useState(true);
+      return <div className="grid min-w-0 grid-cols-1 gap-3">
+        <div className="flex flex-wrap gap-3">
+          <Checkbox isSelected={readOnly} onChange={setReadOnly}>{t("Read only")}</Checkbox>
+          <Checkbox isSelected={cascade} onChange={setCascade}>{t("Apply to descendants")}</Checkbox>
+        </div>
+        <PermissionTree label={t("Menu permissions")} value={ids} onChange={setIds} cascade={cascade} isReadOnly={readOnly}
+          nodes={[
+            { id: "users", label: t("User management") },
+            { id: "edit", parentId: "users", label: t("Edit user") },
+            { id: "add", parentId: "users", label: t("Add user") },
+            { id: "audit", label: t("Audit logs"), disabled: true, disabledReason: t("Not grantable") },
+          ]} />
+        <p className="wrap-anywhere text-body-2-regular text-text-secondary">{t("Selected keys")} · <bdi dir="ltr">{ids.join(", ") || "—"}</bdi></p>
+      </div>;
+    },
+  }],
+  "permission-picker": [PermissionPicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [ids, setIds] = useState(["view"]);
+      return <PermissionPicker label={t("Action permissions")} value={ids} onChange={setIds} groups={[
+        { id: "reports", label: t("Reports"), items: [
+          { id: "view", label: t("View reports") }, { id: "export", label: t("Export reports") },
+        ] },
+        { id: "audit", label: t("Audit logs"), items: [
+          { id: "logs", label: t("Export audit logs"), disabled: true, disabledReason: t("Not grantable") },
+        ] },
+      ]} />;
+    },
+  }],
+  "data-scope-picker": [DataScopePicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [scope, setScope] = useState<ScopeValue>(null);
+      return <DataScopePicker label={t("Data scope")} value={scope} onChange={setScope} options={[
+        { id: "inherit", label: t("Inherit from parent") }, { id: "own", label: t("Own records") },
+        { id: "custom", label: t("Specific departments"), chooseDepartments: true },
+      ]} nodes={[
+        { id: "hq", label: t("Head office") }, { id: "eng", label: t("Engineering"), parentId: "hq" },
+        { id: "web", label: t("Frontend team"), parentId: "eng" },
+        { id: "qa", label: t("Quality assurance"), parentId: "eng", disabled: true },
+        { id: "ops", label: t("Operations team") },
+      ]} />;
+    },
+  }],
+  "user-display": [UserDisplay, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <div className="grid min-w-0 grid-cols-1 gap-4">
+        <UserDisplay user={{ name: t("John Clarkson"), photo: "/avatars/john-clarkson.webp", department: t("Design"), account: "john@example.com" }} />
+        <UserDisplay user={{ name: t("Zhang Wei"), department: t("Engineering") }} />
+        <UserDisplay user={{ account: "lin@example.com" }} />
+        <UserDisplay user={{}} />
+      </div>;
+    },
+  }],
+  "user-preview-card": [UserPreviewCard, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, setOpen] = useState(false);
+      const [loading, setLoading] = useState(false);
+      return <div className="grid min-w-0 grid-cols-1 gap-3">
+        <Checkbox isSelected={loading} onChange={setLoading}>{t("Loading…")}</Checkbox>
+        <UserPreviewCard user={{ name: t("Zhang Wei"), account: "wei@example.com", department: t("Engineering") }}
+          isOpen={open} onOpenChange={setOpen} loading={loading}>{t("Project lead")}</UserPreviewCard>
+      </div>;
+    },
+  }],
   "tree-table": [TreeTable, {
     "Default": function Example() {
       const t = useTranslate();

@@ -11,7 +11,7 @@ import { Button, buttonStyles } from "@/components/base/buttons/button";
 import { Dropdown, DropdownItem, DropdownPopover, DropdownTrigger } from "@/components/base/dropdown/dropdown";
 import { Input } from "@/components/base/input/input";
 import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader, ModalTrigger } from "@/components/base/modal/modal";
-import { Select, SelectItem } from "@/components/base/select/select";
+import { RolePicker as RoleSelect } from "@/components/application/organization/entity-picker";
 import { cx } from "@/utils/cx";
 import { inviteError, roles, seats, type Person, type Role, type TeamAction } from "./team";
 
@@ -24,17 +24,12 @@ export function RolePicker({ value, onChange, name, disabled }: {
   disabled: boolean;
 }) {
   const t = useTranslate();
-  return (
-    <Select label={name ? undefined : t("Role")} aria-label={name ? t("Role") + " · " + name : undefined}
-      size={name ? "sm" : "md"} isDisabled={disabled} selectedKey={value}
-      className={name ? "w-28" : "w-full"} triggerClassName="w-full justify-between"
-      onSelectionChange={key => {
-        const next = roles.find(role => role === key);
-        if (next && next !== value) onChange(next);
-      }}>
-      {roles.map(role => <SelectItem key={role} id={role}>{t(role)}</SelectItem>)}
-    </Select>
-  );
+  return <RoleSelect label={name ? t("Role") + " · " + name : t("Role")} compact={!!name}
+    roles={roles.map(role => ({ id: role, label: t(role) }))} value={value} isDisabled={disabled}
+    onChange={id => {
+      const next = roles.find(role => role === id);
+      if (next) onChange(next);
+    }} />;
 }
 
 export function InviteMembers({ people, available, capacity = seats, submit, busy }: {

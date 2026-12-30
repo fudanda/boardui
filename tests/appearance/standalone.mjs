@@ -79,7 +79,10 @@ export default function Example() {
   const Tree = enterpriseSamples["tree-table"][1].Default;
   const Picker = enterpriseSamples["multi-tree-select"][1].Default;
   const Remote = enterpriseSamples["async-select"][1].Default;
-  return <main><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  const Members = enterpriseSamples["tree-transfer"][1].Default;
+  const Permissions = enterpriseSamples["permission-tree"][1].Default;
+  const Scope = enterpriseSamples["data-scope-picker"][1].Default;
+  return <main><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

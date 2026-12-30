@@ -121,6 +121,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
   const hierarchy = ["tree-table", "tree-select", "multi-tree-select", "icon-picker", "async-select", "dict-tag"].includes(slug);
+  const organization = ["transfer", "tree-transfer", "entity-picker", "user-picker", "department-picker", "role-picker",
+    "permission-tree", "permission-picker", "data-scope-picker", "user-display", "user-preview-card"].includes(slug);
   const layout = hierarchy || [
     "page-container", "master-detail-layout", "split-pane", "nav-list-panel", "section-navigation",
     "editable-table", "form", "pro-form", "modal-form", "drawer-form", "form-field", "form-grid", "form-section",
@@ -137,7 +139,9 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       <p className="text-body-regular text-text-secondary">
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
-      {enterprise ? !path && (layout ? <div className="flex flex-wrap gap-2">
+      {enterprise ? !path && (organization ?
+        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/roles"}>{t("Role management")}</ButtonLink> :
+        layout ? <div className="flex flex-wrap gap-2">
         <ButtonLink size="small" variant="secondary" href={base + (hierarchy ? "/enterprise/departments" : "/enterprise/dictionaries")}>
           {t(hierarchy ? "Department management" : "Dictionary management")}
         </ButtonLink>

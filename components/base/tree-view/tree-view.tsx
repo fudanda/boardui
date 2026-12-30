@@ -237,6 +237,9 @@ export interface TreeDataProps extends ExpansionProps {
   query?: string;
   checkedKeys?: readonly string[];
   onCheckedChange?: (ids: string[]) => void;
+  mixedKeys?: ReadonlySet<string>;
+  onCheck?: (id: string) => void;
+  groupKeys?: ReadonlySet<string>;
   selectedKey?: string | null;
   onSelectedChange?: (id: string) => void;
   cascade?: boolean;
@@ -244,27 +247,35 @@ export interface TreeDataProps extends ExpansionProps {
   className?: string;
 }
 
-export function TreeData({ label, nodes, query = "", checkedKeys, onCheckedChange, selectedKey,
+export function TreeData({ label, nodes, query = "", checkedKeys, onCheckedChange, selectedKey, mixedKeys, onCheck, groupKeys,
   onSelectedChange, cascade = false, isReadOnly, className, ...expansion }: TreeDataProps) {
   const t = useTranslate();
   const { tree, included, expanded, expand } = useTree(nodes, query, expansion);
   const states = checkStates(tree, checkedKeys ?? [], cascade);
   const multiple = checkedKeys !== undefined;
   function choose(id: string) {
+    if (groupKeys?.has(id)) {
+      const next = new Set(expanded);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      expand([...next]);
+      return;
+    }
     if (isReadOnly || tree.byId.get(id)?.disabled) return;
-    if (multiple) onCheckedChange?.(toggleCheck(tree, checkedKeys, id, cascade));
+    if (multiple && onCheck) onCheck(id);
+    else if (multiple) onCheckedChange?.(toggleCheck(tree, checkedKeys, id, cascade));
     else onSelectedChange?.(id);
   }
   function render(parent: string | null): ReactNode {
     return tree.children.get(parent)?.filter(item => included.has(item.id)).map(item => {
-      const state = states.get(item.id);
+      const state = mixedKeys?.has(item.id) ? "mixed" : states.get(item.id);
       const reason = item.disabled && (item.disabledReason || t("Unavailable"));
       const selected = !multiple && selectedKey === item.id;
       return <TreeViewItem key={item.id} id={item.id} label={item.label} icon={null}
         textValue={item.label} aria-current={selected || undefined}
         isDisabled={!!item.disabled && !tree.children.has(item.id)}
         className={cx(selected && MENU_ITEM_ACTIVE, item.disabled && "text-text-placeholder")}
-        leadingContent={multiple && <Checkbox slot={null} aria-label={item.label} size="sm"
+        leadingContent={multiple && !groupKeys?.has(item.id) && <Checkbox slot={null} aria-label={item.label} size="sm"
           isSelected={state === "on"} isIndeterminate={state === "mixed"}
           isDisabled={item.disabled} isReadOnly={isReadOnly} onChange={() => choose(item.id)} />}
         trailingContent={reason ? <span title={reason} className="block max-w-24 truncate">{reason}</span> : null}>

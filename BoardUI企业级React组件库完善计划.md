@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)和[树表与树选择](#tree-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)和[组织与权限](#organization-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,14 +17,14 @@
 
 ## 开发进度
 
-**M7 已验收 64/138 项，已完成 5/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门和菜单示例已完成[树表与树选择](#tree-record)验收。下一阶段为 [M7.6 组织与权限](#tasks-m7-6)。
+**M7 已验收 75/138 项，已完成 6/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。下一阶段为 [M7.7 全局工作区](#tasks-m7-7)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
 - [x] [M7.3 后台页面布局](#tasks-m7-3)　5 项
 - [x] [M7.4 企业表单](#tasks-m7-4)　13 项
 - [x] [M7.5 树表与树选择](#tasks-m7-5)　7 项
-- [ ] [M7.6 组织与权限](#tasks-m7-6)　11 项
+- [x] [M7.6 组织与权限](#tasks-m7-6)　11 项
 - [ ] [M7.7 全局工作区](#tasks-m7-7)　10 项
 - [ ] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
 - [ ] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)和[菜单管理](app/enterprise/menus/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)和[角色管理](app/enterprise/roles/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -671,7 +671,31 @@ npm run build
 
 **交付边界**　异步示例使用本地模拟数据，授权、真实接口和持久化由宿主接入。组件不依赖演示站路由或模拟账号。5～8 人天为原估算，未统计实际人天。
 
-### 9.7 后续里程碑记录模板
+<a id="organization-record"></a>
+
+### 9.7 M7.6 组织与权限验收记录 · 2026-12-30
+
+**体验路径**　在 `/enterprise/roles` 打开[角色管理](components/application/enterprise/role-management.tsx)。从“用户审核员”进入“权限”，搜索 `admin.users.edit`，直接保存后仍只有一个菜单按钮获权。在“分配成员”里按部门或列表分配用户，再从“分配角色”按账号核对同一份成员数据。“系统审计员”用于复测只读和历史授权。
+
+| 编号与源码 | 接入要点 |
+|---|---|
+| C61、C62 [Transfer、TreeTransfer](components/application/organization/transfer.tsx) | 由宿主传 `items`、`value` 和 `onChange`。两侧独立筛选与计数，移动仅处理当前检索结果中的可操作勾选项。树视图用 `groupId` 关联 `groups`，分组键和成员键应全局唯一。组节点仅导航，切换视图保留已分配成员。 |
+| C63、C64 [EntityPicker、UserPicker](components/application/organization/entity-picker.tsx) | `getKey` 和 `getLabel` 映射记录，`renderItem` 自定义行，缺失记录回显原键。单选值为字符串或 `null`，多选传 `multiple` 和数组。用户支持姓名、部门和账号检索，`match` 可以注入拼音等匹配规则。 |
+| C65、C66 [DepartmentPicker、RolePicker](components/application/organization/entity-picker.tsx) | `rootKeys` 省略时开放完整部门树，空数组不提供可选范围。角色复用现有单选、多选和只读标签，在成员邀请与行内角色选择中沿用原业务回调。 |
+| C67 [PermissionTree](components/application/organization/permissions.tsx) | 菜单和按钮各有稳定键。`value` 只包含实际授权，半选通过[模型](components/application/organization/model.ts)计算。默认点击分支联动后代，设 `cascade={false}` 可独立勾选，`resolveChange` 可定制单次节点操作。全选作用于整个可授予集合，筛选不改变授权。 |
+| C68 [PermissionPicker](components/application/organization/permissions.tsx) | 按组名、权限名和键检索，组内全选只处理可见可授予项，保留其他组、隐藏和禁选的已有值。宿主提供禁选原因，`isReadOnly` 允许检索但禁止修改。 |
+| C69 [DataScopePicker](components/application/organization/permissions.tsx) | `null` 表示未配置，`{ mode: "inherit" }` 表示跟随上级。宿主通过 `options` 定义模式，含 `chooseDepartments` 的选项返回部门键数组。离开指定部门模式时清除该数组。示例在保存时要求至少一个部门。 |
+| C99、C100 [UserDisplay、UserPreviewCard](components/application/organization/user-display.tsx) | 头像缺失时回退到姓名首字母或账号。悬停或键盘聚焦可查看详情，Esc 关闭。`isOpen`、`onOpenChange` 和 `loading` 支持宿主控制。已接入团队成员和用户管理。 |
+
+**验证范围**　使用 ego-lite 访问本机演示站。调用 [verifyRoleLayout](tests/appearance/organization.mjs)，依次传入 `permissions` 与 `members`。两个弹窗 × BoardUI、Ant、Semi × 明暗 × 中英文 × 1440、1024、768、390、320 像素，共 120 个组合通过。检查横向溢出、保存按钮可达性、查询保留、原有成员、按钮授权、半选与继承。成员列表在三套风格、明暗和中英文的 12 个组合下均验证滚动渐隐和回顶复位。
+
+实测双向穿梭、跨搜索与视图切换、按用户分配角色、切换用户时保护草稿、指定部门必填、分组权限筛选和保存、只读与禁选、拼音匹配、用户卡悬停和键盘打开及 Esc 关闭。已修复筛选框回车误提交，纳入双弹窗回归。11 个组件均检查桌面与 320 像素预览，另检查角色管理模板。未做真实读屏软件和 RTL 全量复测。
+
+**自动检查**　`npm run typecheck`、`node tests/appearance/audit.mjs`、`node --test --test-reporter=spec tests/appearance/*.test.mjs`（125 项通过，含 [10 项 M7.6 测试](tests/appearance/organization.test.mjs)）、`node tests/appearance/standalone.mjs --tables --ant`、`npm run build`（197 个静态页面）、`node tests/appearance/catalog-docs.mjs`（158 份文档、263 个示例模块）均通过。
+
+**交付边界**　[示例角色](components/application/enterprise/roles.ts)仅保存在当前页面内存，刷新恢复。实际授权校验、继承计算、组织隔离及持久化由宿主与服务端负责。未接入真实用户或密钥接口，未迁移 ArcBase。5～8 人天为原估算，未统计实际人天。
+
+### 9.8 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -726,7 +750,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.6 清单](#tasks-m7-6) 开发组织与权限组件，在角色分配用户、菜单和数据范围时验证半选、继承、搜索与禁选。
+**下一步**　按 [M7.7 清单](#tasks-m7-7) 开发全局工作区，统一标签、收藏、组织、面包屑、偏好和锁屏的导航状态及宿主事件。
 
 <a id="tasks"></a>
 
@@ -851,17 +875,17 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.6 组织与权限
 
-- [ ] [C61](#spec-5) 实现双向穿梭选择 · `Transfer`
-- [ ] [C62](#spec-5) 通过树分组分配成员 · `TreeTransfer`
-- [ ] [C63](#spec-5) 按字段映射选择实体 · `EntityPicker`
-- [ ] [C64](#spec-5) 按账号和部门选择用户 · `UserPicker`
-- [ ] [C65](#spec-5) 限制可选部门范围 · `DepartmentPicker`
-- [ ] [C66](#spec-5) 提炼通用角色选择 · `RolePicker`
-- [ ] [C67](#spec-5) 回显菜单与按钮权限 · `PermissionTree`
-- [ ] [C68](#spec-5) 按组搜索与汇总权限 · `PermissionPicker`
-- [ ] [C69](#spec-5) 选择继承或指定数据范围 · `DataScopePicker`
-- [ ] [C99](#spec-8) 提炼用户身份展示 · `UserDisplay`
-- [ ] [C100](#spec-8) 支持键盘打开用户预览 · `UserPreviewCard`
+- [x] [C61](#spec-5) 实现双向穿梭选择 · `Transfer`
+- [x] [C62](#spec-5) 通过树分组分配成员 · `TreeTransfer`
+- [x] [C63](#spec-5) 按字段映射选择实体 · `EntityPicker`
+- [x] [C64](#spec-5) 按账号和部门选择用户 · `UserPicker`
+- [x] [C65](#spec-5) 限制可选部门范围 · `DepartmentPicker`
+- [x] [C66](#spec-5) 提炼通用角色选择 · `RolePicker`
+- [x] [C67](#spec-5) 回显菜单与按钮权限 · `PermissionTree`
+- [x] [C68](#spec-5) 按组搜索与汇总权限 · `PermissionPicker`
+- [x] [C69](#spec-5) 选择继承或指定数据范围 · `DataScopePicker`
+- [x] [C99](#spec-8) 提炼用户身份展示 · `UserDisplay`
+- [x] [C100](#spec-8) 支持键盘打开用户预览 · `UserPreviewCard`
 
 <a id="tasks-m7-7"></a>
 

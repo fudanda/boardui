@@ -10,7 +10,7 @@ import { NavListPanel } from "@/components/application/page-layout/nav-list-pane
 import { SectionNavigation } from "@/components/application/page-layout/section-navigation";
 import { ProTable, type TableQuery } from "@/components/application/pro-table/pro-table";
 import { memberName } from "@/components/application/team-members/sample-team";
-import { Avatar } from "@/components/base/avatar/avatar";
+import { UserPreviewCard } from "@/components/application/organization/user-display";
 import { Button } from "@/components/base/buttons/button";
 import { Descriptions, StatusTag } from "@/components/base/feedback/details";
 import { SearchField } from "@/components/base/search-field/search-field";
@@ -65,13 +65,8 @@ function UserDetail({ group, all, save }: {
         filtered={!!term} onReset={() => filter("")} preferenceKey="demo:admin:users"
         columns={[
           { id: "person", label: t("User"), sortable: true, width: 264, minWidth: 180, value: p => memberName(p, t) || p.email,
-            render: p => <div className="flex items-center gap-2">
-              <Avatar size="md" src={p.photo} initials={(memberName(p, t) || p.email)[0].toUpperCase()} color="blue" />
-              <div className="grid min-w-0 gap-0.5">
-                <span className="truncate">{memberName(p, t) || t("Invited")}</span>
-                <bdi dir="ltr" className="truncate text-caption-1-medium text-text-secondary">{p.email}</bdi>
-              </div>
-            </div> },
+            render: p => <UserPreviewCard user={{ name: memberName(p, t) || t("Invited"), account: p.email,
+              photo: p.photo, department: p.teams.map(team => t(team)).join(" · ") }}>{t(p.role)} · {t(p.activity)}</UserPreviewCard> },
           { id: "role", label: t("Role"), sortable: true, width: 134, value: p => t(p.role) },
           { id: "status", label: t("Status"), width: 136, render: p =>
             <StatusTag color={p.status === "Members" ? "lime" : "soft"}>{t(p.status === "Members" ? "Enabled" : p.status)}</StatusTag> },
