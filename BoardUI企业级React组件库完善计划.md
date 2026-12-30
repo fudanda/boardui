@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)，最终结论见[综合验收](#acceptance-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 138/138 项，已完成 12/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。[数据展示与分析](#analytics-record)已完成 17 项能力验收。下一阶段为 [M7.13 综合验收](#tasks-m7-13)。
+**M7 已验收 138/138 项，已完成 13/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。[数据展示与分析](#analytics-record)已完成 17 项能力验收。[M7.13 综合验收](#acceptance-record) 5/5 项通过。M8 尚未启动。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -31,7 +31,7 @@
 - [x] [M7.10 导入与导出](#tasks-m7-10)　2 项
 - [x] [M7.11 文件管理](#tasks-m7-11)　12 项
 - [x] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
-- [ ] [M7.13 综合验收](#tasks-m7-13)　5 项整体验收
+- [x] [M7.13 综合验收](#tasks-m7-13)　5 项整体验收
 
 **如何标记完成**
 
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)、[全局工作区](app/enterprise/workspace/page.tsx)、[认证与安全](app/enterprise/security/page.tsx)和[配置与关联详情](app/enterprise/configuration/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)、[全局工作区](app/enterprise/workspace/page.tsx)、[认证与安全](app/enterprise/security/page.tsx)、[配置与关联详情](app/enterprise/configuration/page.tsx)、[文件管理](app/enterprise/files/page.tsx)和[数据展示与分析](app/enterprise/analytics/page.tsx)。导入与导出在用户管理工具栏中。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -512,7 +512,7 @@
 | 导入与导出 | 用户管理工具栏 | 下载模板、逐行预检、重复策略、确认导入、按部门和搜索条件跨页导出、脱敏与失败重试 |
 | 文件管理 | 文件浏览器、上传队列、附件列表、详情与预览弹窗 | 目录切换、查询与选择、取消和重试、只读与删除确认、水印、授权过期和头像裁剪 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
-| 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | [文件管理](#files-record)与[数据展示与分析](#analytics-record)已分别验收，跨页面流程留给 M7.13 |
+| 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | [文件管理](#files-record)与[数据展示与分析](#analytics-record)已分别验收，跨页回归见[综合验收](#acceptance-record) |
 
 示例使用虚构数据，提供可重置的本地状态。危险操作只改变演示数据。独立组件示例和组合页面共享同一实现。M7.13 核对上述场景的组合效果，无需逐页重写 ArcBase 的完整业务流程。
 
@@ -871,7 +871,61 @@ npm run build
 
 **工程检查**　类型检查、样式审计、[本期 9 项测试](tests/appearance/enterprise-analytics.test.mjs)在内的全量 169 项测试、独立示例构建、演示站生产构建（267 个静态页面）及 223 份源码文档与 330 个示例模块校验通过。测试使用本地演示数据，未接入真实审计服务、部署或修改 ArcBase。跨页面整体验收保留在 M7.13。
 
-### 9.14 后续里程碑记录模板
+<a id="acceptance-record"></a>
+
+### 9.14 M7.13 综合验收记录 · 2026-12-30
+
+**本地综合验收通过，5/5 项完成。** 以 `82e5414` 为基线，复用 M7.1～M7.12 的 11 个企业示例，覆盖 [C01～C138 的分批记录](#records)中的关键组合。本轮未新增能力编号。演示数据按页面隔离，跨页核对导航和外观，页内核对选择、草稿和筛选。未串接真实业务数据。
+
+#### 浏览器结果与复测入口
+
+Windows、Node 24.13.0、Next 16.4.6、React Aria Components 1.23.0、ego-lite 0.6.6.28。使用 `http://localhost:3194` 的本地开发服务。独立生产预览启动命令被执行策略拒绝，生产产物只做了构建检查。
+
+| 复测入口 | 本次结果 |
+|---|---|
+| [跨页脚本](tests/appearance/enterprise-journey.mjs) | BoardUI、Ant、Semi 均沿侧栏完成用户详情 → 角色授权 → 文件选择 → 失败日志详情 → 用户管理。方向键进入行操作，Enter 打开，Tab 留在弹层内，Escape 回到原按钮，Space 选中文件。文件与日志各 60 组，核对同一张「春花.webp」、同一事件 ID、10 条失败记录和敏感字段遮罩。 |
+| [在线会话](tests/appearance/enterprise.mjs)、[主从页](tests/appearance/page-layout.mjs)、[表单](tests/appearance/pro-form.mjs) | 会话表格、用户列表、字典列表、用户编辑抽屉各 60 组。复查表头、横滚、回顶、第二页首行及草稿，另测分栏、行编辑取消、校验与提交。会话 S-8402 确认框另测 12 组，取消后记录和搜索草稿保留。 |
+| [树表](tests/appearance/trees.mjs)、[角色](tests/appearance/organization.mjs)、[认证](tests/appearance/enterprise-security.mjs) | 部门、菜单、角色成员、角色权限、登录冲突各 60 组。检查搜索路径、已选成员、半选祖先与继承范围。另测模拟登录、会话、密码与敏感信息。 |
+| [工作区](tests/appearance/enterprise-workspace.mjs)、[配置](tests/appearance/enterprise-configuration.mjs) | 复测组织、标签、草稿、布局预览、锁屏和移动导航。320 像素下工作区三层渐隐另测 12 组。配置页验证保存重试、策略、关联、窄屏返回、焦点和滚动。 |
+| [用户导入导出](tests/appearance/enterprise-transfer.mjs)、[文件](tests/appearance/enterprise-files.mjs)、[分析](tests/appearance/enterprise-analytics.mjs) | 用户模板、预检、取消、失败重试、筛选 1 条与全量 30 条导出通过。3 个虚构文件上传、附件、预览和头像裁剪通过。切换登录与操作日志，按日筛选并核对导出的 9 条记录。 |
+
+上述 11 种状态各测 3 套风格 × 2 种明暗 × 中英文 × 1440、1024、768、390、320 像素，共 **660 组**。视口高度 844 像素，设备像素比 1。会话确认与工作区渐隐另计 24 组。组合数按断言场景计，重复运行不累加。其余交互按表中范围抽测，未逐像素比较。
+
+**阻塞与复测**　直接聚焦表格按钮时曾出现打开超时或关闭后焦点回到行。角色弹窗刚挂载时立即按 Escape 也曾超时。脚本改为先定位行、用方向键进入操作并等待弹层获得焦点和入场结束。三套风格闭环复测通过，增加只读字段及文件名断言后再次通过。未改动组件焦点逻辑。
+
+复测时在本地演示站用专用 ego-browser 页面 `page` 打开 `/enterprise/users`，保留默认示例数据。以下示例按当前仓库路径编写。脚本退出时还原外观、语言并解除视口模拟。
+
+~~~js
+const { verifyEnterpriseJourney } = await import("file:///D:/boardui/tests/appearance/enterprise-journey.mjs");
+console.log(await verifyEnterpriseJourney(page));
+~~~
+
+#### 工程与目录
+
+~~~sh
+npm run typecheck
+node --test "tests/appearance/*.test.mjs"
+node tests/appearance/audit.mjs
+node tests/appearance/standalone.mjs --tables --semi
+npm run build
+node tests/appearance/catalog-docs.mjs
+~~~
+
+- 类型和样式审计通过，169 项行为测试通过，零跳过。Semi 独立项目构建通过，复用本机依赖。演示站生产构建生成 267 个静态页面。
+- [目录检查](tests/appearance/catalog-docs.mjs)核对 223 份源码文档，编译 330 个示例模块。106 个企业目录项的主实现中，原有 754 条属性记录缺少 675 条说明。[生成器](scripts/catalog-docs.mjs)保留已有注释，按组件和属性名[补充双语说明](scripts/enterprise-props.mjs)。计入变体后 767 条属性记录均通过类型、必填标记和双语说明校验。浏览器抽查 FileBrowser、PreferenceDrawer、QueryFilter、ProTable、LogDetail、PermissionTree 的 64 条属性，逐项比对中英文，并用页内替身核对复制内容，未写系统剪贴板。
+- 从公开实现追踪到 143 个本地文件和 9 个已声明的外部包，未引入演示站页面、目录、示例数据目录或站点外壳。具体组件可用 [dependencies](tests/appearance/inventory.mjs) 按入口列出依赖。宿主还需引入样式并配置 DirectionProvider，参见[独立项目](tests/appearance/standalone.mjs)。未逐组件创建独立安装环境。
+
+#### 投入、限制与 M8 交接
+
+M7.1～M7.12 从 `69d0541` 到 `82e5414` 共 11 次实现提交，涉及 175 个文件。本轮从检查基线到最终构建约 15 分钟（09:10～09:25 UTC），包含自动化等待。历史记录未统计人工人天或业务代码复用率，无法据此校准 65～102 人天的 M7 预算。M7.13 原估算 4～6 人天。
+
+**未发现阻断 M7 本地示例的遗留问题。** 未做全量 RTL、真实读屏、生产规模压测或真实接口联调。M8 尚未启动，迁移前需确认以下事项。
+
+1. 以 ArcBase 当前路由复核 16 个基础页面、平台与插件边界。明确标签缓存、未保存保护、登录续期和组织切换时的偏好隔离。
+2. 对照服务端契约核实继承权限、批量选择、分页排序、导入幂等、导出脱敏及审计范围，约定取消与失败重试的处理方式。
+3. 确认文件存储、预览授权与解析器，约定业务数据量、性能基线、验收账号及隔离环境。分别记录迁移验证与发布审批。
+
+### 9.15 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -895,7 +949,7 @@ npm run build
 
 估算包含接口设计、TypeScript 类型、实现、文档与示例、三套风格、双语、明暗、响应式、基础无障碍和回归。按已有控件和业务样例可复用、预览引擎外部提供计算。区间为规划判断，未按首批实际开发速度校准。
 
-按工作量均分，1 人约 65～102 个工作日，2 人约 33～51 个工作日，3 人约 22～34 个工作日。多人协作受接口依赖、评审和联调影响，不能直接据此承诺日历周期。首批结束后用实际投入校正剩余估算。
+按工作量均分，1 人约 65～102 个工作日，2 人约 33～51 个工作日，3 人约 22～34 个工作日。多人协作受接口依赖、评审和联调影响，不能直接据此承诺日历周期。实际投入记录见[综合验收](#acceptance-record)。
 
 ### 10.2 M8 ArcBase 页面接入预算
 
@@ -926,7 +980,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.13 清单](#tasks-m7-13) 开展综合验收，串联企业示例，检查独立接入、三套风格、交互与文档，并记录阻塞和复测结果。
+**下一步**　按[综合验收交接事项](#acceptance-record)复核迁移范围和验收环境，再单独启动 [M8](#m8-tasks)。
 
 <a id="tasks"></a>
 
@@ -1160,11 +1214,11 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.13 综合验收
 
-- [ ] 按[演示站清单](#examples)串联用户、角色、文件、日志等页面，复核组合操作。
-- [ ] 复核本地目录、双语文案、属性说明、可复制示例和独立使用依赖。
-- [ ] 在 BoardUI、Ant、Semi 下复测明暗模式、响应式、键盘操作与切换时的状态保持。
-- [ ] 核查类型检查、行为测试、构建和浏览器结果，复测并关闭阻塞问题。
-- [ ] 汇总[验收记录](#records)、实际投入、已知限制和 M8 迁移前需确认的事项。
+- [x] 按[演示站清单](#examples)串联用户、角色、文件、日志等页面，复核组合操作。
+- [x] 复核本地目录、双语文案、属性说明、可复制示例和独立使用依赖。
+- [x] 在 BoardUI、Ant、Semi 下复测明暗模式、响应式、键盘操作与切换时的状态保持。
+- [x] 核查类型检查、行为测试、构建和浏览器结果，复测并关闭阻塞问题。
+- [x] 汇总[验收记录](#records)、实际投入、已知限制和 M8 迁移前需确认的事项。
 
 <a id="m8-tasks"></a>
 
