@@ -4,6 +4,8 @@ import { useTranslate } from "@/components/foundations/template-copy/template-co
 import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
+import { PasswordInput, PasswordStrength } from "@/components/base/input/password";
+import { samplePasswordRules } from "./password-rules";
 import { InputOtp } from "@/components/base/input-otp/input-otp";
 import { LanguagePicker } from "@/components/application/app-shell/language-picker";
 import { AccountEmail } from "./account-email";
@@ -19,8 +21,6 @@ function Security({ password }: { password: boolean }) {
   const [label, setLabel] = useState("");
   const [showCodes, setShowCodes] = useState(false);
   const [sample, preview] = useState("");
-  const rules = [["12 characters", sample.length >= 12], ["Upper and lowercase", /[A-Z]/.test(sample) && /[a-z]/.test(sample)],
-    ["Number", /\d/.test(sample)], ["Symbol", /[^a-zA-Z0-9\s]/.test(sample)]] as const;
   const valid = otp === "123456";
   const verification = (
     <div className="flex flex-col gap-2">
@@ -33,9 +33,8 @@ function Security({ password }: { password: boolean }) {
       <Section title={t("Password")} description={t("Try the reset flow without entering a password.")}>
         <Row label={t("Strength preview")} description={t("Test made-up text only. Nothing is saved.")}>
           <div className="grid gap-2">
-            <Input aria-label={t("Sample password")} type="password" autoComplete="off" value={sample} onChange={preview} />
-            <p aria-live="polite">{rules.filter(([,ok]) => ok).length} {t("/ 4 requirements")}</p>
-            {rules.map(([name,ok]) => <span key={name} className="text-caption-1-medium">{ok ? "✓ " : "○ "}{t(name)}</span>)}
+            <PasswordInput aria-label={t("Sample password")} autoComplete="off" value={sample} onChange={preview} />
+            <PasswordStrength value={sample} rules={samplePasswordRules(t)} />
           </div>
         </Row>
         <Row label={t("Password")} description={a.passwordChanged ? t("Demo reset requested") : t("Last updated 2 Aug 2026")}>

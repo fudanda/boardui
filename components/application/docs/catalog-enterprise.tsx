@@ -1,6 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PasswordInput, PasswordStrength } from "@/components/base/input/password";
+import { CaptchaInput } from "@/components/application/auth/captcha";
+import { ExternalLogin } from "@/components/application/auth/external-login";
+import { ChangePasswordForm, LoginForm } from "@/components/application/auth/security-forms";
+import { SecretDisplay, SensitiveInput, SensitiveText, type SensitiveEdit } from "@/components/application/auth/sensitive";
+import { SessionClientTag, SessionConflictDialog, SessionList } from "@/components/application/auth/sessions";
 import { AppShell } from "@/components/application/workspace/app-shell";
 import { WorkspaceTabs, TabSwitcher } from "@/components/application/workspace/workspace-tabs";
 import { FavoriteMenus, OrganizationSwitcher, NavigationProgress } from "@/components/application/workspace/workspace-actions";
@@ -43,6 +49,135 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "password-input": [PasswordInput, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <PasswordInput label={t("Password")} autoComplete="off" hint={t("Test made-up text only. Nothing is saved.")} />;
+    },
+  }],
+  "password-strength": [PasswordStrength, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, change] = useState("");
+      return <div className="grid w-full max-w-sm grid-cols-1 gap-3">
+        <PasswordInput label={t("Sample password")} autoComplete="off" value={value} onChange={change} />
+        <PasswordStrength value={value} rules={[
+          { id: "length", label: t("12 characters"), test: text => text.length >= 12 },
+          { id: "number", label: t("Number"), test: text => /\d/.test(text) },
+        ]} />
+      </div>;
+    },
+  }],
+  "sensitive-text": [SensitiveText, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [visible, show] = useState(false);
+      const [deny, restrict] = useState(false);
+      return <div className="grid min-w-0 gap-3">
+        <SensitiveText resourceKey="sample" masked="de••@example.com" visible={visible} onVisibleChange={show}
+          canView onReveal={async () => deny ? null : "demo@example.com"} />
+        <Checkbox isSelected={deny} onChange={value => { show(false); restrict(value); }}>{t("Deny reveal requests")}</Checkbox>
+      </div>;
+    },
+  }],
+  "sensitive-input": [SensitiveInput, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, change] = useState<SensitiveEdit>({ action: "keep" });
+      return <SensitiveInput label={t("Integration secret")} masked="••••••••" value={value} onChange={change} />;
+    },
+  }],
+  "secret-display": [SecretDisplay, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, toggle] = useState(true);
+      const [visible, show] = useState(false);
+      return open ? <SecretDisplay isOpen resourceKey="sample" visible={visible} label={t("Sample API key")}
+        masked="demo_••••" onVisibleChange={show} canView canCopy onReveal={async () => "demo_example_only"}
+        onClose={() => toggle(false)} /> : <Button onClick={() => toggle(true)}>{t("Open sample key")}</Button>;
+    },
+  }],
+  "session-client-tag": [SessionClientTag, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <div aria-label={t("Devices")} className="flex flex-wrap gap-4">
+        <SessionClientTag device="Desktop" os="Windows" browser="Edge" />
+        <SessionClientTag device="Mobile" os="iOS" browser="Safari" />
+        <SessionClientTag />
+      </div>;
+    },
+  }],
+  "login-form": [LoginForm, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [done, complete] = useState(false);
+      return <div className="grid w-full max-w-sm grid-cols-1 gap-3">
+        <p>{t("Demo credentials")} · <bdi dir="ltr">demo@example.com / Demo-1234</bdi></p>
+        <LoginForm defaultAccount="demo@example.com" onSubmit={async values => {
+          complete(false);
+          if (values.account !== "demo@example.com" || values.password !== "Demo-1234") return { error: t("Use the demo account and password.") };
+        }} onSuccess={() => complete(true)} />
+        {done && <Banner tone="success">{t("Demo sign-in completed")}</Banner>}
+      </div>;
+    },
+  }],
+  "captcha-input": [CaptchaInput, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, change] = useState("");
+      const [code, refresh] = useState("2468");
+      return <CaptchaInput id={code} description={t("Sample code") + " " + code} content={<bdi dir="ltr">{code}</bdi>}
+        value={value} onChange={change} onRefresh={() => refresh(code === "2468" ? "6319" : "2468")} />;
+    },
+  }],
+  "external-login": [ExternalLogin, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [done, complete] = useState(false);
+      return <div className="grid min-w-0 gap-3">
+        <ExternalLogin providers={[{ id: "company", label: t("Company sign-in"), icon: RiBuildingLine }]}
+          onStart={async () => { complete(false); await new Promise(resolve => setTimeout(resolve, 1600)); }}
+          onSuccess={() => complete(true)} />
+        {done && <Banner tone="success">{t("External sign-in completed")}</Banner>}
+      </div>;
+    },
+  }],
+  "session-conflict-dialog": [SessionConflictDialog, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, show] = useState(false);
+      return <>
+        <Button onClick={() => show(true)}>{t("Session conflict")}</Button>
+        <SessionConflictDialog isOpen={open} session={{ id: "demo", device: "Desktop", os: "Windows", browser: "Edge" }}
+          options={[{ id: "end", label: t("Sign out the previous device") }, { id: "keep", label: t("Keep both sessions") }]}
+          onConfirm={async () => {}} onCancel={() => show(false)} onResolved={() => show(false)} />
+      </>;
+    },
+  }],
+  "session-list": [SessionList, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [active, change] = useState(true);
+      return <div className="w-full max-w-md">
+        <SessionList sessions={[{ id: "01", device: "Desktop", current: true },
+          ...(active ? [{ id: "02", device: "Tablet", browser: "Chrome" }] : [])]}
+          onSignOut={async () => change(false)} />
+        {!active && <Button size="small" onClick={() => change(true)}>{t("Restore devices")}</Button>}
+      </div>;
+    },
+  }],
+  "change-password-form": [ChangePasswordForm, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [done, complete] = useState(false);
+      return <div className="grid w-full max-w-sm grid-cols-1 gap-3">
+        <p>{t("Test made-up text only. Nothing is saved.")}</p>
+        <ChangePasswordForm rules={[{ id: "length", label: t("12 characters"), test: text => text.length >= 12 }]}
+          onSubmit={async () => {}} onSuccess={() => complete(true)} />
+        {done && <Banner tone="success">{t("Demo complete. Password fields cleared.")}</Banner>}
+      </div>;
+    },
+  }],
   "app-shell": [AppShell, {
     "Default": function Example() {
       const t = useTranslate();

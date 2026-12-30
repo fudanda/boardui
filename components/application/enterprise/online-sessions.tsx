@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RiComputerLine, RiDeviceLine, RiMacbookLine, RiSmartphoneLine, RiTabletLine } from "@remixicon/react";
+import { RiComputerLine } from "@remixicon/react";
+import { SessionClientTag } from "@/components/application/auth/sessions";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { Button } from "@/components/base/buttons/button";
 import { Avatar } from "@/components/base/avatar/avatar";
@@ -18,7 +19,6 @@ import { DateRangeFilter, FilterSelect, KeywordInput, NumberRangeFilter, QueryFi
 import { createSessions, devices, endSessions, initialFilters, listSessions, type Session, type SessionFilters } from "./sessions";
 
 const initialQuery: TableQuery = { page: 1, pageSize: 10 };
-const deviceIcons = [RiMacbookLine, RiSmartphoneLine, RiTabletLine, RiDeviceLine];
 
 function SessionFiltersBar({ value, onChange }: { value: SessionFilters; onChange: (value: SessionFilters) => void }) {
   const t = useTranslate();
@@ -149,12 +149,7 @@ export function OnlineSessions() {
           <bdi dir="ltr" className="truncate text-caption-1-medium text-text-secondary">{row.email}</bdi>
         </div>
       </div> },
-    { id: "device", label: t("Device"), width: 144, render: row => {
-      const Icon = deviceIcons[devices.indexOf(row.device)];
-      return <div className="flex items-center gap-2"><Icon className="size-4 shrink-0 text-foreground-icon-secondary" aria-hidden />
-        <div className="grid gap-0.5">{t(row.device)}<span className="text-caption-1-medium text-text-secondary">{row.os} · {row.browser}</span></div>
-      </div>;
-    } },
+    { id: "device", label: t("Device"), width: 144, render: row => <SessionClientTag {...row} /> },
     { id: "ip", label: t("IP address"), width: 134, render: row => <bdi dir="ltr" className="tabular-nums">{row.ip}</bdi> },
     { id: "location", label: t("Location"), width: 104, value: row => row.city[language] || "—" },
     { id: "status", label: t("Status"), width: 98, render: row =>

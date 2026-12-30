@@ -58,7 +58,8 @@ test("sort active and relative update dates before pagination", () => {
 });
 
 test("local examples have routes and exclude generative cards and chats", () => {
-  assert.equal(Object.keys(examples).length, 52);
+  assert.equal(Object.keys(examples).length, 53);
+  assert.deepEqual(examples["authentication-security"], ["/enterprise/security"]);
   assert.deepEqual(examples["global-workspace"], ["/enterprise/workspace"]);
   assert.deepEqual(examples["department-management"], ["/enterprise/departments"]);
   assert.deepEqual(examples["menu-management"], ["/enterprise/menus"]);

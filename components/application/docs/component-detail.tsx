@@ -120,6 +120,9 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
+  const security = ["password-input", "password-strength", "sensitive-text", "sensitive-input", "secret-display",
+    "session-client-tag", "login-form", "captcha-input", "external-login", "session-conflict-dialog",
+    "session-list", "change-password-form"].includes(slug);
   const workspace = ["app-shell", "workspace-tabs", "tab-switcher", "favorite-menus", "organization-switcher",
     "navigation-progress", "preference-drawer", "lock-screen"].includes(slug);
   const hierarchy = ["tree-table", "tree-select", "multi-tree-select", "icon-picker", "async-select", "dict-tag"].includes(slug);
@@ -141,7 +144,9 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       <p className="text-body-regular text-text-secondary">
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
-      {enterprise ? !path && (workspace ?
+      {enterprise ? !path && (security ?
+        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/security"}>{t("Authentication and security")}</ButtonLink> :
+        workspace ?
         <ButtonLink size="small" variant="secondary" href={base + "/enterprise/workspace"}>{t("Global workspace")}</ButtonLink> :
         organization ?
         <ButtonLink size="small" variant="secondary" href={base + "/enterprise/roles"}>{t("Role management")}</ButtonLink> :

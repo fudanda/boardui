@@ -7,6 +7,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Divider } from "@/components/base/divider/divider";
 import { Input, type InputProps } from "@/components/base/input/input";
+import { PasswordInput } from "@/components/base/input/password";
 import { InputOtp } from "@/components/base/input-otp/input-otp";
 import { LinkButton } from "@/components/base/buttons/link-button";
 import { SocialButton } from "@/components/base/social-button/social-button";
@@ -226,6 +227,7 @@ export function AuthCard({
   headingLevel = 1,
   className,
 }: AuthCardProps) {
+  // Translate leaf content without cloning arrays of static form children.
   const localize = useTemplateCopy();
   const TitleHeading = `h${headingLevel}` as const;
   const [remember, setRemember] = useState(true);
@@ -266,10 +268,10 @@ export function AuthCard({
           // `iconOnly` fixes a square width; the grid needs it to stretch,
           // and `className` is last into `cx` so it wins.
           className={layout === "grid" ? "w-full" : undefined}
-          aria-label={layout !== "stacked" ? `Continue with ${SOCIAL_PROVIDERS[provider].label}` : undefined}
+          aria-label={layout !== "stacked" ? localize(`Continue with ${SOCIAL_PROVIDERS[provider].label}`) : undefined}
           onClick={() => onProvider?.(provider)}
         >
-          {`Continue with ${SOCIAL_PROVIDERS[provider].label}`}
+          {localize(`Continue with ${SOCIAL_PROVIDERS[provider].label}`)}
         </SocialButton>
       ))}
     </div>
@@ -291,26 +293,26 @@ export function AuthCard({
     <>
       {mark ? (
         <div className={cx("mb-5 flex", centerContent ? "justify-center" : "justify-start")}>
-          {mark}
+          {localize(mark)}
         </div>
       ) : null}
 
       <div className={cx("flex flex-col gap-1.5", centerContent && "text-center")}>
         <TitleHeading className="text-title-2-medium text-text-primary">
-          {title ?? copy.title}
+          {localize(title ?? copy.title)}
         </TitleHeading>
         <p className="text-body-regular text-text-secondary">
-          {description ??
+          {localize(description) ??
             (verify && email ? (
               <>
-                Enter the code we sent to{" "}
+                {localize("Enter the code we sent to")}{" "}
                 {/* On its own line when it does not fit the rest of this one,
                     rather than broken at a hyphen inside the address. */}
-                <span className="inline-block max-w-full break-all text-body-medium text-text-primary">{email}</span>{" "}
-                to finish signing in.
+                <bdi dir="ltr" className="inline-block max-w-full break-all text-body-medium text-text-primary">{email}</bdi>{" "}
+                {localize("to finish signing in.")}
               </>
             ) : (
-              copy.description
+              localize(copy.description)
             ))}
         </p>
       </div>
@@ -319,7 +321,7 @@ export function AuthCard({
         {verify ? (
           <div className="flex flex-col gap-1.5">
             <span className="text-body-medium text-text-secondary">
-              Verification code
+              {localize("Verification code")}
             </span>
             <InputOtp
               value={code}
@@ -327,7 +329,7 @@ export function AuthCard({
               onComplete={onComplete}
               length={codeLength}
               groupEvery={codeLength % 2 === 0 ? codeLength / 2 : undefined}
-              aria-label="Verification code"
+              aria-label={localize("Verification code")}
               isInvalid={codeInvalid}
               className="justify-start"
             />
@@ -336,20 +338,20 @@ export function AuthCard({
         ) : null}
 
         {signup && !confirmPassword && nameField ? (
-          <Input name="name" label="Full name" placeholder="Ada Lovelace" isRequired />
+          localize(<Input name="name" label="Full name" placeholder="Ada Lovelace" isRequired />)
         ) : null}
 
         {verify ? null : (
-        <Input
-          name="email"
-          type="email"
-          label="Email"
-          placeholder="you@company.com"
-          autoComplete="email"
-          hint={signup ? "We use this to contact you, and never share it." : undefined}
-          isRequired
-          {...emailProps}
-        />
+          localize(<Input
+            name="email"
+            type="email"
+            label="Email"
+            placeholder="you@company.com"
+            autoComplete="email"
+            hint={signup ? "We use this to contact you, and never share it." : undefined}
+            isRequired
+            {...emailProps}
+          />)
         )}
 
         {verify ? null : signup && confirmPassword ? (
@@ -357,61 +359,58 @@ export function AuthCard({
           // full width than in two half-width columns, and it keeps the whole
           // form on one rhythm.
           <>
-            <Input
+            {localize(<PasswordInput
               name="password"
-              type="password"
               label="Password"
               placeholder="At least 8 characters"
               autoComplete="new-password"
               isRequired
               {...passwordProps}
-            />
-            <Input
+            />)}
+            {localize(<PasswordInput
               name="confirmPassword"
-              type="password"
               label="Confirm password"
               placeholder="Repeat your password"
               autoComplete="new-password"
               isRequired
-            />
+            />)}
           </>
         ) : (
-          <Input
+          localize(<PasswordInput
             name="password"
-            type="password"
             label="Password"
             placeholder={signup ? "At least 8 characters" : "Enter your password"}
             autoComplete={signup ? "new-password" : "current-password"}
             isRequired
             {...passwordProps}
-          />
+          />)
         )}
 
         {signup || verify ? null : (
           <div className="flex items-center justify-between">
             <Checkbox size="sm" name={rememberName} isSelected={remember} onChange={setRemember}>
-              Remember me
+              {localize("Remember me")}
             </Checkbox>
             {onForgot ? (
-              <LinkButton onClick={onForgot}>Forgot password?</LinkButton>
+              <LinkButton onClick={onForgot}>{localize("Forgot password?")}</LinkButton>
             ) : (
-              <LinkButton href={forgotHref}>Forgot password?</LinkButton>
+              <LinkButton href={forgotHref}>{localize("Forgot password?")}</LinkButton>
             )}
           </div>
         )}
 
-        {verify ? null : beforeSubmit}
+        {verify ? null : localize(beforeSubmit)}
 
         {status ? (
           <div className="flex flex-col">
             <Button type="submit" className="w-full">
-              {copy.cta}
+              {localize(copy.cta)}
             </Button>
-            {status}
+            {localize(status)}
           </div>
         ) : (
           <Button type="submit" className="w-full">
-            {copy.cta}
+            {localize(copy.cta)}
           </Button>
         )}
 
@@ -419,7 +418,7 @@ export function AuthCard({
             through `footnote`, so it does not crowd the CTA. */}
         {signup && !footnote ? (
           <p className="text-caption-1-regular text-text-tertiary">
-            {terms ?? "By creating an account you agree to our Terms of Service and Privacy Policy."}
+            {localize(terms ?? "By creating an account you agree to our Terms of Service and Privacy Policy.")}
           </p>
         ) : null}
       </form>
@@ -431,7 +430,7 @@ export function AuthCard({
       {!verify && providers.length > 0 ? (
         <>
           <div className="my-5">
-            <Divider>or continue with</Divider>
+            <Divider>{localize("or continue with")}</Divider>
           </div>
           {social}
         </>
@@ -441,12 +440,12 @@ export function AuthCard({
           footer is a button. `LinkButton` renders one when given no href. */}
       {verify ? (
         <p className="mt-6 text-center text-body-regular text-text-secondary">
-          {copy.switchLead}{" "}
-          <LinkButton onClick={onResend}>{copy.switchAction}</LinkButton>
+          {localize(copy.switchLead)}{" "}
+          <LinkButton onClick={onResend}>{localize(copy.switchAction)}</LinkButton>
         </p>
       ) : (
         <p className="mt-6 text-center text-body-regular text-text-secondary">
-          {copy.switchLead} <LinkButton href={switchHref}>{copy.switchAction}</LinkButton>
+          {localize(copy.switchLead)} <LinkButton href={switchHref}>{localize(copy.switchAction)}</LinkButton>
         </p>
       )}
     </>
@@ -462,7 +461,7 @@ export function AuthCard({
       <div className="flex flex-col p-6 sm:p-8">{body}</div>
       {/* Hidden rather than stacked below `md`: a tall image above the fields
           pushes the form off a phone screen for no gain. */}
-      <div className="relative hidden bg-background-secondary-default md:block">{media}</div>
+      <div className="relative hidden bg-background-secondary-default md:block">{localize(media)}</div>
     </div>
   ) : (
     <div data-slot="auth-card"
@@ -475,13 +474,13 @@ export function AuthCard({
     </div>
   );
 
-  if (!footnote) return localize(card);
+  if (!footnote) return card;
 
-  return localize(
+  return (
     <div className="flex w-full flex-col items-center gap-4">
       {card}
       <p className="max-w-[520px] text-center text-caption-1-regular text-text-tertiary">
-        {footnote}
+        {localize(footnote)}
       </p>
     </div>
   );

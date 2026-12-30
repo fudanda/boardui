@@ -104,6 +104,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "menu-management", label: "Menu management", icon: RiMenuLine, href: base + "/enterprise/menus" },
       { key: "role-management", label: "Role management", icon: RiShieldCheckLine, href: base + "/enterprise/roles" },
       { key: "global-workspace", label: "Global workspace", icon: RiLayoutColumnLine, href: base + "/enterprise/workspace" },
+      { key: "authentication-security", label: "Authentication and security", icon: RiLockPasswordLine, href: base + "/enterprise/security" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [

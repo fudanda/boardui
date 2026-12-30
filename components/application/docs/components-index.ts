@@ -143,6 +143,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Menu management", href: "/components/menu-management", description: "Organize directories, pages and actions.", tier: "pro", status: "shipped", isNew: true },
   { name: "Role management", href: "/components/role-management", description: "Assign users, menu permissions and data scopes to roles.", tier: "pro", status: "shipped", isNew: true },
   { name: "Global workspace", href: "/components/global-workspace", description: "Explore five layouts, tabs, favorites and organization switching.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Authentication and security", href: "/components/authentication-security", description: "Try sign-in, password changes, device sessions and secret access.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
   { name: "AI Chat", href: "/components/ai-chat", description: "Full chat app with code panel and composer.", tier: "pro", status: "shipped" },
@@ -181,6 +182,18 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Password Input", href: "/components/password-input", description: "Toggle password visibility and configure autofill.", tier: "free", status: "shipped", isNew: true },
+  { name: "Password Strength", href: "/components/password-strength", description: "Show progress against the supplied password rules.", tier: "free", status: "shipped", isNew: true },
+  { name: "Sensitive Text", href: "/components/sensitive-text", description: "Request access before revealing masked text.", tier: "free", status: "shipped", isNew: true },
+  { name: "Sensitive Input", href: "/components/sensitive-input", description: "Keep, replace or clear a stored value.", tier: "free", status: "shipped", isNew: true },
+  { name: "Secret Display", href: "/components/secret-display", description: "Control secret access, copying and cleanup.", tier: "free", status: "shipped", isNew: true },
+  { name: "Session Client Tag", href: "/components/session-client-tag", description: "Identify a device, operating system and browser.", tier: "free", status: "shipped", isNew: true },
+  { name: "Login Form", href: "/components/login-form", description: "Submit credentials with verification and alternative sign-in methods.", tier: "free", status: "shipped", isNew: true },
+  { name: "Captcha Input", href: "/components/captcha-input", description: "Enter a challenge response and refresh expired codes.", tier: "free", status: "shipped", isNew: true },
+  { name: "External Login", href: "/components/external-login", description: "Start, cancel or retry an external sign-in request.", tier: "free", status: "shipped", isNew: true },
+  { name: "Session Conflict Dialog", href: "/components/session-conflict-dialog", description: "Resolve concurrent sessions with a host-defined policy.", tier: "free", status: "shipped", isNew: true },
+  { name: "Session List", href: "/components/session-list", description: "Identify the current device and confirm sign-out.", tier: "free", status: "shipped", isNew: true },
+  { name: "Change Password Form", href: "/components/change-password-form", description: "Check password rules and clear fields on success.", tier: "free", status: "shipped", isNew: true },
   { name: "App Shell", href: "/components/app-shell", description: "Compose navigation, header actions and workspace content.", tier: "free", status: "shipped", isNew: true },
   { name: "Workspace Tabs", href: "/components/workspace-tabs", description: "Pin, sort, refresh and close open pages.", tier: "free", status: "shipped", isNew: true },
   { name: "Tab Switcher", href: "/components/tab-switcher", description: "Find and switch between open pages.", tier: "free", status: "shipped", isNew: true },

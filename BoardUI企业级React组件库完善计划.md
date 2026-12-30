@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)和[全局工作区](#workspace-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)和[认证与安全交互](#security-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 85/138 项，已完成 7/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。下一阶段为 [M7.8 认证与安全交互](#tasks-m7-8)。
+**M7 已验收 97/138 项，已完成 8/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。下一阶段为 [M7.9 配置与关联详情](#tasks-m7-9)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -26,7 +26,7 @@
 - [x] [M7.5 树表与树选择](#tasks-m7-5)　7 项
 - [x] [M7.6 组织与权限](#tasks-m7-6)　11 项
 - [x] [M7.7 全局工作区](#tasks-m7-7)　10 项
-- [ ] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
+- [x] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
 - [ ] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
 - [ ] [M7.10 导入与导出](#tasks-m7-10)　2 项
 - [ ] [M7.11 文件管理](#tasks-m7-11)　12 项
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)和[全局工作区](app/enterprise/workspace/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)、[全局工作区](app/enterprise/workspace/page.tsx)和[认证与安全](app/enterprise/security/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -507,6 +507,7 @@
 | 核心布局与表单 | 用户、部门、菜单、字典管理 | 选中部门后刷新右侧列表，编辑、取消、切换记录、树表展开 |
 | 组织与授权 | 角色管理、用户授权、API 密钥 | 用户穿梭、半选回显、范围切换、密钥复制与撤销确认 |
 | 全局工作区 | 用户、部门、角色、菜单、字典及审核员视图 | 切换布局、管理标签、保护草稿、收藏、组织切换与锁屏 |
+| 认证与安全 | 登录验证、密码、设备、敏感信息 | 登录冲突、取消与重试、会话退出确认、密钥查看及敏感值变更 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
 | 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | 上传、预览、详情、图表、筛选与表格联动 |
 
@@ -719,7 +720,37 @@ npm run build
 
 **交付边界**　工作区作为独立组合示例接入全站导航。旧页面仍使用原框架。收藏和按组织保存的页面备注仅在当前示例内存中保留，刷新后恢复初始数据。示例没有持久化登录或安全隔离能力。生产接入时由宿主负责路由离开守卫、页面缓存、身份与权限校验、锁定状态及服务端会话。未迁移 ArcBase。5～8 人天为原估算，未统计实际人天。
 
-### 9.9 后续里程碑记录模板
+<a id="security-record"></a>
+
+### 9.9 M7.8 认证与安全交互验收记录 · 2026-12-30
+
+**体验路径**　从“企业管理 → 认证与安全”打开[组合示例](components/application/enterprise/security.tsx)（`/enterprise/security`）。使用页面显示的演示账号、密码和示例验证码，不输入真实凭据。分区切换会卸载表单，设备列表在当前页面内保留。点击“重置”可恢复示例设备并清空当前分区。
+
+| 编号与源码 | 接入要点 |
+|---|---|
+| C50、C51 [PasswordInput、PasswordStrength](components/base/input/password.tsx) | 复用 Input 的受控与非受控输入，默认隐藏。可用 `visible` 和 `onVisibleChange` 接管显隐，`allowReveal={false}` 禁止显示。按场景传 `current-password` 或 `new-password`。强度条按 `rules` 逐项计算，复用到[登录及注册卡片](components/application/auth/auth-card.tsx)和[账户密码预览](components/application/team-settings/account.tsx)。 |
+| C102 [SensitiveText](components/application/auth/sensitive.tsx) | 宿主只传 `masked`、稳定的 `resourceKey`、查看权限和受控显隐。允许且显示时才调用 `onReveal(signal)`，返回 `null` 或抛错均显示拒绝。隐藏、换记录或卸载时中止请求并移除临时明文。 |
+| C103 [SensitiveInput](components/application/auth/sensitive.tsx) | `value` 与 `onChange` 使用 `keep`、`replace`、`clear` 三种操作。仅替换操作携带新值，切到替换时输入为空。提交前调用 `sensitiveChange(edit, masked)`，空替换或与掩码相等时返回 `null`，宿主需阻止提交。 |
+| C104 [SecretDisplay](components/application/auth/sensitive.tsx) | 在受控查看基础上增加 `isOpen`、`onClose` 和默认关闭的 `canCopy`。只在本次查看成功且允许复制时挂载 CopyButton。关闭会请求隐藏并卸载内容，不改动系统剪贴板已有数据。 |
+| C106 [SessionClientTag](components/application/auth/sessions.tsx) | 传入 `device`、`os`、`browser`。支持桌面、手机、平板和未知设备回退，已替换[在线会话](components/application/enterprise/online-sessions.tsx)的局部实现。 |
+| C113 [LoginForm](components/application/auth/security-forms.tsx) | `defaultAccount` 初始化账号，`methods` 承载其他登录方式。`onSubmit(values, signal)` 成功返回空，失败返回 `{ error }`，遇到冲突返回 `{ conflict }`。拒绝或取消保留输入，成功清空密码和验证码。 |
+| C114 [CaptchaInput](components/application/auth/captcha.tsx) | 宿主提供挑战编号、内容、替代说明、过期时间、刷新和加载状态。刷新清空输入，更换挑战时使用新编号。登录提交时再次核对过期时间。 |
+| C115 [ExternalLogin](components/application/auth/external-login.tsx) | `providers` 提供入口。`onStart(id, signal)` 返回异步结果，取消或卸载时中止等待，忽略迟到结果。宿主处理真实跳转、回调和取消操作。 |
+| C116 [SessionConflictDialog](components/application/auth/sessions.tsx) | 传入设备、选项和 `onConfirm`，选择可用项后才能继续。取消不提交，失败留在弹窗中。演示选择“退出原设备”会移除对应模拟会话，选择“保留两个会话”保持列表不变。 |
+| C117 [SessionList](components/application/auth/sessions.tsx) | 宿主管理会话集合。当前设备仅作标识，其他可操作设备经确认后调用 `onSignOut(id)`，失败时保留弹窗并可重试。 |
+| C118 [ChangePasswordForm](components/application/auth/security-forms.tsx) | 依次检查必填、外部规则和两次输入一致性。只向宿主提交当前密码和新密码，失败保留输入，成功清空三项并重置显隐。 |
+
+**复测方法**　在本机 ego-lite 打开组合示例。运行[认证与安全回归](tests/appearance/enterprise-security.mjs)中的 `verifySecurityLayout`，检查四个分区在 BoardUI、Ant、Semi × 明暗 × 中英文 × 1440、1024、768、390、320 像素下的布局与登录草稿，共 240 组。`verifyConflictLayout` 另外检查弹窗选择、文案、确认按钮可达性和输入保留，共 60 组。两组均通过。修复了英文企业登录按钮在窄屏下的溢出和切换布局时选中背景短暂越界。
+
+`verifySecurityActions` 已验证密码显隐、验证码错误与过期刷新、冲突取消和确认、外部登录取消与失败重试、退出确认及失败保留、密码不一致和修改成功清理、密钥拒绝查看与关闭清理、保留及替换和清空操作。复制测试在页面内模拟剪贴板写入，未改写本机剪贴板。
+
+**页面复核**　12 个新组件均测试桌面和 320 像素预览，组合模板可打开。登录、注册页各完成三套风格、明暗和双语下的输入保留检查，验证了密码显隐和自动填充用途，修复了登录卡片翻译静态子节点导致的列表键警告。已复查账户密码强度、在线会话终端回退、窄屏外部登录重试按钮和冲突确认被拒后保留原会话。未测试真实密码管理器的填充行为。
+
+**自动检查**　`npm run typecheck`、`node tests/appearance/audit.mjs`、`node --test --test-concurrency=2 --test-reporter=spec tests/appearance/*.test.mjs`（136 项，含 [6 项本期测试](tests/appearance/enterprise-security.test.mjs)）、`node tests/appearance/standalone.mjs --tables --ant`、`npm run build`（221 个静态页面）、`node tests/appearance/catalog-docs.mjs`（180 份文档和 286 个示例模块）。
+
+**交付边界**　只使用虚构数据与模拟异步回调。真实认证、挑战签发及校验、会话撤销、密钥存储、授权和审计由宿主和服务端负责。未接入外部身份提供方，未迁移 ArcBase，未做真实读屏软件和 RTL 全量复测。5～8 人天为原估算，未统计实际人天。
+
+### 9.10 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -774,7 +805,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.8 清单](#tasks-m7-8) 开发认证与安全交互，验证登录、冲突、密码、会话和密钥示例的拒绝及取消路径。
+**下一步**　按 [M7.9 清单](#tasks-m7-9) 实施配置与关联详情，完善动态表单、系统设置、MCP 和身份策略示例。
 
 <a id="tasks"></a>
 
@@ -930,18 +961,18 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.8 认证与安全交互
 
-- [ ] [C50](#spec-4) 支持密码显隐和自动填充 · `PasswordInput`
-- [ ] [C51](#spec-4) 逐条反馈密码规则 · `PasswordStrength`
-- [ ] [C102](#spec-8) 受控查看脱敏信息 · `SensitiveText`
-- [ ] [C103](#spec-8) 区分保留、替换和清空敏感值 · `SensitiveInput`
-- [ ] [C104](#spec-8) 控制密钥显示、复制和清理 · `SecretDisplay`
-- [ ] [C106](#spec-8) 标识设备与终端类型 · `SessionClientTag`
-- [ ] [C113](#spec-9) 提炼登录表单与错误反馈 · `LoginForm`
-- [ ] [C114](#spec-9) 刷新与输入验证码 · `CaptchaInput`
-- [ ] [C115](#spec-9) 接入外部身份登录入口 · `ExternalLogin`
-- [ ] [C116](#spec-9) 处理会话冲突选择 · `SessionConflictDialog`
-- [ ] [C117](#spec-9) 展示当前设备并确认退出 · `SessionList`
-- [ ] [C118](#spec-9) 验证和提交密码修改 · `ChangePasswordForm`
+- [x] [C50](#spec-4) 支持密码显隐和自动填充 · `PasswordInput`
+- [x] [C51](#spec-4) 逐条反馈密码规则 · `PasswordStrength`
+- [x] [C102](#spec-8) 受控查看脱敏信息 · `SensitiveText`
+- [x] [C103](#spec-8) 区分保留、替换和清空敏感值 · `SensitiveInput`
+- [x] [C104](#spec-8) 控制密钥显示、复制和清理 · `SecretDisplay`
+- [x] [C106](#spec-8) 标识设备与终端类型 · `SessionClientTag`
+- [x] [C113](#spec-9) 提炼登录表单与错误反馈 · `LoginForm`
+- [x] [C114](#spec-9) 刷新与输入验证码 · `CaptchaInput`
+- [x] [C115](#spec-9) 接入外部身份登录入口 · `ExternalLogin`
+- [x] [C116](#spec-9) 处理会话冲突选择 · `SessionConflictDialog`
+- [x] [C117](#spec-9) 展示当前设备并确认退出 · `SessionList`
+- [x] [C118](#spec-9) 验证和提交密码修改 · `ChangePasswordForm`
 
 <a id="tasks-m7-9"></a>
 

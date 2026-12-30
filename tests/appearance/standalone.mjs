@@ -82,9 +82,12 @@ export default function Example() {
   const Members = enterpriseSamples["tree-transfer"][1].Default;
   const Shell = enterpriseSamples["app-shell"][1].Default;
   const Tabs = enterpriseSamples["workspace-tabs"][1].Default;
+  const Login = enterpriseSamples["login-form"][1].Default;
+  const Secret = enterpriseSamples["secret-display"][1].Default;
+  const Sessions = enterpriseSamples["session-list"][1].Default;
   const Permissions = enterpriseSamples["permission-tree"][1].Default;
   const Scope = enterpriseSamples["data-scope-picker"][1].Default;
-  return <main><Shell /><Tabs /><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  return <main><Login /><Secret /><Sessions /><Shell /><Tabs /><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";
