@@ -69,3 +69,14 @@ export const sampleTickets: Ticket[] = [
     ],
   },
 ];
+
+export function sampleSubject(ticket: Ticket, t: (value: string) => string) {
+  return ticket.id === "chat" || sampleTickets.some(seed => seed.id === ticket.id) ? t(ticket.subject) : ticket.subject;
+}
+
+// The seeded messages retain object identity when a new reply is appended.
+export function sampleBody(ticket: Ticket, index: number, t: (value: string) => string) {
+  const message = ticket.messages[index];
+  const seed = sampleTickets.find(row => row.id === ticket.id);
+  return message.from === "support" || seed?.messages[index] === message ? t(message.body) : message.body;
+}

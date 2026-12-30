@@ -109,7 +109,9 @@ export function PluginsMarketplace({
       (term === "" ||
         plugin.name.toLowerCase().includes(term) ||
         plugin.publisher.toLowerCase().includes(term) ||
-        plugin.description.toLowerCase().includes(term)),
+        plugin.description.toLowerCase().includes(term) ||
+        localize(plugin.name).toLowerCase().includes(term) ||
+        localize(plugin.description).toLowerCase().includes(term)),
   );
 
   return localize((

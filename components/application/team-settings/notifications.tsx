@@ -52,7 +52,7 @@ export function Notifications() {
             {channels.map(channel => <span key={channel}>{t(channel)}</span>)}
           </div>
           {["Workspace", "Billing", "Projects", "Security"].map(group => (
-            <div role="group" aria-label={group} key={group}>
+            <div role="group" aria-label={t(group)} key={group}>
               <div className="flex flex-wrap items-center gap-2 pt-4">
                 <h3 className="me-auto text-caption-1-medium text-text-secondary">{t(group)}</h3>
                 <Button size="xs" variant="ghost" aria-label={"Enable " + group} onClick={() => toggleGroup(group,true)}>{t("Enable all")}</Button>
@@ -67,7 +67,7 @@ export function Notifications() {
                   {channels.map(ch => (
                     <div key={ch} className="flex flex-col items-center gap-1">
                       <span aria-hidden>{t(ch)}</span>
-                      <Switch aria-label={name + " · " + ch} isSelected={n.matrix[name][ch]}
+                      <Switch aria-label={t(name) + " · " + t(ch)} isSelected={n.matrix[name][ch]}
                         isDisabled={!canToggle(name, ch, slack, n.push)}
                         onChange={checked => patch({ matrix: { ...n.matrix, [name]: { ...n.matrix[name], [ch]: checked } } })} />
                     </div>
@@ -102,7 +102,7 @@ export function Notifications() {
         </Row>
         {n.quiet && <Row label={t("Schedule")} description={n.start > n.end ? t("Ends the following day.") : t("Every day")}>
           {(["start", "end"] as const).map(key =>
-            <TimeField key={key} aria-label={"Quiet hours " + key} hourCycle={24} value={parseTime(n[key])}
+            <TimeField key={key} aria-label={t("Quiet hours " + key)} hourCycle={24} value={parseTime(n[key])}
               onChange={time => { if (time) patch({ [key]: time.toString().slice(0, 5) }); }} />)}
           {invalid && <span role="alert" className="text-body-2-regular text-text-error-primary">{t("Choose different times.")}</span>}
         </Row>}

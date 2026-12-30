@@ -15,7 +15,7 @@ import { useBoardMotion } from "@/components/foundations/appearance/motion";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { colors, secondary } from "@/components/application/insights/panels";
 import { cx } from "@/utils/cx";
-import { destination, insertionIndex, lanes, ticketSlot, type Cell, type Slot, type Ticket } from "./tickets";
+import { displayTicket, destination, insertionIndex, lanes, ticketSlot, type Cell, type Slot, type Ticket } from "./tickets";
 import styles from "./board.module.css";
 
 const tones: Record<string, ChipColor> = { Urgent: "rose", High: "orange", Medium: "blue", Low: "neutral" };
@@ -33,8 +33,8 @@ function Contents({ ticket, grip, actions }: { ticket: Ticket; grip?: ReactNode;
       <bdi dir="ltr" className="text-caption-1-medium text-text-secondary">{ticket.id}</bdi>
       <Chip color={tones[ticket.priority]} variant="caption" className="ms-auto">{t(ticket.priority)}</Chip>
     </div>
-    <Button variant="ghost" aria-label={"Open " + ticket.id} className={styles.open}
-      onClick={() => actions?.edit(ticket)}><bdi dir="auto">{ticket.title}</bdi></Button>
+    <Button variant="ghost" aria-label={t("Open") + " " + ticket.id} className={styles.open}
+      onClick={() => actions?.edit(ticket)}><bdi dir="auto">{displayTicket(ticket, t).title}</bdi></Button>
     <p className={secondary}>{t(ticket.project)}</p>
     <div className="my-3 flex flex-wrap items-center gap-1.5">
       <Avatar size="xs" initials={ticket.owner[0]} color="blue" aria-hidden />
@@ -53,6 +53,7 @@ function Card({ ticket, actions, picked, destination, keyboard, onKey }: {
   ticket: Ticket; actions: Actions; picked: boolean; destination: boolean; keyboard: boolean;
   onKey: (e: KeyboardEvent, ticket: Ticket) => void;
 }) {
+  const t = useTranslate();
   const { setNodeRef, setActivatorNodeRef, attributes, listeners } = useDraggable({ id: ticket.id });
   const reduced = useBoardMotion();
   return (
@@ -67,7 +68,7 @@ function Card({ ticket, actions, picked, destination, keyboard, onKey }: {
       }}>
       <Contents ticket={ticket} actions={actions} grip={
         <Button {...attributes} ref={setActivatorNodeRef} variant="ghost" size="xs" leadingIcon={RiDraggable}
-          data-grip={ticket.id} className={styles.grip} iconOnly aria-label={"Drag " + ticket.id}
+          data-grip={ticket.id} className={styles.grip} iconOnly aria-label={t("Drag") + " " + ticket.id}
           aria-pressed={picked} onKeyDown={e => onKey(e, ticket)} />
       } />
     </motion.article>
@@ -86,7 +87,7 @@ function Lane({ lane, count, add, children }: {
         <h2 className="text-body-medium text-text-primary">{t(lane)}</h2>
         <span className="text-caption-1-medium text-text-secondary">{count}</span>
         <Button className="ms-auto" size="xs" variant="ghost" leadingIcon={RiAddLine} iconOnly
-          aria-label={"New ticket in " + lane} onClick={add} />
+          aria-label={t("New ticket") + " · " + t(lane)} onClick={add} />
       </div>
       <div className={styles.cards}>{children}</div>
       {!count && <p data-empty className="py-4 text-center text-body-2-regular text-text-secondary">{t("No matching tickets")}</p>}
@@ -238,7 +239,7 @@ export function TicketLanes({ rows, columns, order, actions, add, notice, announ
       }} onDragCancel={() => finish(null)}>
       <p className={cx(secondary, styles.notice)} role="status" aria-atomic="true">
         {drag ? drag.ticket.id + (target ? " · " + target.lane + " · Position " + (target.index + 1) : " · Release to cancel")
-          : notice || instructions}
+          : t(notice || instructions)}
       </p>
       <div ref={board} className={columns.length === 1 ? undefined : styles.columns}
         data-dragging={drag ? true : undefined} data-pointer={drag && !drag.keyboard ? true : undefined}

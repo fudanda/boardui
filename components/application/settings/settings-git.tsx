@@ -80,7 +80,7 @@ export function SettingsGit() {
     return () => timers.forEach((timer) => clearTimeout(timer));
   }, []);
 
-  const name = useGitField(GIT_AUTHOR.name, gitNameError, showSaved);
+  const name = useGitField(localize(GIT_AUTHOR.name), gitNameError, showSaved);
   const email = useGitField(GIT_AUTHOR.email, gitEmailError, showSaved);
   const prefix = useGitField(GIT_BRANCH_PREFIX, gitBranchPrefixError, showSaved);
 

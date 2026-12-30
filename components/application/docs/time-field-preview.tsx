@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { RiTimeLine } from "@remixicon/react";
 import { inputFieldClassName } from "@/components/base/input/input";
@@ -16,12 +17,13 @@ const SEGMENT = "rounded-md px-0.5 text-body-regular text-text-primary tabular-n
  * focused, drawn statically with Input's shell and Time Field's segments.
  */
 export function TimeFieldPreviewCard() {
+  const t = useTranslate();
   return (
     <div className="absolute inset-0 flex items-center justify-center px-5">
       <div className="flex w-full max-w-[236px] flex-col gap-3">
         {FIELDS.map((field) => (
           <div key={field.label} className="flex flex-col gap-1">
-            <span className="text-body-medium text-text-primary">{field.label}</span>
+            <span className="text-body-medium text-text-primary">{t(field.label)}</span>
             <div className="relative">
               <div
                 className={cx(
@@ -33,7 +35,7 @@ export function TimeFieldPreviewCard() {
                 <span className="text-body-regular text-text-tertiary">:</span>
                 <span className={SEGMENT}>{field.minute}</span>
                 <span className="text-body-regular text-text-tertiary"> </span>
-                <span className={SEGMENT}>{field.period}</span>
+                <span className={SEGMENT}>{t(field.period)}</span>
               </div>
               <RiTimeLine aria-hidden className="pointer-events-none absolute start-2 top-1/2 size-5 -translate-y-1/2 text-foreground-icon-tertiary" />
             </div>

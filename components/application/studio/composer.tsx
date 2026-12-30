@@ -18,6 +18,7 @@ import { advance, canSubmit, models, type Prompt, type Upload } from "./prompts"
 import styles from "./studio.module.css";
 
 export function Attachment({ item, remove }: { item: Upload; remove: () => void }) {
+  const t = useTranslate();
   const [url, setUrl] = useState("");
   useEffect(() => {
     if (!item.file.type.startsWith("image/")) return;
@@ -32,7 +33,7 @@ export function Attachment({ item, remove }: { item: Upload; remove: () => void 
       <p className={secondary}>{formatFileSize(item.file.size)} · {item.progress}%</p>
     </div>
     {item.progress < 100 && <div className="absolute start-1 top-1"><ProgressCircle aria-label={item.file.name} value={item.progress} size="sm" /></div>}
-    <Button variant="ghost" size="small" iconOnly className="absolute! end-0 top-0" leadingIcon={RiCloseLine} aria-label={"Remove " + item.file.name} onClick={remove} />
+    <Button variant="ghost" size="small" iconOnly className="absolute! end-0 top-0" leadingIcon={RiCloseLine} aria-label={t("Remove") + " " + item.file.name} onClick={remove} />
   </div>;
 }
 
@@ -143,7 +144,7 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch, p
             <RiAttachment2 className="size-4" />
           </FileButton>
         </FileTrigger>
-        <Button size="small" variant="secondary" aria-label={"Model " + model.name} onClick={() => setPicker(true)}>{model.name}</Button>
+        <Button size="small" variant="secondary" aria-label={t("Model") + " " + model.name} onClick={() => setPicker(true)}>{model.name}</Button>
         <Button size="small" variant={web ? "primary" : "ghost"} iconOnly leadingIcon={RiGlobalLine} aria-label={t("Web search")} aria-pressed={web} onClick={() => search(!web)} />
         <Button size="small" variant="ghost" iconOnly leadingIcon={RiMicLine} aria-label={t("Voice demo")} aria-pressed={listening} onClick={() => listen(!listening)} />
         <Button size="small" variant="ghost" iconOnly leadingIcon={RiSettings3Line} aria-label={t("Composer options")} aria-expanded={options} onClick={() => configure(!options)} />
@@ -158,7 +159,7 @@ export function Composer({ busy, text, change, submit, stop, mentions, branch, p
         {branch && <Button size="small" variant="secondary" disabled={busy || !!queue.length} onClick={branch}>{t("Branch chat")}</Button>}
       </div>}
       <div className={styles.tools}>
-        <span className={secondary}>{project && t(project)} · <bdi dir="ltr">{branchName}</bdi></span>
+        <span className={secondary}>{project && t(project)} · <bdi dir="ltr">{branchName && t(branchName)}</bdi></span>
         <div className="min-w-0 flex-1 basis-40"><Meter label={t("Context estimate")} value={Math.min(64000,Math.ceil((text.length+used)/4))} maxValue={64000} /></div>
       </div>
       <p className={secondary}>{mode} · {model.reason ? effort : t("Auto")} · {text.length}/4000 · {web ? t("Sample search") : t("Local demo")}</p>

@@ -27,17 +27,19 @@ export function People() {
   const [period, setPeriod] = useState("6 months");
   const [staff, update] = useState(employees);
   const [batch, setBatch] = useState(0);
+  const employeeName = (row: typeof employees[number]) =>
+    employees[row.id]?.name === row.name ? t(row.name) : row.name;
   function save(item: typeof staff[number]) {
     update(prev => prev.some(e => e.id === item.id) ? prev.map(e => e.id === item.id ? item : e) : [...prev, item]);
   }
   function editor(item?: typeof staff[number]) {
     return <Editor label={item ? t("Edit") : t("Add employee")} title={item ? t("Edit employee") : t("Add employee")}
-      fields={{ Name: { value: item?.name ?? "" }, Team: { value: item?.team ?? (team === "All teams" ? teams[0] : team), options: teams },
+      fields={{ Name: { value: item ? employeeName(item) : "" }, Team: { value: item?.team ?? (team === "All teams" ? teams[0] : team), options: teams },
         Office: { value: item?.office ?? offices[0], options: offices }, Salary: { value: String(item?.salary ?? 80000) },
         Status: { value: item ? status(item) : "Active", options: states } }}
       check={d => /^[1-9]\d{2,6}$/.test(d.Salary) ? "" : "Enter an annual salary of 100–9,999,999 USD."}
       save={d => save({ ...(item ?? { id: Math.max(0,...staff.map(e => e.id))+1, joined: 12, score: 75, source: "Direct" }),
-        name: d.Name, team: d.Team, office: d.Office, salary: Number(d.Salary), leave: d.Status === states[1],
+        name: item && employeeName(item) === d.Name ? item.name : d.Name, team: d.Team, office: d.Office, salary: Number(d.Salary), leave: d.Status === states[1],
         left: d.Status === states[2] ? item?.left ?? 12 : null })} />;
   }
   const span = parseInt(period);
@@ -80,7 +82,7 @@ export function People() {
           <Panel title={t("Latest hires")} description={hires.length + " joined in " + period}>
             {hires.slice().reverse().slice(start,start+5).map(e => <div key={e.id} className="flex flex-wrap items-center gap-3">
               <Avatar initials={e.name[0]} color={e.id % 2 ? "blue" : "lime"} />
-              <div className="flex-1 text-body-medium">{e.name}<p className={secondary}>{t(e.team)} · {t(e.office)}</p></div>
+              <div className="flex-1 text-body-medium">{employeeName(e)}<p className={secondary}>{t(e.team)} · {t(e.office)}</p></div>
               <span className={secondary}>{t(date(e.joined))}</span>
             </div>)}
             <div className={styles.filters}>
@@ -96,10 +98,10 @@ export function People() {
         <Records key={team} title={t("Employees")} columns={["Name", "Team", "Office", "Joined", "Salary", "Status", "Actions"]}
           groups={states} filters={{ departments: teams, salaries: ["Under $80k","$80–120k","$120k+"] }}
           remove={ids => update(staff.filter(e => !ids.includes(e.id)))}
-          rows={list.map(e => ({ id: e.id, text: [e.name,e.team,e.office].join(" "), group: status(e),
+          rows={list.map(e => ({ id: e.id, text: [e.name,employeeName(e),e.team,t(e.team),e.office,t(e.office)].join(" "), group: status(e),
             facets: [e.team,band(e.salary)], sort: [e.name,e.team,e.office,e.joined,e.salary,status(e)],
-            cells: [e.name,t(e.team),t(e.office),t(date(e.joined)),"$" + e.salary.toLocaleString("en-US"),
-              <Choice key={e.id} label={"Work status for " + e.name} options={states} value={status(e)}
+            cells: [employeeName(e),t(e.team),t(e.office),t(date(e.joined)),"$" + e.salary.toLocaleString("en-US"),
+              <Choice key={e.id} label={t("Work status") + " · " + employeeName(e)} options={states} value={status(e)}
                 change={v => save({ ...e, leave: v === states[1], left: v === states[2] ? 12 : null })} />, editor(e)] }))} />
       </> : <Panel title={t("No employees")}><p className={secondary}>{t("Select another department to view its report.")}</p></Panel>}
     </div>

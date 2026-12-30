@@ -35,8 +35,8 @@ const textProps = new Set([
   "children", "title", "subtitle", "description", "label", "textValue", "placeholder", "alt",
   "aria-label", "aria-description", "aria-valuetext", "hint", "closeLabel", "metricLabel", "emptyMessage", "caption", "heading", "content", "renderValue",
 ]);
-const dataProps = new Set(["items", "options", "tabs", "columns", "series", "ranges", "stats", "data", "nodes", "bar", "line"]);
-const dataText = new Set(["label", "title", "description", "subtitle", "header", "role", "joined"]);
+const dataProps = new Set(["items", "options", "tabs", "columns", "series", "ranges", "groups", "stats", "data", "nodes", "bar", "line"]);
+const dataText = new Set(["label", "title", "description", "subtitle", "header", "role", "joined", "badge"]);
 const renderProps = new Set(["renderEmptyState", "children", "cell", "header", "formatter", "tickFormatter", "labelFormatter", "renderItem", "node", "link", "tick", "label", "content", "renderValue"]);
 
 /** Translate rendered copy while preserving React nodes, collection IDs and callbacks. */

@@ -96,13 +96,13 @@ export function createCustomers(count: number): Customer[] {
 export const defaultFilters = { price: "all", product: "all", region: "all", query: "" };
 export type CustomerFilters = typeof defaultFilters;
 
-export function filterCustomers(rows: Customer[], filters: CustomerFilters) {
+export function filterCustomers(rows: Customer[], filters: CustomerFilters, translate = (text: string) => text) {
   const bucket = PRICE_BUCKETS.find(b => b.id === filters.price) ?? PRICE_BUCKETS[0];
   const term = filters.query.trim().toLowerCase();
   return rows.filter(row =>
     bucket.test(row.price) &&
     (filters.product === "all" || row.product === filters.product) &&
     (filters.region === "all" || row.region === filters.region) &&
-    row.name.toLowerCase().includes(term)
+    (row.name.toLowerCase().includes(term) || translate(row.name).toLowerCase().includes(term))
   );
 }

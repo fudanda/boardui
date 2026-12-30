@@ -31,7 +31,7 @@ export function AccountMenu({ base, selected }: { base: string; selected: string
         <div className="flex items-center gap-2 px-2 py-1">
           {avatar}
           <div className="min-w-0">
-            <p className="truncate text-body-medium text-text-primary" dir="auto">{account.name}</p>
+            <p className="truncate text-body-medium text-text-primary" dir="auto">{account.name === "Mertcan" ? t(account.name) : account.name}</p>
             <p className="truncate text-caption-1-medium text-text-secondary" dir="ltr">{account.email}</p>
           </div>
         </div>

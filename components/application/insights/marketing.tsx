@@ -36,7 +36,8 @@ function metrics(current: ReturnType<typeof report>["totals"], previous: typeof 
 
 function CampaignEditor({ item, close, save }: { item: Campaign; close: () => void; save: (item: Campaign) => void }) {
   const t = useTranslate();
-  const [name, setName] = useState(item.name);
+  const originalName = campaigns[item.id - 1]?.name === item.name ? t(item.name) : item.name;
+  const [name, setName] = useState(originalName);
   const [channel, setChannel] = useState(item.channel);
   const [objective, setObjective] = useState(item.objective);
   const [budget, setBudget] = useState(String(item.budget));
@@ -55,7 +56,7 @@ function CampaignEditor({ item, close, save }: { item: Campaign; close: () => vo
       </ModalBody>
       <ModalFooter>
         <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
-        <Button disabled={!valid || !name.trim()} onClick={() => save({ ...item, name: name.trim(), channel, objective, budget: Number(budget) })}>
+        <Button disabled={!valid || !name.trim()} onClick={() => save({ ...item, name: name === originalName ? item.name : name.trim(), channel, objective, budget: Number(budget) })}>
           {item.id ? t("Save") : t("Create draft")}
         </Button>
       </ModalFooter>
@@ -76,14 +77,15 @@ export function Marketing() {
     setFilter(prev => ({ ...prev, ...fields }));
     setPage(1);
   }
+  const displayName = (item: Campaign) => campaigns[item.id - 1]?.name === item.name ? t(item.name) : item.name;
   const [data, previous] = useMemo(() => {
-    const matching = rows.filter(row => (!filter.query.trim() || row.name.toLowerCase().includes(filter.query.toLowerCase().trim())) &&
+    const matching = rows.filter(row => (!filter.query.trim() || [row.name, displayName(row)].some(name => name.toLowerCase().includes(filter.query.toLowerCase().trim()))) &&
       (filter.channel === defaults.channel || row.channel === filter.channel) &&
       (filter.objective === defaults.objective || row.objective === filter.objective));
     const subset = filter.spend === defaults.spend ? matching : report(matching, period).details.filter(({ spend }) =>
       filter.spend === "Under $1,000" ? spend < 1000 : filter.spend === "$1,000–5,000" ? spend >= 1000 && spend <= 5000 : spend > 5000);
     return [report(subset, period), report(subset, period, true)];
-  }, [filter, rows, period]);
+  }, [filter, rows, period, t]);
   const [selection, select] = useState<number[]>([]);
   const [reverse, flip] = useState(false);
   function reorder(next: string) {
@@ -150,13 +152,13 @@ export function Marketing() {
               <TableBody>
                 {sorted.slice((current - 1) * 8, current * 8).map(row => (
                   <TableRow key={row.id} id={row.id}>
-                    <TableCell><Checkbox slot={null} aria-label={"Select " + row.name} isSelected={checked.includes(row.id)}
-                      onChange={on => select(on ? [...checked,row.id] : checked.filter(id => id !== row.id))} /><p className="whitespace-normal text-body-medium">{row.name}</p><span className={secondary}>{t(row.channel)}</span></TableCell>
-                    <TableCell><Choice label={"Delivery for " + row.name} value={row.status} options={statuses}
+                    <TableCell><Checkbox slot={null} aria-label={t("Select") + " " + displayName(row)} isSelected={checked.includes(row.id)}
+                      onChange={on => select(on ? [...checked,row.id] : checked.filter(id => id !== row.id))} /><p className="whitespace-normal text-body-medium">{displayName(row)}</p><span className={secondary}>{t(row.channel)}</span></TableCell>
+                    <TableCell><Choice label={t("Delivery for") + " " + displayName(row)} value={row.status} options={statuses}
                       change={status => save({ ...row, status })} /></TableCell>
                     <TableCell>{t(row.objective)}</TableCell><TableCell>{t(row.updated)}</TableCell>
                     <TableCell>{money(row.spend)}</TableCell>
-                    <TableCell><Button size="small" variant="secondary" aria-label={"Edit " + row.name} onClick={() => setEditing(row)}>{t("Edit")}</Button>{remove([row.id])}</TableCell>
+                    <TableCell><Button size="small" variant="secondary" aria-label={t("Edit") + " " + displayName(row)} onClick={() => setEditing(row)}>{t("Edit")}</Button>{remove([row.id])}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

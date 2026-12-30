@@ -129,7 +129,7 @@ function Replay({ answers, status, change }: { answers: Answer[]; status: Status
         <TaskList steps={steps} revealed={revealed} />
         {status === "Completed" && <Panel title={t("Sample brief")} description={topic + " · " + values(answers[2])[0]}>
           {values(answers[1]).map((part, i) => <div key={i}>
-            <p className="text-body-medium">{part}</p>
+            <p className="text-body-medium">{answers[1].selected[i] === "Other" ? part : t(part)}</p>
             <p className={secondary}>{part === "Risks" ? t("Missing activity can distort comparisons. Check the reporting window.") :
               part === "Next actions" ? t("Assign a reviewer and agree on a follow-up date.") :
               topic === "Campaign performance" ? t("80 sample campaigns are available for channel and spend comparisons.") :

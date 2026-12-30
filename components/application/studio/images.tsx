@@ -18,6 +18,9 @@ const rooms = ["Exploration", "Editorial"] as const;
 export function Images() {
   const t = useTranslate();
   const [room, change] = useState<typeof rooms[number]>("Exploration");
+  function caption(job: RenderJob) {
+    return history[job.id]?.prompt === job.prompt ? t(job.prompt) : job.prompt;
+  }
   const [jobs, setJobs] = useState(history);
   const [selected, select] = useState<number>();
   const [drafts, edit] = useState({ Exploration: "", Editorial: "" });
@@ -66,16 +69,16 @@ export function Images() {
             {pending ? <Button variant="secondary" onClick={() => setJobs(prev => prev.filter(j => j.id !== pending.id))}>{t("Cancel generation")}</Button>
               : <Button disabled={!prompt.trim()} onClick={generate}>{t("Generate sample")}</Button>}
           </div>
-          {preset && <Button size="small" variant="secondary" onClick={() => choose(undefined)}>{t("Clear style ·")} {preset.prompt}</Button>}
+          {preset && <Button size="small" variant="secondary" onClick={() => choose(undefined)}>{t("Clear style ·")} {caption(preset)}</Button>}
           {pending && <div role="status" className="grid gap-3">
             <div className={styles.ripple} style={{ aspectRatio:pending.aspect }} aria-hidden />
             <p className="text-body-medium">{pending.prompt}</p>
             <ProgressBar label={"Rendering · " + pending.seconds + "s"} value={(5 - pending.seconds) * 20} />
           </div>}
           {!active.seconds && <>
-            <p className="text-body-medium">{active.prompt}</p>
+            <p className="text-body-medium">{caption(active)}</p>
             <div className={styles.canvas} key={active.id}>
-              <img alt={active.prompt} src={active.url} style={{ aspectRatio: active.aspect, maxWidth: active.aspect === "4 / 5" ? "24rem" : "32rem" }}
+              <img alt={caption(active)} src={active.url} style={{ aspectRatio: active.aspect, maxWidth: active.aspect === "4 / 5" ? "24rem" : "32rem" }}
                 className="mx-auto w-full rounded-xl object-cover" />
             </div>
             <div className={styles.tools}>
@@ -93,13 +96,13 @@ export function Images() {
           {tab === "Styles" && <p className={secondary}>{t("Choose the sample artwork to use for the next generation.")}</p>}
           <div className={tab === "Thread" ? "grid gap-4" : styles.gallery}>
             {(tab === "Styles" ? history : tab === "Thread" ? [...all].reverse() : all.filter(j => !j.seconds)).map(job => <article className="grid gap-2" key={job.id}>
-              {tab === "Thread" && <p className="justify-self-end rounded-xl bg-background-primary-default p-3 text-body-medium">{job.prompt}</p>}
+              {tab === "Thread" && <p className="justify-self-end rounded-xl bg-background-primary-default p-3 text-body-medium">{caption(job)}</p>}
               {job.seconds ? <div className={styles.ripple} role="status">{t("Rendering ·")} {job.seconds}{t("s")}</div> :
               <img alt="" src={job.url} style={{ aspectRatio: job.aspect }} className="w-full rounded-xl object-cover" />}
-              {tab !== "Thread" && <p className="line-clamp-2 text-body-2-regular">{job.prompt}</p>}
+              {tab !== "Thread" && <p className="line-clamp-2 text-body-2-regular">{caption(job)}</p>}
               {tab === "Styles" ? <Button size="small" variant="secondary" onClick={() => { choose(job); resize(job.aspect); switchTab("Gallery"); }}>{t("Use style")}</Button> :
               !job.seconds && <><Button size="small" variant={job.id === active.id ? "primary" : "secondary"} aria-pressed={job.id === active.id}
-                aria-label={"View " + job.prompt} onClick={() => select(job.id)}>{t("View")}</Button>
+                aria-label={t("View " + caption(job))} onClick={() => select(job.id)}>{t("View")}</Button>
               <details><summary className="cursor-pointer text-body-2-medium">{t("More")}</summary><div className={styles.tools}>
                 <Button variant="ghost" size="small" onClick={() => enlarge(job)}>{t("Expand")}</Button>
                 <ButtonLink download={"sample-" + job.id + ".webp"} href={job.url} size="small">{t("Save image")}</ButtonLink>
@@ -110,8 +113,8 @@ export function Images() {
       </div>
     </div>
     {zoom && <Modal isOpen onOpenChange={open => !open && enlarge(undefined)} size="lg">
-      <ModalHeader title={t("Image preview")} description={zoom.prompt} />
-      <ModalBody><img src={zoom.url} alt={zoom.prompt} className="w-full rounded-xl object-contain" /></ModalBody>
+      <ModalHeader title={t("Image preview")} description={caption(zoom)} />
+      <ModalBody><img src={zoom.url} alt={caption(zoom)} className="w-full rounded-xl object-contain" /></ModalBody>
       <ModalFooter><Button onClick={() => enlarge(undefined)}>{t("Close")}</Button></ModalFooter>
     </Modal>}
   </AppShell>;

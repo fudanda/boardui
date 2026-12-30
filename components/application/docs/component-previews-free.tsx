@@ -1,6 +1,6 @@
 "use client";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import { RiAddLine, RiArrowRightSLine, RiCheckboxCircleFill, RiDeleteBinLine, RiFileTextLine, RiFolder3Line, RiHome5Line, RiMailLine, RiSearchLine, RiSettings3Line, RiUserLine } from "@remixicon/react";
@@ -472,7 +472,7 @@ function SliderPreview() {
   return localize((
     <Center>
       <div ref={ref} className="w-full max-w-[220px]">
-        <Slider value={value} onChange={(v) => setValue(v as number)} thumbLabel="Value" />
+        <Slider value={value} onChange={(v) => setValue(v as number)} thumbLabel={localize("Value")} />
       </div>
     </Center>
   ));
@@ -905,83 +905,96 @@ export const FREE_COMPONENT_PREVIEWS: Partial<Record<PreviewHref, () => React.Re
       </div>
     </div>
   ),
-  "/components/typography": () => (
+  "/components/typography": function Example() {
+    const t = useTranslate();
+    return (
     <div className="absolute inset-0 flex flex-col justify-center gap-1 overflow-hidden ps-6">
-      <span className="text-display-4-semibold text-text-primary">Display</span>
-      <span className="text-title-2-medium text-text-primary">Title</span>
-      <span className="text-headline-medium text-text-secondary">Headline</span>
-      <span className="text-body-regular text-text-tertiary">Body regular</span>
-      <span className="font-mono text-caption-1-medium text-text-tertiary">Mono caption</span>
+      <span className="text-display-4-semibold text-text-primary">{t("Display")}</span>
+      <span className="text-title-2-medium text-text-primary">{t("Title")}</span>
+      <span className="text-headline-medium text-text-secondary">{t("Headline")}</span>
+      <span className="text-body-regular text-text-tertiary">{t("Body regular")}</span>
+      <span className="font-mono text-caption-1-medium text-text-tertiary">{t("Mono caption")}</span>
     </div>
-  ),
+  );
+  },
 
   // ——— base components, one representative instance each ———,
-  "/components/notification": () => (
+  "/components/notification": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="w-full max-w-[268px]">
         <Notification
+          closeLabel={t("Dismiss notification")}
           status="success"
-          title="Deployment finished"
-          description="boardui.com is live on production."
-          timestamp="2m ago"
+          title={t("Deployment finished")}
+          description={t("boardui.com is live on production.")}
+          timestamp={t("2m ago")}
         />
       </div>
     </Center>
-  ),
-  "/components/table": () => (
+  );
+  },
+  "/components/table": function Example() {
+    const t = useTranslate();
+    return (
     <div className="absolute inset-0 overflow-hidden">
       {/* Deliberately unscaled: the table reads better at its real size,
           running off the end edge, than shrunk to fit the card. */}
       <div className="w-[520px] origin-top-left rtl:origin-top-right">
-        <Table aria-label="Customers">
+        <Table aria-label={t("Customers")}>
           <TableHeader>
             <TableColumn id="name" isRowHeader>
-              Name
+              {t("Name")}
             </TableColumn>
-            <TableColumn id="role">Role</TableColumn>
-            <TableColumn id="status">Status</TableColumn>
+            <TableColumn id="role">{t("Role")}</TableColumn>
+            <TableColumn id="status">{t("Status")}</TableColumn>
           </TableHeader>
           <TableBody>
             <TableRow id="1">
-              <TableCell>Olivia Rhye</TableCell>
-              <TableCell>Product Designer</TableCell>
-              <TableCell>Active</TableCell>
+              <TableCell>{t("Olivia Rhye")}</TableCell>
+              <TableCell>{t("Product Designer")}</TableCell>
+              <TableCell>{t("Active")}</TableCell>
             </TableRow>
             <TableRow id="2">
-              <TableCell>Phoenix Baker</TableCell>
-              <TableCell>Engineer</TableCell>
-              <TableCell>Active</TableCell>
+              <TableCell>{t("Phoenix Baker")}</TableCell>
+              <TableCell>{t("Engineer")}</TableCell>
+              <TableCell>{t("Active")}</TableCell>
             </TableRow>
             <TableRow id="3">
-              <TableCell>Lana Steiner</TableCell>
-              <TableCell>Design Lead</TableCell>
-              <TableCell>Invited</TableCell>
+              <TableCell>{t("Lana Steiner")}</TableCell>
+              <TableCell>{t("Design Lead")}</TableCell>
+              <TableCell>{t("Invited")}</TableCell>
             </TableRow>
             <TableRow id="4">
-              <TableCell>Demi Wilkinson</TableCell>
-              <TableCell>Frontend Engineer</TableCell>
-              <TableCell>Active</TableCell>
+              <TableCell>{t("Demi Wilkinson")}</TableCell>
+              <TableCell>{t("Frontend Engineer")}</TableCell>
+              <TableCell>{t("Active")}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
       </div>
     </div>
-  ),
-  "/components/tabs": () => (
+  );
+  },
+  "/components/tabs": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <Tabs defaultSelectedKey="components">
-        <TabList aria-label="Sections">
+        <TabList aria-label={t("Sections")}>
           <Tab id="components" count={48}>
-            Components
+            {t("Components")}
           </Tab>
           <Tab id="blocks" count={6}>
-            Blocks
+            {t("Blocks")}
           </Tab>
-          <Tab id="charts">Charts</Tab>
+          <Tab id="charts">{t("Charts")}</Tab>
         </TabList>
       </Tabs>
     </Center>
-  ),
+  );
+  },
   "/components/notification-center": () => (
     <InlineScaled width={400} factor={0.92}>
       <NotificationCenterDemo />
@@ -1005,18 +1018,22 @@ export const FREE_COMPONENT_PREVIEWS: Partial<Record<PreviewHref, () => React.Re
     </InlineScaled>
   ),
   "/components/accordion": AccordionPreviewCard,
-  "/components/announcement": () => (
+  "/components/announcement": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="w-full max-w-[260px]">
         <Announcement
-          title="Two new components"
-          description="Carousel and Input OTP are installable through the CLI today."
-          actionLabel="See what's new"
+          closeLabel={t("Dismiss")}
+          title={t("Two new components")}
+          description={t("Carousel and Input OTP are installable through the CLI today.")}
+          actionLabel={t("See what's new")}
           dismissible
         />
       </div>
     </Center>
-  ),
+  );
+  },
   // Overlapped stack that fans apart on hover — the group is how avatars
   // actually appear in the templates, and the spread is what makes the
   // stacking order readable. Each tile also lifts, staggered start to end,
@@ -1086,80 +1103,92 @@ export const FREE_COMPONENT_PREVIEWS: Partial<Record<PreviewHref, () => React.Re
       </div>
     </Center>
   ),
-  "/components/breadcrumb": () => (
+  "/components/breadcrumb": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="flex flex-col items-start gap-2">
-        <Breadcrumb>
-          <BreadcrumbItem href="/">Home</BreadcrumbItem>
-          <BreadcrumbItem href="/components">Team</BreadcrumbItem>
-          <BreadcrumbItem current>Billing</BreadcrumbItem>
+        <Breadcrumb aria-label={t("Breadcrumb")}>
+          <BreadcrumbItem href="/">{t("Home")}</BreadcrumbItem>
+          <BreadcrumbItem href="/components">{t("Team")}</BreadcrumbItem>
+          <BreadcrumbItem current>{t("Billing")}</BreadcrumbItem>
         </Breadcrumb>
-        <Breadcrumb>
-          <BreadcrumbItem href="/">Library</BreadcrumbItem>
-          <BreadcrumbItem href="/components">Charts</BreadcrumbItem>
-          <BreadcrumbItem current>Revenue</BreadcrumbItem>
+        <Breadcrumb aria-label={t("Breadcrumb")}>
+          <BreadcrumbItem href="/">{t("Library")}</BreadcrumbItem>
+          <BreadcrumbItem href="/components">{t("Charts")}</BreadcrumbItem>
+          <BreadcrumbItem current>{t("Revenue")}</BreadcrumbItem>
         </Breadcrumb>
-        <Breadcrumb>
+        <Breadcrumb aria-label={t("Breadcrumb")}>
           <BreadcrumbItem href="/" icon={RiHome5Line}>
-            Home
+            {t("Home")}
           </BreadcrumbItem>
           <BreadcrumbItem href="/components" icon={RiSettings3Line}>
-            Settings
+            {t("Settings")}
           </BreadcrumbItem>
           <BreadcrumbItem current icon={RiUserLine}>
-            Profile
+            {t("Profile")}
           </BreadcrumbItem>
         </Breadcrumb>
-        <Breadcrumb>
+        <Breadcrumb aria-label={t("Breadcrumb")}>
           <BreadcrumbItem href="/" icon={RiFolder3Line}>
-            Files
+            {t("Files")}
           </BreadcrumbItem>
           <BreadcrumbItem href="/components" icon={RiFolder3Line}>
-            Design
+            {t("Design")}
           </BreadcrumbItem>
           <BreadcrumbItem current icon={RiFileTextLine}>
-            Brief
+            {t("Brief")}
           </BreadcrumbItem>
         </Breadcrumb>
       </div>
     </Center>
-  ),
-  "/components/button": () => (
+  );
+  },
+  "/components/button": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-2">
-          <Button leadingIcon={RiAddLine}>Primary</Button>
-          <Button variant="secondary">Secondary</Button>
+          <Button leadingIcon={RiAddLine}>{t("Primary")}</Button>
+          <Button variant="secondary">{t("Secondary")}</Button>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost">Ghost</Button>
+          <Button variant="ghost">{t("Ghost")}</Button>
           <Button variant="danger" leadingIcon={RiDeleteBinLine}>
-            Delete
+            {t("Delete")}
           </Button>
         </div>
       </div>
     </Center>
-  ),
-  "/components/button-group": () => (
+  );
+  },
+  "/components/button-group": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
-      <ButtonGroup aria-label="Range">
-        <ButtonGroupItem>Day</ButtonGroupItem>
-        <ButtonGroupItem selected>Week</ButtonGroupItem>
-        <ButtonGroupItem>Month</ButtonGroupItem>
+      <ButtonGroup aria-label={t("Range")}>
+        <ButtonGroupItem>{t("Day")}</ButtonGroupItem>
+        <ButtonGroupItem selected>{t("Week")}</ButtonGroupItem>
+        <ButtonGroupItem>{t("Month")}</ButtonGroupItem>
       </ButtonGroup>
     </Center>
-  ),
+  );
+  },
   "/components/carousel": CarouselPreviewCard,
   "/components/checkbox": CheckboxPreview,
-  "/components/close-button": () => (
+  "/components/close-button": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="flex items-center gap-3">
-        <CloseButton size="xs" aria-label="Close" />
-        <CloseButton size="sm" aria-label="Close" />
-        <CloseButton size="md" aria-label="Close" />
+        <CloseButton size="xs" aria-label={t("Close")} />
+        <CloseButton size="sm" aria-label={t("Close")} />
+        <CloseButton size="md" aria-label={t("Close")} />
       </div>
     </Center>
-  ),
+  );
+  },
   "/components/combobox": ComboBoxPreviewCard,
   "/components/command-palette": CommandPalettePreviewCard,
   "/components/token-input": TokenInputPreviewCard,
@@ -1170,25 +1199,31 @@ export const FREE_COMPONENT_PREVIEWS: Partial<Record<PreviewHref, () => React.Re
   "/components/tag-group": TagGroupPreviewCard,
   "/components/date-calendar": DateCalendarPreviewCard,
   "/components/color-picker": ColorPickerPreviewCard,
-  "/components/divider": () => (
+  "/components/divider": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="flex w-full max-w-[220px] flex-col gap-5">
         <Divider />
-        <Divider>or</Divider>
+        <Divider>{t("or")}</Divider>
       </div>
     </Center>
-  ),
+  );
+  },
   "/components/drawer": DrawerPreviewCard,
   "/components/input": InputPreviewCard,
   "/components/input-otp": InputOtpPreviewCard,
-  "/components/link-button": () => (
+  "/components/link-button": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="flex flex-col items-center gap-3">
-        <LinkButton>View documentation</LinkButton>
-        <LinkButton trailingIcon={RiArrowRightSLine}>Browse components</LinkButton>
+        <LinkButton>{t("View documentation")}</LinkButton>
+        <LinkButton trailingIcon={RiArrowRightSLine}>{t("Browse components")}</LinkButton>
       </div>
     </Center>
-  ),
+  );
+  },
   "/components/meter": MeterPreviewCard,
   "/components/modal": () => (
     <Center>
@@ -1211,27 +1246,33 @@ export const FREE_COMPONENT_PREVIEWS: Partial<Record<PreviewHref, () => React.Re
   "/components/popover": PopoverPreviewCard,
   "/components/progress": ProgressPreviewCard,
   "/components/radio": RadioPreview,
-  "/components/segmented-control": () => (
+  "/components/segmented-control": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
-      <SegmentedControl defaultSelectedKeys={["weekly"]} aria-label="Period">
-        <SegmentedControlItem id="weekly">Weekly</SegmentedControlItem>
-        <SegmentedControlItem id="monthly">Monthly</SegmentedControlItem>
-        <SegmentedControlItem id="yearly">Yearly</SegmentedControlItem>
+      <SegmentedControl defaultSelectedKeys={["weekly"]} aria-label={t("Period")}>
+        <SegmentedControlItem id="weekly">{t("Weekly")}</SegmentedControlItem>
+        <SegmentedControlItem id="monthly">{t("Monthly")}</SegmentedControlItem>
+        <SegmentedControlItem id="yearly">{t("Yearly")}</SegmentedControlItem>
       </SegmentedControl>
     </Center>
-  ),
+  );
+  },
   "/components/select": SelectPreviewCard,
   "/components/skeleton": SkeletonPreviewCard,
   "/components/slider": SliderPreview,
-  "/components/social-button": () => (
+  "/components/social-button": function Example() {
+    const t = useTranslate();
+    return (
     <Center>
       <div className="flex w-full max-w-[230px] flex-col gap-2">
-        <SocialButton brand="google" size="small" appearance="white" fullWidth />
-        <SocialButton brand="apple" size="small" appearance="white" fullWidth />
-        <SocialButton brand="github" size="small" appearance="white" fullWidth />
+        <SocialButton brand="google" size="small" appearance="white" fullWidth>{t("Continue with Google")}</SocialButton>
+        <SocialButton brand="apple" size="small" appearance="white" fullWidth>{t("Continue with Apple")}</SocialButton>
+        <SocialButton brand="github" size="small" appearance="white" fullWidth>{t("Continue with GitHub")}</SocialButton>
       </div>
     </Center>
-  ),
+  );
+  },
   "/components/spinner": SpinnerPreviewCard,
   "/components/switch": SwitchPreview,
   "/components/textarea": TextareaPreviewCard,

@@ -46,7 +46,7 @@ export function ActivityRings({ selected, sample = 0 }: { selected: SelectedDay;
       <div className={styles.dial}><Rings rows={rows} inspect={inspect} /></div>
       <div className={styles.keys}>
         {rows.map((r, i) => <KeyRow key={r.label} color={r.color} label={t(r.label)} inspect={inspect} index={i}
-          value={count(r.value) + " / " + r.target + " " + r.unit} />)}
+          value={count(r.value) + " / " + r.target + " " + t(r.unit)} />)}
       </div>
     </div>
   </Panel>;
@@ -65,10 +65,10 @@ export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect,
   return <Panel title="Most active days" value={<span className="inline-flex rounded-full bg-background-primary-default px-3 py-1 text-headline-medium shadow-xs">{t(MONTHS[visible] + " " + YEAR)}</span>}
     description={"Selected · " + dateLabel(selectedDate)}>
     <div className={cx(styles.month, "text-center", secondary)}>
-      {labels.map(label => <span key={label}>{label.slice(0, 2)}</span>)}
+      {labels.map(label => <span key={label}>{t(label.slice(0, 2))}</span>)}
     </div>
     <div className="relative">
-      <div className={styles.history} role="group" aria-label="Activity history" onScroll={event => {
+      <div className={styles.history} role="group" aria-label={t("Activity history")} onScroll={event => {
         fade.onScroll(event);
         const root = event.currentTarget;
         const current = Array.from(root.querySelectorAll<HTMLElement>("[data-month]"))
@@ -85,7 +85,7 @@ export const MostActiveDays = memo(function MostActiveDays({ selected, onSelect,
             {Array.from({ length: days }, (_, i) => {
               const item = { month, day: i + 1 };
               const date = Date.UTC(YEAR, month, i + 1);
-              return <Button key={date} variant="ghost" className={styles.day} aria-label={dateLabel(date)}
+              return <Button key={date} variant="ghost" className={styles.day} aria-label={t(dateLabel(date))}
                 data-date={date} aria-pressed={date === selectedDate} tabIndex={date === selectedDate ? 0 : -1}
                 style={{ gridColumnStart: i === 0 ? offset + 1 : undefined }} onClick={() => onSelect(item)}
                 onKeyDown={event => {
@@ -161,7 +161,7 @@ export function StepsChart({ days, ...week }: WeekProps & { days: DaySteps[] }) 
     tools={<WeekPicker {...week} />}>
     <div className={styles.bars}>
       {days.map((d, i) => <Button key={i} variant="ghost" className={styles.bar}
-        aria-label={dateLabel(d.date) + " · " + value(d)} data-active={inspect.active === i || undefined} {...inspect.control(i)}>
+        aria-label={t(dateLabel(d.date) + " · " + value(d))} data-active={inspect.active === i || undefined} {...inspect.control(i)}>
         <span className={styles.track}>
           {d.date <= lastDay && d.value !== null ? <span className={styles.fill} style={{ height: 100 * d.value / max + "%" }} /> :
             <span className="mb-2 text-caption-1-medium">{d.date > lastDay ? "…" : "–"}</span>}

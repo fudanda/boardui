@@ -1,5 +1,6 @@
 "use client";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
+import { memberName } from "./sample-team";
 
 import { Choice } from "@/components/application/choice";
 import { elapsedMinutes } from "@/components/application/relative-time";
@@ -47,7 +48,8 @@ function metrics(team: ReturnType<typeof counts>): Stat[] {
 
 function Identity({ person }: { person: Person }) {
   const t = useTranslate();
-  const { name, email, photo, role } = person;
+  const { email, photo, role } = person;
+  const name = memberName(person, t);
   const initials = name ? name.split(" ").map(part => part[0]).join("") : email[0].toUpperCase();
   return (
     <div className="flex min-w-0 items-center gap-2.5">
@@ -96,7 +98,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
   const [chosen, select] = useState<string[]>([]);
   const ordered = sort === "Default" ? people : [...people].sort((a,b) => sort === "Member" ?
     (a.name || a.email).localeCompare(b.name || b.email) : elapsedMinutes(a.activity)-elapsedMinutes(b.activity));
-  const { rows, matches, pages, current } = results(ordered, view, role, query, page);
+  const { rows, matches, pages, current } = results(ordered, view, role, query, page, person => memberName(person, t));
   const filtered = !!query.trim() || role !== "All roles";
 
   function reset(next: Status) {
@@ -127,7 +129,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
         reset("Invited");
         focusResults();
       } else {
-        const updated = results(next, view, role, query, current);
+        const updated = results(next, view, role, query, current, person => memberName(person, t));
         setPage(updated.current);
         if (!updated.matches.some(p => p.email === action.email)) {
           if (action.type === "role") message += " This person no longer matches the filter.";
@@ -181,7 +183,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
         <div role="status" aria-live="polite" className={cx("text-body-2-medium text-text-secondary",
           notice || filtered || busy ? "px-4 pb-3" : "sr-only")}>
           {filtered && <span className="me-2">{matches.length} {matches.length === 1 ? t("result") : t("results")} </span>}
-          {busy ? t("Saving…") : notice}
+          {busy ? t("Saving…") : t(notice)}
         </div>
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-3 border-t border-border-table px-3 py-12 text-center text-body-regular text-text-secondary">
@@ -201,14 +203,14 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
             </TableHeader>
             <TableBody>
               {rows.map(person => (
-                <TableRow key={person.email} id={person.email} textValue={person.name || person.email}>
+                <TableRow key={person.email} id={person.email} textValue={memberName(person, t) || person.email}>
                   <TableCell className={styles.identity}><div className="flex min-w-0 items-center gap-2">
-                    <Checkbox slot={null} aria-label={"Select " + person.email} isSelected={chosen.includes(person.email)}
+                    <Checkbox slot={null} aria-label={t("Select") + " " + person.email} isSelected={chosen.includes(person.email)}
                       onChange={on => select(on ? [...chosen,person.email] : chosen.filter(s => s !== person.email))} />
                     <Identity person={person} /></div></TableCell>
                   <TableCell>
                     {person.role === "Owner" || view === "Deactivated" ? t(person.role) : (
-                      <RolePicker name={person.name || person.email} value={person.role} disabled={busy}
+                      <RolePicker name={memberName(person, t) || person.email} value={person.role} disabled={busy}
                         onChange={role => submit({ type: "role", email: person.email, role }).catch(e => setNotice(e.message))} />
                     )}
                   </TableCell>

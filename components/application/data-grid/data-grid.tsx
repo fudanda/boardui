@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { RiArrowDownLine, RiArrowGoBackLine, RiArrowGoForwardLine, RiArrowUpLine, RiCheckLine, RiDeleteBinLine, RiDownload2Line, RiFileCopyLine, RiFilter3Line, RiLayoutColumnLine, RiLayoutRowLine, RiSearchLine } from "@remixicon/react";
@@ -34,6 +35,8 @@ export interface DataGridColumn<T> {
   max?: number;
   align?: "start" | "end";
   summary?: "sum" | "average" | "count";
+  /** Optional localized label for the grid and filters. Stored values and clipboard data stay unchanged. */
+  displayText?: (value: string) => string;
   format?: (value: T[keyof T]) => ReactNode;
   formatSummary?: (value: number) => ReactNode;
   /** Return an error message to reject an edit or an entire paste transaction. */
@@ -64,17 +67,19 @@ const compactMenuItem = "px-2 py-1.5 text-body-regular";
 const neutralButton = "bg-transparent text-text-secondary hover:bg-background-secondary-hover active:bg-background-secondary-hover disabled:bg-transparent disabled:text-text-tertiary";
 
 function GridMenuTrigger({ label, icon: Icon, count }: { label: string; icon: typeof RiSearchLine; count?: number }) {
+  const t = useTranslate();
   return <TooltipTrigger>
-    <DropdownTrigger aria-label={label} className={cx(menuTrigger, "relative overflow-visible")}>
+    <DropdownTrigger aria-label={t(label)} className={cx(menuTrigger, "relative overflow-visible")}>
       <Icon className={buttonStyles.icon.small} aria-hidden />
       {!!count && <span aria-hidden className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-accent-100 text-caption-1-semibold text-accent-700">{count}</span>}
     </DropdownTrigger>
-    <Tooltip>{label}</Tooltip>
+    <Tooltip>{t(label)}</Tooltip>
   </TooltipTrigger>;
 }
 
 function GridAction({ label, icon, disabled, onClick }: { label: string; icon: typeof RiSearchLine; disabled?: boolean; onClick: () => void }) {
-  return <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={icon} aria-label={label} disabled={disabled} onClick={onClick} /></Focusable><Tooltip>{label}</Tooltip></TooltipTrigger>;
+  const t = useTranslate();
+  return <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={icon} aria-label={t(label)} disabled={disabled} onClick={onClick} /></Focusable><Tooltip>{t(label)}</Tooltip></TooltipTrigger>;
 }
 
 function GridToolbarContent({ children }: { children: ReactNode }) {
@@ -104,6 +109,7 @@ function GridScrollFade({ scrollTop }: { scrollTop: number }) {
 function GridFilters<T>({ columns, options, filters, onChange }: {
   columns: readonly DataGridColumn<T>[]; options: Record<string, readonly string[]>; filters: Record<string, string>; onChange: (filters: Record<string, string>) => void;
 }) {
+  const t = useTranslate();
   const [columnKey, setColumnKey] = useState(columns[0]?.key);
   const [search, setSearch] = useState("");
   const [scrollTop, setScrollTop] = useState(0);
@@ -117,28 +123,30 @@ function GridFilters<T>({ columns, options, filters, onChange }: {
   }
   return <div className="flex flex-col gap-2">
     {column ? <>
-      <SegmentedControl aria-label="Filter column" selectedKeys={[column.key]} className="w-full flex-wrap" onSelectionChange={(keys) => {
+      <SegmentedControl aria-label={t("Filter column")} selectedKeys={[column.key]} className="w-full flex-wrap" onSelectionChange={(keys) => {
         const key = Array.from(keys)[0];
         if (key !== undefined) setColumnKey(String(key) as DataGridColumn<T>["key"]);
         setSearch(""); setScrollTop(0); if (scrollRef.current) scrollRef.current.scrollTop = 0;
-      }}>{columns.map((item) => <SegmentedControlItem key={item.key} id={item.key} className="flex-1 gap-1.5">{item.header}{filters[item.key] !== undefined && <span aria-label="Filtered" className="size-1.5 rounded-full bg-accent-500" />}</SegmentedControlItem>)}</SegmentedControl>
-      <Input aria-label={`Search ${column.header} filters`} placeholder={`Search ${column.header.toLowerCase()}`} value={search} onChange={(value) => { setSearch(value); if (scrollRef.current) scrollRef.current.scrollTop = 0; setScrollTop(0); }} leadingIcon={RiSearchLine} size="small" className="px-1" fieldClassName="bg-background-secondary-default" />
+      }}>{columns.map((item) => <SegmentedControlItem key={item.key} id={item.key} className="flex-1 gap-1.5">{t(item.header)}{filters[item.key] !== undefined && <span aria-label={t("Filtered")} className="size-1.5 rounded-full bg-accent-500" />}</SegmentedControlItem>)}</SegmentedControl>
+      <Input aria-label={t(`Search ${column.header} filters`)} placeholder={t(`Search ${column.header.toLowerCase()}`)} value={search} onChange={(value) => { setSearch(value); if (scrollRef.current) scrollRef.current.scrollTop = 0; setScrollTop(0); }} leadingIcon={RiSearchLine} size="small" className="px-1" fieldClassName="bg-background-secondary-default" />
       <div className="relative">
-        <div ref={scrollRef} aria-label={`${column.header} filter values`} className="flex max-h-64 flex-col gap-0.5 overflow-y-auto [scrollbar-width:thin]" onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
-          <DropdownItem className={compactMenuItem} selected={filters[column.key] === undefined} onSelect={() => changeFilter()}><span className="flex-1">All {column.header.toLowerCase()}</span>{filters[column.key] === undefined && <RiCheckLine className="size-4" aria-hidden />}</DropdownItem>
-          {options[column.key].filter((option) => option.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map((option) => <DropdownItem key={option} className={compactMenuItem} selected={filters[column.key] === option} onSelect={() => changeFilter(option)}><span className="min-w-0 flex-1 truncate">{option || "Empty"}</span>{filters[column.key] === option && <RiCheckLine className="size-4 shrink-0" aria-hidden />}</DropdownItem>)}
+        <div ref={scrollRef} aria-label={t(`${column.header} filter values`)} className="flex max-h-64 flex-col gap-0.5 overflow-y-auto [scrollbar-width:thin]" onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
+          <DropdownItem className={compactMenuItem} selected={filters[column.key] === undefined} onSelect={() => changeFilter()}><span className="flex-1">{t("All")} {column.header}</span>{filters[column.key] === undefined && <RiCheckLine className="size-4" aria-hidden />}</DropdownItem>
+          {options[column.key].filter((option) => [option, column.displayText?.(option)].some(label => label?.toLocaleLowerCase().includes(search.toLocaleLowerCase()))).map((option) => <DropdownItem key={option} className={compactMenuItem} selected={filters[column.key] === option} onSelect={() => changeFilter(option)}><span className="min-w-0 flex-1 truncate">{option ? column.displayText?.(option) ?? option : t("Empty")}</span>{filters[column.key] === option && <RiCheckLine className="size-4 shrink-0" aria-hidden />}</DropdownItem>)}
         </div>
         <GridScrollFade scrollTop={scrollTop} />
       </div>
-    </> : <p className="p-2 text-body-2-regular text-text-secondary">Add filterable columns to enable filters.</p>}
-    {Object.keys(filters).length > 0 && <div className="border-t border-separator-border pt-1"><Button variant="ghost" size="small" className={cx(neutralButton, "w-full")} onClick={() => onChange({})}>Clear filters</Button></div>}
+    </> : <p className="p-2 text-body-2-regular text-text-secondary">{t("Add filterable columns to enable filters.")}</p>}
+    {Object.keys(filters).length > 0 && <div className="border-t border-separator-border pt-1"><Button variant="ghost" size="small" className={cx(neutralButton, "w-full")} onClick={() => onChange({})}>{t("Clear filters")}</Button></div>}
   </div>;
 }
 
 function GridEditor<T>({ column, row, autoFocus = true, onCommit, onCancel }: {
   column: DataGridColumn<T>; row: T; autoFocus?: boolean; onCommit: (value: string, move?: number) => boolean; onCancel: () => void;
 }) {
-  const [value, setValue] = useState(String(row[column.key] ?? ""));
+  const t = useTranslate();
+  const original = String(row[column.key] ?? "");
+  const [value, setValue] = useState(original);
   const input = useRef<HTMLInputElement>(null);
   const finished = useRef(false);
   useEffect(() => { if (autoFocus) { input.current?.focus(); input.current?.select(); } }, [autoFocus]);
@@ -160,13 +168,13 @@ function GridEditor<T>({ column, row, autoFocus = true, onCommit, onCancel }: {
   return (
     <div data-slot="grid-editor" className="h-full w-full" onKeyDown={keyDown} onPointerDown={(event) => event.stopPropagation()}>
       {column.type === "select" ? (
-        <Select aria-label={`Edit ${column.header}`} selectedKey={String(row[column.key] ?? "")} autoFocus={autoFocus} size="sm" className="h-full" popoverClassName="p-1" triggerClassName="h-full rounded-none border-0 bg-transparent px-2.5 text-body-regular shadow-none hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0" onSelectionChange={(key) => {
+        <Select aria-label={t(`Edit ${column.header}`)} selectedKey={String(row[column.key] ?? "")} autoFocus={autoFocus} size="sm" className="h-full" popoverClassName="p-1" triggerClassName="h-full rounded-none border-0 bg-transparent px-2.5 text-body-regular shadow-none hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0" onSelectionChange={(key) => {
           if (key !== null) { finished.current = true; onCommit(String(key)); }
         }}>
-          {(column.options ?? []).map((option) => <SelectItem key={option} id={option} className="text-body-regular">{option}</SelectItem>)}
+          {(column.options ?? []).map((option) => <SelectItem key={option} id={option} className="text-body-regular">{column.displayText?.(option) ?? option}</SelectItem>)}
         </Select>
       ) : (
-        <Input ref={input} aria-label={`Edit ${column.header}`} value={value} onChange={setValue} type={column.type === "number" ? "number" : "text"} onBlur={() => finish()} className="h-full" fieldClassName="h-full rounded-none bg-transparent px-1.5 py-0 ring-0" />
+        <Input ref={input} aria-label={t(`Edit ${column.header}`)} value={value === original ? column.displayText?.(value) ?? value : value} onChange={setValue} type={column.type === "number" ? "number" : "text"} onBlur={() => finish()} className="h-full" fieldClassName="h-full rounded-none bg-transparent px-1.5 py-0 ring-0" />
       )}
     </div>
   );
@@ -177,6 +185,7 @@ export function DataGrid<T extends object>({
   "aria-label": label, data, columns, getRowId, onDataChange, height = 396, className,
   exportFileName = "data-grid.csv", emptyState = "No matching rows. Try another search or clear your filters.",
 }: DataGridProps<T>) {
+  const t = useTranslate();
   const direction = useDirection();
   const reducedMotion = useBoardMotion();
   const id = useId();
@@ -218,7 +227,10 @@ export function DataGrid<T extends object>({
   const rows = useMemo(() => {
     const search = query.trim().toLocaleLowerCase();
     const filtered = data.filter((row) =>
-      (!search || columns.some((column) => String(row[column.key] ?? "").toLocaleLowerCase().includes(search))) &&
+      (!search || columns.some(column => {
+        const raw = String(row[column.key] ?? "");
+        return raw.toLocaleLowerCase().includes(search) || column.displayText?.(raw).toLocaleLowerCase().includes(search);
+      })) &&
       columns.every((column) => filters[column.key] === undefined || String(row[column.key] ?? "") === filters[column.key]),
     );
     if (!sort) return filtered;
@@ -388,7 +400,7 @@ export function DataGrid<T extends object>({
       } else gridRef.current?.focus({ preventScroll: true });
       return true;
     } catch (error) {
-      const message = `${column.header}: ${error instanceof Error ? error.message : "Invalid value."}`;
+      const message = `${column.header}: ${t(error instanceof Error ? error.message : "Invalid value.")}`;
       setMessage(message);
       setErrorMessage(message);
       return false;
@@ -440,11 +452,11 @@ export function DataGrid<T extends object>({
         if (column.editable === false) throw new Error(`${column.header} is read-only.`);
         const value = parseGridValue(matrix[r][c], column);
         const error = column.validate?.(value, row);
-        if (error) throw new Error(`${column.header}: ${error}`);
+        if (error) throw new Error(`${column.header}: ${t(error)}`);
         if (!Object.is(row[column.key], value)) edits.push({ rowId: getRowId(row), key: column.key, before: row[column.key], after: value as T[keyof T] });
       }
       commitEdits(edits);
-    } catch (error) { const message = `Paste cancelled. ${error instanceof Error ? error.message : "Invalid value."}`; setMessage(message); setErrorMessage(message); }
+    } catch (error) { const message = `${t("Paste cancelled.")} ${t(error instanceof Error ? error.message : "Invalid value.")}`; setMessage(message); setErrorMessage(message); }
   }
 
   function exportCsv() {
@@ -494,74 +506,74 @@ export function DataGrid<T extends object>({
         <AnimatePresence initial={false}>
         {visibleSelected > 0 ? <GridToolbarContent key="selection">
           <div className="flex min-h-10 min-w-0 items-center gap-2">
-            <span className="text-body-medium text-text-primary">{visibleSelected.toLocaleString()} {visibleSelected === 1 ? "row selected" : "rows selected"}</span>
-            <TooltipTrigger><Focusable><CloseButton size="2xs" aria-label="Clear row selection" onClick={() => setSelectedRows(new Set())} /></Focusable><Tooltip>Clear row selection</Tooltip></TooltipTrigger>
+            <span className="text-body-medium text-text-primary">{visibleSelected.toLocaleString()} {visibleSelected === 1 ? t("row selected") : t("rows selected")}</span>
+            <TooltipTrigger><Focusable><CloseButton size="2xs" aria-label={t("Clear row selection")} onClick={() => setSelectedRows(new Set())} /></Focusable><Tooltip>{t("Clear row selection")}</Tooltip></TooltipTrigger>
           </div>
           <div className="ms-auto flex items-center gap-1.5">
-            <GridAction label="Delete selected rows" icon={RiDeleteBinLine} disabled={!onDataChange} onClick={deleteSelectedRows} />
-            <GridAction label="Copy selected rows" icon={RiFileCopyLine} onClick={copySelectedRows} />
-            <GridAction label="Export" icon={RiDownload2Line} onClick={exportCsv} />
+            <GridAction label={t("Delete selected rows")} icon={RiDeleteBinLine} disabled={!onDataChange} onClick={deleteSelectedRows} />
+            <GridAction label={t("Copy selected rows")} icon={RiFileCopyLine} onClick={copySelectedRows} />
+            <GridAction label={t("Export")} icon={RiDownload2Line} onClick={exportCsv} />
           </div>
         </GridToolbarContent> : <GridToolbarContent key="default">
           <div className="order-1 flex min-h-10 shrink-0 flex-col justify-center">
-            <span className="whitespace-nowrap text-body-medium text-text-tertiary">Total Results</span>
-            <span data-grid-row-count className="whitespace-nowrap text-body-medium text-text-primary">{rows.length.toLocaleString()} {rows.length === 1 ? "row" : "rows"}</span>
+            <span className="whitespace-nowrap text-body-medium text-text-tertiary">{t("Total Results")}</span>
+            <span data-grid-row-count className="whitespace-nowrap text-body-medium text-text-primary">{rows.length.toLocaleString()} {rows.length === 1 ? t("row") : t("rows")}</span>
           </div>
           <div className="order-3 ms-auto flex basis-full flex-wrap items-center justify-end gap-1.5 sm:order-2 sm:basis-auto sm:flex-1 sm:flex-nowrap">
-            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowGoBackLine} aria-label="Undo edit" disabled={!history.undo.length || !onDataChange} onClick={() => travelHistory(true)} /></Focusable><Tooltip>Undo</Tooltip></TooltipTrigger>
-            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowGoForwardLine} aria-label="Redo edit" disabled={!history.redo.length || !onDataChange} onClick={() => travelHistory(false)} /></Focusable><Tooltip>Redo</Tooltip></TooltipTrigger>
+            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowGoBackLine} aria-label={t("Undo edit")} disabled={!history.undo.length || !onDataChange} onClick={() => travelHistory(true)} /></Focusable><Tooltip>{t("Undo")}</Tooltip></TooltipTrigger>
+            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowGoForwardLine} aria-label={t("Redo edit")} disabled={!history.redo.length || !onDataChange} onClick={() => travelHistory(false)} /></Focusable><Tooltip>{t("Redo")}</Tooltip></TooltipTrigger>
             <div className="mx-1 h-5 w-px bg-separator-border" />
             <Dropdown>
-              <GridMenuTrigger label="Filter" icon={RiFilter3Line} count={filterCount} />
-              <DropdownPopover aria-label="Filter rows" className="w-72 p-1" dialogClassName="gap-0.5">
+              <GridMenuTrigger label={t("Filter")} icon={RiFilter3Line} count={filterCount} />
+              <DropdownPopover aria-label={t("Filter rows")} className="w-72 p-1" dialogClassName="gap-0.5">
                 <GridFilters columns={filterColumns} options={filterOptions} filters={filters} onChange={(next) => { setFilters(next); resetScroll(); }} />
               </DropdownPopover>
             </Dropdown>
             <Dropdown>
-              <GridMenuTrigger label="Columns" icon={RiLayoutColumnLine} />
-              <DropdownPopover aria-label="Visible columns" className="p-1" dialogClassName="gap-0.5">
-                <DropdownGroup label="Visible columns">
+              <GridMenuTrigger label={t("Columns")} icon={RiLayoutColumnLine} />
+              <DropdownPopover aria-label={t("Visible columns")} className="p-1" dialogClassName="gap-0.5">
+                <DropdownGroup label={t("Visible columns")}>
                   {columns.map((column) => <Checkbox key={column.key} isSelected={!hidden.has(column.key)} isDisabled={!hidden.has(column.key) && visibleColumns.length === 1} className="rounded-lg px-2 py-1.5 hover:bg-background-secondary-hover" onChange={(selected) => {
                     setHidden((previous) => { const next = new Set(previous); if (selected) next.delete(column.key); else next.add(column.key); return next; }); setEditing(null);
-                  }}>{column.header}</Checkbox>)}
+                  }}>{t(column.header)}</Checkbox>)}
                 </DropdownGroup>
               </DropdownPopover>
             </Dropdown>
             <Dropdown>
-              <GridMenuTrigger label="Row density" icon={RiLayoutRowLine} />
-              <DropdownPopover aria-label="Row density" className="w-48 p-1" dialogClassName="gap-0.5">
+              <GridMenuTrigger label={t("Row density")} icon={RiLayoutRowLine} />
+              <DropdownPopover aria-label={t("Row density")} className="w-48 p-1" dialogClassName="gap-0.5">
                 <DropdownGroup>
                   {tableDensities.map(item => (
                     <DropdownItem key={item.id} className={compactMenuItem} selected={density === item.id}
                       onSelect={() => setDensity(item.id)}>
-                      <span className="flex-1">{item.label}</span>
+                      <span className="flex-1">{t(item.label)}</span>
                       {density === item.id && <RiCheckLine className="size-4" aria-hidden />}
                     </DropdownItem>
                   ))}
                 </DropdownGroup>
               </DropdownPopover>
             </Dropdown>
-            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiDownload2Line} aria-label="Export" disabled={!rows.length} onClick={exportCsv} /></Focusable><Tooltip>Export</Tooltip></TooltipTrigger>
+            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiDownload2Line} aria-label={t("Export")} disabled={!rows.length} onClick={exportCsv} /></Focusable><Tooltip>{t("Export")}</Tooltip></TooltipTrigger>
           </div>
-          <Input aria-label={`Search ${label}`} placeholder="Search" leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default ring-0" />
+          <Input aria-label={t(`Search ${label}`)} placeholder={t("Search")} leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default ring-0" />
         </GridToolbarContent>}
         </AnimatePresence>
       </div>
 
-      <div ref={gridRef} role="grid" aria-label={label} aria-rowcount={rows.length + 1} aria-colcount={visibleColumns.length + 1} aria-multiselectable aria-readonly={!onDataChange} aria-activedescendant={activeId} aria-describedby={`${id}-instructions`} tabIndex={0} onKeyDown={keyDown} onCopy={copy} onPaste={paste} onFocus={(event) => { if (event.target === event.currentTarget && !range && rows.length) selectCell(0, 0); }} className="outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring">
-        <p id={`${id}-instructions`} className="sr-only">Use arrow keys to navigate, Shift and arrows to select cells, and Enter or F2 to edit. Copy and paste cells with your keyboard. Column headings sort; column separators resize with arrow keys.</p>
+      <div ref={gridRef} role="grid" aria-label={t(label)} aria-rowcount={rows.length + 1} aria-colcount={visibleColumns.length + 1} aria-multiselectable aria-readonly={!onDataChange} aria-activedescendant={activeId} aria-describedby={`${id}-instructions`} tabIndex={0} onKeyDown={keyDown} onCopy={copy} onPaste={paste} onFocus={(event) => { if (event.target === event.currentTarget && !range && rows.length) selectCell(0, 0); }} className="outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring">
+        <p id={`${id}-instructions`} className="sr-only">{t("Use arrow keys to navigate, Shift and arrows to select cells, and Enter or F2 to edit. Copy and paste cells with your keyboard. Column headings sort; column separators resize with arrow keys.")}</p>
         <div ref={headerRef} role="rowgroup" className="overflow-hidden border-b border-border-table bg-background-secondary-default">
           <div role="row" aria-rowindex={1} className="grid h-10" style={rowStyle}>
             <div role="columnheader" aria-colindex={1} className="sticky start-0 z-20 flex items-center justify-center border-e border-border-table bg-background-secondary-default">
-              <Checkbox aria-label="Select all filtered rows" isSelected={rows.length > 0 && visibleSelected === rows.length} isIndeterminate={visibleSelected > 0 && visibleSelected < rows.length} isDisabled={!rows.length} onChange={(selected) => { setSelectedRows((previous) => { const next = new Set(previous); for (const row of rows) { if (selected) next.add(getRowId(row)); else next.delete(getRowId(row)); } return next; }); }} />
+              <Checkbox aria-label={t("Select all filtered rows")} isSelected={rows.length > 0 && visibleSelected === rows.length} isIndeterminate={visibleSelected > 0 && visibleSelected < rows.length} isDisabled={!rows.length} onChange={(selected) => { setSelectedRows((previous) => { const next = new Set(previous); for (const row of rows) { if (selected) next.add(getRowId(row)); else next.delete(getRowId(row)); } return next; }); }} />
             </div>
             {visibleColumns.map((column, c) => (
               <div key={column.key} role="columnheader" aria-colindex={c + 2} aria-sort={sort?.key === column.key ? sort.descending ? "descending" : "ascending" : "none"} className={cx(cellClass(c), "group bg-background-secondary-default px-0")} style={stickyStyle(c)}>
                 <button type="button" className={cx("flex h-full min-w-0 flex-1 items-center gap-2 px-3 text-body-medium text-text-secondary outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring", (column.align === "end" || (column.align === undefined && column.type === "number")) && "justify-end")} onClick={() => { setSort((previous) => previous?.key === column.key ? previous.descending ? null : { key: column.key, descending: true } : { key: column.key, descending: false }); resetScroll(); }}>
-                  <span className="truncate">{column.header}</span>
+                  <span className="truncate">{t(column.header)}</span>
                   {sort?.key === column.key && (sort.descending ? <RiArrowDownLine className="size-3.5 shrink-0" aria-hidden /> : <RiArrowUpLine className="size-3.5 shrink-0" aria-hidden />)}
                 </button>
-                <div role="separator" aria-label={`Resize ${column.header}`} aria-orientation="vertical" aria-valuemin={96} aria-valuemax={480} aria-valuenow={columnWidths[c]} tabIndex={0} className="absolute inset-y-0 -end-1 z-20 w-2 cursor-col-resize outline-none hover:bg-accent-200 focus-visible:bg-accent-200" onDoubleClick={() => resizeColumn(column.key, column.width ?? 160)} onKeyDown={(event) => {
+                <div role="separator" aria-label={t(`Resize ${column.header}`)} aria-orientation="vertical" aria-valuemin={96} aria-valuemax={480} aria-valuenow={columnWidths[c]} tabIndex={0} className="absolute inset-y-0 -end-1 z-20 w-2 cursor-col-resize outline-none hover:bg-accent-200 focus-visible:bg-accent-200" onDoubleClick={() => resizeColumn(column.key, column.width ?? 160)} onKeyDown={(event) => {
                   if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); event.stopPropagation(); resizeColumn(column.key, columnWidths[c] + (event.key === (direction === "rtl" ? "ArrowLeft" : "ArrowRight") ? 16 : -16)); }
                 }} onPointerDown={(event) => {
                   event.preventDefault(); const handle = event.currentTarget, start = event.clientX, width = columnWidths[c]; handle.setPointerCapture(event.pointerId);
@@ -586,9 +598,11 @@ export function DataGrid<T extends object>({
                   <div key={rowId} role="row" aria-rowindex={r + 2} aria-selected={rowSelected} className="group/row absolute inset-x-0 grid border-b border-border-table" style={{ ...rowStyle, top: r * rowHeight, height: rowHeight }}>
                     <div role="gridcell" aria-colindex={1} className={cx("sticky start-0 z-20 flex items-center justify-center border-e border-border-table bg-background-primary-default text-caption-1-regular text-text-tertiary", rowSelected && "bg-background-secondary-default")}>
                       <span aria-hidden className={cx("pointer-events-none group-hover/row:opacity-0 group-focus-within/row:opacity-0", rowSelected && "opacity-0")}>{r + 1}</span>
-                      <Checkbox aria-label={`Select row ${r + 1}`} isSelected={rowSelected} onChange={(selected) => toggleRow(rowId, selected)} className={cx("absolute opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100", rowSelected && "opacity-100")} />
+                      <Checkbox aria-label={t(`Select row ${r + 1}`)} isSelected={rowSelected} onChange={(selected) => toggleRow(rowId, selected)} className={cx("absolute opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100", rowSelected && "opacity-100")} />
                     </div>
                     {visibleColumns.map((column, c) => {
+                      const raw = String(row[column.key] ?? "");
+                      const display = column.displayText?.(raw) ?? raw;
                       const active = range?.focus.rowId === rowId && range.focus.columnKey === column.key;
                       const selected = !!bounds && r >= bounds.top && r <= bounds.bottom && c >= bounds.start && c <= bounds.end;
                       const isEditing = editing?.rowId === rowId && editing.columnKey === column.key;
@@ -602,14 +616,14 @@ export function DataGrid<T extends object>({
                         }} onPointerEnter={(event) => { if (event.pointerType === "mouse" && event.buttons === 1 && !editing) selectCell(r, c, true); }} onDoubleClick={() => startEditing(r, c)}>
                           {/* Keep the moving outline transparent so it never masks another cell's text. */}
                           {active && <motion.span aria-hidden data-grid-highlight layoutId={`${id}-cell-highlight`} initial={false} transition={{ layout: reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 38, mass: 0.7 } }} className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-border-button-active" />}
-                          {showEditor ? <div className="absolute inset-0.5 z-10"><GridEditor key={isEditing ? "editing" : "selected"} column={column} row={row} autoFocus={isEditing} onCommit={(text, move) => commitCell(row, column, text, move)} onCancel={() => { setEditing(null); setErrorMessage(""); gridRef.current?.focus({ preventScroll: true }); }} /></div> : <span className="relative z-10 truncate" title={String(row[column.key] ?? "")}>{column.format ? column.format(row[column.key]) : String(row[column.key] ?? "")}</span>}
+                          {showEditor ? <div className="absolute inset-0.5 z-10"><GridEditor key={isEditing ? "editing" : "selected"} column={column} row={row} autoFocus={isEditing} onCommit={(text, move) => commitCell(row, column, text, move)} onCancel={() => { setEditing(null); setErrorMessage(""); gridRef.current?.focus({ preventScroll: true }); }} /></div> : <span className="relative z-10 truncate" title={display}>{column.format ? column.format(row[column.key]) : display}</span>}
                         </div>
                       );
                     })}
                   </div>
                 );
               })}
-              {!rows.length && <div className="flex h-full items-center p-6 text-body-regular text-text-tertiary">{emptyState}</div>}
+              {!rows.length && <div className="flex h-full items-center p-6 text-body-regular text-text-tertiary">{typeof emptyState === "string" ? t(emptyState) : emptyState}</div>}
             </div>
           </motion.div>
           <GridScrollFade scrollTop={scrollTop} />
@@ -621,16 +635,16 @@ export function DataGrid<T extends object>({
           {visibleColumns.map((column, c) => {
             const summary = summaries[column.key];
             return <div key={column.key} className={cx(cellClass(c), "gap-2 text-body-regular text-text-tertiary", column.summary && "justify-end text-end tabular-nums")} style={stickyStyle(c)}>
-              {column.summary ? <><span>{column.summary === "average" ? "Avg" : column.summary === "sum" ? "Sum" : "Count"}</span><span className="text-body-medium text-text-primary">{summary === null ? "—" : column.formatSummary ? column.formatSummary(summary) : summary.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span></> : null}
+              {column.summary ? <><span>{column.summary === "average" ? t("Avg") : column.summary === "sum" ? t("Sum") : t("Count")}</span><span className="text-body-medium text-text-primary">{summary === null ? "—" : column.formatSummary ? column.formatSummary(summary) : summary.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span></> : null}
             </div>;
           })}
         </div>
       </div>
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border-table px-4 py-2 text-body-regular text-text-tertiary">
-        <div className="flex flex-wrap items-center gap-4"><span dir="ltr" className="min-w-8 text-body-medium text-text-primary">{selectionAddress}</span><span>Count <span className="ms-1 text-text-primary">{selectionStats.count.toLocaleString()}</span></span>{selectionStats.sum !== null && <><span>Sum <span className="ms-1 text-text-primary">{selectionStats.sum.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span></span><span>Avg <span className="ms-1 text-text-primary">{selectionStats.average?.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span></span></>}{!onDataChange && <span>Read-only</span>}</div>
-        <span role="status" aria-live="polite" className="sr-only">{message}</span>
+        <div className="flex flex-wrap items-center gap-4"><span dir="ltr" className="min-w-8 text-body-medium text-text-primary">{selectionAddress}</span><span>{t("Count")} <span className="ms-1 text-text-primary">{selectionStats.count.toLocaleString()}</span></span>{selectionStats.sum !== null && <><span>{t("Sum")} <span className="ms-1 text-text-primary">{selectionStats.sum.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span></span><span>{t("Avg")} <span className="ms-1 text-text-primary">{selectionStats.average?.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span></span></>}{!onDataChange && <span>{t("Read-only")}</span>}</div>
+        <span role="status" aria-live="polite" className="sr-only">{t(message)}</span>
       </div>
-      {errorMessage && <p role="alert" className="border-t border-border-table px-4 py-2 text-body-2-regular text-text-error-primary">{errorMessage}</p>}
+      {errorMessage && <p role="alert" className="border-t border-border-table px-4 py-2 text-body-2-regular text-text-error-primary">{t(errorMessage)}</p>}
     </div>
   );
 }

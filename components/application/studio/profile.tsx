@@ -34,6 +34,7 @@ export function Profile() {
   const [active, inspect] = useState<number>();
   const base = useStarterBase();
   const [user, update] = useState({ Name: "Mertcan Esmergül", Handle: "sitenley" });
+  const profileName = user.Name === "Mertcan Esmergül" ? t(user.Name) : user.Name;
   const [feedback, tell] = useState("");
   const [range, selectRange] = useState<"Weekly"|"Monthly"|"Yearly">("Monthly");
   const rows = years[2][month];
@@ -49,16 +50,16 @@ export function Profile() {
       try { await navigator.clipboard.writeText(location.href); tell("Link copied · Local edits are private to this tab"); }
       catch { tell("Unable to copy link"); }
     }}>{t("Share")}</Button>
-    <Editor label={t("Edit profile")} title={t("Edit profile")} fields={{ Name: { value: user.Name }, Handle: { value: user.Handle } }}
+    <Editor label={t("Edit profile")} title={t("Edit profile")} fields={{ Name: { value: profileName }, Handle: { value: user.Handle } }}
       check={d => /^[\w.-]{1,32}$/.test(d.Handle) ? "" : "Use up to 32 letters, digits, dots, underscores or hyphens."}
-      save={d => update({ Name: d.Name, Handle: d.Handle })} /></>}>
+      save={d => update({ Name: d.Name === profileName ? user.Name : d.Name, Handle: d.Handle })} /></>}>
     <div className={layout.content}>
       <section className="overflow-hidden rounded-3xl bg-background-secondary-default">
         <img src="/carousel/sunrise.webp" alt="" className="h-36 w-full object-cover" />
         <div className="grid gap-1 p-5 wrap-anywhere">
-          <h2 className="text-title-1-medium">{user.Name} <span className="rounded-full bg-accent-100 px-2 py-1 text-caption-1-medium text-accent-900">{t("Pro")}</span></h2>
+          <h2 className="text-title-1-medium">{profileName} <span className="rounded-full bg-accent-100 px-2 py-1 text-caption-1-medium text-accent-900">{t("Pro")}</span></h2>
           <p className={secondary}>@{user.Handle} {t("· Sample usage since 2024")}</p>
-          <p className={secondary} role="status">{feedback}</p>
+          <p className={secondary} role="status">{t(feedback)}</p>
         </div>
       </section>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -68,13 +69,13 @@ export function Profile() {
       <ContributionsCard read={contributions} />
       <section className={styles.cover} aria-label={t("Agent profile")}>
         <Face agent={agent} /><div className="min-w-0 flex-1 basis-48 wrap-anywhere">
-          <h2 className="text-title-1-medium">{agent.name}</h2><p className="text-body-medium">{agent.role}</p>
-          <p className={secondary}>{agent.language} · {t(agent.voice)} {t("voice · Notifications")} {t(agent.notices)}</p>
+          <h2 className="text-title-1-medium">{agent.name === "Milo" ? t(agent.name) : agent.name}</h2><p className="text-body-medium">{agent.role === "Product strategist" ? t(agent.role) : agent.role}</p>
+          <p className={secondary}>{t(agent.language)} · {t(agent.voice)} {t("voice · Notifications")} {t(agent.notices)}</p>
         </div>
         <Button variant="secondary" onClick={() => edit(true)}>{t("Edit agent")}</Button>
         <ButtonLink href={base + "/multi-agent"}>{t("Open chat")}</ButtonLink>
       </section>
-      {error && <p role="status">{error}</p>}
+      {error && <p role="status">{t(error)}</p>}
       <div className={styles.tools}>
         <Button size="small" variant="secondary" disabled={month === 0} onClick={() => move(-1)}>{t("Previous month")}</Button>
         <span className="text-headline-medium">{t(months[month])} 2026</span>
@@ -87,7 +88,7 @@ export function Profile() {
           <div className="grid grid-cols-7 gap-1">
             {["Mo","Tu","We","Th","Fr","Sa","Su"].map(d => <span key={d} className="text-center text-caption-1-medium">{t(d)}</span>)}
             {rows.map((r, i) => <Button key={r.label} size="small" variant="ghost" className="min-w-0! px-0!"
-              aria-label={months[month] + " " + r.label + " · " + r.total + " tokens"}
+              aria-label={t(months[month] + " " + r.label) + " · " + r.total + " " + t("tokens")}
               onMouseEnter={() => inspect(i)} onMouseLeave={() => inspect(undefined)} onFocus={() => inspect(i)}
               onClick={() => inspect(i)} onBlur={() => inspect(undefined)}
               style={{ gridColumnStart: !i ? offset + 1 : undefined,
@@ -99,7 +100,7 @@ export function Profile() {
       </div>
       <Panel title={t("Daily agents")} description={months[month] + " · Prompt volume by agent"} value={active === undefined ? count(total) : count(rows[active].total)}>
         <div className="flex h-36 items-end gap-1">
-          {rows.map((row,i) => <Button key={row.label} variant="ghost" aria-label={"Daily usage " + row.label + " · " + row.total}
+          {rows.map((row,i) => <Button key={row.label} variant="ghost" aria-label={t("Daily usage") + " " + row.label + " · " + row.total}
             className="min-w-0! flex-1 p-0!" onFocus={() => inspect(i)} onBlur={() => inspect(undefined)} onMouseEnter={() => inspect(i)}
             onMouseLeave={() => inspect(undefined)} onClick={() => inspect(i)}
             style={{ height: Math.max(3,row.total / 80) + "%",background: row.total ? "var(--color-chart-1)" : "var(--color-chart-track)" }} />)}

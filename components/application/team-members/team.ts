@@ -29,10 +29,10 @@ export function counts(people: Person[], capacity = seats) {
   };
 }
 
-export function results(people: Person[], status: Status, role: string, search: string, page: number) {
+export function results(people: Person[], status: Status, role: string, search: string, page: number, displayName = (person: Person) => person.name) {
   const term = search.trim().toLowerCase();
   const matches = people.filter(p => p.status === status && (role === "All roles" || role === p.role)
-    && (p.name.toLowerCase().includes(term) || p.email.toLowerCase().includes(term)));
+    && (p.name.toLowerCase().includes(term) || displayName(p).toLowerCase().includes(term) || p.email.toLowerCase().includes(term)));
   const pages = Math.ceil(matches.length / pageSize);
   const current = Math.max(1, Math.min(page, pages));
   return { matches, pages, current, rows: matches.slice((current - 1) * pageSize, current * pageSize) };

@@ -58,7 +58,7 @@ function SavableInput({
     <Input
       size="small"
       {...inputProps}
-      value={value}
+      value={value === initialValue ? localize(value) : value}
       onChange={setValue}
       onKeyDown={(event) => {
         if (event.key === "Enter") (event.target as HTMLElement).blur();

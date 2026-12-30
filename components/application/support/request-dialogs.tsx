@@ -11,7 +11,7 @@ import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Textarea } from "@/components/base/textarea/textarea";
-import { agents } from "./sample-tickets";
+import { agents, sampleBody, sampleSubject } from "./sample-tickets";
 import { categories, demoSend, type Change, type RequestFields, type Ticket } from "./tickets";
 
 export function StatusChips({ ticket }: { ticket: Ticket }) {
@@ -124,11 +124,11 @@ function Transcript({ ticket }: { ticket: Ticket }) {
                 color={mine ? "blue" : "neutral"} initials={mine ? "M" : ticket.agent[0]} />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-body-medium text-text-primary">{mine ? t("You") : ticket.agent}</span>
-                  <span className="text-caption-1-medium text-text-secondary">{message.time}</span>
+                  <span className="text-body-medium text-text-primary">{mine ? t("You") : t(ticket.agent)}</span>
+                  <span className="text-caption-1-medium text-text-secondary">{t(message.time)}</span>
                 </div>
                 <p dir="auto" className="whitespace-pre-wrap text-body-regular text-text-primary [overflow-wrap:anywhere]">
-                  {message.body}
+                  {sampleBody(ticket, index, t)}
                 </p>
               </div>
             </li>
@@ -170,7 +170,7 @@ export function Conversation({ ticket, open, close, draft, edit, send, change, c
 
   return (
     <Drawer isOpen={open} onOpenChange={value => { if (!value) close(); }} size="lg">
-      <DrawerHeader title={<span className="line-clamp-3 [overflow-wrap:anywhere]">{ticket.subject}</span>}
+      <DrawerHeader title={<span className="line-clamp-3 [overflow-wrap:anywhere]">{sampleSubject(ticket, t)}</span>}
         description={chat ? t("Simulated conversation · No messages leave this page.") : ticket.id}>
         {!chat && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -200,7 +200,7 @@ export function Conversation({ ticket, open, close, draft, edit, send, change, c
           <>
             <Textarea ref={input} aria-label={t("Reply")} placeholder={t("Write a reply")} rows={2} resize="none" value={draft.text}
               maxLength={4000} onChange={edit} isReadOnly={draft.pending} />
-            {draft.error && <span role="alert" className="text-body-2-medium text-text-error-primary">{draft.error}</span>}
+            {draft.error && <span role="alert" className="text-body-2-medium text-text-error-primary">{t(draft.error)}</span>}
             <div className="flex flex-wrap justify-end gap-2">
               {!chat && (
                 <Button variant="secondary" leadingIcon={RiCheckLine} disabled={draft.pending}

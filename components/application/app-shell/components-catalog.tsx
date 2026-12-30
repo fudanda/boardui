@@ -120,17 +120,19 @@ const livePreview = (entry: Entry) => FREE_COMPONENT_PREVIEWS[entry.href as Prev
 function LocalExample({ entry }: { entry: Entry }) {
   const base = useStarterBase();
   const appearance = useOptionalAppearance();
+  const t = useTranslate();
+  const localize = useTemplateCopy();
   const [open, show] = useState(false);
   const [path,section] = examples[slugOf(entry)];
   const url = base + path;
-  return <article className="relative flex min-w-0 flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
+  return localize(<article className="relative flex min-w-0 flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-headline-medium">
       <Link prefetch={false} href={base + entry.href} className="after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-2 focus-visible:after:ring-border-focus-ring">{entry.name}</Link>
     </h3><Tag>Local</Tag></div>
     <p className="flex-1 text-body-2-regular text-text-secondary">{entry.description}</p>
     <div className="relative flex flex-wrap items-center gap-2">
       <ButtonLink size="small" href={base + entry.href}>Details</ButtonLink>
-      <Button size="small" variant="secondary" aria-label={"Preview " + entry.name} onClick={() => show(true)}>Preview</Button>
+      <Button size="small" variant="secondary" aria-label={t("Preview") + " " + t(entry.name)} onClick={() => show(true)}>Preview</Button>
       <Link prefetch={false} href={url} className="text-body-2-medium underline">Open page</Link>
     </div>
     {open && <Modal size="xl" isOpen onOpenChange={show}>
@@ -141,18 +143,18 @@ function LocalExample({ entry }: { entry: Entry }) {
             variant={appearance.value.preset === preset ? "primary" : "secondary"} onClick={() => appearance.change({preset})}>
             {["BoardUI","Ant","Semi"][i]}</Button>)}
           {(["light","dark","system"] as const).map(mode => <Button key={mode} size="small" variant="secondary"
-            aria-pressed={appearance.value.mode === mode} onClick={() => appearance.change({mode})}>{mode}</Button>)}
+            aria-pressed={appearance.value.mode === mode} onClick={() => appearance.change({mode})}>{t(mode[0].toUpperCase() + mode.slice(1))}</Button>)}
         </div>}
-        <iframe title={entry.name + " local preview"} src={url} className="h-[55vh] w-full rounded-xl border border-separator-border"
+        <iframe title={t(entry.name) + " · " + t("Local preview")} src={url} className="h-[55vh] w-full rounded-xl border border-separator-border"
           onLoad={e => {
             const page = e.currentTarget.contentDocument;
             if (!section || !page) return;
-            page.fonts.ready.then(() => page.querySelector('[aria-label="' + section + '"]')?.scrollIntoView({block:"center"}));
+            page.fonts.ready.then(() => page.querySelector('[aria-label="' + t(section) + '"]')?.scrollIntoView({block:"center"}));
           }} />
       </ModalBody>
       <ModalFooter><Button variant="secondary" onClick={() => show(false)}>Close</Button><ButtonLink href={url}>Open full page</ButtonLink></ModalFooter>
     </Modal>}
-  </article>;
+  </article>);
 }
 
 function PreviewCard({ entry }: { entry: Entry }) {

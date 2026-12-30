@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
+import { describeProp } from "./prop-descriptions.mjs";
 import { examples } from "../components/application/app-shell/local-examples.ts";
 import { localEntries, slugOf } from "../components/application/docs/components-index.ts";
 
@@ -48,8 +49,9 @@ function propsOf(symbol) {
       ? values.map(t => JSON.stringify(t.value)).join(" | ")
       : annotation?.getText() ?? checker.typeToString(field, param.valueDeclaration);
     const typeText = displayed.replace(/import\("[^"]+"\)\./g, "").replace(/ \| undefined$/, "");
+    const description = ts.displayPartsToString(prop.getDocumentationComment(checker));
     props.push({ name, required, type: typeText, defaultValue: defaults.get(name),
-      description: ts.displayPartsToString(prop.getDocumentationComment(checker)) });
+      description, descriptionZh: description ? describeProp(description) : undefined });
   }
   return props.sort((a,b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name, "en"));
 }

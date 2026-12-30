@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { useState } from "react";
 import { CalendarDate, Time } from "@internationalized/date";
 import { Pressable } from "react-aria-components";
@@ -62,11 +63,26 @@ import { DateCalendar, DateRangeCalendar } from "@/components/base/date-picker/d
 // Each tuple names the documented export and the live examples used to generate the snippets.
 export const baseSamples = {
   "button": [Button, {
-    "Primary": () => <Button>Save changes</Button>,
-    "Secondary": () => <Button variant="secondary">Cancel</Button>,
-    "Danger": () => <Button variant="danger" leadingIcon={RiDeleteBinLine}>Delete</Button>,
-    "Small": () => <Button size="small" leadingIcon={RiAddLine}>New project</Button>,
-    "Disabled": () => <Button disabled>Save changes</Button>,
+    "Primary": function Example() {
+      const t = useTranslate();
+      return <Button>{t("Save changes")}</Button>;
+    },
+    "Secondary": function Example() {
+      const t = useTranslate();
+      return <Button variant="secondary">{t("Cancel")}</Button>;
+    },
+    "Danger": function Example() {
+      const t = useTranslate();
+      return <Button variant="danger" leadingIcon={RiDeleteBinLine}>{t("Delete")}</Button>;
+    },
+    "Small": function Example() {
+      const t = useTranslate();
+      return <Button size="small" leadingIcon={RiAddLine}>{t("New project")}</Button>;
+    },
+    "Disabled": function Example() {
+      const t = useTranslate();
+      return <Button disabled>{t("Save changes")}</Button>;
+    },
   }],
   "button-group": [ButtonGroup, {
     "Toggle": function Example() {
@@ -78,7 +94,10 @@ export const baseSamples = {
         </ButtonGroup>
       );
     },
-    "Actions": () => <ButtonGroup aria-label="History"><ButtonGroupItem>Undo</ButtonGroupItem><ButtonGroupItem disabled>Redo</ButtonGroupItem></ButtonGroup>,
+    "Actions": function Example() {
+      const t = useTranslate();
+      return <ButtonGroup aria-label={t("History")}><ButtonGroupItem>{t("Undo")}</ButtonGroupItem><ButtonGroupItem disabled>{t("Redo")}</ButtonGroupItem></ButtonGroup>;
+    },
   }],
   "input": [Input, {
     "Default": () => <Input label="项目名称" defaultValue="研发空间" />,
@@ -93,8 +112,8 @@ export const baseSamples = {
     "Card": () => <SwitchCard title="保存版本" description="保留修改记录" />,
   }],
   "slider": [Slider, {
-    "Default": () => <Slider label="完成比例" defaultValue={65} />,
-    "Range": () => <RangeSlider label="预算区间" defaultValue={[20, 80]} />,
+    "Default": () => <Slider thumbLabel="完成比例" label="完成比例" defaultValue={65} />,
+    "Range": () => <RangeSlider thumbLabels={["最小预算", "最大预算"]} label="预算区间" defaultValue={[20, 80]} />,
   }],
   "textarea": [Textarea, {
     "Default": () => <Textarea label="说明" autoResize rows={2} maxRows={4} defaultValue="记录本周的设计变更" />,
@@ -151,10 +170,11 @@ export const baseSamples = {
       </Tabs>
     ),
     "Pills": function Example() {
+      const t = useTranslate();
       const [pill, setPill] = useState("全部");
       return (
         <PillTabList aria-label="负责人">
-          {["全部", "我的"].map(name => <PillTab key={name} variant="gray" isSelected={pill === name} onSelect={() => setPill(name)}>{name}</PillTab>)}
+          {["全部", "我的"].map(name => <PillTab key={name} variant="gray" isSelected={pill === name} onSelect={() => setPill(name)}>{t(name)}</PillTab>)}
         </PillTabList>
       );
     },
@@ -191,10 +211,12 @@ export const baseSamples = {
     ),
   }],
   "context-menu": [ContextMenu, {
-    "Submenu": () => (
+    "Submenu": function Example() {
+      const t = useTranslate();
+      return (
       <>
       <ContextMenuTrigger>
-        <Button variant="secondary">右键或 Shift + F10</Button>
+        <Button variant="secondary">{t("右键或 Shift + F10")}</Button>
         <ContextMenu aria-label="文件操作" onAction={key => toast(String(key))}>
           <ContextMenuItem id="复制">复制</ContextMenuItem>
           <ContextMenuSubmenu label="移动到"><ContextMenuItem id="归档">归档</ContextMenuItem></ContextMenuSubmenu>
@@ -202,11 +224,12 @@ export const baseSamples = {
       </ContextMenuTrigger>
       <Toaster />
       </>
-    ),
+    );
+    },
   }],
   "combobox": [ComboBox, {
     "Default": () => (
-      <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员" selectionMode="multiple" defaultValue={["lin"]}>
+      <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员" selectionMode="multiple" removeTagLabel={name => "移除 " + name} defaultValue={["lin"]}>
         <ComboBoxSection title="设计组">
           <ComboBoxItem id="lin" textValue="林知夏">林知夏</ComboBoxItem>
           <ComboBoxItem id="zhou" textValue="周舟">周舟</ComboBoxItem>
@@ -277,54 +300,66 @@ export const baseSamples = {
     ),
   }],
   "drawer": [Drawer, {
-    "end": () => (
+    "end": function Example() {
+      const t = useTranslate();
+      return (
       <DrawerTrigger>
-        <Button>Open drawer</Button>
+        <Button>{t("Open drawer")}</Button>
         <Drawer placement="end">
           {({ close }) => <>
-            <DrawerHeader title="Project settings" />
-            <DrawerBody>Review the access permissions for this project.</DrawerBody>
-            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+            <DrawerHeader title={t("Project settings")} />
+            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
           </>}
         </Drawer>
       </DrawerTrigger>
-    ),
-    "start": () => (
+    );
+    },
+    "start": function Example() {
+      const t = useTranslate();
+      return (
       <DrawerTrigger>
-        <Button>Open drawer</Button>
+        <Button>{t("Open drawer")}</Button>
         <Drawer placement="start">
           {({ close }) => <>
-            <DrawerHeader title="Project settings" />
-            <DrawerBody>Review the access permissions for this project.</DrawerBody>
-            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+            <DrawerHeader title={t("Project settings")} />
+            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
           </>}
         </Drawer>
       </DrawerTrigger>
-    ),
-    "top": () => (
+    );
+    },
+    "top": function Example() {
+      const t = useTranslate();
+      return (
       <DrawerTrigger>
-        <Button>Open drawer</Button>
+        <Button>{t("Open drawer")}</Button>
         <Drawer placement="top">
           {({ close }) => <>
-            <DrawerHeader title="Project settings" />
-            <DrawerBody>Review the access permissions for this project.</DrawerBody>
-            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+            <DrawerHeader title={t("Project settings")} />
+            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
           </>}
         </Drawer>
       </DrawerTrigger>
-    ),
-    "bottom": () => (
+    );
+    },
+    "bottom": function Example() {
+      const t = useTranslate();
+      return (
       <DrawerTrigger>
-        <Button>Open drawer</Button>
+        <Button>{t("Open drawer")}</Button>
         <Drawer placement="bottom">
           {({ close }) => <>
-            <DrawerHeader title="Project settings" />
-            <DrawerBody>Review the access permissions for this project.</DrawerBody>
-            <DrawerFooter><Button onClick={close}>Done</Button></DrawerFooter>
+            <DrawerHeader title={t("Project settings")} />
+            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
           </>}
         </Drawer>
       </DrawerTrigger>
-    ),
+    );
+    },
   }],
   "popover": [Popover, {
     "Default": () => (
@@ -346,27 +381,41 @@ export const baseSamples = {
   }],
   "notification": [Notification, {
     "Default": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" dismissible={false} />,
-    "Dismissible": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" dismissible />,
+    "Dismissible": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" closeLabel="关闭通知" dismissible />,
   }],
   "toast": [Toaster, {
-    "Success": () => <><Button onClick={() => toast.success("Changes saved")}>Show success</Button><Toaster /></>,
-    "Error": () => <><Button onClick={() => toast.error("Unable to save")}>Show error</Button><Toaster /></>,
+    "Success": function Example() {
+      const t = useTranslate();
+      return <><Button onClick={() => toast.success(t("Changes saved"))}>{t("Show success")}</Button><Toaster /></>;
+    },
+    "Error": function Example() {
+      const t = useTranslate();
+      return <><Button onClick={() => toast.error(t("Unable to save"))}>{t("Show error")}</Button><Toaster /></>;
+    },
   }],
   "date-calendar": [DateCalendar, {
-    "Single": () => <DateCalendar aria-label="Date" defaultValue={new CalendarDate(2026, 3, 24)} />,
+    "Single": function Example() {
+      const t = useTranslate();
+      return <DateCalendar aria-label={t("Date")} defaultValue={new CalendarDate(2026, 3, 24)} />;
+    },
     "Range": function Example() {
+      const t = useTranslate();
       const start = new CalendarDate(2026, 3, 24);
       return (
-        <DateRangeCalendar aria-label="Dates" visibleMonths={1} defaultValue={{ start, end: start.add({ days: 8 }) }} />
+        <DateRangeCalendar aria-label={t("Dates")} visibleMonths={1} defaultValue={{ start, end: start.add({ days: 8 }) }} />
       );
     },
   }],
   "date-picker": [DatePicker, {
-    "Single": () => <DatePicker aria-label="Date" defaultValue={new CalendarDate(2026, 3, 24)} />,
+    "Single": function Example() {
+      const t = useTranslate();
+      return <DatePicker aria-label={t("Date")} defaultValue={new CalendarDate(2026, 3, 24)} />;
+    },
     "Range": function Example() {
+      const t = useTranslate();
       const start = new CalendarDate(2026, 3, 24);
       return (
-        <DateRangePicker aria-label="Dates" defaultValue={{ start, end: start.add({ days: 8 }) }} />
+        <DateRangePicker aria-label={t("Dates")} defaultValue={{ start, end: start.add({ days: 8 }) }} />
       );
     },
   }],
@@ -397,20 +446,26 @@ export const baseSamples = {
     "Images": () => <FileUpload allowedExtensions={["png", "jpg"]} maxBytes={1024 * 1024} />,
   }],
   "table": [Table, {
-    "Default": () => (
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
       <Table aria-label="值班安排">
         <TableHeader><TableColumn isRowHeader>负责人</TableColumn><TableColumn>时段</TableColumn></TableHeader>
         <TableBody>{["林知夏", "陈星河"].map((name, i) =>
-          <TableRow key={name} id={name} textValue={name}><TableCell>{name}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
+          <TableRow key={name} id={name} textValue={t(name)}><TableCell>{t(name)}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
       </Table>
-    ),
-    "Selectable": () => (
+    );
+    },
+    "Selectable": function Example() {
+      const t = useTranslate();
+      return (
       <Table selectionMode="multiple" aria-label="值班安排">
         <TableHeader><TableColumn isRowHeader>负责人</TableColumn><TableColumn>时段</TableColumn></TableHeader>
         <TableBody>{["林知夏", "陈星河"].map((name, i) =>
-          <TableRow key={name} id={name} textValue={name}><TableCell>{name}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
+          <TableRow key={name} id={name} textValue={t(name)}><TableCell>{t(name)}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
       </Table>
-    ),
+    );
+    },
   }],
   "pagination": [Pagination, {
     "Short": function Example() {
@@ -460,7 +515,7 @@ export const baseSamples = {
   }],
   "announcement": [Announcement, {
     "Default": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" />,
-    "Dismissible": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" dismissible />,
+    "Dismissible": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" closeLabel="关闭公告" dismissible />,
   }],
   "avatar": [Avatar, {
     "Small": () => <Avatar size="sm" initials="IZ" />,
@@ -468,23 +523,38 @@ export const baseSamples = {
     "Large": () => <Avatar size="lg" initials="IZ" />,
   }],
   "chip": [Chip, {
-    "Neutral": () => <Chip>Draft</Chip>,
-    "Success": () => <Chip color="lime">Complete</Chip>,
+    "Neutral": function Example() {
+      const t = useTranslate();
+      return <Chip>{t("Draft")}</Chip>;
+    },
+    "Success": function Example() {
+      const t = useTranslate();
+      return <Chip color="lime">{t("Complete")}</Chip>;
+    },
   }],
   "breadcrumb": [Breadcrumb, {
-    "Short": () => <Breadcrumb><BreadcrumbItem href="/components">Components</BreadcrumbItem><BreadcrumbItem current>Breadcrumb</BreadcrumbItem></Breadcrumb>,
+    "Short": function Example() {
+      const t = useTranslate();
+      return <Breadcrumb aria-label={t("Breadcrumb")}><BreadcrumbItem href="/components">{t("Components")}</BreadcrumbItem><BreadcrumbItem current>{t("Breadcrumb")}</BreadcrumbItem></Breadcrumb>;
+    },
   }],
   "carousel": [Carousel, {
-    "Default": () => (
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
       <Carousel aria-label="阶段">
-        {["规划", "开发", "验收"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{name}</div></CarouselItem>)}
+        {["规划", "开发", "验收"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{t(name)}</div></CarouselItem>)}
       </Carousel>
-    ),
-    "Five slides": () => (
+    );
+    },
+    "Five slides": function Example() {
+      const t = useTranslate();
+      return (
       <Carousel aria-label="阶段">
-        {["One", "Two", "Three", "Four", "Five"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{name}</div></CarouselItem>)}
+        {["One", "Two", "Three", "Four", "Five"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{t(name)}</div></CarouselItem>)}
       </Carousel>
-    ),
+    );
+    },
   }],
   "divider": [Divider, {
     "Default": () => <Divider>今天</Divider>,
@@ -495,16 +565,28 @@ export const baseSamples = {
     "Full": () => <Meter label="已用空间" value={100} />,
   }],
   "progress": [ProgressBar, {
-    "Linear": () => <ProgressBar label="Uploading" value={48} />,
-    "Circular": () => <ProgressCircle aria-label="Uploading" value={72} />,
+    "Linear": function Example() {
+      const t = useTranslate();
+      return <ProgressBar label={t("Uploading")} value={48} />;
+    },
+    "Circular": function Example() {
+      const t = useTranslate();
+      return <ProgressCircle aria-label={t("Uploading")} value={72} />;
+    },
   }],
   "skeleton": [Skeleton, {
     "Block": () => <Skeleton className="h-16 w-full" />,
     "Text": () => <SkeletonText lines={3} />,
   }],
   "social-button": [SocialButton, {
-    "Default": () => <SocialButton brand="google" fullWidth />,
-    "GitHub": () => <SocialButton brand="github" fullWidth />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <SocialButton brand="google" fullWidth>{t("Continue with Google")}</SocialButton>;
+    },
+    "GitHub": function Example() {
+      const t = useTranslate();
+      return <SocialButton brand="github" fullWidth>{t("Continue with GitHub")}</SocialButton>;
+    },
   }],
   "spinner": [Spinner, {
     "Default": () => <Spinner aria-label="正在加载" />,
@@ -519,19 +601,32 @@ export const baseSamples = {
         </TagGroup>
       );
     },
-    "Single": () => <TagGroup label="Status" selectionMode="single"><Tag id="active">Active</Tag><Tag id="away">Away</Tag></TagGroup>,
+    "Single": function Example() {
+      const t = useTranslate();
+      return <TagGroup label={t("Status")} selectionMode="single"><Tag id="active">{t("Active")}</Tag><Tag id="away">{t("Away")}</Tag></TagGroup>;
+    },
   }],
   "close-button": [CloseButton, {
     "Default": function Example() {
+      const t = useTranslate();
       const [open, setOpen] = useState(true);
       return (
-        open ? <CloseButton aria-label="Dismiss" onClick={() => setOpen(false)} /> : <Button onClick={() => setOpen(true)}>Restore</Button>
+        open ? <CloseButton aria-label={t("Dismiss")} onClick={() => setOpen(false)} /> : <Button onClick={() => setOpen(true)}>{t("Restore")}</Button>
       );
     },
-    "Small": () => <CloseButton size="xs" aria-label="Close" />,
+    "Small": function Example() {
+      const t = useTranslate();
+      return <CloseButton size="xs" aria-label={t("Close")} />;
+    },
   }],
   "link-button": [LinkButton, {
-    "Link": () => <LinkButton href="/components">Browse components</LinkButton>,
-    "Action": () => <LinkButton onClick={() => window.print()}>Print this page</LinkButton>,
+    "Link": function Example() {
+      const t = useTranslate();
+      return <LinkButton href="/components">{t("Browse components")}</LinkButton>;
+    },
+    "Action": function Example() {
+      const t = useTranslate();
+      return <LinkButton onClick={() => window.print()}>{t("Print this page")}</LinkButton>;
+    },
   }],
 } as const;

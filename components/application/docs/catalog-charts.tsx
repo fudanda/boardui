@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { useState } from "react";
 import { RevenueChartCard, REVENUE_DATA } from "@/components/application/dashboard/revenue-chart-card";
 import { EarningsChartCard } from "@/components/application/dashboard/earnings-chart-card";
@@ -19,7 +20,10 @@ import { sleepSample, weekDates } from "@/components/application/insights/activi
 export const chartSamples = {
   "revenue-chart-card": [RevenueChartCard, {
     "Annual": () => <RevenueChartCard />,
-    "Forecast": () => <RevenueChartCard title="Forecast" data={REVENUE_DATA.map(point => ({ ...point, current: Math.round(point.current * 1.16) }))} />,
+    "Forecast": function Example() {
+      const t = useTranslate();
+      return <RevenueChartCard title={t("Forecast")} data={REVENUE_DATA.map(point => ({ ...point, current: Math.round(point.current * 1.16) }))} />;
+    },
   }],
   "earnings-chart-card": [EarningsChartCard, {
     "Earnings": function Example() {
@@ -33,61 +37,70 @@ export const chartSamples = {
   }],
   "area-chart-card": [TimeSeries, {
     "12 months": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "12 months");
       return (
-        <TimeSeries title="Visitors" kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
+        <TimeSeries title={t("Visitors")} kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
       );
     },
     "30 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "30 days");
       return (
-        <TimeSeries title="Visitors" kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
+        <TimeSeries title={t("Visitors")} kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
       );
     },
     "7 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "7 days");
       return (
-        <TimeSeries title="Visitors" kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
+        <TimeSeries title={t("Visitors")} kind="area" rows={data.traffic} labels={["Direct", "Search", "Social"]} />
       );
     },
   }],
   "line-chart-card": [TimeSeries, {
     "12 months": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "12 months");
       return (
-        <TimeSeries title="Spend" kind="line" rows={data.combo.map(row => ({ label: row.label, values: [row.spend] }))} />
+        <TimeSeries title={t("Spend")} kind="line" rows={data.combo.map(row => ({ label: row.label, values: [row.spend] }))} />
       );
     },
     "30 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "30 days");
       return (
-        <TimeSeries title="Spend" kind="line" rows={data.combo.map(row => ({ label: row.label, values: [row.spend] }))} />
+        <TimeSeries title={t("Spend")} kind="line" rows={data.combo.map(row => ({ label: row.label, values: [row.spend] }))} />
       );
     },
     "7 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "7 days");
       return (
-        <TimeSeries title="Spend" kind="line" rows={data.combo.map(row => ({ label: row.label, values: [row.spend] }))} />
+        <TimeSeries title={t("Spend")} kind="line" rows={data.combo.map(row => ({ label: row.label, values: [row.spend] }))} />
       );
     },
   }],
   "combo-chart-card": [TimeSeries, {
     "12 months": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "12 months");
       return (
-        <TimeSeries title="Spend & return" kind="combo" rows={data.combo} />
+        <TimeSeries title={t("Spend & return")} kind="combo" rows={data.combo} />
       );
     },
     "30 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "30 days");
       return (
-        <TimeSeries title="Spend & return" kind="combo" rows={data.combo} />
+        <TimeSeries title={t("Spend & return")} kind="combo" rows={data.combo} />
       );
     },
     "7 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "7 days");
       return (
-        <TimeSeries title="Spend & return" kind="combo" rows={data.combo} />
+        <TimeSeries title={t("Spend & return")} kind="combo" rows={data.combo} />
       );
     },
   }],
@@ -113,21 +126,24 @@ export const chartSamples = {
   }],
   "funnel-chart-card": [StageBars, {
     "12 months": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "12 months");
       return (
-        <StageBars title="Acquisition funnel" stages={data.stages} funnel />
+        <StageBars title={t("Acquisition funnel")} stages={data.stages} funnel />
       );
     },
     "30 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "30 days");
       return (
-        <StageBars title="Acquisition funnel" stages={data.stages} funnel />
+        <StageBars title={t("Acquisition funnel")} stages={data.stages} funnel />
       );
     },
     "7 days": function Example() {
+      const t = useTranslate();
       const data = report(campaigns, "7 days");
       return (
-        <StageBars title="Acquisition funnel" stages={data.stages} funnel />
+        <StageBars title={t("Acquisition funnel")} stages={data.stages} funnel />
       );
     },
   }],

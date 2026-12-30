@@ -355,7 +355,7 @@ export function SettingsModal({
               <div className="flex w-full flex-col gap-1">
                 {group.items.filter(listed).map((item) => {
                   const selected = item.page === page;
-                  const label = localize(item.label);
+                  const label = localize(item.page === "developer" ? "Developer options" : item.label);
                   return (
                     <button
                       key={`${group.label}:${item.label}`}
@@ -402,7 +402,7 @@ export function SettingsModal({
               page === "storage" ? "pb-1.5" : "pb-3",
             )}
           >
-            <h2 className="text-title-3-medium text-text-primary">{localize(PAGE_TITLES[page])}</h2>
+            <h2 className="text-title-3-medium text-text-primary">{localize(page === "developer" ? "Developer options" : PAGE_TITLES[page])}</h2>
             <button
               type="button"
               aria-label={localize("Close settings")}

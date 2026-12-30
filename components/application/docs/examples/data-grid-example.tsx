@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
+import { useMemo, useState } from "react";
 import { RiRestartLine } from "@remixicon/react";
 import { DataGrid } from "@/components/application/data-grid/data-grid";
 import type { DataGridColumn } from "@/components/application/data-grid/data-grid";
@@ -45,16 +46,24 @@ function makeRows(count: number): Renewal[] {
 }
 
 export function DataGridExample({ rowCount = 10000, height = 396, showTitle = true, onEdit }: { onEdit?: () => void; rowCount?: number; height?: number; showTitle?: boolean }) {
+  const t = useTranslate();
+  const columns = useMemo(() => COLUMNS.map(column => ({
+    ...column,
+    header: t(column.header),
+    displayText: column.key === "account"
+      ? (value: string) => /^(\w+) (Freight|Logistics \d+)$/.test(value) ? t(value) : value
+      : column.type === "select" ? t : undefined,
+  })), [t]);
   const [data, setData] = useState(() => makeRows(rowCount));
   const [resetKey, setResetKey] = useState(0);
   const [changed, setChanged] = useState(false);
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
       {showTitle && <div className="flex items-center justify-between gap-4 px-1">
-        <h3 className="text-headline-medium text-text-primary">Renewals</h3>
-        <Button variant="secondary" size="small" leadingIcon={RiRestartLine} disabled={!changed} onClick={() => { setData(makeRows(rowCount)); setResetKey((key) => key + 1); setChanged(false); }}>Reset</Button>
+        <h3 className="text-headline-medium text-text-primary">{t("Renewals")}</h3>
+        <Button variant="secondary" size="small" leadingIcon={RiRestartLine} disabled={!changed} onClick={() => { setData(makeRows(rowCount)); setResetKey((key) => key + 1); setChanged(false); }}>{t("Reset")}</Button>
       </div>}
-      <DataGrid key={resetKey} aria-label="Renewals" data={data} columns={COLUMNS} getRowId={getRowId} onDataChange={(next) => { setData(next); setChanged(true); onEdit?.(); }} height={height} exportFileName="renewals.csv" />
+      <DataGrid key={resetKey} aria-label={t("Renewals")} data={data} columns={columns} getRowId={getRowId} onDataChange={(next) => { setData(next); setChanged(true); onEdit?.(); }} height={height} exportFileName="renewals.csv" />
     </div>
   );
 }

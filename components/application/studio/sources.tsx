@@ -24,13 +24,13 @@ export function Sources({ query, pending = false }: { query: string; pending?: b
     </summary>
     <p className={secondary}>{t("Query ·")} {query}</p>
     <ol className="mt-2 grid gap-2 border-s border-separator-border ps-3">
-      {visited.map((page,i) => <li key={page.url} className="text-body-2-medium">{i + 1} {t("· Opened")} {page.title}</li>)}
+      {visited.map((page,i) => <li key={page.url} className="text-body-2-medium">{i + 1} {t("· Opened")} {t(page.title)}</li>)}
       {pending && <li className={secondary}>{t("Checking sources…")}</li>}
     </ol>
     {groups.map(([host, links]) => <details key={host} className="mt-2 rounded-lg bg-background-primary-default p-2">
       <summary className="cursor-pointer">{host} · {links.length}</summary>
       {links.map(l => <a key={l.url} dir="ltr" href={l.url} target="_blank" rel="noopener noreferrer"
-        className="block py-1 underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">{l.title} ↗</a>)}
+        className="block py-1 underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">{t(l.title)} ↗</a>)}
     </details>)}
   </details>;
 }

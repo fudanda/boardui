@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { RiAddLine, RiSubtractLine } from "@remixicon/react";
 import { InputBase } from "@/components/base/input/input";
@@ -14,14 +15,15 @@ const FIELDS = [
  * from InputBase. The steppers mirror components/base/number-field.
  */
 export function NumberFieldPreviewCard() {
+  const t = useTranslate();
   return (
     <div className="absolute inset-0 flex items-center justify-center px-5">
       <div className="flex w-full max-w-[236px] flex-col gap-3">
         {FIELDS.map((field) => (
           <div key={field.label} className="flex flex-col gap-1">
-            <span className="text-body-medium text-text-primary">{field.label}</span>
+            <span className="text-body-medium text-text-primary">{t(field.label)}</span>
             <InputBase
-              aria-label={field.label}
+              aria-label={t(field.label)}
               defaultValue={field.value}
               readOnly
               className="tabular-nums"

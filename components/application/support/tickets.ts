@@ -40,10 +40,10 @@ export function summary(tickets: Ticket[]) {
   };
 }
 
-export function requestPage(tickets: Ticket[], status: string, search: string, page: number) {
+export function requestPage(tickets: Ticket[], status: string, search: string, page: number, translate = (text: string) => text) {
   const term = search.toLowerCase().trim();
   const filtered = tickets.filter(t => (status === "All statuses" || t.status === status) &&
-    [t.id, t.subject, t.agent, t.category].some(value => value.toLowerCase().includes(term)));
+    [t.id, t.subject, t.agent, t.category, translate(t.subject), translate(t.agent), translate(t.category)].some(value => value.toLowerCase().includes(term)));
   const size = 7;
   const pages = Math.ceil(filtered.length / size);
   const current = Math.max(1, Math.min(page, pages));

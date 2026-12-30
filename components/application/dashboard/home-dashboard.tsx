@@ -73,7 +73,7 @@ function CustomerDetails({ customer, close }: { customer: Customer; close: () =>
   ];
   return (
     <Modal size="sm" isOpen onOpenChange={open => { if (!open) close(); }}>
-      <ModalHeader title={customer.name} description={t("Customer #" + customer.id)} />
+      <ModalHeader title={t(customer.name)} description={t("Customer #" + customer.id)} />
       <ModalBody>
         <dl className="flex flex-col gap-3">
           {details.map(([label, value]) => (
@@ -96,7 +96,7 @@ export function HomeDashboard() {
   const [filters, setFilters] = useState(defaultFilters);
   const [detail, setDetail] = useState<Customer>();
   const results = useRef<HTMLDivElement>(null);
-  const report = useMemo(() => dashboardReport(filterCustomers(rows, filters), period), [rows, filters, period]);
+  const report = useMemo(() => dashboardReport(filterCustomers(rows, filters, t), period), [rows, filters, period, t]);
   const update = useCallback((id: string, purchase: Customer["purchase"]) => {
     setRows(previous => previous.map(row => row.id === id ? { ...row, purchase } : row));
   }, []);

@@ -44,7 +44,7 @@ export function RecentHires() {
             <div className="flex min-w-0 items-center gap-2">
               <Avatar size="md" src={person.avatar} aria-hidden />
               <div className="min-w-0">
-                <p className="text-body-medium text-text-primary">{person.name}</p>
+                <p className="text-body-medium text-text-primary">{t(person.name)}</p>
                 <p className="text-caption-1-medium text-text-secondary">{t(person.joined)}</p>
               </div>
             </div>

@@ -21,6 +21,14 @@ const stamp = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month
 const modes = ["Month", "Agenda"] as const;
 const sample = "2026-12-15";
 
+function meetingCopy(row: Meeting, t: (text: string) => string) {
+  const seed = agenda[row.id];
+  return {
+    title: seed?.title === row.title ? t(row.title) : row.title,
+    guests: seed?.guests === row.guests ? t(row.guests) : row.guests,
+  };
+}
+
 function Editor({ initial, save, close }: { initial: Meeting; save: (row: Meeting) => void; close: () => void }) {
   const t = useTranslate();
   const [row, update] = useState(initial);
@@ -29,7 +37,7 @@ function Editor({ initial, save, close }: { initial: Meeting; save: (row: Meetin
     <ModalHeader title={row.id < 0 ? t("New event") : t("Edit event")} description={t("Local calendar · No invitations will be sent.")} />
     <ModalBody>
       <div className="grid gap-3">
-        <Input label={t("Event name")} maxLength={70} autoFocus value={row.title} onChange={title => set({ title })} />
+        <Input label={t("Event name")} maxLength={70} autoFocus value={meetingCopy(row, t).title} onChange={title => set({ title })} />
         <div className={styles.filters}>{(["start","end"] as const).map(k => <div key={k}>
           <p className={secondary}>{k === "start" ? t("Start") : t("End")}</p>
           <DatePicker aria-label={k} value={parseDate(row[k])} minValue={parseDate("1900-01-01")} maxValue={parseDate("2100-12-31")}
@@ -37,7 +45,7 @@ function Editor({ initial, save, close }: { initial: Meeting; save: (row: Meetin
         {row.start > row.end && <p role="alert" className="text-text-error-primary">{t("End must be on or after start.")}</p>}
         <Input label={t("Start time (HH:mm UTC)")} maxLength={5} value={row.time} onChange={time => set({ time })} />
         <Choice showLabel label={t("Calendar")} options={sources} value={row.source} change={source => set({ source })} />
-        <Input label={t("Attendees")} maxLength={120} value={row.guests} onChange={guests => set({ guests })} />
+        <Input label={t("Attendees")} maxLength={120} value={meetingCopy(row, t).guests} onChange={guests => set({ guests })} />
       </div>
     </ModalBody>
     <ModalFooter><Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
@@ -74,9 +82,9 @@ export function Calendar() {
   }
   function event(m: Meeting, small = false) {
     return <Button key={m.id} variant="ghost" size="small" className={small ? grid.event : grid.entry}
-      aria-label={m.title + " at " + m.time} onClick={e => open(m,e.currentTarget)}
+      aria-label={meetingCopy(m, t).title + " · " + m.time} onClick={e => open(m,e.currentTarget)}
       style={{ borderInlineStart: "3px solid " + colors[sources.indexOf(m.source)] }}>
-      {m.time} · {m.title}
+      {m.time} · {meetingCopy(m, t).title}
     </Button>;
   }
   const agendaView = <div className="grid gap-4">{visible.length ? visible.map(d => <div key={d} className="grid min-w-0 gap-1">
@@ -86,7 +94,7 @@ export function Calendar() {
         <p>{t(stamp(detail.start))} – {t(stamp(detail.end))}</p>
         <div className="flex flex-wrap gap-1">{detail.guests.split(",").filter(Boolean).map((g,i) =>
           <Avatar key={i} initials={g.trim().slice(0,1)} color="blue" size="sm" />)}</div>
-        <p>{t("Attendees ·")} {detail.guests || "Just you"}</p><p>{t("Meeting code · BUI-")}{1000 + detail.id}</p>
+        <p>{t("Attendees ·")} {meetingCopy(detail, t).guests || t("Just you")}</p><p>{t("Meeting code · BUI-")}{1000 + detail.id}</p>
         {joined && <p role="status">{t("Demo lobby open · No network connection")}</p>}
         {confirm && <p role="alert">{t("Remove this event from the calendar?")}</p>}
       </div>;
@@ -100,7 +108,7 @@ export function Calendar() {
     actions={<><PopoverTrigger><Button variant="secondary">{t("Inbox")}</Button>
       <Popover aria-label={t("Calendar inbox")}>{({ close }) => <div className="grid gap-2">
         {rows.filter(r => r.guests).slice(-5).reverse().map(r =>
-          <Button key={r.id} variant="ghost" onClick={() => { close(); select(r.start); open(r); }}>{r.title} · {r.time}</Button>)}
+          <Button key={r.id} variant="ghost" onClick={() => { close(); select(r.start); open(r); }}>{meetingCopy(r, t).title} · {r.time}</Button>)}
         {!rows.some(r => r.guests) && <p>{t("No invitations")}</p>}
       </div>}</Popover></PopoverTrigger><Button leadingIcon={RiAddLine} onClick={add}>{t("New event")}</Button></>}>
     <div className={styles.content}>
@@ -141,10 +149,10 @@ export function Calendar() {
         <Button onClick={() => { expand(false); add(); }}>{t("Add event")}</Button></ModalFooter>
     </Modal>}
     {detail && (anchor.current ? <Popover triggerRef={anchor} isOpen onOpenChange={v => !v && show(undefined)} placement="bottom">
-      <PopoverHeader title={detail.title} description={detail.source + " · " + detail.time + " UTC"} />
+      <PopoverHeader title={meetingCopy(detail, t).title} description={t(detail.source) + " · " + detail.time + " UTC"} />
       <div className="grid gap-4 p-2">{details}{controls}</div>
     </Popover> : <Modal isOpen size="sm" onOpenChange={v => !v && show(undefined)}>
-      <ModalHeader title={detail.title} description={detail.source + " · " + detail.time + " UTC"} />
+      <ModalHeader title={meetingCopy(detail, t).title} description={t(detail.source) + " · " + detail.time + " UTC"} />
       <ModalBody>{details}</ModalBody><ModalFooter>{controls}</ModalFooter>
     </Modal>)}
     {draft && <Editor initial={draft} save={save} close={() => edit(undefined)} />}

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import {
   Children,
@@ -88,6 +89,7 @@ export function Carousel({
   ref,
   ...props
 }: CarouselProps) {
+  const t = useTranslate();
   const trackRef = useRef<HTMLDivElement>(null);
   const direction = useDirection();
   const [active, setActive] = useState(0);
@@ -184,7 +186,7 @@ export function Carousel({
             iconOnly
             leadingIcon={RiArrowLeftSLine}
             size="small"
-            aria-label="Previous slide"
+            aria-label={t("Previous slide")}
             disabled={atStart}
             onClick={() => scrollToIndex(active - 1)}
           />
@@ -193,7 +195,7 @@ export function Carousel({
             iconOnly
             leadingIcon={RiArrowRightSLine}
             size="small"
-            aria-label="Next slide"
+            aria-label={t("Next slide")}
             disabled={atEnd}
             onClick={() => scrollToIndex(active + 1)}
           />
@@ -219,7 +221,7 @@ export function Carousel({
             hand-number their own slides. */}
         {Children.map(children, (child, index) =>
           isValidElement<CarouselItemProps>(child)
-            ? cloneElement(child, { "aria-label": `${index + 1} of ${count}` })
+            ? cloneElement(child, { "aria-label": t(`${index + 1} of ${count}`) })
             : child,
         )}
       </div>
@@ -230,7 +232,7 @@ export function Carousel({
             <button
               key={index}
               type="button"
-              aria-label={`Go to slide ${index + 1}`}
+              aria-label={t(`Go to slide ${index + 1}`)}
               aria-current={index === active}
               onClick={() => scrollToIndex(index)}
               className={cx(

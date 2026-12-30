@@ -56,23 +56,23 @@ export function MedicalProfile() {
         </Panel>
         <ImportantAlertsCard />
         <Panel title={t("Reports")} description={patient.name + " · Demo only"}>
-          <p>{t(patient.status)} · {t(patient.condition)} · {patient.tags} · {t("Dec " + patient.visit)}</p>
+          <p>{t(patient.status)} · {t(patient.condition)} · {patient.tags === initial[patient.id - 1]?.tags ? t(patient.tags) : patient.tags} · {t("Dec " + patient.visit)}</p>
           {reports.filter(r => r.id === active).map((r,i) => <p className="rounded-xl bg-background-primary-default p-3" key={i}>{r.note}</p>)}
         </Panel>
         <ActivityCharts sample={patient.id} />
       </div>
       <Records title={t("Patients")} groups={["D. Gray","K. Hill","R. Mills"]} columns={["Patient","Record","Doctor","Admission","Condition","Tags","Next appointment","Actions"]}
         filters={{ statuses, conditions }}
-        rows={patients.map(p => ({ id: p.id, text: p.name + " " + p.doctor + " P-10" + p.id, group: p.doctor,
+        rows={patients.map(p => ({ id: p.id, text: [p.name, t(p.name), p.doctor, t(p.doctor), "P-10" + p.id].join(" "), group: p.doctor,
           facets: [p.status,p.condition], sort: [p.name,p.id,p.doctor,p.status,p.condition,p.tags,Number(p.visit)],
-          cells: [p.name, "P-10" + p.id,p.doctor,<Choice key={p.id} label={"Admission for " + p.name} options={statuses}
-            value={p.status} change={status => edit({ ...p,status })} />, t(p.condition),p.tags,t("Dec " + p.visit),
+          cells: [t(p.name), "P-10" + p.id,t(p.doctor),<Choice key={p.id} label={t("Admission") + " · " + t(p.name)} options={statuses}
+            value={p.status} change={status => edit({ ...p,status })} />, t(p.condition),p.tags === initial[p.id - 1]?.tags ? t(p.tags) : p.tags,t("Dec " + p.visit),
             <><Editor label={t("Edit")} title={"Edit " + p.name} fields={{ Doctor: { value: p.doctor, options: ["D. Gray","K. Hill","R. Mills"] },
               Condition: { value: p.condition, options: conditions }, Tags: { value: p.tags },
               "Next appointment": { value: p.visit, options: Array.from({ length: 31 },(_,i)=>String(i+1)) } }}
               save={d => edit({ ...p,doctor: d.Doctor,condition: d.Condition,tags: d.Tags,visit: d["Next appointment"] })} />
             <Button key={p.id} size="small" variant="secondary"
-            aria-label={"Open " + p.name} disabled={patient.id === p.id} onClick={event => {
+            aria-label={t("Open") + " " + t(p.name)} disabled={patient.id === p.id} onClick={event => {
               choose(p.id);
               event.currentTarget.closest("[data-slot=shell-content]")?.scrollTo({ top: 0 });
             }}>{p.id === patient.id ? t("Selected") : t("View chart")}</Button></>] }))} />

@@ -1,4 +1,5 @@
 "use client";
+import { useSiteLocale } from "@/components/foundations/language/language";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useState, type ComponentType } from "react";
@@ -16,7 +17,7 @@ import { blockSamples } from "./catalog-blocks";
 import { chartSamples } from "./catalog-charts";
 import { COMPONENT_SECTIONS, TEAM_SETTINGS_PAGE_ENTRIES, slugOf } from "./components-index";
 
-type Prop = { name: string; type: string; required: boolean; description: string; defaultValue?: string };
+type Prop = { name: string; type: string; required: boolean; description: string; descriptionZh?: string; defaultValue?: string };
 type Reference = { path: string; name?: string; source: string; props: Prop[] };
 export type ComponentDoc = Reference & {
   snippets: Record<string, string>;
@@ -82,8 +83,9 @@ function Code({ label, code }: { label: string; code: string }) {
 
 function Props({ doc }: { doc: Reference }) {
   const t = useTranslate();
+  const locale = useSiteLocale();
   if (!doc.props.length) return <p className="text-body-regular text-text-secondary">
-    {doc.name ? doc.name + " has no public props." : t("These CSS utilities are applied with className.")}
+    {doc.name ? doc.name + t(" has no public props.") : t("These CSS utilities are applied with className.")}
   </p>;
   return <div className="grid gap-3">
     <p className="text-body-2-regular text-text-secondary">{doc.name} {t("· Component props and common inherited attributes")}</p>
@@ -96,7 +98,7 @@ function Props({ doc }: { doc: Reference }) {
         <dd className="grid min-w-0 gap-1 text-body-2-regular wrap-anywhere text-text-secondary">
           <code dir="ltr" className="text-text-primary">{prop.type}</code>
           {prop.defaultValue && <span>{t("Default")} <code dir="ltr">{prop.defaultValue}</code></span>}
-          {prop.description && <p>{prop.description}</p>}
+          {prop.description && <p>{locale === "zh-CN" ? prop.descriptionZh ?? prop.description : prop.description}</p>}
         </dd>
       </div>)}
     </dl>
@@ -154,7 +156,7 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
         {Sample ? <div className={cx("min-w-0 max-w-full", wide ? "w-full" :
           section.title === "Base" || section.title === "Foundations" ? "flex w-full max-w-sm flex-col items-center gap-3" : "w-full max-w-xl")}>
           <Sample key={variant + revision} />
-        </div> : <iframe key={revision} title={entry.name + " local preview"} src={url}
+        </div> : <iframe key={revision} title={t(entry.name) + " · " + t("Local preview")} src={url}
           className={cx("h-[70vh] w-full rounded-xl border border-separator-border bg-background-primary-default",
             width === "Mobile" && "max-w-96", width === "Tablet" && "max-w-3xl")} />}
       </div>
@@ -166,7 +168,7 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
           <Tab id="props">{t("Props")}</Tab>
           <Tab id="source">{t("Source")}</Tab>
         </TabList>
-        <TabPanel id="example"><Code key={variant} label={entry.name + " · " + variant} code={doc.snippets[variant]} /></TabPanel>
+        <TabPanel id="example"><Code key={variant} label={entry.name + " · " + (variant === "Page" ? t("Page preview") : variant)} code={doc.snippets[variant]} /></TabPanel>
         <TabPanel id="props"><Props doc={reference} /></TabPanel>
         <TabPanel id="source"><Code key={reference.path} label={reference.path} code={reference.source} /></TabPanel>
       </Tabs>

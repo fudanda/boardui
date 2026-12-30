@@ -10,7 +10,7 @@ import { hintTextClassName } from "@/components/base/input/hint-text";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Textarea } from "@/components/base/textarea/textarea";
 import {
-  RULE_PROJECTS,
+  RULE_PROJECTS, RULES, WORKFLOWS,
   RULE_SCOPES,
   TRIGGER_PATTERN,
   type Rule,
@@ -103,6 +103,7 @@ export function RuleEditor({
   onCancel: () => void;
 }) {
   const localize = useTemplateCopy();
+  const original = RULES.find(item => item.id === rule?.id);
   const [title, setTitle] = useState(rule?.title ?? "");
   const [body, setBody] = useState(rule?.body ?? "");
   const [scope, setScope] = useState<RuleScope>(rule?.scope ?? "always");
@@ -176,7 +177,7 @@ export function RuleEditor({
         aria-label="Rule name"
         placeholder="Rule name"
         size="small"
-        value={title}
+        value={title === original?.title ? localize(title) : title}
         onChange={setTitle}
         autoFocus
         autoComplete="off"
@@ -184,7 +185,7 @@ export function RuleEditor({
       <Textarea
         aria-label="Instruction"
         placeholder="What should the agent always do?"
-        value={body}
+        value={body === original?.body ? localize(body) : body}
         onChange={setBody}
         rows={3}
         autoResize
@@ -209,6 +210,7 @@ export function WorkflowEditor({
   onCancel: () => void;
 }) {
   const localize = useTemplateCopy();
+  const original = WORKFLOWS.find(item => item.id === workflow?.id);
   const [name, setName] = useState(workflow?.name ?? "");
   const [trigger, setTrigger] = useState(workflow?.trigger ?? "");
   const [stepsText, setStepsText] = useState(workflow?.steps.join("\n") ?? "");
@@ -246,7 +248,7 @@ export function WorkflowEditor({
           aria-label="Workflow name"
           placeholder="Workflow name"
           size="small"
-          value={name}
+          value={name === original?.name ? localize(name) : name}
           onChange={setName}
           autoFocus
           autoComplete="off"
@@ -283,7 +285,7 @@ export function WorkflowEditor({
       <Textarea
         aria-label="Steps"
         placeholder={"Read the diff against main\nRun the tests\nSummarize what changed"}
-        value={stepsText}
+        value={stepsText === original?.steps.join("\n") ? original.steps.map(step => localize(step)).join("\n") : stepsText}
         onChange={setStepsText}
         rows={4}
         autoResize

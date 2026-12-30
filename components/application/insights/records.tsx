@@ -42,7 +42,7 @@ export function Editor({ label, title, fields, save, check }: {
       return field.options ? <Choice key={key} label={key} showLabel options={field.options} value={draft[key]} change={change} />
         : <Input key={key} label={t(key)} value={draft[key]} onChange={change} maxLength={90} />;
     })}
-    {error && <p className="text-body-2-regular text-text-secondary">{error}</p>}
+    {error && <p className="text-body-2-regular text-text-secondary">{t(error)}</p>}
   </Action>;
 }
 
@@ -76,7 +76,7 @@ export function Records({ title, columns, rows, groups, filters = {}, remove }: 
     onConfirm={() => { remove?.(ids); select(selected.filter(k => !ids.includes(k))); }} />;
   return <Panel title={t(title)} description={matches.length + (matches.length === 1 ? " record" : " records")}>
     <div className={styles.filters}>
-      <Input size="small" aria-label={"Search " + title} placeholder={t("Search records")}
+      <Input size="small" aria-label={t("Search " + title)} placeholder={t("Search records")}
         value={search} onChange={v => { setSearch(v); resetPage(); }} />
       <Choice label={title + " filter"} options={["All", ...groups]} value={group} change={g => { setGroup(g); resetPage(); }} />
       {Object.entries(filters).map(([k, values]) => <Choice key={k} label={t("Filter by " + k)}
@@ -98,7 +98,7 @@ export function Records({ title, columns, rows, groups, filters = {}, remove }: 
         </TableColumn>)}
       </TableHeader>
       <TableBody>{visible.map(r => <TableRow key={r.id} id={r.id} textValue={r.text}>
-        {remove && <TableCell><Checkbox slot={null} aria-label={"Select " + r.id} isSelected={checked.includes(r.id)}
+        {remove && <TableCell><Checkbox slot={null} aria-label={t("Select " + r.id)} isSelected={checked.includes(r.id)}
           onChange={v => select(v ? [...checked,r.id] : checked.filter(id => id !== r.id))} /></TableCell>}
         {r.cells.map((cell,i) => <TableCell key={columns[i]}><span className={cx(styles.cellLabel, "text-caption-1-medium")}>{t(columns[i])}</span>{i === columns.length - 1 ?
           <div className={styles.filters}>{cell}{remove && deletion([r.id], "Delete")}</div> : cell}</TableCell>)}

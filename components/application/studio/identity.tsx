@@ -24,6 +24,7 @@ const initial: Identity = { name: "Milo", role: "Product strategist", shape: "Ar
 const key = "boardui:agent:v1";
 
 export function Face({ agent }: { agent: Identity }) {
+  const t = useTranslate();
   const bodies = [
     "M50 8a42 42 0 1 0 .01 0", "M23 10H77Q90 10 90 23V77Q90 90 77 90H23Q10 90 10 77V23Q10 10 23 10",
     "M50 2L98 50L50 98L2 50Z", "M20 80C0 75 0 40 20 35Q29 0 58 17Q86 8 85 37C104 45 100 80 75 80Z",
@@ -32,7 +33,7 @@ export function Face({ agent }: { agent: Identity }) {
     "M12 88V47A38 38 0 0 1 88 47V88Z", "M10 10H90V49Q90 78 50 96Q10 78 10 49Z",
     "M50 4L90 26V74L50 96L10 74V26Z",
   ];
-  return <svg role="img" aria-label={agent.name + " · " + agent.shape} viewBox="0 0 100 100" className={styles.face}>
+  return <svg role="img" aria-label={(agent.name === initial.name ? t(agent.name) : agent.name) + " · " + t(agent.shape)} viewBox="0 0 100 100" className={styles.face}>
     <path d={bodies[shapes.indexOf(agent.shape)]} fill={colors[tones.indexOf(agent.tone)]} />
     <rect x="23" y="33" width="54" height="36" rx="17" fill="var(--color-background-primary-default)" />
     <g className={styles.eyes} fill="var(--color-text-primary)"><circle cx="39" cy="47" r="4" /><circle cx="61" cy="47" r={agent.face === "Curious" ? 6 : 4} /></g>
@@ -67,15 +68,16 @@ export function useIdentity() {
 export function Creator({ agent, save, close }: { agent: Identity; save: (data: Identity) => void; close: () => void }) {
   const t = useTranslate();
   const [draft, edit] = useState(agent);
+  const name = draft.name === initial.name ? t(draft.name) : draft.name;
   const field = (key: keyof Identity, label: string, options: string[]) =>
     <Choice label={t(label)} showLabel value={draft[key]} options={options} change={v => edit({ ...draft, [key]: v })} />;
   return <Drawer placement="end" size="lg" isOpen onOpenChange={v => !v && close()}>
     <DrawerHeader title={t("Agent creator")} description={t("Edit your assistant. Use Save to apply your changes.")} />
     <DrawerBody>
       <div className="grid gap-3">
-        <div className={styles.cover}><Face agent={draft} /><p className="text-title-2-medium wrap-anywhere">{draft.name}</p></div>
-        <Input label={t("Agent name")} value={draft.name} maxLength={32} onChange={name => edit({ ...draft, name })} />
-        <Input label={t("Specialty")} value={draft.role} maxLength={60} onChange={role => edit({ ...draft, role })} />
+        <div className={styles.cover}><Face agent={draft} /><p className="text-title-2-medium wrap-anywhere">{name}</p></div>
+        <Input label={t("Agent name")} value={name} maxLength={32} onChange={name => edit({ ...draft, name })} />
+        <Input label={t("Specialty")} value={draft.role === initial.role ? t(draft.role) : draft.role} maxLength={60} onChange={role => edit({ ...draft, role })} />
         <div className={styles.tools}>{field("shape","Shape",shapes)}{field("face","Expression",expressions)}{field("tone","Color",tones)}</div>
         <div className={styles.tools}>{field("voice","Voice",["Bright","Soft","Silent"])}{field("language","Language",["English","中文","日本語"])}
           {field("notices","Notifications",["All replies","Mentions","Off"])}</div>

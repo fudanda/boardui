@@ -115,7 +115,7 @@ function Payment() {
       </Row>
       <Row label={t("Email receipts")}><Switch aria-label={t("Email receipts")} isSelected={b.receipts} onChange={receipts => patch({ receipts })} /></Row>
       <Field label={t("Billing email")} kind="email" value={b.email} change={email => patch({ email })} />
-      <Row label={t("Billing address")} description={[company.street, company.postal, company.city, company.country].join(", ")}>
+      <Row label={t("Billing address")} description={t([company.street, company.postal, company.city, company.country].join(", "))}>
         <Link href={base + "/settings/company"} className="text-body-medium underline">{t("Edit in Company")}</Link>
       </Row>
       <Row label={t("Tax ID")}><bdi dir="ltr">{company.tax || "—"}</bdi></Row>

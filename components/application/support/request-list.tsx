@@ -14,7 +14,7 @@ import { SearchField } from "@/components/base/search-field/search-field";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
 import { cx } from "@/utils/cx";
-import { agents } from "./sample-tickets";
+import { agents, sampleSubject } from "./sample-tickets";
 import { StatusChips } from "./request-dialogs";
 import { requestPage, statuses, type Ticket } from "./tickets";
 import styles from "./support.module.css";
@@ -31,7 +31,7 @@ function Actions({ ticket, view, toggle, notify }: {
   const Icon = solved ? RiRestartLine : RiCheckLine;
   return (
     <Dropdown isOpen={open} onOpenChange={setOpen}>
-      <DropdownTrigger aria-label={"Actions for " + ticket.id}
+      <DropdownTrigger aria-label={t("Actions for " + ticket.id)}
         className={cx(buttonStyles.base, buttonStyles.size.small, buttonStyles.iconOnlySize.small, buttonStyles.variant.secondary)}>
         <RiMore2Fill className={buttonStyles.icon.small} aria-hidden />
       </DropdownTrigger>
@@ -73,7 +73,7 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
   const [sort, order] = useState("Default");
   const ordered = sort === "Default" ? tickets : [...tickets].sort((a,b) =>
     (sort === "Newest" ? 1 : -1)*(elapsedMinutes(a.updated)-elapsedMinutes(b.updated)));
-  const { rows, current, pages, total } = requestPage(ordered, status, query, page);
+  const { rows, current, pages, total } = requestPage(ordered, status, query, page, t);
 
   function top() {
     region.current?.focus({ preventScroll: true });
@@ -121,11 +121,11 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
           </TableHeader>
           <TableBody>
             {rows.map(ticket => (
-              <TableRow key={ticket.id} id={ticket.id} textValue={ticket.subject}>
+              <TableRow key={ticket.id} id={ticket.id} textValue={sampleSubject(ticket, t)}>
                 <TableCell>
                   <Button variant="ghost" className="h-auto max-w-full justify-start whitespace-normal bg-transparent p-0 text-start text-text-primary hover:underline"
-                    aria-label={"View " + ticket.id} onClick={() => view(ticket.id)}>
-                    <bdi className="block text-start [overflow-wrap:anywhere]">{ticket.subject}</bdi>
+                    aria-label={t("View " + ticket.id)} onClick={() => view(ticket.id)}>
+                    <bdi className="block text-start [overflow-wrap:anywhere]">{sampleSubject(ticket, t)}</bdi>
                   </Button>
                   <bdi dir="ltr" className="block text-caption-1-medium text-text-secondary">{ticket.id}</bdi>
                 </TableCell>
@@ -133,14 +133,14 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Avatar size="xs" src={agents[ticket.agent]} aria-hidden initials={ticket.agent[0]} />
-                    {ticket.agent}
+                    {t(ticket.agent)}
                   </div>
                 </TableCell>
                 <TableCell><span className="text-body-2-regular text-text-secondary">{t(ticket.updated)}</span></TableCell>
                 <TableCell>
                   <div className="flex items-center justify-end gap-2">
                     {ticket.status === "Waiting on you" && (
-                      <Button size="small" variant="secondary" aria-label={"Reply to " + ticket.id}
+                      <Button size="small" variant="secondary" aria-label={t("Reply to " + ticket.id)}
                         onClick={() => view(ticket.id)}>{t("Reply")}</Button>
                     )}
                     <Actions ticket={ticket} view={() => view(ticket.id)} toggle={() => toggle(ticket)} notify={notify} />

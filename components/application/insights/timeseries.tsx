@@ -68,7 +68,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
         {area && <Select size="sm" aria-label={t("Area mode")} selectedKey={mode} onSelectionChange={key => setMode(String(key))}>
           {modes.map(name => <SelectItem key={name} id={name}>{t(name)}</SelectItem>)}
         </Select>}
-        <Button size="small" variant="secondary" aria-label={title + " smooth curve"} aria-pressed={smooth}
+        <Button size="small" variant="secondary" aria-label={t(title + " smooth curve")} aria-pressed={smooth}
           onClick={() => setSmooth(!smooth)}>{smooth ? t("Smooth") : t("Linear")}</Button>
       </div>}>
       {combo && totals && <div className="flex flex-wrap gap-2">
@@ -78,8 +78,8 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
       {props.kind === "line" && data.length > 1 && <p className={secondary}>{t("Latest change ·")} {data.at(-1)?.raw[0] == null || data.at(-2)?.raw[0] == null ?
         "—" : count(data.at(-1)!.raw[0]! - data.at(-2)!.raw[0]!)}</p>}
       {!visible ? <p className={secondary}>{t("No measurements")}</p> :
-        <div role="slider" tabIndex={0} aria-label={title + " timeline"} aria-valuemin={0} aria-valuemax={data.length}
-          aria-valuenow={active + 1} aria-valuetext={[point?.label ?? "Total", ...text].join(", ")}
+        <div role="slider" tabIndex={0} aria-label={t(title + " timeline")} aria-valuemin={0} aria-valuemax={data.length}
+          aria-valuenow={active + 1} aria-valuetext={[t(point?.label ?? "Total"), ...text].join(", ")}
           className="relative min-h-48 min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           onBlur={() => select(undefined)} onMouseLeave={() => select(undefined)}
           onKeyDown={event => {
@@ -98,7 +98,7 @@ export function TimeSeries({ title, ...props }: ChartProps & { title: string }) 
               <ComposedChart data={data} accessibilityLayer={false} margin={{ top: 8, right: 6, bottom: 0, left: 0 }}
                 onMouseMove={read} onClick={read} onTouchMove={read}>
                 <CartesianGrid vertical={false} stroke="var(--color-separator-border)" strokeDasharray="3 4" />
-                <XAxis dataKey="label" {...common} minTickGap={14} interval="preserveStartEnd" tickMargin={8} />
+                <XAxis dataKey="label" tickFormatter={t} {...common} minTickGap={14} interval="preserveStartEnd" tickMargin={8} />
                 <YAxis {...common} width={46} tickCount={4} domain={normalized ? [0, 100] : combo ? [0, "auto"] : ["auto", "auto"]}
                   tickFormatter={n => normalized ? n + "%" : (combo ? "$" : "") + compact.format(n)} />
                 <Tooltip cursor={false} content={() => null} />

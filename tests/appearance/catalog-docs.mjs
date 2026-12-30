@@ -13,6 +13,11 @@ for (const entry of localEntries) {
   assert.ok(Object.keys(doc.snippets).length, slug);
   assert.match(doc.path, /^(components\/(base|application)\/.+\.tsx|styles\/(theme|typography)\.css)$/);
   assert.equal(doc.source, readFileSync(doc.path, "utf8"), slug);
+  for (const ref of [doc, ...(doc.alternatives ?? [])]) {
+    for (const prop of ref.props) {
+      if (prop.description) assert.match(prop.descriptionZh, /[\u4e00-\u9fff]/, slug + " " + prop.name + ": " + prop.description);
+    }
+  }
   assert.ok(!JSON.stringify(doc.props).includes(process.cwd().replaceAll("\\", "/")), slug);
   if (slug === "sidebar") {
     assert.equal(doc.name, "NavigationLayout");

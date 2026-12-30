@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
 import { Counter } from "@/components/base/badges/counter";
@@ -14,6 +15,7 @@ import { DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
  * surface classes mirror the dialog in components/base/modal/modal.tsx.
  */
 export function DrawerPreviewCard() {
+  const t = useTranslate();
   return (
     <div className="absolute inset-0 overflow-hidden">
       <div aria-hidden className="absolute inset-0 flex flex-col gap-3 p-5">
@@ -24,7 +26,7 @@ export function DrawerPreviewCard() {
       </div>
       <div aria-hidden className="absolute inset-0 bg-black/5 dark:bg-black/30" />
       <div className="absolute end-3 top-3 flex h-[346px] w-[320px] origin-top-right scale-50 flex-col gap-2 rounded-3xl border border-separator-border bg-background-full py-4 shadow-xs rtl:origin-top-left">
-        <DrawerHeader title="Contributor" />
+        <DrawerHeader title={t("Contributor")} />
         <div className="flex flex-1 flex-col gap-3 px-4">
           <div className="relative -mx-2 mb-6">
             <div className="h-[72px] overflow-hidden rounded-2xl bg-background-tertiary-default">
@@ -38,10 +40,10 @@ export function DrawerPreviewCard() {
             />
           </div>
           <div className="flex flex-col gap-0.5">
-            <p className="text-headline-medium text-text-primary">Mertcan Esmergül</p>
+            <p className="text-headline-medium text-text-primary">{t("Mertcan Esmergül")}</p>
             <div className="flex items-center gap-1.5">
-              <span className="text-body-regular text-text-secondary">@sitenley</span>
-              <Counter color="neutral">PRO</Counter>
+              <span className="text-body-regular text-text-secondary">{t("@sitenley")}</span>
+              <Counter color="neutral">{t("PRO")}</Counter>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -50,8 +52,8 @@ export function DrawerPreviewCard() {
           </div>
         </div>
         <DrawerFooter className="flex-row justify-end">
-          <Button variant="secondary">Message</Button>
-          <Button>Open full profile</Button>
+          <Button variant="secondary">{t("Message")}</Button>
+          <Button>{t("Open full profile")}</Button>
         </DrawerFooter>
       </div>
     </div>

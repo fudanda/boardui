@@ -51,7 +51,9 @@ export function SettingsSkills() {
     (filter === "all" || skill.source === filter) &&
     (search === "" ||
       skill.name.toLowerCase().includes(search) ||
-      skill.description.toLowerCase().includes(search));
+      skill.description.toLowerCase().includes(search) ||
+      localize(skill.name).toLowerCase().includes(search) ||
+      localize(skill.description).toLowerCase().includes(search));
   const visible = skills.filter(matches);
   const enabledCount = skills.filter((skill) => skill.enabled).length;
   const creating = editing?.id === null;

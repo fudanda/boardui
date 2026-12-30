@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { RiInformationLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { TOOLTIP_CARETS } from "@/components/base/tooltip/tooltip";
@@ -9,13 +10,14 @@ import { TOOLTIP_CARETS } from "@/components/base/tooltip/tooltip";
  * overlay machinery. Surface and caret mirror components/base/popover.
  */
 export function PopoverPreviewCard() {
+  const t = useTranslate();
   const caret = TOOLTIP_CARETS.top;
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-[9px]">
       <div className="relative w-[264px] shrink-0 rounded-[20px] border border-border-button-default bg-background-primary-default p-4 shadow-dropdown">
-        <p className="text-body-medium text-text-primary">Net revenue retention</p>
+        <p className="text-body-medium text-text-primary">{t("Net revenue retention")}</p>
         <p className="mt-0.5 text-body-2-regular text-text-secondary">
-          Revenue kept from existing customers over 12 months, upgrades included and churn taken out.
+          {t("Revenue kept from existing customers over 12 months, upgrades included and churn taken out.")}
         </p>
         <svg
           aria-hidden
@@ -28,7 +30,7 @@ export function PopoverPreviewCard() {
           <path d={caret.path} />
         </svg>
       </div>
-      <Button variant="secondary" size="small" leadingIcon={RiInformationLine} className="shrink-0">Details</Button>
+      <Button variant="secondary" size="small" leadingIcon={RiInformationLine} className="shrink-0">{t("Details")}</Button>
     </div>
   );
 }

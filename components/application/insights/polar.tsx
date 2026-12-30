@@ -64,7 +64,7 @@ export function RadarCard({ axes = skills, title = "Radar chart" }: { axes?: Axi
         const [x, y] = point(i, 101);
         const left = Math.min(101, Math.max(-1, 50 + (x - 100) * .6));
         return <Button key={label} variant="ghost" size="xs" className={styles.axis}
-          data-active={inspect.active === i || undefined} aria-label={label + ", " + current + " vs " + previous + " of " + max}
+          data-active={inspect.active === i || undefined} aria-label={t(label) + " · " + t("Current") + " " + count(current) + " / " + max + " · " + t("Previous") + " " + count(previous) + " / " + max}
           style={{ left: left + "%", top: y / 2 + "%" }} {...inspect.control(i)}>{t(label)}</Button>;
       })}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
+import { memberName } from "./sample-team";
 
 import { useState } from "react";
 import {
@@ -24,7 +25,7 @@ export function RolePicker({ value, onChange, name, disabled }: {
 }) {
   const t = useTranslate();
   return (
-    <Select label={name ? undefined : t("Role")} aria-label={name ? "Role for " + name : undefined}
+    <Select label={name ? undefined : t("Role")} aria-label={name ? t("Role") + " · " + name : undefined}
       size={name ? "sm" : "md"} isDisabled={disabled} selectedKey={value}
       className={name ? "w-28" : "w-full"} triggerClassName="w-full justify-between"
       onSelectionChange={key => {
@@ -75,13 +76,13 @@ export function InviteMembers({ people, available, capacity = seats, submit, bus
               <div className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
                 <Input label={t("Email addresses")} inputMode="email" inputDir="ltr" autoFocus isRequired isDisabled={busy}
                   placeholder={t("name@company.com")} hint={t("Separate multiple addresses with commas.")}
-                  value={addresses} isInvalid={!!invalid} errorMessage={invalid}
+                  value={addresses} isInvalid={!!invalid} errorMessage={t(invalid)}
                   onChange={value => { setAddresses(value); setError(""); }} />
                 <RolePicker value={role} onChange={setRole} disabled={busy} />
                 <p className="text-body-2-regular text-text-secondary">
                   {available} {t("of")} {capacity} {t("seats left. Each person takes a seat when they accept.")}
                 </p>
-                {error && <p role="alert" className="text-body-regular text-text-error-primary">{error}</p>}
+                {error && <p role="alert" className="text-body-regular text-text-error-primary">{t(error)}</p>}
               </div>
             </ModalBody>
             <ModalFooter>
@@ -114,14 +115,15 @@ export function MemberActions({ person, submit, busy, notify }: {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState<keyof typeof confirmations>();
   const [error, setError] = useState("");
-  const { email, name, status } = person;
+  const { email, status } = person;
+  const name = memberName(person, t);
   const actions: (keyof typeof confirmations)[] = status === "Invited"
     ? ["revoke"] : [status === "Members" ? "deactivate" : "reactivate", "remove"];
 
   return (
     <>
       <Dropdown isOpen={open} onOpenChange={setOpen}>
-        <DropdownTrigger aria-label={"Actions for " + (name || email)} isDisabled={busy}
+        <DropdownTrigger aria-label={t("Actions") + " · " + (name || email)} isDisabled={busy}
           className={cx(buttonStyles.base, buttonStyles.size.small, buttonStyles.iconOnlySize.small, buttonStyles.variant.secondary)}>
           <RiMore2Fill className={buttonStyles.icon.small} aria-hidden />
         </DropdownTrigger>
@@ -158,9 +160,9 @@ export function MemberActions({ person, submit, busy, notify }: {
       </Dropdown>
       {confirm && (
         <AlertDialog isOpen onOpenChange={value => { if (!value) setConfirm(undefined); }}
-          title={confirmations[confirm].label + "?"} variant={confirm === "reactivate" ? "default" : "danger"}
+          title={t(confirmations[confirm].label + "?")} variant={confirm === "reactivate" ? "default" : "danger"}
           description={<span className="[overflow-wrap:anywhere]"><bdi>{name || email}</bdi> · {t(confirmations[confirm].hint)}</span>}
-          confirmLabel={confirmations[confirm].label} pendingLabel="Saving…"
+          confirmLabel={t(confirmations[confirm].label)} pendingLabel={t("Saving…")} cancelLabel={t("Cancel")}
           onConfirm={async () => {
             try {
               await submit({ type: confirm, email });
@@ -169,7 +171,7 @@ export function MemberActions({ person, submit, busy, notify }: {
               throw e;
             }
           }}>
-          {error && <p role="alert" className="text-body-regular text-text-error-primary">{error}</p>}
+          {error && <p role="alert" className="text-body-regular text-text-error-primary">{t(error)}</p>}
         </AlertDialog>
       )}
     </>

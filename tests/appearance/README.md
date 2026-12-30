@@ -600,13 +600,17 @@ await selectLanguage(p, "zh-CN");
 在独立的 ego-lite 预览里运行。无有效偏好时，服务端 HTML 与首次访问都应为简体中文。旧浏览器脚本按英文角色名称定位，请先用顶栏选择 English，示例见上面的全站导航验收。不要清空浏览器存储。
 
 ```js
-const { verifyLanguage, verifyChineseLayouts } =
+const { verifyLanguage, verifyDemoLanguage, verifyChineseLayouts } =
   await import("file:///D:/boardui/tests/appearance/language.mjs");
 console.log(await verifyLanguage(p, "http://127.0.0.1:3194"));
+console.log(await verifyDemoLanguage(p, "http://127.0.0.1:3194"));
 console.log(await verifyChineseLayouts(p, "http://127.0.0.1:3194"));
 ```
 
 - `verifyLanguage` 覆盖筛选周期、刷新、个人资料、中文界面下的中英文导航搜索、320px 顶栏、登录注册和聊天页。结束时恢复进入测试时的界面语言。
+- `verifyDemoLanguage` 在中文界面搜索成员、支持工单和看板任务，往返切换手风琴组件的属性说明，并检查设置弹窗的内置规则。使用桌面视口，结束后返回首页并恢复原语言。
+- `node --test tests/appearance/demo-language.test.mjs` 检查内置姓名、工单对话、看板、双语搜索、日期和校验提示。用恰好与翻译词条相同的自定义文本检查误译。
+- 先运行 `npm run docs:generate`，再运行 `node tests/appearance/catalog-docs.mjs`。检查所有主组件和备选实现的非空属性说明是否含中文，并逐个编译可复制示例。更新源注释时同步检查 `scripts/prop-descriptions.mjs`。
 - `verifyChineseLayouts` 覆盖 BoardUI、Ant、Semi 的五种桌面导航，在 320px 模拟视口分别做一次语言往返切换并检查顶栏。开始时使用默认顶栏和面包屑，结束时恢复原布局、风格和语言。
 - 补充检查可在中文组件目录分别搜索“按钮”和“Button”，打开同一详情页，核对标题与示例源码。注册页填入示例邮箱，往返切换语言后核对输入值，勿提交表单。
 - `node --test tests/appearance/language.test.mjs` 检查语言白名单、无效偏好回退、日期、计数和未知文案。

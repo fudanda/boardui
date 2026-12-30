@@ -1,4 +1,5 @@
 "use client";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import {
   Children,
@@ -236,10 +237,11 @@ export function ModalHeader({
   icon: Icon,
   tone = "default",
   showCloseButton = true,
-  closeLabel = "Close",
+  closeLabel,
   className,
   children,
 }: ModalHeaderProps) {
+  const t = useTranslate();
   const context = useContext(ModalContext);
   const close = useModalClose();
   const setDescribed = context?.setDescribed;
@@ -271,7 +273,7 @@ export function ModalHeader({
         {children}
       </div>
       {showCloseButton ? (
-        <CloseButton data-slot="modal-close" size="sm" aria-label={closeLabel} onClick={close} className="mt-0.5 -me-1 shrink-0" />
+        <CloseButton data-slot="modal-close" size="sm" aria-label={closeLabel ?? t("Close")} onClick={close} className="mt-0.5 -me-1 shrink-0" />
       ) : null}
     </div>
   );

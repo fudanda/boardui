@@ -37,10 +37,19 @@ export function moveTicket(tickets: Ticket[], id: string, lane: string, before?:
   return rest;
 }
 
-export function visibleTickets(tickets: Ticket[], search: string, priority: string, owner: string, sort: string) {
+// A translated seed must never replace an edited title or become the saved value.
+export function displayTicket(ticket: Ticket, translate: (text: string) => string) {
+  const seed = initialTickets.find(row => row.id === ticket.id);
+  return {
+    title: seed?.title === ticket.title ? translate(ticket.title) : ticket.title,
+    description: seed?.description === ticket.description ? translate(ticket.description) : ticket.description,
+  };
+}
+
+export function visibleTickets(tickets: Ticket[], search: string, priority: string, owner: string, sort: string, translate = (text: string) => text) {
   const term = search.trim().toLowerCase();
   const matches = tickets.filter(t => (priority === "All priorities" || priority === t.priority) &&
-    (owner === "All owners" || owner === t.owner || t.collaborators?.includes(owner)) && [t.title, t.id, t.project].some(value => value.toLowerCase().includes(term)));
+    (owner === "All owners" || owner === t.owner || t.collaborators?.includes(owner)) && [t.title, t.id, t.project, displayTicket(t, translate).title, translate(t.project), translate(t.owner)].some(value => value.toLowerCase().includes(term)));
   return sortTickets(matches, sort);
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { useState } from "react";
 import {
   RiCalendarLine, RiCheckboxCircleLine, RiFolder3Line, RiFolderOpenLine, RiGroupLine,
@@ -51,16 +52,17 @@ const records: Record<string, readonly string[]> = {
 };
 
 export function WorkspacePage({ item }: { item?: NavigationItem }) {
+  const t = useTranslate();
   const [activeOnly, setActiveOnly] = useState(false);
   if (!item) return null;
   const rows = records[item.key];
-  return <section aria-label={item.label} className="grid min-w-0 gap-5 p-4 sm:p-6">
+  return <section aria-label={t(item.label)} className="grid min-w-0 gap-5 p-4 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-title-2-medium">{item.label}</h3>
-      <SegmentedControl aria-label="Work status" selectedKeys={[activeOnly ? "active" : "all"]}
+      <h3 className="text-title-2-medium">{t(item.label)}</h3>
+      <SegmentedControl aria-label={t("Work status")} selectedKeys={[activeOnly ? "active" : "all"]}
         onSelectionChange={keys => setActiveOnly(keys.has("active"))}>
-        <SegmentedControlItem id="all">All</SegmentedControlItem>
-        <SegmentedControlItem id="active">Active</SegmentedControlItem>
+        <SegmentedControlItem id="all">{t("All")}</SegmentedControlItem>
+        <SegmentedControlItem id="active">{t("Active")}</SegmentedControlItem>
       </SegmentedControl>
     </div>
     <ul className="divide-y divide-separator-border rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default px-4">
@@ -68,10 +70,10 @@ export function WorkspacePage({ item }: { item?: NavigationItem }) {
         <li key={name} className="flex items-center gap-3 py-4">
           <Avatar size="sm" initials={["AW", "LM", "MC"][i]} color={i === 0 ? "blue" : "neutral"} />
           <div className="grid min-w-0 flex-1 gap-2">
-            <span className="truncate text-body-medium">{name}</span>
-            <ProgressBar aria-label={name} value={[78, 42, 100][i]} />
+            <span className="truncate text-body-medium">{t(name)}</span>
+            <ProgressBar aria-label={t(name)} value={[78, 42, 100][i]} />
           </div>
-          <Chip color={i === 2 ? "lime" : "neutral"}>{i === 2 ? "Done" : "Active"}</Chip>
+          <Chip color={i === 2 ? "lime" : "neutral"}>{i === 2 ? t("Done") : t("Active")}</Chip>
         </li>
       ))}
     </ul>

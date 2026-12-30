@@ -72,7 +72,7 @@ function Changes({ thread, update, full, maximize }: {
       </div>
       <div key={refresh} className={styles.canvas} style={{ maxWidth: compact ? "20rem" : "100%", marginInline: "auto", borderRadius: reverted.includes(2) ? ".5rem" : "1.5rem" }}>
       <img src={"/carousel/" + image + ".webp"} alt="" className="aspect-video w-full object-cover" />
-      <div className="grid gap-2 p-4"><p className="text-title-1-medium">{reverted.includes(0) ? t("Welcome") : t(title)}</p><p className="text-body-medium">{reverted.includes(1) ? t("Learn more") : action} →</p></div></div>
+      <div className="grid gap-2 p-4"><p className="text-title-1-medium">{reverted.includes(0) ? t("Welcome") : t(title)}</p><p className="text-body-medium">{reverted.includes(1) ? t("Learn more") : t(action)} →</p></div></div>
     </div>}
     {terminal && <pre dir="ltr" className="whitespace-pre-wrap rounded-xl bg-background-primary-default p-3">{t("Demo terminal")}{"\n"}{t("$ git diff --stat")}{"\n"}{paths.filter((_,i) => !reverted.includes(i)).join("\n") || "Clean"}</pre>}
   </Panel>;
@@ -103,17 +103,17 @@ function Transcript({ thread, update }: { thread: Thread; update: (patch: Partia
   return <div className="relative">
     <div className={styles.history} role="log" aria-label={t("Messages")} tabIndex={0} ref={ref} onScroll={fade.onScroll}>
       {thread.messages.map((m, i) => <article key={i} data-mine={m.mine} className={styles.message}>
-        <h3 className="text-body-2-medium">{m.author === "Workspace" ? t(m.author) : m.author}</h3>
-        {m.text && <p dir="auto" className="text-body-regular whitespace-pre-wrap">{m.text}</p>}
+        <h3 className="text-body-2-medium">{t(m.author)}</h3>
+        {m.text && <p dir="auto" className="text-body-regular whitespace-pre-wrap">{m.mine ? m.text : t(m.text)}</p>}
         {!!m.files?.length && <p className="text-body-2-medium">{t("Attached ·")} {m.files.join(", ")}</p>}
-        {m.meta && <p className="text-caption-1-medium">{m.meta}</p>}
+        {m.meta && <p className="text-caption-1-medium">{t(m.meta)}</p>}
         {m.search && <Sources query={m.text} pending={m === last && !!thread.pending?.length} />}
         {!m.mine && <div className={styles.tools}>{(["Helpful","Retry"] as const).map(vote =>
           <Button key={vote} size="xs" variant={m.vote === vote ? "secondary" : "ghost"} aria-pressed={m.vote === vote}
             onClick={() => update({ messages: thread.messages.map((r, j) => j === i ? { ...r, vote: m.vote === vote ? undefined : vote } : r) })}>
             {vote === "Helpful" ? t(vote) : t("Needs work")}</Button>)}</div>}
       </article>)}
-      {thread.pending?.length ? <p className={secondary}>{thread.pending[0].author} {t("is responding…")}</p> : null}
+      {thread.pending?.length ? <p className={secondary}>{t(thread.pending[0].author)} {t("is responding…")}</p> : null}
     </div>
     <ScrollFade progress={fade.progress} surfaceClassName={charts.fade} />
   </div>;
@@ -157,7 +157,10 @@ function Chat({ group }: { group: boolean }) {
 
   const thread = threads.find(t => t.id === current)!;
   const name = (m: Member) => m === "Personal" ? agent.name : rosterRows.find(r => r.id === m)?.profile.name ?? m;
-  const matching = threads.filter(t => [t.title, ...t.messages.map(m => m.text)].some(s => s.toLowerCase().includes(query.trim().toLowerCase())));
+  const term = query.trim().toLowerCase();
+  const matches = (text: string) => text.toLowerCase().includes(term);
+  const matching = threads.filter(row => matches(row.title) || matches(t(row.title)) ||
+    row.messages.some(m => matches(m.text) || (!m.mine && matches(t(m.text)))));
   const custom = rosterRows.find(a => a.id === target);
   async function copy() {
     try { await navigator.clipboard.writeText(thread.messages.map(m => m.author + " · " + m.text).join("\n")); tell("Conversation copied"); }
@@ -197,7 +200,7 @@ function Chat({ group }: { group: boolean }) {
     actions={<Button leadingIcon={RiAddLine} disabled={!ready || threads.length >= 30} onClick={() => add(false)}>{t("New chat")}</Button>}>
     <div className={layout.content}>
       <p className={secondary}>{t("Local demo · Sample replies and search results · Files stay on this device")}</p>
-      {(error || notice) && <p role="status">{error || notice}</p>}
+      {(error || notice) && <p role="status">{t(error || notice)}</p>}
       <div className={styles.workspace} data-full={full} data-chat={!group}>
         <div className={styles.threads} hidden={full}>
           <Panel title={group ? t("Conversations") : t("Repositories")} tools={
@@ -211,8 +214,8 @@ function Chat({ group }: { group: boolean }) {
                 if (threads.some(t => t.id === key)) select(key);
               }}>
               {[...new Set(matching.map(t => t.project))].map(project => <TreeViewItem key={project} id={project} label={t(project)}>
-                {matching.filter(t => t.project === project).map(t => <TreeViewItem key={t.id} id={t.id} label={t.title}
-                  trailingContent={t.pending?.length ? "…" : null} />)}
+                {matching.filter(t => t.project === project).map(row => <TreeViewItem key={row.id} id={row.id} label={t(row.title)}
+                  trailingContent={row.pending?.length ? "…" : null} />)}
               </TreeViewItem>)}
             </TreeView>}
             {group && <div className={styles.tools}>
@@ -221,7 +224,7 @@ function Chat({ group }: { group: boolean }) {
               <p className={secondary}>{persist ? t("Saving locally") : t("Optional local history")} {t("· Last 100 messages, filenames and drafts per chat")}</p>
             </div>}
           </Panel>
-          <Panel title={thread.title} description={participants.map(name).join(" · ")}>
+          <Panel title={thread.title} description={participants.map(m => t(name(m))).join(" · ")}>
             <div className={styles.tools}>
               <Button variant="ghost" size="small" onClick={copy}>{t("Copy conversation")}</Button>
               <Button variant="secondary" size="small" aria-pressed={!!thread.brief} onClick={() => update({ brief: !thread.brief })}>{t("Guided brief")}</Button>
@@ -240,13 +243,13 @@ function Chat({ group }: { group: boolean }) {
         {group ? <div className="grid min-w-0 gap-4">
           <Panel title={t("Participants")} description={t("Select one for a direct message or more for a group.")}>
             <div className={styles.cover}><Face agent={agent} />
-              <div className="grid min-w-0 gap-1 wrap-anywhere"><p className="text-body-medium">{agent.name}</p><p className={secondary}>{agent.role}</p>
+              <div className="grid min-w-0 gap-1 wrap-anywhere"><p className="text-body-medium">{agent.name === "Milo" ? t(agent.name) : agent.name}</p><p className={secondary}>{agent.role === "Product strategist" ? t(agent.role) : agent.role}</p>
                 <Button variant="secondary" size="small" onClick={() => edit(true)}>{t("Edit agent")}</Button></div></div>
             <div className={styles.tools}>{[...members,...rosterRows.map(a => a.id)].map(m => {
               const active = participants.includes(m);
               return <Button key={m} size="small" aria-pressed={active} disabled={busy || (active && participants.length === 1)}
                 onClick={() => update({ members: active ? participants.filter(v => v !== m) : [...participants, m] })}
-                variant={active ? "primary" : "secondary"}>{name(m)}</Button>;
+                variant={active ? "primary" : "secondary"}>{t(name(m))}</Button>;
             })}</div>
           </Panel>
           <Panel title={t("Your agents")} tools={<Button size="small" disabled={rosterRows.length >= 12} onClick={() => manage("new")}>{t("Create agent")}</Button>}>
@@ -266,7 +269,7 @@ function Chat({ group }: { group: boolean }) {
               return <div className={styles.tools} key={plugin}>
                 <img alt="" className="size-8" src={"/ai-chat/plugin-" + plugin.toLowerCase() + ".svg"} />
                 <span className="flex-1 text-body-medium">{t(plugin)}</span>
-                <Button aria-label={(enabled ? "Disable " : "Enable ") + plugin} size="small" variant="secondary"
+                <Button aria-label={t(enabled ? "Disable" : "Enable") + " " + t(plugin)} size="small" variant="secondary"
                   onClick={() => update({ plugins: enabled ? thread.plugins.filter(p => p !== plugin) : [...thread.plugins, plugin] })}>
                   {enabled ? t("Disable") : t("Enable")}</Button>
               </div>;

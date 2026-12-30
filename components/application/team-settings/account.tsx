@@ -107,12 +107,12 @@ export function Account({ page = "account" }: { page?: "account" | "security" | 
           patch({ photo });
           update("people", people => people.map(p => p.role === "Owner" ? { ...p, photo: photo || undefined } : p));
         }} />
-        <Field label={t("Full name")} value={a.name} change={name => {
+        <Field label={t("Full name")} value={a.name === "Mertcan" ? t(a.name) : a.name} change={name => {
           patch({ name });
           update("people", people => people.map(p => p.role === "Owner" ? { ...p, name } : p));
         }} />
         <AccountEmail />
-        <Field label={t("Job title")} value={a.job} change={job => patch({ job })} />
+        <Field label={t("Job title")} value={a.job === "Product designer" ? t(a.job) : a.job} change={job => patch({ job })} />
         <Row label={t("Language")}><LanguagePicker field /></Row>
         <Row label={t("Time zone")}><Choice label={t("Time zone")} options={zones} value={a.zone} change={zone => patch({ zone })} /></Row>
       </Section>}

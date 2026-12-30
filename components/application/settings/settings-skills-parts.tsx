@@ -30,7 +30,7 @@ import { Input } from "@/components/base/input/input";
 import { Switch } from "@/components/base/switch/switch";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { cx } from "@/utils/cx";
-import { SKILL_SOURCES, type Skill, type SkillDraft } from "./settings-skills-data";
+import { SKILLS, SKILL_SOURCES, type Skill, type SkillDraft } from "./settings-skills-data";
 
 /**
  * Rows, the inline form and the empty state for the settings modal's Skills
@@ -206,6 +206,7 @@ export function SkillForm({
   onCancel: () => void;
 }) {
   const localize = useTemplateCopy();
+  const original = SKILLS.find(item => item.id === skill?.id);
   const [name, setName] = useState(skill?.name ?? initialName);
   const [description, setDescription] = useState(skill?.description ?? "");
   const [instructions, setInstructions] = useState(skill?.instructions ?? "");
@@ -245,7 +246,7 @@ export function SkillForm({
           aria-label="Skill name"
           placeholder="Skill name"
           size="small"
-          value={name}
+          value={name === original?.name ? localize(name) : name}
           onChange={setName}
           isInvalid={nameTaken}
           errorMessage={nameTaken ? localize("This name is taken.") : undefined}
@@ -257,7 +258,7 @@ export function SkillForm({
           aria-label="When to use it"
           placeholder="When should the agent use it?"
           size="small"
-          value={description}
+          value={description === original?.description ? localize(description) : description}
           onChange={setDescription}
           autoComplete="off"
           className="@md:min-w-0 @md:flex-1"
@@ -266,7 +267,7 @@ export function SkillForm({
       <Textarea
         aria-label="Instructions"
         placeholder="Write the steps, rules and examples the agent should follow."
-        value={instructions}
+        value={instructions === original?.instructions ? localize(instructions) : instructions}
         onChange={setInstructions}
         rows={4}
         autoResize

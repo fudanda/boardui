@@ -26,3 +26,9 @@ sampleTeam.push(
   { name: "", email: "bea@example.com", role: "Admin", status: "Invited", teams: ["Design"], activity: "2 days ago", twoFactor: false },
   { name: "", email: "val@example.com", role: "Viewer", status: "Invited", teams: [], activity: "5 days ago", twoFactor: false },
 );
+
+const originalNames = new Map(sampleTeam.map(person => [person.email, person.name]));
+
+export function memberName(person: Person, translate: (name: string) => string) {
+  return originalNames.get(person.email) === person.name ? translate(person.name) : person.name;
+}

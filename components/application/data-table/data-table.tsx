@@ -293,7 +293,8 @@ export function DataTableExample({
   }
 
   const externalRows = model?.rows;
-  const data = useMemo(() => externalRows ?? filterCustomers(CUSTOMERS, filters), [externalRows, filters]);
+  const t = useTranslate();
+  const data = useMemo(() => externalRows ?? filterCustomers(CUSTOMERS, filters, t), [externalRows, filters, t]);
   const [previousFilters, setPreviousFilters] = useState(filters);
   if (previousFilters !== filters) {
     setPreviousFilters(filters);

@@ -113,7 +113,7 @@ export function Field({ label, value, change, kind = "text", description, valida
           }} onBlur={commit} onKeyDown={event => {
             if (event.key === "Escape") reset();
             if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur();
-          }} isInvalid={!!error} errorMessage={error} />
+          }} isInvalid={!!error} errorMessage={t(error)} />
         {saved && <span role="status" className="text-caption-1-medium text-text-secondary">{t("Saved")}</span>}
       </div>
     </Row>
@@ -136,7 +136,7 @@ export function Action({ label, title, description, confirm, danger, disabled, v
             <ModalFooter>
               <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
               <Button variant={danger ? "danger" : "primary"} disabled={!valid} onClick={() => { onConfirm(); close(); }}>
-                {confirm ?? "Confirm"}
+                {t(confirm ?? "Confirm")}
               </Button>
             </ModalFooter>
           </>

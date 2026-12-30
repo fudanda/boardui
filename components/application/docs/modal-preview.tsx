@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { RiErrorWarningLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { ModalFooter, ModalHeader } from "@/components/base/modal/modal";
@@ -10,18 +11,19 @@ import { ModalFooter, ModalHeader } from "@/components/base/modal/modal";
  * the dialog in components/base/modal/modal.tsx.
  */
 export function ModalPreviewCard() {
+  const t = useTranslate();
   return (
     <div className="flex w-[400px] flex-col gap-2 rounded-3xl border border-separator-border bg-background-full py-4 shadow-xs">
       <ModalHeader
-        title="Delete project?"
-        description="Acme Dashboard and its 24 files will be deleted for everyone. You can't undo this."
+        title={t("Delete project?")}
+        description={t("Acme Dashboard and its 24 files will be deleted for everyone. You can't undo this.")}
         icon={RiErrorWarningLine}
         tone="danger"
         showCloseButton={false}
       />
       <ModalFooter className="flex-row justify-end">
-        <Button variant="secondary">Cancel</Button>
-        <Button variant="danger">Delete project</Button>
+        <Button variant="secondary">{t("Cancel")}</Button>
+        <Button variant="danger">{t("Delete project")}</Button>
       </ModalFooter>
     </div>
   );

@@ -186,7 +186,7 @@ export function Heatmap({ rows, columns, title = "Activity by day", unit = "even
               const v = row.values[i] ?? null;
               const level = intensity(v, max);
               return (
-                <Button key={column} aria-label={row.label + " " + column + " UTC · " + (v ?? "Missing")} variant="ghost"
+                <Button key={column} aria-label={t(row.label) + " " + column + " UTC · " + (v ?? t("Missing"))} variant="ghost"
                   className={cx(styles.tile, i === x && j === y && "ring-2 ring-border-focus-ring")}
                   tabIndex={j * columns.length + i === tabStop ? 0 : -1}
                   onFocus={() => { setTabStop(j * columns.length + i); setActive([j, i]); }}

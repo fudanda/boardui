@@ -360,7 +360,7 @@ export function SettingsStorage() {
     const rows = files.filter(
       (f) =>
         (kindFilter === "all" || f.kind === kindFilter) &&
-        (q === "" || f.name.toLowerCase().includes(q)),
+        (q === "" || f.name.toLowerCase().includes(q) || (f.id.startsWith("file-") && localize(f.name).toLowerCase().includes(q))),
     );
     if (sort) {
       const { key, dir } = sort;
@@ -379,7 +379,7 @@ export function SettingsStorage() {
       );
     }
     return rows;
-  }, [files, kindFilter, query, sort, recency]);
+  }, [files, kindFilter, query, sort, recency, localize]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentPage = Math.min(page, totalPages);
@@ -471,7 +471,7 @@ export function SettingsStorage() {
           <div className="flex flex-col justify-center">
             <p className="text-body-medium whitespace-nowrap text-text-tertiary">Stored in</p>
             <p className="text-body-medium whitespace-nowrap text-text-primary">
-              {filtered.length.toLocaleString()} files
+              {localize(`${filtered.length.toLocaleString("en-US")} files`)}
             </p>
           </div>
           <div className="flex items-center gap-2.5">
@@ -570,7 +570,7 @@ export function SettingsStorage() {
                       <div className="flex min-w-0 items-center gap-2">
                         <StoredFileIcon kind={file.kind} />
                         <span className="truncate text-body-medium text-text-primary">
-                          {file.name}
+                          {file.id.startsWith("file-") ? localize(file.name) : <bdi translate="no">{file.name}</bdi>}
                         </span>
                       </div>
                     </div>
@@ -588,7 +588,7 @@ export function SettingsStorage() {
                       <span onClick={() => deleteFile(file.id)}>
                         <RowActionButton icon={RiDeleteBin6Line} label="Delete file" />
                       </span>
-                      <RowMoreMenu name={file.name} />
+                      <RowMoreMenu name={file.id.startsWith("file-") ? localize(file.name) : file.name} />
                     </div>
                   </div>
                 </AnimatedRow>

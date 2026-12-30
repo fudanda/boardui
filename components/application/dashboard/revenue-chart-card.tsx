@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { useId, useState } from "react";
 import { Area, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -95,6 +96,7 @@ export function RevenueChartCard({
   title?: string;
   className?: string;
 } = {}) {
+  const t = useTranslate();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const gradientId = useId();
 
@@ -122,7 +124,7 @@ export function RevenueChartCard({
       {/* Header: label over the count-up figure and its delta; legend on the right */}
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="w-full text-body-medium text-text-secondary">{label}</p>
+          <p className="w-full text-body-medium text-text-secondary">{t(label)}</p>
           <div className="flex w-full items-center gap-2">
             <p
               key={activeIndex ?? "total"}
@@ -135,17 +137,17 @@ export function RevenueChartCard({
             </Chip>
           </div>
           <p className="text-body-2-medium text-text-tertiary tabular-nums">
-            ${formatMoney(comparison)} {point ? "a year earlier" : "last year"}
+            ${formatMoney(comparison)} {point ? t("a year earlier") : t("last year")}
           </p>
         </div>
         <dl className="flex shrink-0 items-center gap-4 text-body-2-medium text-text-secondary">
           <div className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-chart-2-active" aria-hidden />
-            <dt>This year</dt>
+            <dt>{t("This year")}</dt>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-chart-neutral" aria-hidden />
-            <dt>Last year</dt>
+            <dt>{t("Last year")}</dt>
           </div>
         </dl>
       </div>
@@ -177,7 +179,7 @@ export function RevenueChartCard({
               axisLine={false}
               tick={{ fontSize: 12, fill: "var(--color-text-tertiary)" }}
             />
-            <XAxis
+            <XAxis tickFormatter={t}
               dataKey="label"
               tickLine={false}
               axisLine={false}

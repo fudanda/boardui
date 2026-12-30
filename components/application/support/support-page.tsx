@@ -59,7 +59,7 @@ export function SupportPage() {
   const pending = useRef(new Set<string>());
   const trigger = useRef<HTMLElement | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const active = selected === chat.id ? chat : tickets.find(t => t.id === selected);
+  const active = selected === chat.id ? chat : tickets.find(ticket => ticket.id === selected);
 
   useEffect(() => {
     // Consume the dashboard shortcut once, so refresh does not restart a cancelled form.
@@ -134,7 +134,7 @@ export function SupportPage() {
       actions={<Button leadingIcon={RiAddLine} onClick={() => setCreating(true)}>{t("New request")}</Button>}>
       <StatCards stats={metrics(tickets)} className="gap-2 sm:gap-4" />
       <div ref={list} className="min-w-0">
-        <RequestList key={tickets[0]?.id} tickets={tickets} view={view} notice={notice} notify={setNotice}
+        <RequestList key={tickets[0]?.id} tickets={tickets} view={view} notice={t(notice)} notify={setNotice}
           toggle={ticket => {
             change(ticket.id, { type: ticket.status === "Solved" ? "reopen" : "solve" });
             requestAnimationFrame(focusList);
