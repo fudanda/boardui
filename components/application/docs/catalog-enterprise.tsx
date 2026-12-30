@@ -3,6 +3,12 @@
 import { useState } from "react";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { Button } from "@/components/base/buttons/button";
+import { PageContainer } from "@/components/application/page-layout/page-container";
+import { MasterDetailLayout } from "@/components/application/page-layout/master-detail-layout";
+import { SplitPane } from "@/components/application/page-layout/split-pane";
+import { NavListPanel } from "@/components/application/page-layout/nav-list-panel";
+import { SectionNavigation } from "@/components/application/page-layout/section-navigation";
+import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { ActionMenu } from "@/components/base/buttons/action-menu";
 import { Banner, Empty, ErrorState, LoadingState, Result } from "@/components/base/feedback/feedback";
 import { CopyButton, DateTimeText, Descriptions, EllipsisText, OverflowTagList, StatusTag } from "@/components/base/feedback/details";
@@ -13,6 +19,91 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "page-container": [PageContainer, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [expanded, show] = useState(true);
+      return <PageContainer title={t("User management")} className="h-72 bg-background-full p-3"
+        toolbar={<Button size="small" variant="secondary" onClick={() => show(!expanded)}>{t(expanded ? "Collapse" : "Expand")}</Button>}>
+        <div className="grid gap-2">
+          {Array.from({ length: expanded ? 12 : 1 }, (_, i) => <div key={i}
+            className="rounded-xl border border-border-button-default bg-background-primary-default p-4 text-body-medium text-text-primary">
+            {t("Department")} {i + 1}
+          </div>)}
+        </div>
+      </PageContainer>;
+    },
+  }],
+  "master-detail-layout": [MasterDetailLayout, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [selected, select] = useState("Engineering");
+      const items = ["Engineering", "Design", "Product team"].map(id => ({ id, label: t(id) }));
+      return <MasterDetailLayout className="h-80" detailTitle={t(selected)} selectedKey={selected} onSelectionChange={select}
+        master={open => <NavListPanel title={t("Departments")} items={items} selectedKey={selected} onSelectionChange={open} />}>
+        <div className="p-4"><Descriptions items={[
+          { label: t("Department"), value: t(selected) },
+          { label: t("Members"), value: selected === "Engineering" ? 12 : selected === "Design" ? 4 : 8 },
+        ]} /></div>
+      </MasterDetailLayout>;
+    },
+  }],
+  "split-pane": [SplitPane, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [width, setWidth] = useState(240);
+      return <div className="grid gap-3">
+        <SplitPane className="h-44" width={width} defaultWidth={240} onWidthChange={setWidth} minWidth={96} secondaryMinWidth={96}
+          primary={<div className="h-full rounded-xl bg-background-secondary-default p-3 text-body-medium">{t("Departments")}</div>}
+          secondary={<div className="h-full rounded-xl border border-border-button-default p-3 text-body-medium">{t("User list")}</div>} />
+        <p className="text-body-2-regular text-text-secondary">{t("Drag or use the arrow keys. Double-click to reset.")}</p>
+      </div>;
+    },
+    "RTL": function Example() {
+      const t = useTranslate();
+      return <DirectionProvider locale="ar">
+        <SplitPane className="h-44" minWidth={96} secondaryMinWidth={96}
+          primary={<div className="h-full rounded-xl bg-background-secondary-default p-3">{t("Departments")}</div>}
+          secondary={<div className="h-full rounded-xl border border-border-button-default p-3">{t("User list")}</div>} />
+      </DirectionProvider>;
+    },
+  }],
+  "nav-list-panel": [NavListPanel, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [selected, select] = useState("order_status");
+      const [favorites, update] = useState<string[]>([]);
+      const items = [["order_status", "Order status"], ["ticket_priority", "Ticket priority"],
+        ["task_status", "Task status"], ["device_type", "Device type"]].map(([id, name]) => {
+        const saved = favorites.includes(id);
+        return { id, label: t(name), description: id, trailing: saved && <StatusTag>{t("Saved")}</StatusTag>,
+          actions: [{ id: "save", label: t(saved ? "Remove from favorites" : "Add to favorites"),
+            run: () => update(saved ? favorites.filter(key => key !== id) : [...favorites, id]) }] };
+      });
+      return <div className="mx-auto h-80 max-w-sm"><NavListPanel title={t("Dictionaries")} items={items}
+        selectedKey={selected} pageSize={3} onSelectionChange={select} /></div>;
+    },
+  }],
+  "section-navigation": [SectionNavigation, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const sections = [
+        { id: "profile", label: t("Profile"), content: <Descriptions items={[
+          { label: t("Department"), value: t("Design") },
+          { label: t("Job title"), value: t("Product designer") },
+        ]} /> },
+        { id: "contact", label: t("Contact details"), content: <Descriptions items={[
+          { label: t("Email"), value: <bdi dir="ltr">lin@example.com</bdi> },
+          { label: t("Phone"), value: null },
+        ]} /> },
+        { id: "permissions", label: t("Permissions"), content: <Descriptions items={[
+          { label: t("Account role"), value: t("Member") },
+          { label: t("Two-factor authentication"), value: <StatusTag color="lime">{t("Enabled")}</StatusTag> },
+        ]} /> },
+      ];
+      return <div className="h-80"><SectionNavigation sections={sections} /></div>;
+    },
+  }],
   "pro-table": [ProTable, {
     "Batch selection": function Example() {
       const t = useTranslate();

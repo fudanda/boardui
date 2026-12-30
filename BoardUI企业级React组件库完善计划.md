@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。首批组件的实施与复测见[验收记录](#records)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)和[后台页面布局](#layout-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,11 +17,11 @@
 
 ## 开发进度
 
-**M7 已验收 39/138 项，已完成 2/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。下一阶段为 [M7.3 后台页面布局](#tasks-m7-3)。
+**M7 已验收 44/138 项，已完成 3/13 个里程碑。** [首批试点](#records) 10/10 条用例通过，[M7.3 布局验收](#layout-record)覆盖两个示例页。下一阶段为 [M7.4 企业表单](#tasks-m7-4)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
-- [ ] [M7.3 后台页面布局](#tasks-m7-3)　5 项
+- [x] [M7.3 后台页面布局](#tasks-m7-3)　5 项
 - [ ] [M7.4 企业表单](#tasks-m7-4)　13 项
 - [ ] [M7.5 树表与树选择](#tasks-m7-5)　7 项
 - [ ] [M7.6 组织与权限](#tasks-m7-6)　11 项
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，首个入口为[在线会话](app/enterprise/sessions/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)和[用户管理](app/enterprise/users/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -596,7 +596,29 @@ npm run build
 
 **限制**　Windows 拒绝了测试工具的剪贴板写入。复制成功和拒绝通过模拟接口验证，双单元格粘贴与非法数字整批取消通过浏览器合成粘贴事件验证。系统剪贴板端到端链路待有条件时复测。未连接真实会话、执行 ArcBase 页面迁移或测量生产性能。11～17 人天仍为原估算，未统计实际人天。
 
-### 9.4 后续里程碑记录模板
+<a id="layout-record"></a>
+
+### 9.4 M7.3 后台页面布局验收记录 · 2026-12-30
+
+**示例入口**　`/enterprise/dictionaries` 提供 12 组字典，可查找字典、查看键值映射和详情。`/enterprise/users` 按部门筛选 29 名示例成员，可搜索、分页并查看角色分布。两个页面共用[分栏示例](components/application/enterprise/enterprise-directory.tsx)，右侧表格复用 `ProTable`。五个布局组件均可在本地组件目录单独体验。
+
+| 编号与源码 | 接入方式与行为 |
+|---|---|
+| C72 [PageContainer](components/application/page-layout/page-container.tsx) | 在有确定高度的父容器内固定标题和工具栏。默认由内容区滚动，分栏时传 `scroll="panels"`，由各栏独立滚动并显示顶部渐隐。 |
+| C73 [MasterDetailLayout](components/application/page-layout/master-detail-layout.tsx) | 由调用方管理 `selectedKey`，将 `master` 提供的选择回调交给列表。支持折叠、换边与窄屏返回。按需提供按租户、用户和页面区分的 `preferenceKey`，保存栏宽、位置和折叠状态。 |
+| C74 [SplitPane](components/application/page-layout/split-pane.tsx) | 按容器可用宽度调整。默认两栏最小宽度为 240 和 360 像素，分隔栏为 16 像素。支持拖动、方向键微调、Shift 加速、Home/End 和双击复位。临时缩窄保留用户设定的宽度。 |
+| C75 [NavListPanel](components/application/page-layout/nav-list-panel.tsx) | 组合搜索、分页和行操作。过滤结果不强制改变选中项，行菜单可独立操作。窄屏返回列表时保留搜索、页码和焦点。 |
+| C76 [SectionNavigation](components/application/page-layout/section-navigation.tsx) | 传入含 `id`、`label`、`content` 的章节列表。滚动时同步当前章节，可通过 `onActiveChange` 获取变化。窄栏改用下拉选择跳转。 |
+
+**浏览器验收**　使用 ego-lite 在本地演示站运行[布局验收脚本](tests/appearance/page-layout.mjs)。`verifyDirectory` 分别检查字典与用户页面，覆盖 BoardUI、Ant、Semi × 浅色与深色 × 中文与英文 × 1440、1024、768、390、320 像素宽，高度为 844 像素。两个页面各 60 组，共 120 组通过。已修复英文用户页在 320 像素宽时的横向溢出并复测。表格可在栏内横向滚动，页面无额外横向溢出。
+
+`verifyPanelControls` 验证拖动、键盘调整、换边、重载恢复、复位、折叠、收藏、窄屏章节跳转及返回列表后重新打开同一项。`verifyNavigationModes` 验证字典页切换五种全站导航后保持搜索与选中项。另在组件示例中复测 RTL 键盘方向、标题固定和顶部渐隐复位。
+
+**工程检查**　`npm run docs:generate`、`npm run typecheck`、`node --test --test-reporter=spec tests/appearance/*.test.mjs`（100 项，含[布局测试](tests/appearance/page-layout.test.mjs)）、`node tests/appearance/catalog-docs.mjs`（125 份文档、228 个示例模块）、`node tests/appearance/standalone.mjs --tables --ant` 和 `npm run build`（161 个静态页面）均通过。
+
+**范围**　两个页面使用本地示例数据，收藏仅在当前页面内生效。未接入真实业务接口或实现用户、字典的增删改，表单与树形交互按后续里程碑推进。M8 迁移尚未启动。4～6 人天为原估算，未统计实际人天。
+
+### 9.5 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -651,7 +673,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.3 清单](#tasks-m7-3) 开发后台页面布局，沿用本批查询、表格和反馈组件验证主从区域、滚动归属与窄屏返回。
+**下一步**　按 [M7.4 清单](#tasks-m7-4) 开发企业表单，验证同一套字段在弹窗、抽屉和行编辑中的回填、联动、提交失败与未保存提示。
 
 <a id="tasks"></a>
 
@@ -736,11 +758,11 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.3 后台页面布局
 
-- [ ] [C72](#spec-6) 统一页面标题、工具栏和滚动区域 · `PageContainer`
-- [ ] [C73](#spec-6) 实现主从切换、折叠和窄屏返回 · `MasterDetailLayout`
-- [ ] [C74](#spec-6) 支持分隔栏拖动和键盘调整 · `SplitPane`
-- [ ] [C75](#spec-6) 联动左侧列表、搜索和分页 · `NavListPanel`
-- [ ] [C76](#spec-6) 同步活动章节与窄屏导航 · `SectionNavigation`
+- [x] [C72](#spec-6) 统一页面标题、工具栏和滚动区域 · `PageContainer`
+- [x] [C73](#spec-6) 实现主从切换、折叠和窄屏返回 · `MasterDetailLayout`
+- [x] [C74](#spec-6) 支持分隔栏拖动和键盘调整 · `SplitPane`
+- [x] [C75](#spec-6) 联动左侧列表、搜索和分页 · `NavListPanel`
+- [x] [C76](#spec-6) 同步活动章节与窄屏导航 · `SectionNavigation`
 
 <a id="tasks-m7-4"></a>
 

@@ -1,5 +1,14 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Use panels when the content owns its own scroll regions.", "内容区由多个面板独立滚动时选择 panels。"],
+  ["Preferred width of the primary pane in pixels.", "主面板的首选宽度，单位为像素。"],
+  ["Below the combined minimum widths only one pane is visible.", "空间不足以容纳两个面板时只显示一栏。"],
+  ["Stable selection owned by the host, even when the list is filtered.", "由宿主保存当前选中键，列表筛选不改变选择。"],
+  ["Call select to open a record, including when reselecting it on mobile.", "选择记录时调用 select，在移动端再次选择同一项也可打开详情。"],
+  ["Scope to a user, workspace and page. Omit to keep layout in memory.", "按用户、工作区和页面区分，省略时仅在内存保留布局。"],
+  ["Search and one-based page for a controlled list.", "控制列表搜索条件和从 1 开始的页码。"],
+  ["Stable keys, translated labels and section contents in reading order.", "按阅读顺序提供稳定键、显示名称和章节内容。"],
+  ["Called for both manual navigation and changes while scrolling.", "点击跳转和滚动导致章节变化时均触发。"],
   ["Extra content between the description and the actions.","说明与操作区之间的附加内容。"],
   ["Leading icon; `false` hides it. Defaults to a warning glyph.","标题图标，默认显示警告图标。传入 false 可隐藏。"],
   ["Disables the confirm action, e.g. until a confirmation phrase is typed.","禁用确认操作，例如等待用户输入确认短语。"],

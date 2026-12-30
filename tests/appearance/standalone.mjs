@@ -70,7 +70,10 @@ export default function Example() {
   const Requests = enterpriseSamples["pro-table"][1]["Batch selection"];
   const Search = enterpriseSamples["query-filter"][1]["Instant search"];
   const Virtual = enterpriseSamples["virtual-table"][1]["Large dataset"];
-  return <main><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  const Page = enterpriseSamples["page-container"][1].Default;
+  const Layout = enterpriseSamples["master-detail-layout"][1].Default;
+  const Contents = enterpriseSamples["section-navigation"][1].Default;
+  return <main><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

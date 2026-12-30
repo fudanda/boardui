@@ -119,7 +119,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const [revision, reset] = useState(0);
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
-  const enterprise = section.title === "Enterprise components" || slug === "online-sessions";
+  const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
+  const layout = ["page-container", "master-detail-layout", "split-pane", "nav-list-panel", "section-navigation"].includes(slug);
   const wide = enterprise || (slug === "sidebar" && variant === "Layouts") || ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
 
   return <AppShell title={t(entry.name)} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
@@ -131,7 +132,10 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       <p className="text-body-regular text-text-secondary">
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
-      {enterprise ? slug !== "online-sessions" && <ButtonLink size="small" variant="secondary" href={base + "/enterprise/sessions"}>{t("Online sessions")}</ButtonLink> :
+      {enterprise ? !path && (layout ? <div className="flex flex-wrap gap-2">
+        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/dictionaries"}>{t("Dictionary management")}</ButtonLink>
+        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/users"}>{t("User management")}</ButtonLink>
+      </div> : <ButtonLink size="small" variant="secondary" href={base + "/enterprise/sessions"}>{t("Online sessions")}</ButtonLink>) :
       <a href={"https://www.boardui.com" + entry.href} target="_blank" rel="noreferrer"
         className="inline-flex items-center gap-1 rounded-md text-body-2-medium text-text-secondary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">
         {t("Official docs")} <RiArrowRightUpLine className="size-4" aria-hidden />
@@ -148,7 +152,7 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
           <span className="text-caption-1-medium text-text-tertiary">{t("Style and appearance apply across this workspace.")}</span>
         </div>
         <div className="flex min-w-0 items-center gap-2">
-          {!Sample && <Choice label={t("Preview width")} options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
+          {(!Sample || layout) && <Choice label={t("Preview width")} options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
           {variants.length > 1 && <Choice label={t("Variant")} options={variants} value={variant} change={select} />}
           <Button variant="secondary" size="small" leadingIcon={RiRefreshLine} iconOnly aria-label={t("Reset preview")}
             onClick={() => reset(n => n + 1)} />
@@ -156,7 +160,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       </div>
       <div data-slot="catalog-stage" className={cx("flex min-h-64 min-w-0 items-center justify-center rounded-b-3xl p-3 sm:p-6",
         !Sample && "bg-background-secondary-default")}>
-        {Sample ? <div className={cx("min-w-0 max-w-full", wide ? "w-full" :
+        {Sample ? <div className={cx("min-w-0 max-w-full", layout && width === "Mobile" && "max-w-96",
+          layout && width === "Tablet" && "max-w-3xl", wide ? "w-full" :
           section.title === "Base" || section.title === "Foundations" ? "flex w-full max-w-sm flex-col items-center gap-3" : "w-full max-w-xl")}>
           <Sample key={variant + revision} />
         </div> : <iframe key={revision} title={t(entry.name) + " · " + t("Local preview")} src={url}

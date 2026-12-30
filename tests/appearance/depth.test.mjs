@@ -58,7 +58,9 @@ test("sort active and relative update dates before pagination", () => {
 });
 
 test("local examples have routes and exclude generative cards and chats", () => {
-  assert.equal(Object.keys(examples).length, 46);
+  assert.equal(Object.keys(examples).length, 48);
+  assert.deepEqual(examples["dictionary-management"], ["/enterprise/dictionaries"]);
+  assert.deepEqual(examples["user-management"], ["/enterprise/users"]);
   assert.deepEqual(examples["online-sessions"], ["/enterprise/sessions"]);
   for (const [slug,[path]] of Object.entries(examples)) {
     assert.doesNotMatch(slug,/weather|stocks|places-map/);

@@ -1,12 +1,12 @@
 // Use an ego-browser Page at /enterprise/sessions. Do not change unrelated preferences.
 import assert from "node:assert/strict";
 
-async function frames(page) {
+export async function frames(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))));
 }
 
-async function appearance(page, values) {
+export async function appearance(page, values) {
   await page.evaluate(values => {
     for (const [key, newValue] of Object.entries(values)) {
       if (newValue === null) localStorage.removeItem(key);
@@ -17,7 +17,7 @@ async function appearance(page, values) {
   await frames(page);
 }
 
-async function matrix(page, check) {
+export async function matrix(page, check, readySelector = '[data-slot="pro-table"][aria-busy="false"]') {
   const style = "boardui:appearance:v1";
   const language = "boardui:language:v1";
   const original = await page.evaluate(keys => Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), [style, language]);
@@ -30,11 +30,11 @@ async function matrix(page, check) {
             [style]: JSON.stringify({ ...JSON.parse(original[style] || "{}"), preset, mode }),
             [language]: lang,
           });
-          await page.waitForFunction(([preset, mode, lang]) => {
+          await page.waitForFunction(([preset, mode, lang, ready]) => {
             const html = document.documentElement;
             return html.dataset.boarduiPreset === preset && html.classList.contains("dark") === (mode === "dark")
-              && html.lang === lang && document.querySelector('[data-slot="pro-table"]')?.getAttribute("aria-busy") === "false";
-          }, [preset, mode, lang], { timeout: 5000 });
+              && html.lang === lang && !!document.querySelector(ready);
+          }, [preset, mode, lang, readySelector], { timeout: 5000 });
           await check(lang);
           cases.push([preset, mode, lang]);
         }

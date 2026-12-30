@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   RiApps2Line,
   RiComputerLine,
+  RiBookOpenLine,
   RiBuildingLine,
   RiChatAiLine,
   RiDashboardFill,
@@ -95,6 +96,8 @@ export function starterGroups(base: string): StarterGroup[] {
     ] },
     { key: "enterprise", label: "Enterprise management", icon: RiBuildingLine, items: [
       { key: "online-sessions", label: "Online sessions", icon: RiComputerLine, href: base + "/enterprise/sessions" },
+      { key: "dictionary-management", label: "Dictionary management", icon: RiBookOpenLine, href: base + "/enterprise/dictionaries" },
+      { key: "user-management", label: "User management", icon: RiGroupLine, href: base + "/enterprise/users" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [

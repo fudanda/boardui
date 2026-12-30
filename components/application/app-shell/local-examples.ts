@@ -1,6 +1,8 @@
 // References only. Examples are our own local pages and use the current appearance.
 export const examples: Record<string, [path:string, section?:string]> = {
   "online-sessions": ["/enterprise/sessions"],
+  "dictionary-management": ["/enterprise/dictionaries"],
+  "user-management": ["/enterprise/users"],
   "agent-creator": ["/multi-agent","Participants"],
   "agent-limits-card": ["/ai-workbench","Usage & limits"],
   "agent-progress": ["/ai-workbench","Run progress"],

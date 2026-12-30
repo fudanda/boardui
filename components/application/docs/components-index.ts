@@ -137,6 +137,8 @@ const charts: Entry[] = [
  */
 export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Online sessions", href: "/components/online-sessions", description: "Filter devices, inspect sessions and confirm sign-outs.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Dictionary management", href: "/components/dictionary-management", description: "Explore dictionary entries and their values side by side.", tier: "pro", status: "shipped", isNew: true },
+  { name: "User management", href: "/components/user-management", description: "Review users and roles by department.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
   { name: "AI Chat", href: "/components/ai-chat", description: "Full chat app with code panel and composer.", tier: "pro", status: "shipped" },
@@ -175,6 +177,11 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Page Container", href: "/components/page-container", description: "Align a page heading, actions and scrollable content.", tier: "free", status: "shipped", isNew: true },
+  { name: "Master Detail Layout", href: "/components/master-detail-layout", description: "Switch, fold and restore a list and its details.", tier: "free", status: "shipped", isNew: true },
+  { name: "Split Pane", href: "/components/split-pane", description: "Resize adjacent panels by pointer or keyboard.", tier: "free", status: "shipped", isNew: true },
+  { name: "Nav List Panel", href: "/components/nav-list-panel", description: "Search, page through and act on a selection list.", tier: "free", status: "shipped", isNew: true },
+  { name: "Section Navigation", href: "/components/section-navigation", description: "Follow the current section and jump within a page.", tier: "free", status: "shipped", isNew: true },
   { name: "Pro Table", href: "/components/pro-table", description: "Server pages, column settings, summaries and batch actions.", tier: "free", status: "shipped", isNew: true },
   { name: "Virtual Table", href: "/components/virtual-table", description: "Browse large read-only datasets by keyboard.", tier: "free", status: "shipped", isNew: true },
   { name: "Query Filter", href: "/components/query-filter", description: "Draft, apply and remove search conditions.", tier: "free", status: "shipped", isNew: true },

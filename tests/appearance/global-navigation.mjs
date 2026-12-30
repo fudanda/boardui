@@ -169,7 +169,7 @@ export async function verifyStarterRoutes(page, origin) {
     dashboards: ["/dashboard", "/marketing", "/hr", "/finance"],
     applications: ["/project-board", "/calendar", "/settings/support"],
     "ai-center": ["/", "/ai-workbench", "/ai-chat", "/multi-agent", "/ai-profile", "/image-studio"],
-    enterprise: ["/enterprise/sessions"],
+    enterprise: ["/enterprise/sessions", "/enterprise/dictionaries", "/enterprise/users"],
     team: ["/settings/people", "/settings", "/settings/company", "/settings/integrations"],
     resources: ["/components", "/charts"],
     pages: ["/medical-profile", "/login", "/signup"],
