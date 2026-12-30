@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { Button } from "@/components/base/buttons/button";
+import { CheckCard } from "@/components/base/check-card/check-card";
+import { DateTimePicker } from "@/components/base/date-picker/date-time-picker";
+import { TagInput } from "@/components/base/tag-input/tag-input";
+import { EditableTable } from "@/components/application/pro-table/editable-table";
+import { Form, type FormGuard } from "@/components/application/pro-form/form";
+import { FormField, FormGrid, FormList, FormSection } from "@/components/application/pro-form/fields";
+import { DrawerForm, FormActions, ModalForm, ProForm } from "@/components/application/pro-form/pro-form";
 import { PageContainer } from "@/components/application/page-layout/page-container";
 import { MasterDetailLayout } from "@/components/application/page-layout/master-detail-layout";
 import { SplitPane } from "@/components/application/page-layout/split-pane";
@@ -19,6 +26,210 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "editable-table": [EditableTable, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [query, change] = useState<TableQuery>({ page: 1, pageSize: 5 });
+      const [rows, save] = useState([{ id: "A", name: "Engineering" }, { id: "B", name: "Design" }]);
+      return <EditableTable label={t("Departments")} query={query} onQueryChange={change}
+        data={rows} getRowId={row => row.id}
+        columns={[{ id: "name", label: t("Name"), value: row => t(row.name),
+          edit: form => <FormField name="name" label={t("Name")} hideLabel required value={t(form.values.name)}
+            onChange={name => form.patch({ name })} /> }]}
+        onSave={next => {
+          if (rows.some(row => row.id !== next.id && t(row.name) === t(next.name))) return { fields: { name: t("Name already exists.") } };
+        }} onSaved={next => save(rows.map(row => row.id === next.id ? next : row))} />;
+    },
+  }],
+  "form": [Form, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [saved, save] = useState("");
+      return <Form label={t("Profile")} className="grid gap-4" initialValues={{ name: "" }}
+        onSubmit={() => {}} onSaved={row => save(row.name)}>
+        {form => <>
+          <FormField name="name" label={t("Full name")} required value={form.values.name}
+            onChange={name => form.patch({ name })} />
+          <output className="text-body-regular text-text-secondary">{form.dirty ? t("Unsaved changes") : saved}</output>
+          <FormActions />
+        </>}
+      </Form>;
+    },
+  }],
+  "form-field": [FormField, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <ProForm label={t("Profile")} initialValues={{ email: "" }} onSubmit={() => {}}>
+        {form => <FormField name="email" label={t("Email")} hint={t("Use your work email.")} type="email" required
+          validate={text => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? undefined : t("Enter a valid email address.")}
+          value={form.values.email} onChange={email => form.patch({ email })} />}
+      </ProForm>;
+    },
+  }],
+  "form-grid": [FormGrid, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <ProForm label={t("Company")} initialValues={{ name: "", city: "", address: "" }} onSubmit={() => {}}>
+        {form => <FormGrid>
+          <FormField name="name" label={t("Name")} value={form.values.name} onChange={name => form.patch({ name })} />
+          <FormField name="city" label={t("City")} value={form.values.city} onChange={city => form.patch({ city })} />
+          <FormField name="address" label={t("Address")} className="col-span-full" value={form.values.address}
+            onChange={address => form.patch({ address })} />
+        </FormGrid>}
+      </ProForm>;
+    },
+  }],
+  "form-section": [FormSection, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <ProForm label={t("Profile")} initialValues={{ phone: "" }} onSubmit={() => {}}>
+        {form => <FormSection title={t("Contact details")} collapsible defaultCollapsed
+          description={t("Save to locate a missing required field.")}>
+          <FormField name="phone" label={t("Phone")} type="tel" required value={form.values.phone}
+            onChange={phone => form.patch({ phone })} />
+        </FormSection>}
+      </ProForm>;
+    },
+  }],
+  "pro-form": [ProForm, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [attempts, count] = useState(0);
+      const [saved, save] = useState("");
+      return <ProForm label={t("Access settings")} initialValues={{ name: "", role: "Member", note: "" }}
+        load={async () => ({ name: t("Robin Jones"), role: "Member", note: "" })}
+        validate={async row => {
+          if (row.name.toLowerCase() === "admin") return { fields: { name: t("Name already exists.") } };
+        }}
+        onSubmit={async () => {
+          count(n => n + 1);
+          await new Promise(resolve => setTimeout(resolve, 600));
+          if (!attempts) return { message: t("Simulated failure. Save again to retry.") };
+        }} onSaved={row => save(row.name)}>
+        {form => <>
+          <FormSection title={t("Access settings")} description={t("The first save simulates a failure. Choose Viewer to add a note.")}>
+            <FormGrid>
+              <FormField name="name" label={t("Full name")} required value={form.values.name} onChange={name => form.patch({ name })} />
+              <CheckCard label={t("Role")} value={form.values.role} options={["Member", "Viewer"].map(id => ({ id, label: t(id) }))}
+                onChange={role => form.patch({ role, note: "" })} />
+              {form.values.role === "Viewer" && <FormField name="note" label={t("Notes")} required value={form.values.note}
+                onChange={note => form.patch({ note })} />}
+            </FormGrid>
+          </FormSection>
+          <output className="text-body-2-regular text-text-secondary">{t("Save attempts")} · {attempts} {saved && t("Saved") + " · " + saved}</output>
+        </>}
+      </ProForm>;
+    },
+    "Loading details": function Example() {
+      const t = useTranslate();
+      const [record, switchTo] = useState("A");
+      const guard = useRef<FormGuard>(null);
+      return <div className="grid gap-4">
+        <Button variant="secondary" onClick={() => guard.current?.requestLeave(() => switchTo(record === "A" ? "B" : "A"))}>
+          {t("Switch record")} · {record}
+        </Button>
+        <ProForm label={t("User details")} guardRef={guard} recordKey={record} initialValues={{ name: "" }}
+          load={async () => {
+            await new Promise(resolve => setTimeout(resolve, record === "A" ? 1500 : 100));
+            return { name: record === "A" ? t("Robin Jones") : t("Alex Chen") };
+          }} onSubmit={() => {}}>
+          {form => <FormField name="name" label={t("Name")} value={form.values.name} onChange={name => form.patch({ name })} />}
+        </ProForm>
+      </div>;
+    },
+  }],
+  "modal-form": [ModalForm, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, toggle] = useState(false);
+      const [name, save] = useState("");
+      return <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={() => toggle(true)}>{t(name ? "Edit user" : "Add user")}</Button>
+        <output>{name}</output>
+        <ModalForm title={t(name ? "Edit user" : "Add user")} mode={name ? "edit" : "create"} isOpen={open}
+          onOpenChange={toggle} initialValues={{ name }} onSubmit={() => {}} onSaved={row => save(row.name)}>
+          {form => <FormField name="name" label={t("Full name")} required value={form.values.name}
+            onChange={name => form.patch({ name })} />}
+        </ModalForm>
+      </div>;
+    },
+  }],
+  "drawer-form": [DrawerForm, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, toggle] = useState(false);
+      const [names, save] = useState(Array.from({ length: 12 }, (_, index) => t("Team") + " " + (index + 1)));
+      return <>
+        <Button onClick={() => toggle(true)}>{t("Edit")} · {names[0]}</Button>
+        <DrawerForm title={t("Departments")} isOpen={open} onOpenChange={toggle}
+          initialValues={{ names }} onSubmit={() => {}} onSaved={row => save(row.names)}>
+          {form => form.values.names.map((name, i) => <FormField key={i} name={"names." + i}
+            label={t("Department") + " " + (i + 1)} required value={name}
+            onChange={next => form.patch({ names: form.values.names.map((text, j) => i === j ? next : text) }, ["names." + i])} />)}
+        </DrawerForm>
+      </>;
+    },
+  }],
+  "form-list": [FormList, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <ProForm label={t("Departments")} initialValues={{ rows: [{ id: "a", name: "" }, { id: "b", name: "" }] }}
+        onSubmit={() => {}}>
+        {form => <FormList label={t("Departments")} value={form.values.rows} getKey={row => row.id}
+          create={() => ({ id: crypto.randomUUID(), name: "" })}
+          onChange={(rows, key) => form.patch({ rows }, ["rows." + key])}>
+          {(row, update) => <FormField name={"rows." + row.id} required label={t("Department")} value={row.name}
+            onChange={name => update({ ...row, name })} />}
+        </FormList>}
+      </ProForm>;
+    },
+  }],
+  "tag-input": [TagInput, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [tags, change] = useState(["React", "TypeScript"]);
+      return <TagInput label={t("Tags")} max={6} value={tags} onChange={change} />;
+    },
+  }],
+  "check-card": [CheckCard, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [role, choose] = useState("Member");
+      const [team, select] = useState(["Design"]);
+      return <div className="grid gap-5">
+        <CheckCard label={t("Role")} value={role} onChange={choose}
+          options={["Admin", "Member", "Viewer"].map(id => ({ id, label: t(id) }))} />
+        <CheckCard label={t("Departments")} multiple value={team} onChange={select}
+          options={["Design", "Engineering", "Support team"].map(id => ({ id, label: t(id) }))} />
+      </div>;
+    },
+  }],
+  "date-time-picker": [DateTimePicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [zone, select] = useState("Asia/Shanghai");
+      const [value, change] = useState<string | null>("2027-01-18T02:30:00.000Z");
+      return <div className="grid gap-4">
+        <CheckCard label={t("Time zone")} value={zone} onChange={select}
+          options={["Asia/Shanghai", "UTC", "America/New_York"].map(id => ({ id, label: id }))} />
+        <DateTimePicker label={t("Access expires")} value={value} onChange={change} timeZone={zone} />
+        <output dir="ltr" className="text-body-2-regular text-text-secondary">{value ?? "—"}</output>
+      </div>;
+    },
+  }],
+  "form-actions": [FormActions, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Form label={t("Profile")} initialValues={{ name: "Robin" }} className="grid gap-4"
+        onSubmit={async () => { await new Promise(resolve => setTimeout(resolve, 800)); }}>
+        {form => <>
+          <FormField name="name" label={t("Full name")} required value={form.values.name}
+            onChange={name => form.patch({ name })} />
+          <FormActions />
+        </>}
+      </Form>;
+    },
+  }],
   "page-container": [PageContainer, {
     "Default": function Example() {
       const t = useTranslate();

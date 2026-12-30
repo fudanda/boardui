@@ -19,11 +19,15 @@ import { CommandPalette, CommandPaletteItem } from "@/components/base/command-pa
 import { ContextMenuTrigger, ContextMenu, ContextMenuItem, ContextMenuSubmenu } from "@/components/base/context-menu/context-menu";
 import { Counter } from "@/components/base/badges/counter";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
+import { DateTimePicker } from "@/components/base/date-picker/date-time-picker";
+import { CheckCard } from "@/components/base/check-card/check-card";
+import { TagInput } from "@/components/base/tag-input/tag-input";
 import { DateRangePicker } from "@/components/base/date-picker/date-range-picker";
 import { Divider } from "@/components/base/divider/divider";
 import { DrawerTrigger, Drawer, DrawerHeader, DrawerBody, DrawerFooter } from "@/components/base/drawer/drawer";
 import { Dropdown, DropdownTrigger, DropdownPopover, DropdownItem } from "@/components/base/dropdown/dropdown";
 import { FileUpload } from "@/components/base/file-upload/file-upload";
+import { Banner } from "@/components/base/feedback/feedback";
 import { Input } from "@/components/base/input/input";
 import { InputOtp } from "@/components/base/input-otp/input-otp";
 import { Kbd } from "@/components/base/kbd/kbd";
@@ -77,6 +81,10 @@ export function BaseGallery() {
   const [actions, setActions] = useState(false);
   const [commands, setCommands] = useState(false);
   const [tags, setTags] = useState(["设计", "工程", "产品"]);
+  const [keywords, setKeywords] = useState(["测试", "预发布"]);
+  const [channels, setChannels] = useState(["email"]);
+  const [deadline, setDeadline] = useState<string | null>(null);
+  const [failed, setFailed] = useState(true);
   const [page, setPage] = useState(1);
   const [pill, setPill] = useState("全部");
   return (
@@ -139,6 +147,10 @@ export function BaseGallery() {
               <RadioCard value="team" title="团队可见" />
               <Radio value="me">仅自己</Radio>
             </RadioGroup>
+          </Sample>
+          <Sample name="check-card" title="卡片选择">
+            <CheckCard multiple label="通知渠道" options={[{ id: "email", label: "邮箱" }, { id: "sms", label: "短信" }]}
+              value={channels} onChange={setChannels} />
           </Sample>
           <Sample name="switch" title="开关">
             <Switch defaultSelected>自动保存</Switch>
@@ -261,6 +273,11 @@ export function BaseGallery() {
           <Sample name="tooltip" title="提示">
             <TooltipTrigger><Pressable><Button variant="secondary">悬停或聚焦</Button></Pressable><Tooltip showArrow>按回车确认</Tooltip></TooltipTrigger>
           </Sample>
+          <Sample name="feedback" title="表单反馈">
+            <Banner tone={failed ? "error" : "success"} action={
+              <Button variant="secondary" size="small" onClick={() => setFailed(!failed)}>{failed ? "重试" : "重置"}</Button>
+            }>{failed ? "保存失败，已保留草稿。" : "保存成功"}</Banner>
+          </Sample>
           <Sample name="notification" title="通知">
             <Notification title="审核通过" description="设计文稿已归档。" status="success" dismissible={false} />
           </Sample>
@@ -278,6 +295,10 @@ export function BaseGallery() {
               <DatePicker aria-label="选择日期" defaultValue={start} />
               <DateRangePicker aria-label="选择日期范围" defaultValue={{ start, end: start.add({ days: 8 }) }} />
             </div>
+            <DateTimePicker label="截止时间" value={deadline} onChange={setDeadline} timeZone="Asia/Shanghai" />
+          </Sample>
+          <Sample name="tag-input" title="标签输入">
+            <TagInput label="环境" value={keywords} onChange={setKeywords} />
           </Sample>
           <Sample name="color-picker" title="颜色">
             <ColorWell aria-label="选择品牌色" />

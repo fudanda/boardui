@@ -98,7 +98,8 @@ export function MasterDetailLayout({
             </>}
           </div>
         </header>
-        <div className="min-h-0 flex-1">{children}</div>
+        {/* Keep the opener visible if the viewport narrows while a detail dialog is active. */}
+        <div className="min-h-0 flex-1" onFocusCapture={() => setOpened(true)}>{children}</div>
       </section>
     )} />;
 }

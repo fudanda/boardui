@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)和[后台页面布局](#layout-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)和[企业表单](#form-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,12 +17,12 @@
 
 ## 开发进度
 
-**M7 已验收 44/138 项，已完成 3/13 个里程碑。** [首批试点](#records) 10/10 条用例通过，[M7.3 布局验收](#layout-record)覆盖两个示例页。下一阶段为 [M7.4 企业表单](#tasks-m7-4)。
+**M7 已验收 57/138 项，已完成 4/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。下一阶段为 [M7.5 树表与树选择](#tasks-m7-5)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
 - [x] [M7.3 后台页面布局](#tasks-m7-3)　5 项
-- [ ] [M7.4 企业表单](#tasks-m7-4)　13 项
+- [x] [M7.4 企业表单](#tasks-m7-4)　13 项
 - [ ] [M7.5 树表与树选择](#tasks-m7-5)　7 项
 - [ ] [M7.6 组织与权限](#tasks-m7-6)　11 项
 - [ ] [M7.7 全局工作区](#tasks-m7-7)　10 项
@@ -618,7 +618,35 @@ npm run build
 
 **范围**　两个页面使用本地示例数据，收藏仅在当前页面内生效。未接入真实业务接口或实现用户、字典的增删改，表单与树形交互按后续里程碑推进。M8 迁移尚未启动。4～6 人天为原估算，未统计实际人天。
 
-### 9.5 后续里程碑记录模板
+<a id="form-record"></a>
+
+### 9.5 M7.4 企业表单验收记录 · 2026-12-30
+
+**交付范围**　[字典管理](app/enterprise/dictionaries/page.tsx)的字典项可弹窗新增、抽屉编辑和行内编辑，三个入口共用显示名称、编码、排序值和校验规则。[用户管理](app/enterprise/users/page.tsx)支持弹窗新增、抽屉编辑、只读查看。选择查看者会显示访问到期时间，切换部门归属会更新列表和计数。两个页面共用[业务字段与模拟请求](components/application/enterprise/directory-forms.tsx)。13 个组件均有[本地可运行示例](components/application/docs/catalog-enterprise.tsx)。
+
+| 任务与源码 | 接入约定 |
+|---|---|
+| C18 [EditableTable](components/application/pro-table/editable-table.tsx) | 沿用 `ProTable` 的数据、列、查询与分页接口。在列上通过 `edit(form)` 指定编辑控件，`getRowId` 返回稳定记录键。一次只编辑一行，切换行和翻页前确认未保存的输入。 |
+| C41 [Form](components/application/pro-form/form.tsx) | 以 React Aria Form 管理初始值、注册字段、错误和提交状态。传入 `initialValues`，通过 `form.patch` 更新不可变字段。重置恢复最近加载或成功保存的快照。 |
+| C42～C44 [FormField、FormGrid、FormSection](components/application/pro-form/fields.tsx) | 输入框关联标签、必填、帮助和错误。按容器宽度排列 1～4 列，用 `col-span-full` 跨列。折叠后字段保留注册，提交时展开错误所在分组并聚焦首个错误。 |
+| C45 [ProForm](components/application/pro-form/pro-form.tsx) | 用 `mode` 区分新建、编辑、只读。更换 `recordKey` 时停止旧请求，`load`、`validate` 和 `onSubmit` 均接收 `AbortSignal`。先校验注册字段，再执行整表校验和保存。 |
+| C46、C47、C56 [ModalForm、DrawerForm、FormActions](components/application/pro-form/pro-form.tsx) | 弹窗可切换全屏，抽屉复用独立滚动区和顶部渐隐，操作区固定。保存期间锁定重复提交和关闭。重置后焦点回到表单，关闭后回到触发按钮。 |
+| C49 [FormList](components/application/pro-form/fields.tsx) | 通过 `getKey` 获取持久行键。错误名使用 `contacts.<id>` 等稳定路径，将受影响的路径传给 `patch` 的第二个参数，增删时保留其他行的错误。 |
+| C52 [TagInput](components/base/tag-input/tag-input.tsx) | 支持回车、粘贴、中英文分隔符、退格与逐个移除。去除首尾空格，忽略大小写去重，重复和超量时给出提示。 |
+| C53 [CheckCard](components/base/check-card/check-card.tsx) | 单选传字符串，多选传 `multiple` 和字符串数组。复用原生 `RadioCard` 和 `CheckboxCard` 的键盘及焦点交互。 |
+| C55 [DateTimePicker](components/base/date-picker/date-time-picker.tsx) | 传 UTC ISO 时间戳或 `null`，指定 IANA 时区及 12/24 小时制。清空返回 `null`。夏令时导致的不存在或有歧义的时间需要重新选择。 |
+
+**保存与退出**　校验和保存可返回 `{ fields: { email: "邮箱已被使用" }, message: "请检查输入" }`，支持只传字段错误或表单错误。失败保留输入，成功才执行 `onSaved` 更新宿主。取消、关闭、Esc 和示例内切换记录会检查草稿。宿主主动换页或切换记录时，通过 `guardRef.current.requestLeave(action)` 包裹跳转动作。浏览器刷新或离开文档使用原生未保存提示，组件不依赖路由库。
+
+**浏览器验收**　使用 ego-lite 运行[表单回归脚本](tests/appearance/pro-form.mjs)。在默认中文、桌面宽度下调用 `verifyOverlay(page, origin, false)` 和 `verifyOverlay(page, origin, true)`。弹窗与抽屉各覆盖 BoardUI、Ant、Semi × 浅深色 × 中英文 × 1440、1024、768、390、320 像素宽，高度 844 像素，共 120 组。检查了草稿与角色联动、弹层边界、固定标题和操作区、滚动渐隐、确认退出与焦点恢复。修复了缩窄后详情区隐藏和重置后焦点丢失。另复跑[布局脚本](tests/appearance/page-layout.mjs)的两页 120 组检查、分栏交互与五种导航。
+
+`verifyRow` 验证排序值与重复编码报错、保存回显和取消恢复。`verifySubmission` 验证名称查重、联动必填、连续回车仅提交一次、首次模拟失败保留草稿及重试成功。另实测新建与只读查看、弹窗全屏、慢请求 A 晚于 B 返回、动态行错误归属、粘贴标签去重、卡片键盘选择、上海与 UTC 时区切换、分钟调整和清空。13 个组件预览在桌面和 320 像素下均可访问。
+
+**工程检查**　`npm run typecheck`、`node --test --test-reporter=spec tests/appearance/*.test.mjs`（107 项，含[表单测试](tests/appearance/pro-form.test.mjs)）、`node tests/appearance/audit.mjs`、`node tests/appearance/catalog-docs.mjs`（138 份文档、242 个示例模块）、`node tests/appearance/standalone.mjs --tables --semi` 和 `npm run build`（174 个静态页面）通过。
+
+**范围**　示例只更新当前页面内存，刷新后恢复，未接入真实用户、权限或字典接口。树形选择与组织权限仍在 M7.5、M7.6，M8 迁移未启动。6～9 人天为原估算，未统计实际人天。
+
+### 9.6 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -673,7 +701,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.4 清单](#tasks-m7-4) 开发企业表单，验证同一套字段在弹窗、抽屉和行编辑中的回填、联动、提交失败与未保存提示。
+**下一步**　按 [M7.5 清单](#tasks-m7-5) 开发树表与树选择，在部门和菜单示例中验证树表筛选、上级选择、类型联动与图标选择。
 
 <a id="tasks"></a>
 
@@ -768,19 +796,19 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.4 企业表单
 
-- [ ] [C18](#spec-2) 支持行校验、提交和取消 · `EditableTable`
-- [ ] [C41](#spec-4) 统一字段注册和提交状态 · `Form`
-- [ ] [C42](#spec-4) 关联标签、提示与错误 · `FormField`
-- [ ] [C43](#spec-4) 支持多列、跨列和窄屏 · `FormGrid`
-- [ ] [C44](#spec-4) 按表单分组定位错误 · `FormSection`
-- [ ] [C45](#spec-4) 处理异步校验、联动和未保存退出 · `ProForm`
-- [ ] [C46](#spec-4) 支持弹窗新建与编辑 · `ModalForm`
-- [ ] [C47](#spec-4) 支持抽屉编辑与固定操作区 · `DrawerForm`
-- [ ] [C49](#spec-4) 增删字段行并保留正确的错误位置 · `FormList`
-- [ ] [C52](#spec-4) 支持标签录入、去重与删除 · `TagInput`
-- [ ] [C53](#spec-4) 支持卡片单选和多选 · `CheckCard`
-- [ ] [C55](#spec-4) 组合日期、时间与时区 · `DateTimePicker`
-- [ ] [C56](#spec-4) 复用保存、取消和重置操作 · `FormActions`
+- [x] [C18](#spec-2) 支持行校验、提交和取消 · `EditableTable`
+- [x] [C41](#spec-4) 统一字段注册和提交状态 · `Form`
+- [x] [C42](#spec-4) 关联标签、提示与错误 · `FormField`
+- [x] [C43](#spec-4) 支持多列、跨列和窄屏 · `FormGrid`
+- [x] [C44](#spec-4) 按表单分组定位错误 · `FormSection`
+- [x] [C45](#spec-4) 处理异步校验、联动和未保存退出 · `ProForm`
+- [x] [C46](#spec-4) 支持弹窗新建与编辑 · `ModalForm`
+- [x] [C47](#spec-4) 支持抽屉编辑与固定操作区 · `DrawerForm`
+- [x] [C49](#spec-4) 增删字段行并保留正确的错误位置 · `FormList`
+- [x] [C52](#spec-4) 支持标签录入、去重与删除 · `TagInput`
+- [x] [C53](#spec-4) 支持卡片单选和多选 · `CheckCard`
+- [x] [C55](#spec-4) 组合日期、时间与时区 · `DateTimePicker`
+- [x] [C56](#spec-4) 复用保存、取消和重置操作 · `FormActions`
 
 <a id="tasks-m7-5"></a>
 

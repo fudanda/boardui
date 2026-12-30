@@ -177,6 +177,19 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Editable Table", href: "/components/editable-table", description: "Validate, save or discard edits to one row.", tier: "free", status: "shipped", isNew: true },
+  { name: "Form", href: "/components/form", description: "Track values, validation and submission state.", tier: "free", status: "shipped", isNew: true },
+  { name: "Form Field", href: "/components/form-field", description: "Connect labels, hints and errors to an input.", tier: "free", status: "shipped", isNew: true },
+  { name: "Form Grid", href: "/components/form-grid", description: "Arrange fields in responsive columns.", tier: "free", status: "shipped", isNew: true },
+  { name: "Form Section", href: "/components/form-section", description: "Reveal collapsed sections when a field needs attention.", tier: "free", status: "shipped", isNew: true },
+  { name: "Pro Form", href: "/components/pro-form", description: "Load details, link fields and retry failed saves.", tier: "free", status: "shipped", isNew: true },
+  { name: "Modal Form", href: "/components/modal-form", description: "Create or edit a record in a resizable dialog.", tier: "free", status: "shipped", isNew: true },
+  { name: "Drawer Form", href: "/components/drawer-form", description: "Edit a record with a fixed footer and scrollable fields.", tier: "free", status: "shipped", isNew: true },
+  { name: "Form List", href: "/components/form-list", description: "Add and remove rows without moving validation errors.", tier: "free", status: "shipped", isNew: true },
+  { name: "Tag Input", href: "/components/tag-input", description: "Enter, paste and remove unique tags.", tier: "free", status: "shipped", isNew: true },
+  { name: "Check Card", href: "/components/check-card", description: "Choose one or more cards using the mouse or keyboard.", tier: "free", status: "shipped", isNew: true },
+  { name: "Date Time Picker", href: "/components/date-time-picker", description: "Edit a date and time in a named time zone.", tier: "free", status: "shipped", isNew: true },
+  { name: "Form Actions", href: "/components/form-actions", description: "Share save, cancel and reset actions across forms.", tier: "free", status: "shipped", isNew: true },
   { name: "Page Container", href: "/components/page-container", description: "Align a page heading, actions and scrollable content.", tier: "free", status: "shipped", isNew: true },
   { name: "Master Detail Layout", href: "/components/master-detail-layout", description: "Switch, fold and restore a list and its details.", tier: "free", status: "shipped", isNew: true },
   { name: "Split Pane", href: "/components/split-pane", description: "Resize adjacent panels by pointer or keyboard.", tier: "free", status: "shipped", isNew: true },

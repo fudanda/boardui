@@ -311,6 +311,8 @@ const descriptions = new Map([
   ["Surface size. `sm` → 12px Caption 1, `md` → 14px Body 1. Default `sm`.", "面板字号可选 sm（12px，说明文字 1）或 md（14px，正文 1），默认使用 sm。"],
   ["Show connected trunks and curved branches beside nested rows.", "在嵌套行旁显示连接主干和弧形分支。"],
   ["Medium rows are 36px tall; small rows are 32px.", "中号行高 36px，小号行高 32px。"],
+  ["Change the key to start a new record and cancel outstanding work.", "切换记录键会重建表单并停止旧记录的未完成请求。"],
+  ["UTC ISO timestamp or null. Input and display use the specified IANA zone.", "值为 UTC 时间戳（ISO 格式）或空值，输入与显示均采用指定的 IANA 时区。"],
 ]);
 
 export function describeProp(text) {

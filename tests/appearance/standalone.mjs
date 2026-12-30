@@ -73,7 +73,10 @@ export default function Example() {
   const Page = enterpriseSamples["page-container"][1].Default;
   const Layout = enterpriseSamples["master-detail-layout"][1].Default;
   const Contents = enterpriseSamples["section-navigation"][1].Default;
-  return <main><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  const Form = enterpriseSamples["pro-form"][1].Default;
+  const Edit = enterpriseSamples["editable-table"][1].Default;
+  const Drawer = enterpriseSamples["drawer-form"][1].Default;
+  return <main><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

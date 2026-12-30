@@ -1,6 +1,6 @@
 import { presets } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
-import { directories, inventory, read } from "./inventory.mjs";
+import { dependencies, directories, inventory, read } from "./inventory.mjs";
 
 const groups = {};
 const gallery = read("components/application/docs/base-gallery.tsx");
@@ -24,6 +24,11 @@ for (const name of directories) {
     .map(line => line.trim()).filter(line => line.endsWith(";"));
   manifest[name] = { group: groups[name], slots: parts(own), variants, files, packages };
 }
+// Shared table styles also target ProTable, which hosts the editable form cells.
+for (const file of dependencies([
+  "components/application/pro-table/editable-table.tsx",
+  "components/application/pro-form/fields.tsx",
+]).files) all.add(file);
 const source = [...all].map(read).join("\n");
 const slots = new Set(parts(source));
 const tokens = code => new Set(code.match(/--bui-[a-z0-9-]+/g));

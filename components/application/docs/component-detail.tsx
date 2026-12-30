@@ -120,7 +120,11 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
-  const layout = ["page-container", "master-detail-layout", "split-pane", "nav-list-panel", "section-navigation"].includes(slug);
+  const layout = [
+    "page-container", "master-detail-layout", "split-pane", "nav-list-panel", "section-navigation",
+    "editable-table", "form", "pro-form", "modal-form", "drawer-form", "form-field", "form-grid", "form-section",
+    "form-list", "tag-input", "check-card", "date-time-picker", "form-actions",
+  ].includes(slug);
   const wide = enterprise || (slug === "sidebar" && variant === "Layouts") || ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
 
   return <AppShell title={t(entry.name)} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
