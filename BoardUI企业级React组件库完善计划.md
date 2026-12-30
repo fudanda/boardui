@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)和[组织与权限](#organization-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)和[全局工作区](#workspace-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 75/138 项，已完成 6/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。下一阶段为 [M7.7 全局工作区](#tasks-m7-7)。
+**M7 已验收 85/138 项，已完成 7/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。下一阶段为 [M7.8 认证与安全交互](#tasks-m7-8)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -25,7 +25,7 @@
 - [x] [M7.4 企业表单](#tasks-m7-4)　13 项
 - [x] [M7.5 树表与树选择](#tasks-m7-5)　7 项
 - [x] [M7.6 组织与权限](#tasks-m7-6)　11 项
-- [ ] [M7.7 全局工作区](#tasks-m7-7)　10 项
+- [x] [M7.7 全局工作区](#tasks-m7-7)　10 项
 - [ ] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
 - [ ] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
 - [ ] [M7.10 导入与导出](#tasks-m7-10)　2 项
@@ -499,13 +499,14 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)和[角色管理](app/enterprise/roles/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)、[菜单管理](app/enterprise/menus/page.tsx)、[角色管理](app/enterprise/roles/page.tsx)和[全局工作区](app/enterprise/workspace/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
 | 首批 | 在线会话 | 查找、分页、列偏好、受限操作、异步确认 |
 | 核心布局与表单 | 用户、部门、菜单、字典管理 | 选中部门后刷新右侧列表，编辑、取消、切换记录、树表展开 |
 | 组织与授权 | 角色管理、用户授权、API 密钥 | 用户穿梭、半选回显、范围切换、密钥复制与撤销确认 |
+| 全局工作区 | 用户、部门、角色、菜单、字典及审核员视图 | 切换布局、管理标签、保护草稿、收藏、组织切换与锁屏 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
 | 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | 上传、预览、详情、图表、筛选与表格联动 |
 
@@ -695,7 +696,30 @@ npm run build
 
 **交付边界**　[示例角色](components/application/enterprise/roles.ts)仅保存在当前页面内存，刷新恢复。实际授权校验、继承计算、组织隔离及持久化由宿主与服务端负责。未接入真实用户或密钥接口，未迁移 ArcBase。5～8 人天为原估算，未统计实际人天。
 
-### 9.8 后续里程碑记录模板
+<a id="workspace-record"></a>
+
+### 9.8 M7.7 全局工作区验收记录 · 2026-12-30
+
+**体验路径**　从“企业管理 → 全局工作区”打开 [工作区示例](components/application/enterprise/workspace.tsx)（`/enterprise/workspace`）。在“角色管理”填写页面备注，尝试刷新、关闭、切换组织或返回仪表盘。取消后原标签和草稿可继续使用。保存备注后切换至“区域分部”，“用户审核员”收藏会变为不可用。选择“离线分部”模拟失败。锁屏演示解锁码为 `2468`。
+
+| 编号与源码 | 接入要点 |
+|---|---|
+| C70 [AppShell](components/application/workspace/app-shell.tsx) | 从工作区目录直接引入。`brand`、`headerActions`、`notifications`、`account`、`breadcrumb`、`tabs`、`progress` 和内容均由宿主组合。演示站旧入口保留原调用方式。 |
+| C71 [NavigationLayout](components/application/dashboard/navigation-layout.tsx) | `groups` 提供同一棵菜单树，`selectedKey` 控制当前页，`null` 表示没有活动页。五种布局共享原生侧栏，小于 600 像素切到抽屉。宿主拦截跳转时 `onSelect` 返回 `true`。[NavigationHost](components/foundations/navigation/navigation-host.tsx) 可注入路径、链接与设置弹窗，默认使用普通链接。 |
+| C77、C78 [WorkspaceTabs、TabSwitcher](components/application/workspace/workspace-tabs.tsx) | 向宿主发送 `onAction`。[状态模型](components/application/workspace/model.ts)计算新标签集合，宿主确认后提交。固定项保留在前，拖动或 Alt + 左右方向键在同一区域排序。方向键、Home、End 切换，Delete 关闭。溢出时可检索并按回车定位。全屏只隐藏工作区导航和顶栏。 |
+| C79、C80 [FavoriteMenus、OrganizationSwitcher](components/application/workspace/workspace-actions.tsx) | 收藏只存键，从当前菜单取名称，不可访问项禁用并可移除。组织选择受控，等待期间禁止重复提交，成功才切换数据和重建标签。 |
+| C81 [Breadcrumb](components/base/breadcrumb/breadcrumb.tsx) | `path` 支持稳定键、图标、链接和回调，`renderLink` 适配宿主路由。末项为当前页，超过 `maxItems` 收纳中间路径。兼容原有子组件写法。 |
+| C82 [NavigationProgress](components/application/workspace/workspace-actions.tsx) | 使用递增请求编号。`navigationState` 只接收当前请求首次结束事件，丢弃旧请求的迟到结果。 |
+| C83 [PreferenceDrawer](components/application/workspace/preferences.tsx) | `onPreview` 即时预览布局、密度、标签、面包屑和收藏。取消或 Esc 回滚，重置后仍需保存。示例按演示用户和组织将偏好存入本地浏览器。 |
+| C84 [LockScreen](components/application/workspace/lock-screen.tsx) | `locked` 由外部控制。`onUnlock(input, signal)` 交给宿主验证，失败清空输入并提示重试，卸载时取消等待。仅验证成功才调用 `onUnlocked`。 |
+
+**浏览器验收**　在本地 ego-lite 运行[工作区回归](tests/appearance/enterprise-workspace.mjs)。`verifyEnterpriseWorkspace` 覆盖五种布局 × BoardUI、Ant、Semi × 明暗 × 中英文 × 1440、1024、768、390、320 像素，共 300 组，检查视口溢出、导航模式、当前标签、标题、表格及进度收尾。`verifyWorkspaceScroll` 在 320 像素检查 12 组渐隐和回顶复位。`verifyWorkspaceActions` 覆盖拖动、键盘、检索定位、固定和批量关闭、全屏、取消与确认丢弃、组织失败回退、失效收藏、预览重置、解锁失败重试及移动端菜单。另逐一点击五种布局，检查标题、标签和面包屑同步，检查收纳路径链接、8 个独立示例的桌面与 320 像素预览及工作区模板。未做真实读屏软件和 RTL 全量复测。
+
+**自动检查**　类型检查、样式审计、全部 130 项自动化测试（含 [5 项 M7.7 测试](tests/appearance/enterprise-workspace.test.mjs)）、独立项目 `--tables --ant` 构建、生产构建（207 个静态页面）和文档检查（167 份文档、273 个示例模块）通过。
+
+**交付边界**　工作区作为独立组合示例接入全站导航。旧页面仍使用原框架。收藏和按组织保存的页面备注仅在当前示例内存中保留，刷新后恢复初始数据。示例没有持久化登录或安全隔离能力。生产接入时由宿主负责路由离开守卫、页面缓存、身份与权限校验、锁定状态及服务端会话。未迁移 ArcBase。5～8 人天为原估算，未统计实际人天。
+
+### 9.9 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -750,7 +774,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.7 清单](#tasks-m7-7) 开发全局工作区，统一标签、收藏、组织、面包屑、偏好和锁屏的导航状态及宿主事件。
+**下一步**　按 [M7.8 清单](#tasks-m7-8) 开发认证与安全交互，验证登录、冲突、密码、会话和密钥示例的拒绝及取消路径。
 
 <a id="tasks"></a>
 
@@ -891,16 +915,16 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.7 全局工作区
 
-- [ ] [C70](#spec-6) 开放品牌和操作区插槽 · `AppShell`
-- [ ] [C71](#spec-6) 用一棵菜单树驱动五种布局 · `NavigationLayout`
-- [ ] [C77](#spec-6) 支持标签固定、排序、刷新和关闭 · `WorkspaceTabs`
-- [ ] [C78](#spec-6) 定位与切换已打开页面 · `TabSwitcher`
-- [ ] [C79](#spec-6) 管理菜单收藏 · `FavoriteMenus`
-- [ ] [C80](#spec-6) 切换企业与工作空间 · `OrganizationSwitcher`
-- [ ] [C81](#spec-6) 支持外部路径和链接渲染 · `Breadcrumb`
-- [ ] [C82](#spec-6) 展示导航进度和异常结束 · `NavigationProgress`
-- [ ] [C83](#spec-6) 预览、保存和重置偏好 · `PreferenceDrawer`
-- [ ] [C84](#spec-6) 展示锁屏与解锁反馈 · `LockScreen`
+- [x] [C70](#spec-6) 开放品牌和操作区插槽 · `AppShell`
+- [x] [C71](#spec-6) 用一棵菜单树驱动五种布局 · `NavigationLayout`
+- [x] [C77](#spec-6) 支持标签固定、排序、刷新和关闭 · `WorkspaceTabs`
+- [x] [C78](#spec-6) 定位与切换已打开页面 · `TabSwitcher`
+- [x] [C79](#spec-6) 管理菜单收藏 · `FavoriteMenus`
+- [x] [C80](#spec-6) 切换企业与工作空间 · `OrganizationSwitcher`
+- [x] [C81](#spec-6) 支持外部路径和链接渲染 · `Breadcrumb`
+- [x] [C82](#spec-6) 展示导航进度和异常结束 · `NavigationProgress`
+- [x] [C83](#spec-6) 预览、保存和重置偏好 · `PreferenceDrawer`
+- [x] [C84](#spec-6) 展示锁屏与解锁反馈 · `LockScreen`
 
 <a id="tasks-m7-8"></a>
 

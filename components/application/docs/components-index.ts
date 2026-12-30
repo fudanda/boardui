@@ -142,6 +142,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Department management", href: "/components/department-management", description: "Arrange departments and assign managers.", tier: "pro", status: "shipped", isNew: true },
   { name: "Menu management", href: "/components/menu-management", description: "Organize directories, pages and actions.", tier: "pro", status: "shipped", isNew: true },
   { name: "Role management", href: "/components/role-management", description: "Assign users, menu permissions and data scopes to roles.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Global workspace", href: "/components/global-workspace", description: "Explore five layouts, tabs, favorites and organization switching.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
   { name: "AI Chat", href: "/components/ai-chat", description: "Full chat app with code panel and composer.", tier: "pro", status: "shipped" },
@@ -180,6 +181,14 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "App Shell", href: "/components/app-shell", description: "Compose navigation, header actions and workspace content.", tier: "free", status: "shipped", isNew: true },
+  { name: "Workspace Tabs", href: "/components/workspace-tabs", description: "Pin, sort, refresh and close open pages.", tier: "free", status: "shipped", isNew: true },
+  { name: "Tab Switcher", href: "/components/tab-switcher", description: "Find and switch between open pages.", tier: "free", status: "shipped", isNew: true },
+  { name: "Favorite Menus", href: "/components/favorite-menus", description: "Manage shortcuts, including unavailable pages.", tier: "free", status: "shipped", isNew: true },
+  { name: "Organization Switcher", href: "/components/organization-switcher", description: "Switch organizations with loading and error feedback.", tier: "free", status: "shipped", isNew: true },
+  { name: "Navigation Progress", href: "/components/navigation-progress", description: "Show the latest navigation request and its outcome.", tier: "free", status: "shipped", isNew: true },
+  { name: "Preference Drawer", href: "/components/preference-drawer", description: "Preview, save or reset workspace preferences.", tier: "free", status: "shipped", isNew: true },
+  { name: "Lock Screen", href: "/components/lock-screen", description: "Request an unlock check from the host application.", tier: "free", status: "shipped", isNew: true },
   { name: "Transfer List", href: "/components/transfer", description: "Filter and move items between two lists.", tier: "free", status: "shipped", isNew: true },
   { name: "Tree Transfer", href: "/components/tree-transfer", description: "Assign members through a department tree.", tier: "free", status: "shipped", isNew: true },
   { name: "Entity Picker", href: "/components/entity-picker", description: "Map records to keys and custom labels.", tier: "free", status: "shipped", isNew: true },

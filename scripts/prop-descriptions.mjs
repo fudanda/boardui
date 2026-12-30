@@ -1,5 +1,6 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Return true to handle navigation in the host, including a pending leave guard.", "由宿主接管跳转时返回 true，等待离开确认期间也应如此。"],
   ["The full option keeps its display text even when absent from the current results.", "传入完整选项，即使当前结果不含该选项，仍能显示选中的文字。"],
   ["Use panels when the content owns its own scroll regions.", "内容区由多个面板独立滚动时选择 panels。"],
   ["Preferred width of the primary pane in pixels.", "主面板的首选宽度，单位为像素。"],

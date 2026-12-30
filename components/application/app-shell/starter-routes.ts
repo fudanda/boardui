@@ -103,6 +103,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "department-management", label: "Department management", icon: RiNodeTree, href: base + "/enterprise/departments" },
       { key: "menu-management", label: "Menu management", icon: RiMenuLine, href: base + "/enterprise/menus" },
       { key: "role-management", label: "Role management", icon: RiShieldCheckLine, href: base + "/enterprise/roles" },
+      { key: "global-workspace", label: "Global workspace", icon: RiLayoutColumnLine, href: base + "/enterprise/workspace" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [

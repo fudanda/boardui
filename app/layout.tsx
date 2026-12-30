@@ -1,4 +1,5 @@
 import { InboxProvider } from "@/components/application/app-shell/inbox";
+import { StarterNavigation } from "@/components/application/app-shell/starter-navigation";
 import type { Metadata } from "next";
 import { appearanceBootstrap } from "@/components/foundations/appearance/bootstrap";
 import { BoardUIProvider } from "@/components/foundations/appearance/provider";
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: appearanceBootstrap(appearanceKey, ACCENT_SHADES, TAILWIND_RAMPS) }} />
         <BoardUIProvider>
           <LanguageProvider>
-            <InboxProvider>{children}</InboxProvider>
+            <StarterNavigation><InboxProvider>{children}</InboxProvider></StarterNavigation>
           </LanguageProvider>
         </BoardUIProvider>
       </body>

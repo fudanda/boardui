@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { usePathname } from "next/navigation";
+import { useNavigationHost } from "@/components/foundations/navigation/navigation-host";
 import type { DashboardNavTab } from "./dashboard-sidebar";
 import {
   RiBankCardLine,
@@ -101,7 +101,7 @@ export const TEAM_MENU_LINKS: Readonly<Record<string, string>> = teamMenuLinks()
  * to the hosted path.
  */
 export function useTeamSettingsBase(): string {
-  const pathname = usePathname() ?? "";
+  const pathname = useNavigationHost().pathname ?? "";
   return (
     pathname.match(/^((?:\/[a-z]{2}(?:-[a-zA-Z]{2,4})?)?(?:\/templates)?\/settings)(?:\/|$)/)?.[1] ??
     TEAM_SETTINGS_BASE

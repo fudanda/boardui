@@ -1,5 +1,10 @@
-import Link from "next/link";
-import { Children, Fragment, isValidElement } from "react";
+"use client";
+
+import { Children, Fragment, isValidElement, useState } from "react";
+import { RiMoreLine } from "@remixicon/react";
+import { Dropdown, DropdownPopover, DropdownTrigger } from "@/components/base/dropdown/dropdown";
+import { NavigationLink as Link, type NavigationLinkProps } from "@/components/foundations/navigation/navigation-host";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import type { ComponentType, ReactNode, Ref } from "react";
 import { ChevronRightSmall } from "@/components/foundations/icons/chevrons";
 import { cx } from "@/utils/cx";
@@ -24,8 +29,13 @@ type IconComponent = ComponentType<{
   "aria-hidden"?: boolean | "true" | "false";
 }>;
 
+export type BreadcrumbEntry = { key: string; label: string; href?: string; icon?: IconComponent; onClick?: () => void };
+
 export interface BreadcrumbProps {
-  children: ReactNode;
+  children?: ReactNode;
+  path?: readonly BreadcrumbEntry[];
+  maxItems?: number;
+  renderLink?: (props: NavigationLinkProps) => ReactNode;
   "aria-label"?: string;
   className?: string;
   ref?: Ref<HTMLElement>;
@@ -33,11 +43,29 @@ export interface BreadcrumbProps {
 
 export function Breadcrumb({
   children,
+  path, maxItems = 4, renderLink,
   "aria-label": ariaLabel = "Breadcrumb",
   className,
   ref,
 }: BreadcrumbProps) {
-  const items = Children.toArray(children).filter(isValidElement);
+  const t = useTranslate();
+  const [open, show] = useState(false);
+  const limit = Math.max(3, Math.floor(maxItems));
+  const items = path ? path.map(({ key, label, ...item }, i) =>
+    <BreadcrumbItem key={key} {...item} renderLink={renderLink} current={i === path.length - 1}>{label}</BreadcrumbItem>
+  ) : Children.toArray(children).filter(isValidElement);
+  if (path && path.length > limit) {
+    const count = path.length - limit + 1;
+    const hidden = items.slice(1, 1 + count);
+    items.splice(1, count, <li key="__breadcrumb_overflow" className="flex items-center">
+      <Dropdown isOpen={open} onOpenChange={show}>
+        <DropdownTrigger aria-label={t("Show path")} className="p-1"><RiMoreLine aria-hidden className="size-4" /></DropdownTrigger>
+        <DropdownPopover aria-label={t("Show path")} placement="bottom start">
+          <ol className="grid min-w-0 gap-2 px-2" onClick={() => show(false)}>{hidden}</ol>
+        </DropdownPopover>
+      </Dropdown>
+    </li>);
+  }
 
   return (
     <nav data-slot="breadcrumb"
@@ -52,7 +80,7 @@ export function Breadcrumb({
         {items.map((item, index) => (
           <Fragment key={item.key ?? index}>
             {index > 0 && (
-              <ChevronRightSmall className="size-3 shrink-0 text-text-tertiary" aria-hidden />
+              <li aria-hidden><ChevronRightSmall className="size-3 shrink-0 text-text-tertiary" aria-hidden /></li>
             )}
             {item}
           </Fragment>
@@ -63,6 +91,7 @@ export function Breadcrumb({
 }
 
 export interface BreadcrumbItemProps {
+  renderLink?: (props: NavigationLinkProps) => ReactNode;
   children?: ReactNode;
   /** Optional leading icon (16px), inherits the item color. */
   icon?: IconComponent;
@@ -75,6 +104,7 @@ export interface BreadcrumbItemProps {
 
 export function BreadcrumbItem({
   children,
+  renderLink,
   icon: Icon,
   href,
   onClick,
@@ -113,7 +143,7 @@ export function BreadcrumbItem({
 
   return (
     <li className="flex items-center">
-      {href ? (
+      {href && renderLink ? renderLink({ href, className: interactiveClass, children: content }) : href ? (
         <Link href={href} className={interactiveClass}>
           {content}
         </Link>

@@ -21,8 +21,10 @@ import { useDismissOnOutsidePress } from "@/utils/use-dismiss-on-outside-press";
 /** The header's bell: unread count on the glyph, the notification center in a popover. */
 export function NotificationBell({
   notifications = STARTER_NOTIFICATIONS,
+  onNavigate,
 }: {
   notifications?: NotificationCenterItem[];
+  onNavigate?: (href: string) => void;
 } = {}) {
   const t = useTranslate();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -74,7 +76,8 @@ export function NotificationBell({
               markRead([id]);
               if (notifications === STARTER_NOTIFICATIONS) {
                 setIsOpen(false);
-                router.push(base + path);
+                if (onNavigate) onNavigate(base + path);
+                else router.push(base + path);
               }
             }} />
         </Dialog>

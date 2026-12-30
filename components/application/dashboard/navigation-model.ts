@@ -85,7 +85,7 @@ export function workspaceSidebar(groups: DashboardNavTab[], active: DashboardNav
     key: group.key,
     title: group.label,
     disclosureIcon: mode === "vertical" ? group.icon : undefined,
-    items: searchableTab(group).items,
+    items: [...searchableTab(group).items, ...(group.sections ?? []).flatMap(section => section.items)],
   }));
   return { items: [], sections };
 }

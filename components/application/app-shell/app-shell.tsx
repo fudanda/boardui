@@ -6,6 +6,7 @@ import { useTranslate } from "@/components/foundations/template-copy/template-co
 import { RiAddFill, RiDashboardLine } from "@remixicon/react";
 import type { ComponentType, ReactNode } from "react";
 import { StarterFrame } from "./starter-frame";
+import { AppShell as WorkspaceShell, type AppShellProps } from "@/components/application/workspace/app-shell";
 import { useStarterBase } from "./starter-routes";
 import { ButtonLink } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
@@ -29,7 +30,11 @@ type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean
  * carry their own surfaces; above it the active menu path
  * and the page heading. Pages pass what differs and get the rest.
  */
-export function AppShell({
+export function AppShell(props: AppShellProps | Parameters<typeof StarterShell>[0]) {
+  return "groups" in props ? <WorkspaceShell {...props} /> : <StarterShell {...props} />;
+}
+
+function StarterShell({
   title,
   heading = title,
   icon: Icon = RiDashboardLine,

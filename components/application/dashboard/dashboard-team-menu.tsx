@@ -3,7 +3,7 @@
 import { useTemplateCopy, useTemplateLanguageSelector } from "@/components/foundations/template-copy/template-copy";
 
 import { useDirection } from "@/components/foundations/direction/direction";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/foundations/navigation/navigation-host";
 import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import {
   RiBankCardLine,

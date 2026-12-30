@@ -1,6 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { AppShell } from "@/components/application/workspace/app-shell";
+import { WorkspaceTabs, TabSwitcher } from "@/components/application/workspace/workspace-tabs";
+import { FavoriteMenus, OrganizationSwitcher, NavigationProgress } from "@/components/application/workspace/workspace-actions";
+import { PreferenceDrawer, defaultWorkspacePreferences } from "@/components/application/workspace/preferences";
+import { LockScreen } from "@/components/application/workspace/lock-screen";
+import { updateWorkspace, navigationState, type NavigationState, type WorkspaceState } from "@/components/application/workspace/model";
 import { RiBuildingLine, RiCalendarLine, RiCheckboxCircleLine, RiForbidLine, RiHomeLine, RiTeamLine } from "@remixicon/react";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { AsyncSelect, type AsyncOption } from "@/components/base/combobox/async-select";
@@ -37,6 +43,106 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "app-shell": [AppShell, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [key, select] = useState("users");
+      return <AppShell className="h-96 w-full" brand={<strong>{t("Global workspace")}</strong>}
+        groups={[{ key: "team", label: t("Organization"), icon: RiBuildingLine, items: [
+          { key: "users", label: t("User management"), icon: RiTeamLine },
+          { key: "departments", label: t("Department management"), icon: RiBuildingLine },
+        ] }]} selectedKey={key} onSelect={item => select(item.key)}>
+        {page => <h2 className="text-title-3-semibold">{page?.label}</h2>}
+      </AppShell>;
+    },
+  }],
+  "workspace-tabs": [WorkspaceTabs, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const initial = { active: "users", tabs: [
+        { key: "users", label: t("User management"), pinned: true },
+        { key: "roles", label: t("Role management") }, { key: "menus", label: t("Menu management") },
+      ] };
+      const [state, set] = useState<WorkspaceState>(initial);
+      const [fullscreen, expand] = useState(false);
+      const [count, refresh] = useState(0);
+      return <div className={fullscreen ? "fixed inset-0 z-50 bg-background-full p-4" : "w-full min-w-0"}>
+        <WorkspaceTabs {...state} fullscreen={fullscreen} onAction={action => {
+          if (action.type === "fullscreen") expand(!fullscreen);
+          else if (action.type === "refresh") refresh(count + 1);
+          else set(updateWorkspace(state, action));
+        }} />
+        <div className="flex flex-wrap items-center gap-3 p-3">
+          <Button size="small" variant="secondary" onClick={() => { set(initial); expand(false); refresh(0); }}>{t("Reset")}</Button>
+          <span role="status">{t("Refresh page")} · {count}</span>
+        </div>
+      </div>;
+    },
+  }],
+  "tab-switcher": [TabSwitcher, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [active, select] = useState("users");
+      const tabs = [{ key: "users", label: t("User management") }, { key: "roles", label: t("Role management") }];
+      return <div className="flex items-center gap-2"><TabSwitcher tabs={tabs} active={active} onSelect={select} />
+        {tabs.find(tab => tab.key === active)?.label}</div>;
+    },
+  }],
+  "favorite-menus": [FavoriteMenus, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [items, change] = useState(["roles", "hidden"]);
+      const [active, select] = useState("users");
+      const pages = [{ key: "users", label: t("User management") }, { key: "roles", label: t("Role management") }];
+      return <div className="flex items-center gap-2"><FavoriteMenus items={pages} value={items} active={active}
+        onChange={change} onSelect={select} />{pages.find(page => page.key === active)?.label}</div>;
+    },
+  }],
+  "organization-switcher": [OrganizationSwitcher, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, change] = useState("studio");
+      return <OrganizationSwitcher value={value} onChange={change} organizations={[
+        { key: "studio", label: t("Design studio") }, { key: "field", label: t("Field office") },
+        { key: "offline", label: t("Offline office"), disabled: true },
+      ]} />;
+    },
+  }],
+  "navigation-progress": [NavigationProgress, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [state, report] = useState<NavigationState>({ id: 1, status: "loading" });
+      return <div className="grid w-full min-w-0 grid-cols-1 gap-3">
+        <NavigationProgress state={state} />
+        <div className="flex flex-wrap gap-2">
+          <Button size="small" onClick={() => report(navigationState(state, { id: state.id + 1, status: "loading" }))}>{t("Start")}</Button>
+          <Button size="small" variant="secondary" onClick={() => report(navigationState(state, { ...state, status: "done" }))}>{t("Done")}</Button>
+          <Button size="small" variant="secondary" onClick={() => report(navigationState(state, { ...state, status: "failed" }))}>{t("Failed")}</Button>
+        </div>
+      </div>;
+    },
+  }],
+  "preference-drawer": [PreferenceDrawer, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, show] = useState(false);
+      const [value, preview] = useState(defaultWorkspacePreferences);
+      return <>
+        <Button size={value.density === "compact" ? "small" : "medium"} onClick={() => show(true)}>{t("Workspace preferences")}</Button>
+        <PreferenceDrawer isOpen={open} onOpenChange={show} value={value} onPreview={preview} onSave={preview} />
+      </>;
+    },
+  }],
+  "lock-screen": [LockScreen, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [locked, lock] = useState(false);
+      return <>
+        <Button onClick={() => lock(true)}>{t("Lock workspace")}</Button>
+        <LockScreen locked={locked} hint={t("Demo unlock code: 2468")} onUnlock={async code => code === "2468"} onUnlocked={() => lock(false)} />
+      </>;
+    },
+  }],
   "transfer": [Transfer, {
     "Default": function Example() {
       const t = useTranslate();

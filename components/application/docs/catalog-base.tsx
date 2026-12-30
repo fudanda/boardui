@@ -566,6 +566,15 @@ export const baseSamples = {
       const t = useTranslate();
       return <Breadcrumb aria-label={t("Breadcrumb")}><BreadcrumbItem href="/components">{t("Components")}</BreadcrumbItem><BreadcrumbItem current>{t("Breadcrumb")}</BreadcrumbItem></Breadcrumb>;
     },
+    "Collapsed": function Example() {
+      const t = useTranslate();
+      return <Breadcrumb aria-label={t("Breadcrumb")} maxItems={3} renderLink={props => <a {...props} />} path={[
+        { key: "home", label: t("Dashboard"), href: "/dashboard" },
+        { key: "organization", label: t("Organization"), href: "/enterprise/departments" },
+        { key: "users", label: t("User management"), href: "/enterprise/users" },
+        { key: "roles", label: t("Role management") },
+      ]} />;
+    },
   }],
   "carousel": [Carousel, {
     "Default": function Example() {

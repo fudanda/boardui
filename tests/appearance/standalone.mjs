@@ -80,9 +80,11 @@ export default function Example() {
   const Picker = enterpriseSamples["multi-tree-select"][1].Default;
   const Remote = enterpriseSamples["async-select"][1].Default;
   const Members = enterpriseSamples["tree-transfer"][1].Default;
+  const Shell = enterpriseSamples["app-shell"][1].Default;
+  const Tabs = enterpriseSamples["workspace-tabs"][1].Default;
   const Permissions = enterpriseSamples["permission-tree"][1].Default;
   const Scope = enterpriseSamples["data-scope-picker"][1].Default;
-  return <main><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  return <main><Shell /><Tabs /><Members /><Permissions /><Scope /><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

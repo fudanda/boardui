@@ -12,7 +12,7 @@ import { Dropdown, DropdownDivider, DropdownItem, DropdownPopover, DropdownTrigg
 import { Modal, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { personalGroup } from "./starter-routes";
 
-export function AccountMenu({ base, selected }: { base: string; selected: string }) {
+export function AccountMenu({ base, selected, onNavigate }: { base: string; selected: string; onNavigate?: (href: string) => void }) {
   const t = useTranslate();
   const account = useDemoAccount();
   const router = useRouter();
@@ -36,7 +36,14 @@ export function AccountMenu({ base, selected }: { base: string; selected: string
           </div>
         </div>
         <DropdownDivider />
-        <DashboardSidebarMenu items={group.items.map(item => ({ ...item, label: t(item.label) }))} selected={selected} onItemSelect={() => { setOpen(false); return false; }} />
+        <DashboardSidebarMenu items={group.items.map(item => ({ ...item, label: t(item.label) }))} selected={selected}
+          onItemSelect={key => {
+            setOpen(false);
+            const href = group.items.find(item => item.key === key)?.href;
+            if (!onNavigate || !href) return false;
+            onNavigate(href);
+            return true;
+          }} />
         <DropdownDivider />
         <DropdownItem onSelect={() => { setOpen(false); setConfirm(true); }}>
           <RiLogoutBoxRLine className="size-5 rtl:-scale-x-100" aria-hidden />{t("Sign out")}

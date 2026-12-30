@@ -40,11 +40,9 @@ import {
   RiSideBarFill,
   RiUserSmileLine,
 } from "@remixicon/react";
-import { usePathname } from "next/navigation";
+import { NavigationLink as Link, useNavigationHost } from "@/components/foundations/navigation/navigation-host";
 import { Button as AriaButton } from "react-aria-components";
-import Link from "next/link";
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
-import { SettingsModal } from "@/components/application/settings/settings-modal";
 import { Counter } from "@/components/base/badges/counter";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { Kbd } from "@/components/base/kbd/kbd";
@@ -143,7 +141,6 @@ function NavItem({
   const localize = useTemplateCopy();
   return localize((
     <Link
-      prefetch={false}
       href={href}
       onClick={
         onClick
@@ -411,7 +408,7 @@ const THREAD_ROUTES = new Set(
  * Anywhere else the hosted paths stay.
  */
 function useThreadHref(): (href: string) => string {
-  const pathname = usePathname() ?? "";
+  const pathname = useNavigationHost().pathname ?? "";
   const match = pathname.match(/^((?:\/[a-z]{2}(?:-[a-zA-Z]{2,4})?)?)(\/[^/]+)\/?$/);
   const base = match && THREAD_ROUTES.has(`/templates${match[2]}`) ? match[1] : null;
   return (href) => (base !== null && href.startsWith("/templates/") ? `${base}${href.slice("/templates".length)}` : href);
@@ -501,7 +498,7 @@ function NavFolder({
           <div className={cx("flex w-full flex-col gap-0.5 pt-0.5", rows && "ps-4")}>
             {rows && <NavRows items={rows} query="" selected={selected} collapsed={false} secondaryMatch />}
             {item.children?.map((child) => (
-              <a
+              <Link
                 key={child.key}
                 href={child.href ? threadHref(child.href) : "#"}
                 aria-current={isCurrent(child) ? "page" : undefined}
@@ -528,7 +525,7 @@ function NavFolder({
                     {child.badge}
                   </span>
                 )}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -1177,7 +1174,7 @@ export interface DashboardSidebarProps {
  */
 export function DashboardSidebar(props: DashboardSidebarProps = {}) {
   const base = useTeamSettingsBase();
-  const pathname = usePathname();
+  const { pathname } = useNavigationHost();
   const settings = props.teamMenuLinks?.Billing ?? props.items?.find(item => item.key === "team-settings")?.href;
   const current = settings && TEAM_SETTINGS_PAGES.find(item => pathname === settings + item.path);
   const page = TEAM_SETTINGS_PAGES.find((item) => item.menuLabel === props.teamMenuSelected);
@@ -1279,6 +1276,7 @@ function SidebarBody({
     onCollapsedChange?.(next);
   }, [controlledCollapsed, onCollapsedChange]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { settings: SettingsModal } = useNavigationHost();
   const [suppressUserHover, setSuppressUserHover] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState("");
@@ -1381,7 +1379,7 @@ function SidebarBody({
           collapsed={collapsed}
         />
       )}
-      {matches("Settings") && (
+      {(SettingsModal || onSettingsSelect) && matches("Settings") && (
         <NavItem
           icon={RiSettings4Line}
           label="Settings"
@@ -1719,7 +1717,7 @@ function SidebarBody({
         )}
       </div>
 
-      {!onSettingsSelect && <SettingsModal
+      {!onSettingsSelect && SettingsModal && settingsOpen && <SettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         planArtSrc="/templates/settings-plan-art.webp"
