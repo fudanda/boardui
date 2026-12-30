@@ -13,7 +13,8 @@ import styles from "./insights.module.css";
 export const count = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 export const money = (n: number) => "$" + count(n);
 export const percent = (n: number | null) => n === null ? "—" : count(n * 100) + "%";
-export const colors = [1, 2, 5, 3, 4].map(n => "var(--color-chart-" + n + ")");
+import { colors } from "@/components/application/analytics/model";
+export { colors };
 export const secondary = "text-body-2-regular text-text-secondary";
 export const heading = "text-headline-medium text-text-primary";
 

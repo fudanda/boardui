@@ -1,43 +1,11 @@
 "use client";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
-import { useState } from "react";
+import { useInspect } from "@/components/application/analytics/use-inspect";
 import { Button } from "@/components/base/buttons/button";
 import styles from "./advanced.module.css";
 
-export function useInspect() {
-  const [hover, setHover] = useState<number>();
-  const [focus, setFocus] = useState<number>();
-  const [pinned, pin] = useState<number>();
-  const active = hover ?? focus ?? pinned;
-  function pointer(index: number) {
-    return {
-      // Closing a menu can expose a mark under a stationary pointer.
-      onPointerMove: (e: React.PointerEvent) => {
-        if (e.pointerType !== "touch" && (e.movementX || e.movementY)) setHover(index);
-      },
-      onPointerLeave: () => setHover(undefined),
-      onClick: () => pin(old => old === index ? undefined : index),
-    };
-  }
-  function control(index: number) {
-    return {
-      ...pointer(index),
-      "aria-pressed": pinned === index,
-      onFocus: () => setFocus(index),
-      onBlur: () => setFocus(undefined),
-      onKeyDown: (e: React.KeyboardEvent) => {
-        if (e.key === "Escape") { setHover(undefined); setFocus(undefined); pin(undefined); }
-      },
-    };
-  }
-  function select(index: number) {
-    setHover(undefined);
-    setFocus(undefined);
-    pin(index < 0 ? undefined : index);
-  }
-  return { active, pointer, control, select };
-}
+export { useInspect };
 
 export function KeyRow({ label, color, value, index, inspect }: {
   label: string; color: string; value: string; index: number; inspect: ReturnType<typeof useInspect>;

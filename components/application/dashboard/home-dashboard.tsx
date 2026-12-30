@@ -95,6 +95,7 @@ export function HomeDashboard() {
   const [period, setPeriod] = useState<Period>("Monthly");
   const [filters, setFilters] = useState(defaultFilters);
   const [detail, setDetail] = useState<Customer>();
+  const [purchase, selectPurchase] = useState<Customer["purchase"]>();
   const results = useRef<HTMLDivElement>(null);
   const report = useMemo(() => dashboardReport(filterCustomers(rows, filters, t), period), [rows, filters, period, t]);
   const update = useCallback((id: string, purchase: Customer["purchase"]) => {
@@ -123,10 +124,18 @@ export function HomeDashboard() {
         <ActivityCard {...periods} activity={report.activity} />
       </div>
       <ContributionsCard />
-      <CustomerMetrics totals={report.totals} period={period} />
+      <CustomerMetrics totals={report.totals} period={period} onSelect={key => {
+        selectPurchase(key === "customers" ? undefined : key);
+        results.current?.focus({ preventScroll: true });
+        results.current?.scrollIntoView({ block: "start" });
+      }} />
       <div ref={results} role="region" aria-label={t("Customer results")} tabIndex={-1}
         className="min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring">
-        <DataTableExample key={period} model={{ rows: report.rows, filters, onFiltersChange: setFilters, onPurchase: update, onView: setDetail }} />
+        {purchase && <Button size="small" variant="secondary" className="mb-2" onClick={() => selectPurchase(undefined)}>
+          {t(purchase === "completed" ? "Completed" : purchase === "processing" ? "Processing" : "Waiting")} · {t("Clear filter")}
+        </Button>}
+        <DataTableExample key={period + purchase} model={{ rows: purchase ? report.rows.filter(row => row.purchase === purchase) : report.rows,
+          filters, onFiltersChange: setFilters, onPurchase: update, onView: setDetail }} />
       </div>
       <p className="text-caption-1-medium text-text-secondary">
         {t("Demo data ·")} {t(ranges[period].label)} {t("· Purchases and filters reset on refresh.")}

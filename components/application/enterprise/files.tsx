@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { RiAttachment2, RiFolder3Line, RiRefreshLine, RiUpload2Line } from "@remixicon/react";
 import { StarterFrame } from "@/components/application/app-shell/starter-frame";
+import { ChartPanel, StatGrid } from "@/components/application/analytics/presentation";
+import { PieChart } from "@/components/application/analytics/distributions";
 import { AvatarCropper } from "@/components/application/files/avatar-cropper";
 import { FileBrowser, initialBrowser, type FileEntry } from "@/components/application/files/file-browser";
 import { FileAttachment, FileDetail } from "@/components/application/files/file-items";
@@ -64,7 +66,7 @@ function Library({ title, reset }: { title: string; reset: () => void }) {
   const [added, add] = useState<FileEntry[]>([]);
   const [attachments, attach] = useState(["brief", "sunrise"]);
   const [readOnly, lock] = useState(false);
-  const [panel, show] = useState<"uploads" | "attachments">();
+  const [panel, show] = useState<"uploads" | "attachments" | "statistics">();
   const [detail, inspect] = useState<string>();
   const [preview, view] = useState<string>();
   const [crop, edit] = useState<string>();
@@ -108,6 +110,14 @@ function Library({ title, reset }: { title: string; reset: () => void }) {
     else view(file.id);
   };
   const section = "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-3 sm:p-4";
+  const documents = files.filter(file => file.kind !== "folder");
+  const photos = documents.filter(file => file.kind === "image").length;
+  const types = ["image", "text", "pdf", "sheet", "other"];
+  const totals = types.map((kind, i) => ({
+    id: kind, label: [t("Images"), t("Text files"), "PDF", t("Spreadsheets"), t("Other")][i],
+    value: documents.filter(file => kind === "other" ? !types.slice(0, 4).includes(file.kind) : file.kind === kind)
+      .reduce((total, file) => total + (file.size ?? 0), 0),
+  })).filter(entry => entry.value > 0);
   return <PageContainer title={title} toolbar={<>
     <Button variant="secondary" iconOnly leadingIcon={RiRefreshLine} aria-label={t("Reset demo")} size="small" onClick={reset} />
     <Button variant="secondary" size="small" leadingIcon={RiAttachment2} aria-pressed={panel === "attachments"}
@@ -123,8 +133,19 @@ function Library({ title, reset }: { title: string; reset: () => void }) {
           <span className="text-body-2-regular text-text-secondary">{t("Files")} · {files.filter(file => file.kind !== "folder").length}
             {" · "}{formatFileSize(files.reduce((total, file) => total + (file.size ?? 0), 0))}</span>
         </div>
+        <Button variant="secondary" size="small" aria-pressed={panel === "statistics"}
+          onClick={() => show(panel === "statistics" ? undefined : "statistics")}>{t("File statistics")}</Button>
         <Checkbox isSelected={marked} onChange={mark}>{t("Watermark")}</Checkbox>
       </div>
+      {panel === "statistics" && <ChartPanel title={t("Storage by type")} summary={t("Includes all folders with known file sizes.")}>
+        <StatGrid items={[
+          { id: "total", label: t("Files"), value: documents.length, caption: t("All folders") },
+          { id: "images", label: t("Images"), value: photos, caption: t("All folders"), tone: "purple" },
+          { id: "attached", label: t("Attachments"), value: selected.length, caption: t("View attachments"), tone: "emerald",
+            onClick: () => show("attachments") },
+        ]} />
+        <PieChart items={totals} format={formatFileSize} donut />
+      </ChartPanel>}
       <section hidden={panel !== "uploads"} className={section}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-body-2-regular text-text-secondary">{t("Local demo only. Files stay in this tab until you reset or reload.")}</p>

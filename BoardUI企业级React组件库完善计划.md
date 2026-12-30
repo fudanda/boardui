@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)和[文件管理](#files-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 121/138 项，已完成 11/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。下一阶段为 [M7.12 数据展示与分析](#tasks-m7-12)。
+**M7 已验收 138/138 项，已完成 12/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。[数据展示与分析](#analytics-record)已完成 17 项能力验收。下一阶段为 [M7.13 综合验收](#tasks-m7-13)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -30,7 +30,7 @@
 - [x] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
 - [x] [M7.10 导入与导出](#tasks-m7-10)　2 项
 - [x] [M7.11 文件管理](#tasks-m7-11)　12 项
-- [ ] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
+- [x] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
 - [ ] [M7.13 综合验收](#tasks-m7-13)　5 项整体验收
 
 **如何标记完成**
@@ -126,7 +126,7 @@
 | 外壳与搜索 | [AppShell](components/application/app-shell/) · [导航布局](components/application/dashboard/navigation-layout.tsx) · [菜单模型](components/application/dashboard/navigation-model.ts) | 沿用一棵业务菜单树和五种布局。支持外部控制选中项、品牌和操作区 |
 | 团队与设置 | [成员管理](components/application/team-members/) · [设置行与分组](components/application/team-settings/shared.tsx) · [认证卡片](components/application/auth/) | 提取用户展示、设置行、字段和确认行为。演示账号、席位和套餐只留在示例中 |
 | 文件 | [FileUpload](components/base/file-upload/file-upload.tsx) | 已扩展多文件选择、拖放和校验，支持外部上传回调、任务进度、取消、失败重试与本地模拟 |
-| 统计与图表 | [StatCards](components/application/dashboard/stat-cards.tsx) · [Insights](components/application/insights/) | 复用图形与交互，将固定示例数据替换为可传入的系列、标签、单位和格式化函数 |
+| 统计与图表 | [统计卡片和容器](components/application/analytics/presentation.tsx) · [系列图表](components/application/analytics/series.tsx) · [分布图表](components/application/analytics/distributions.tsx) | 复用 BoardUI StatCards、Insights 的交互和计算逻辑，系列、标签、单位、数值格式和事件回调由宿主传入 |
 
 **表格选型**　少量静态信息用 Table。需要查询、分页、批量操作和列偏好的管理页用 ProTable。重度录入、区域编辑或粘贴用 DataGrid。可编辑行、树形行与虚拟滚动按需要组合，首批只承诺已验证的组合。避免把固定行高算法直接套到高度不定的展开行。
 
@@ -512,7 +512,7 @@
 | 导入与导出 | 用户管理工具栏 | 下载模板、逐行预检、重复策略、确认导入、按部门和搜索条件跨页导出、脱敏与失败重试 |
 | 文件管理 | 文件浏览器、上传队列、附件列表、详情与预览弹窗 | 目录切换、查询与选择、取消和重试、只读与删除确认、水印、授权过期和头像裁剪 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
-| 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | 上传、预览、详情、图表、筛选与表格联动 |
+| 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | [文件管理](#files-record)与[数据展示与分析](#analytics-record)已分别验收，跨页面流程留给 M7.13 |
 
 示例使用虚构数据，提供可重置的本地状态。危险操作只改变演示数据。独立组件示例和组合页面共享同一实现。M7.13 核对上述场景的组合效果，无需逐页重写 ArcBase 的完整业务流程。
 
@@ -837,7 +837,41 @@ npm run build
 
 **交付边界**　不接入真实对象存储、不迁移 ArcBase。宿主应校验实际内容、大小和权限，按需提供临时访问地址，实现取消、持久化、审计及清理。客户端取消会忽略迟到的结果，服务端是否停止处理取决于上传实现。未做真实读屏软件和全量 RTL 复测。原估算 8～12 人天，未统计实际人天。
 
-### 9.13 后续里程碑记录模板
+<a id="analytics-record"></a>
+
+### 9.13 M7.12 数据展示与分析验收记录 · 2026-12-30
+
+**交付范围**　C107、C111、C112、C125～C138 共 17 项。新增 [数据展示与分析](app/enterprise/analytics/page.tsx) 演示和 [18 个本地目录入口](components/application/docs/components-index.ts)。图表和详情组件接收数据及回调，无需引入演示站的路由或页面框架。应用层负责查询、权限判断、日期和业务含义。
+
+| 入口 | 操作与数据范围 |
+| --- | --- |
+| [分析页](components/application/enterprise/analytics.tsx) · `/enterprise/analytics` | 用同一组[虚构事件](components/application/enterprise/analytics-data.ts)切换登录和操作日志。时间范围、日志类型和慢请求条件决定卡片基数。点击状态卡片联动图表与表格，选择趋势图日期进一步筛选表格，保留整个区间趋势方便比较。 |
+| [后台首页](components/application/dashboard/home-dashboard.tsx) · `/dashboard` | 共用指标网格。点击已完成、处理中或待处理定位客户表格，点击客户总数或清除筛选恢复当前周期及其他查询条件下的全部结果。 |
+| [文件管理](components/application/enterprise/files.tsx) · `/enterprise/files` | “文件统计”按所有目录汇总文件数、图片数、附件数和不同类型的已知容量，容量环形图跟随演示文件变化。文件夹不计入文件数。 |
+
+| 能力 | 接口及边界 |
+| --- | --- |
+| C107、C111、C112 [JsonViewer、LogDetail、Timeline](components/application/analytics/records.tsx) | JSON 支持对象、字符串、逐层展开、分批查看更多及复制。折叠不影响复制范围。抽屉复用详情面板，按需展示基本信息、请求、响应和时间线。通过 `maskKeys` 扩展默认日志字段，`copyable={false}` 可关闭复制。 |
+| C125～C127 [StatCard、StatGrid、ChartPanel](components/application/analytics/presentation.tsx) | 指标支持 `visible`、变化率、趋势、格式化和点击回调。网格按可用空间排列，加载时可指定占位数。图表容器支持单位、受控时间范围、工具栏和状态。 |
+| C128～C130、C136 [LineChart、AreaChart、BarChart、MixedChart](components/application/analytics/series.tsx) | 按系列 ID 读取数据，保留 0 与缺失值的区别。支持图例显隐、单位、数值格式化、分组、堆叠、横向柱形和独立双轴。传入 `onSelect` 可按图中位置或日期按钮查看明细。 |
+| C131～C135 [PieChart、HeatmapChart、ScatterChart、SankeyChart、TreemapChart](components/application/analytics/distributions.tsx) | 饼图和环形图无正值时展示空态。热力图区分 0 与无样本，散点展示范围和气泡大小。桑基图用 ID 区分同名节点，校验缺失节点、环路和中间流量。矩形树图按有效叶子权重划分面积，图例补充小区域路径、数值和比例。 |
+| C137、C138 [DataBar、ChartState](components/application/analytics/presentation.tsx) | 比例条限制绘制范围，文本保留实际值。图表支持加载、失败重试、空数据和文本摘要。 |
+
+**日志数据边界**　[数据处理](components/application/analytics/model.ts)在渲染和复制前递归匹配字段名，忽略大小写、下划线与连字符。配置脱敏时，无法解析的内容只显示错误提示。通用 JSON 查看器未配置脱敏时可回退显示原文。字段匹配无法识别自由文本内的秘密，时间线及基本信息也由宿主提供。业务接入时仍需在服务端鉴权并先行脱敏。演示仅导出筛选、排序后的事件摘要，覆盖全部匹配页，不含请求和响应体。
+
+**浏览器验收**　用 ego-lite 在本地运行[分析页检查](tests/appearance/enterprise-analytics.mjs)。`verifyAnalyticsLayout` 覆盖 11 种图表视图和日志详情 × BoardUI、Ant、Semi × 明暗 × 中英文 × 1440、1024、768、390、320 像素，共 720 组。检查标题、主要容器可见性、横向溢出和开发错误提示。该计数是布局断言组合数，未做逐像素比对。
+
+`verifyAnalyticsActions` 在 BoardUI 浅色、Ant 深色、Semi 浅色验证切换 7 天与 14 天、登录与操作日志、慢请求、失败状态、模拟错误重试、按日筛选、日志抽屉、时间线、折叠复制和导出。12 月 24 日筛选后从 56 条缩至 9 条，读取下载的 JSON 核对日期、行数和字段。用页面内临时替身验证复制参数，未读写系统剪贴板。
+
+首页点击已完成后客户由 270 位缩至 109 位，清除后恢复。文件统计中的 198 B 和 15 B 占比以 `<0.1%` 展示。17 个组件和 1 个组合模板均在 1440、320 像素检查预览与重置。另验证统计卡片悬停读数、点击与 Enter 激活。复测后 SVG 标题水合错误和首页列表键警告均未再出现。
+
+在 390 × 520 像素下检查日志抽屉。三套风格滚动至 0、12、80 像素并回顶时，三层渐隐的不透明度均依次为 0、0.5、1、0。切换风格保留失败事件筛选与记录，Escape 关闭后焦点返回详情按钮。未做屏幕阅读器、完整 RTL 或生产规模压力测试。
+
+复测时先按第 9.2 节运行工程检查，再在专用浏览器页打开 `/enterprise/analytics`。调用 `verifyAnalyticsLayout(page)` 检查布局，切换到待测风格后调用 `verifyAnalyticsActions(page)` 检查交互。脚本会重置本页演示条件，结束时恢复语言和外观偏好。
+
+**工程检查**　类型检查、样式审计、[本期 9 项测试](tests/appearance/enterprise-analytics.test.mjs)在内的全量 169 项测试、独立示例构建、演示站生产构建（267 个静态页面）及 223 份源码文档与 330 个示例模块校验通过。测试使用本地演示数据，未接入真实审计服务、部署或修改 ArcBase。跨页面整体验收保留在 M7.13。
+
+### 9.14 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -892,7 +926,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.12 清单](#tasks-m7-12) 实施数据展示与分析，复用首页、日志和文件统计的数据结构，补齐图表状态、脱敏 JSON 和事件记录。
+**下一步**　按 [M7.13 清单](#tasks-m7-13) 开展综合验收，串联企业示例，检查独立接入、三套风格、交互与文档，并记录阻塞和复测结果。
 
 <a id="tasks"></a>
 
@@ -1104,23 +1138,23 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.12 数据展示与分析
 
-- [ ] [C107](#spec-8) 查看、折叠和复制 JSON · `JsonViewer`
-- [ ] [C111](#spec-8) 展示脱敏后的日志详情 · `LogDetail`
-- [ ] [C112](#spec-8) 展示操作时间线 · `Timeline`
-- [ ] [C125](#spec-10) 支持点击统计指标 · `StatCard`
-- [ ] [C126](#spec-10) 按视口排列统计卡片 · `StatGrid`
-- [ ] [C127](#spec-10) 复用图表标题与工具栏 · `ChartPanel`
-- [ ] [C128](#spec-10) 绘制多系列折线 · `LineChart`
-- [ ] [C129](#spec-10) 展示面积趋势 · `AreaChart`
-- [ ] [C130](#spec-10) 支持分组、堆叠与横向柱图 · `BarChart`
-- [ ] [C131](#spec-10) 处理饼图、环图和零总量 · `PieChart`
-- [ ] [C132](#spec-10) 区分热力图零值与缺失 · `HeatmapChart`
-- [ ] [C133](#spec-10) 显示散点、气泡和极值 · `ScatterChart`
-- [ ] [C134](#spec-10) 处理流向和同名节点 · `SankeyChart`
-- [ ] [C135](#spec-10) 展示矩形树图与小区域提示 · `TreemapChart`
-- [ ] [C136](#spec-10) 组合柱线图与不同量纲 · `MixedChart`
-- [ ] [C137](#spec-10) 展示表格内比例条 · `DataBar`
-- [ ] [C138](#spec-10) 补齐图表状态和文本摘要 · `ChartState`
+- [x] [C107](#spec-8) 查看、折叠和复制 JSON · `JsonViewer`
+- [x] [C111](#spec-8) 展示脱敏后的日志详情 · `LogDetail`
+- [x] [C112](#spec-8) 展示操作时间线 · `Timeline`
+- [x] [C125](#spec-10) 支持点击统计指标 · `StatCard`
+- [x] [C126](#spec-10) 按视口排列统计卡片 · `StatGrid`
+- [x] [C127](#spec-10) 复用图表标题与工具栏 · `ChartPanel`
+- [x] [C128](#spec-10) 绘制多系列折线 · `LineChart`
+- [x] [C129](#spec-10) 展示面积趋势 · `AreaChart`
+- [x] [C130](#spec-10) 支持分组、堆叠与横向柱图 · `BarChart`
+- [x] [C131](#spec-10) 处理饼图、环图和零总量 · `PieChart`
+- [x] [C132](#spec-10) 区分热力图零值与缺失 · `HeatmapChart`
+- [x] [C133](#spec-10) 显示散点、气泡和极值 · `ScatterChart`
+- [x] [C134](#spec-10) 处理流向和同名节点 · `SankeyChart`
+- [x] [C135](#spec-10) 展示矩形树图与小区域提示 · `TreemapChart`
+- [x] [C136](#spec-10) 组合柱线图与不同量纲 · `MixedChart`
+- [x] [C137](#spec-10) 展示表格内比例条 · `DataBar`
+- [x] [C138](#spec-10) 补齐图表状态和文本摘要 · `ChartState`
 
 <a id="tasks-m7-13"></a>
 

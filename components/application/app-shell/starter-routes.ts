@@ -109,6 +109,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "authentication-security", label: "Authentication and security", icon: RiLockPasswordLine, href: base + "/enterprise/security" },
       { key: "configuration-records", label: "Configuration and records", icon: RiSettings4Line, href: base + "/enterprise/configuration" },
       { key: "file-management", label: "File management", icon: RiFolder3Line, href: base + "/enterprise/files" },
+      { key: "data-analytics", label: "Data and analytics", icon: RiBarChartBoxLine, href: base + "/enterprise/analytics" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [

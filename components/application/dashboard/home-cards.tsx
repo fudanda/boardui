@@ -8,7 +8,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { PHOTO_PEOPLE } from "@/components/application/data-table/customer-data";
 import { cx } from "@/utils/cx";
-import { StatCards, type Stat } from "./stat-cards";
+import { StatGrid, type Metric } from "@/components/application/analytics/presentation";
 import { change, ranges, type DashboardReport, type Period } from "./dashboard-data";
 import { PeriodPicker, type PeriodControl } from "./earnings-chart-card";
 import styles from "./home.module.css";
@@ -64,14 +64,16 @@ export function RecentHires() {
   );
 }
 
-export function CustomerMetrics({ totals, period }: { totals: DashboardReport["totals"]; period: Period }) {
-  function metric(key: keyof typeof totals.current, label: string, icon: Stat["icon"], tone: Stat["tone"]): Stat {
+export function CustomerMetrics({ totals, period, onSelect }: {
+  totals: DashboardReport["totals"]; period: Period; onSelect: (key: keyof DashboardReport["totals"]["current"]) => void;
+}) {
+  function metric(key: keyof typeof totals.current, label: string, icon: Metric["icon"], tone: Metric["tone"]): Metric {
     const delta = change(totals.current[key], totals.previous[key]);
-    return { label, icon, tone, value: totals.current[key].toLocaleString("en-US"),
+    return { id: key, label, icon, tone, onClick: () => onSelect(key), value: totals.current[key].toLocaleString("en-US"),
       delta: delta.label, deltaColor: delta.color, caption: ranges[period].comparison };
   }
   return (
-    <StatCards variant="footer" className={styles.metrics} stats={[
+    <StatGrid className={cx(styles.metrics, "grid-cols-1 gap-4")} items={[
       metric("customers", "Customers", RiGroupLine, "blue"),
       metric("completed", "Completed", RiCheckboxCircleLine, "emerald"),
       metric("processing", "Processing", RiLoader4Line, "purple"),

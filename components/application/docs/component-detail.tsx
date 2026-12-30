@@ -120,6 +120,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
+  const analytics = ["json-viewer", "log-detail", "timeline", "stat-card", "stat-grid", "chart-panel", "line-chart",
+    "area-chart", "bar-chart", "pie-chart", "heatmap-chart", "scatter-chart", "sankey-chart", "treemap-chart", "mixed-chart", "data-bar", "chart-state"].includes(slug);
   const files = ["file-upload", "upload-queue", "file-attachment", "file-type-icon", "file-name-cell", "file-grid-card",
     "file-browser", "file-preview", "image-viewer", "file-detail", "watermark", "avatar-cropper"].includes(slug);
   const configuration = ["schema-form", "detail-panel", "entity-reference", "relation-panel", "settings-layout",
@@ -148,7 +150,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       <p className="text-body-regular text-text-secondary">
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
-      {files ? <ButtonLink size="small" variant="secondary" href={base + "/enterprise/files"}>{t("File management")}</ButtonLink> :
+      {analytics ? <ButtonLink size="small" variant="secondary" href={base + "/enterprise/analytics"}>{t("Data and analytics")}</ButtonLink> :
+      files ? <ButtonLink size="small" variant="secondary" href={base + "/enterprise/files"}>{t("File management")}</ButtonLink> :
       enterprise ? !path && (slug === "import-dialog" || slug === "export-button" ?
         <ButtonLink size="small" variant="secondary" href={base + "/enterprise/users"}>{t("User management")}</ButtonLink> :
         configuration ?

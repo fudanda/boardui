@@ -154,10 +154,10 @@ function PurchaseSelect({
   name: string;
   size?: SelectSize;
 }) {
-  const localize = useTemplateCopy();
-  return localize((
+  const t = useTranslate();
+  return (
     <Select
-      aria-label={`Purchase status for ${name}`}
+      aria-label={t(`Purchase status for ${name}`)}
       {...(onUpdate ? { selectedKey: value } : { defaultSelectedKey: value })}
       onSelectionChange={key => {
         if (key === "completed" || key === "processing" || key === "waiting") onUpdate?.(key);
@@ -165,20 +165,20 @@ function PurchaseSelect({
       size={size}
       className={size === "sm" ? "w-[132px]" : "w-[142px]"}
     >
-      <SelectItem id="completed" textValue="Completed">
+      <SelectItem id="completed" textValue={t("Completed")}>
         <StatusDot color="green" />
-        Completed
+        {t("Completed")}
       </SelectItem>
-      <SelectItem id="waiting" textValue="Waiting">
+      <SelectItem id="waiting" textValue={t("Waiting")}>
         <StatusDot color="yellow" />
-        Waiting
+        {t("Waiting")}
       </SelectItem>
-      <SelectItem id="processing" textValue="Processing">
+      <SelectItem id="processing" textValue={t("Processing")}>
         <StatusDot color="indigo" />
-        Processing
+        {t("Processing")}
       </SelectItem>
     </Select>
-  ));
+  );
 }
 
 function SortChevron({ dir }: { dir: false | "asc" | "desc" }) {
@@ -300,6 +300,8 @@ export function DataTableExample({
     setPreviousFilters(filters);
     setPagination({ pageIndex: 0, pageSize });
     setRowSelection({});
+  } else if (model && pagination.pageIndex > 0 && pagination.pageIndex * pageSize >= data.length) {
+    setPagination({ pageIndex: Math.max(0, Math.ceil(data.length / pageSize) - 1), pageSize });
   }
 
   const columns = useMemo<ColumnDef<Customer>[]>(
@@ -309,11 +311,11 @@ export function DataTableExample({
         header: "Customer name",
         cell: ({ row }) => {
           const c = row.original;
-          return localize((
+          return (
             <div className="flex min-w-0 items-center gap-2">
               <Checkbox
                 slot={null}
-                aria-label={`Select ${c.name}`}
+                aria-label={t(`Select ${c.name}`)}
                 isSelected={row.getIsSelected()}
                 onChange={(v) => row.toggleSelected(!!v)}
               />
@@ -322,9 +324,9 @@ export function DataTableExample({
               ) : (
                 <Avatar size={avatarSize} color={c.initialsColor} initials={initialsOf(c.name)} />
               )}
-              <span className="truncate text-text-primary">{c.name}</span>
+              <span className="truncate text-text-primary">{t(c.name)}</span>
             </div>
-          ));
+          );
         },
       },
       {
@@ -378,7 +380,7 @@ export function DataTableExample({
         )),
       },
     ],
-    [avatarSize, size, localize, onView, onPurchase],
+    [avatarSize, size, localize, t, onView, onPurchase],
   );
 
   const table = useReactTable({
@@ -408,7 +410,7 @@ export function DataTableExample({
     actions: "w-[132px]",
   };
 
-  return localize((
+  return (
     <div className="flex w-full flex-col items-center gap-5">
     <section data-slot="data-table"
       aria-busy={isLoading || undefined}
@@ -420,14 +422,14 @@ export function DataTableExample({
       {/* Toolbar */}
       <div className="flex w-full flex-col items-start gap-3 px-3 py-1 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col justify-center">
-          <p className="text-body-medium whitespace-nowrap text-text-tertiary">Total Results</p>
+          <p className="text-body-medium whitespace-nowrap text-text-tertiary">{t("Total Results")}</p>
           {isLoading ? (
             <span className="flex h-5 items-center">
               <Skeleton shape="text" className="h-3.5 w-24" />
             </span>
           ) : (
             <p role="status" className="text-body-medium whitespace-nowrap text-text-primary">
-              {data.length.toLocaleString("en-US")} {data.length === 1 ? "customer" : "customers"}
+              {data.length.toLocaleString("en-US")} {t(data.length === 1 ? "customer" : "customers")}
             </p>
           )}
         </div>
@@ -438,19 +440,19 @@ export function DataTableExample({
 
       {/* Table */}
       <div className="mt-2">
-        <Table aria-label="Customers" size={size} selectionMode="none" className="min-w-[1000px]">
+        <Table aria-label={t("Customers")} size={size} selectionMode="none" className="min-w-[1000px]">
           <TableHeader>
             {headers.map((header) => {
               const id = header.column.id;
               const canSort = header.column.getCanSort();
-              const label = flexRender(header.column.columnDef.header, header.getContext());
+              const label = localize(flexRender(header.column.columnDef.header, header.getContext()));
               return (
                 <TableColumn key={header.id} id={header.id} isRowHeader={id === "name"} className={colWidths[id]}>
                   {id === "name" ? (
                     <div className="flex items-center gap-2">
                       <Checkbox
                         slot={null}
-                        aria-label="Select all customers on this page"
+                        aria-label={t("Select all customers on this page")}
                         isDisabled={isLoading}
                         isSelected={!isLoading && table.getIsAllPageRowsSelected()}
                         isIndeterminate={!isLoading && table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
@@ -484,8 +486,8 @@ export function DataTableExample({
           <TableBody
             renderEmptyState={() => (
               <div className="flex h-40 flex-col items-center justify-center gap-2 text-body-medium text-text-tertiary">
-                No customers match your filters.
-                <Button size="small" variant="secondary" onClick={() => setFilters(defaultFilters)}>Clear filters</Button>
+                {t("No customers match your filters.")}
+                <Button size="small" variant="secondary" onClick={() => setFilters(defaultFilters)}>{t("Clear filters")}</Button>
               </div>
             )}
           >
@@ -562,7 +564,7 @@ export function DataTableExample({
 
       {showSizeToggle && (
         <SegmentedControl
-          aria-label="Table density"
+          aria-label={t("Table density")}
           className="max-w-full flex-wrap"
           selectedKeys={[density]}
           onSelectionChange={keys => {
@@ -570,9 +572,9 @@ export function DataTableExample({
             if (item) setDensity(item.id);
           }}
         >
-          {tableDensities.map(item => <SegmentedControlItem key={item.id} id={item.id}>{item.label}</SegmentedControlItem>)}
+          {tableDensities.map(item => <SegmentedControlItem key={item.id} id={item.id}>{t(item.label)}</SegmentedControlItem>)}
         </SegmentedControl>
       )}
     </div>
-  ));
+  );
 }

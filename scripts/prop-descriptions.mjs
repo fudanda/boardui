@@ -1,5 +1,7 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Redact matching property names recursively before display and copy.", "展示与复制前，递归脱敏匹配的属性名。"],
+  ["Extra sensitive keys in addition to the standard log fields.", "标准日志字段之外，还需脱敏的属性名。"],
   ["Upload one file with progress and an abort signal.", "上传单个文件，接收进度回调和取消信号。"],
   ["Allow selecting and dropping several files in one batch.", "允许一次选择或拖入多个文件。"],
   ["Receive the saved record once per successful upload.", "每个文件上传成功后接收保存的文件记录。"],

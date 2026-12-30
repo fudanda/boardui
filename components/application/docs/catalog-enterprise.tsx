@@ -1,6 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { JsonViewer, LogDetail, Timeline } from "@/components/application/analytics/records";
+import { ChartPanel, ChartState, DataBar, StatCard, StatGrid } from "@/components/application/analytics/presentation";
+import { AreaChart, BarChart, LineChart, MixedChart } from "@/components/application/analytics/series";
+import { HeatmapChart, PieChart, SankeyChart, ScatterChart, TreemapChart } from "@/components/application/analytics/distributions";
 import { FileUpload } from "@/components/base/file-upload/file-upload";
 import { UploadQueue, FileTypeIcon } from "@/components/base/file-upload/upload-queue";
 import { FileGridCard, FileNameCell, FileAttachment, FileDetail } from "@/components/application/files/file-items";
@@ -62,6 +66,166 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "json-viewer": [JsonViewer, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [invalid, set] = useState(false);
+      return <div className="grid min-w-0 grid-cols-1 gap-3"><Button variant="secondary" onClick={() => set(!invalid)}>{t("Invalid JSON")}</Button>
+        <JsonViewer value={invalid ? "{ ... " : { id: 1001, items: [1, 2, 3], context: { token: "demo", enabled: true } }} maskKeys={invalid ? [] : ["token"]} />
+      </div>;
+    },
+  }],
+  "log-detail": [LogDetail, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, show] = useState(false);
+      return <><Button onClick={() => show(true)}>{t("Log details")}</Button>
+        <LogDetail isOpen={open} onOpenChange={show} title={t("Log details")} items={[{ label: t("Operator"), value: "U-101" }]}
+          request={{ id: "EV-1001", token: "demo" }} response={{ status: 200 }} events={[
+        { id: "first", title: t("Request received"), time: "10:23", type: "API", detail: "EV-1001" },
+        { id: "last", title: t("Response sent"), time: "10:24", type: t("Successful"), detail: "235 ms" },
+      ]} />
+      </>;
+    },
+  }],
+  "timeline": [Timeline, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Timeline events={[
+        { id: "first", title: t("Request received"), time: "10:23", type: "API", detail: "EV-1001" },
+        { id: "last", title: t("Response sent"), time: "10:24", type: t("Successful"), detail: "235 ms" },
+      ]} />;
+    },
+  }],
+  "stat-card": [StatCard, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [count, set] = useState(24);
+      return <StatCard metric={{ id: "count", label: t("Events"), value: count, delta: "+10%", deltaColor: "lime",
+        onClick: () => set(n => n + 1), series: [5, 10, 8, 15, count] }} />;
+    },
+  }],
+  "stat-grid": [StatGrid, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [loading, set] = useState(false);
+      return <div className="grid gap-3"><Button onClick={() => set(!loading)}>{t("Loading")}</Button>
+        <StatGrid loading={loading} items={[{ id: "all", label: t("Events"), value: 120 },
+          { id: "ok", label: t("Successful"), value: 110, tone: "emerald" },
+          { id: "hidden", label: t("Failed"), value: 10, visible: false }]} /></div>;
+    },
+  }],
+  "chart-panel": [ChartPanel, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [range, change] = useState("7");
+      return <ChartPanel title={t("Event trends")} unit={t("Events")}
+        range={{ value: range, onChange: change, options: [{ id: "7", label: t("Last 7 days") }, { id: "14", label: t("Last 14 days") }] }}>
+        <DataBar value={range === "7" ? 40 : 86} /></ChartPanel>;
+    },
+  }],
+  "line-chart": [LineChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <LineChart series={[{ id: "a", label: t("Successful") }, { id: "b", label: t("Failed") }]} points={[
+        { label: "12/01", values: { a: 12, b: 4 } }, { label: "12/02", values: { a: 19, b: 11 } },
+        { label: "12/03", values: { a: null, b: 7 } }, { label: "12/04", values: { a: 11, b: 3 } },
+        { label: "12/05", values: { a: 24, b: 8 } },
+      ]} />;
+    },
+  }],
+  "area-chart": [AreaChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <AreaChart series={[{ id: "a", label: t("Successful") }, { id: "b", label: t("Failed") }]} points={[
+        { label: "12/01", values: { a: 12, b: 4 } }, { label: "12/02", values: { a: 19, b: 11 } },
+        { label: "12/03", values: { a: null, b: 7 } }, { label: "12/04", values: { a: 11, b: 3 } },
+        { label: "12/05", values: { a: 24, b: 8 } },
+      ]} />;
+    },
+  }],
+  "bar-chart": [BarChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [stacked, stack] = useState(false);
+      const [horizontal, rotate] = useState(false);
+      return <div className="grid min-w-0 grid-cols-1 gap-3"><div className="flex flex-wrap gap-2">
+        <Button aria-pressed={stacked} onClick={() => stack(!stacked)}>{t("Stacked bars")}</Button>
+        <Button aria-pressed={horizontal} onClick={() => rotate(!horizontal)}>{t("Horizontal bars")}</Button>
+      </div><BarChart stacked={stacked} horizontal={horizontal} series={[{ id: "a", label: t("Successful") }, { id: "b", label: t("Failed") }]} points={[
+        { label: "12/01", values: { a: 12, b: 4 } }, { label: "12/02", values: { a: 19, b: 11 } },
+        { label: "12/03", values: { a: null, b: 7 } }, { label: "12/04", values: { a: 11, b: 3 } },
+        { label: "12/05", values: { a: 24, b: 8 } },
+      ]} /></div>;
+    },
+  }],
+  "pie-chart": [PieChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [donut, toggle] = useState(true);
+      const [zero, clear] = useState(false);
+      return <div className="grid gap-3"><div className="flex flex-wrap gap-2">
+        <Button onClick={() => toggle(!donut)}>{t(donut ? "Pie chart" : "Donut chart")}</Button>
+        <Button variant="secondary" onClick={() => clear(!zero)}>{t("Zero total")}</Button>
+      </div><PieChart donut={donut} items={[{ id: "a", label: t("Successful"), value: zero ? 0 : 72 },
+        { id: "b", label: t("Failed"), value: zero ? 0 : 28 }]} /></div>;
+    },
+  }],
+  "heatmap-chart": [HeatmapChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <HeatmapChart columns={["08", "12", "16", "20"]} rows={[
+        { label: t("Login logs"), values: [0, 16, null, 4] }, { label: t("Operation logs"), values: [4, 10, 8, 0] },
+      ]} />;
+    },
+  }],
+  "scatter-chart": [ScatterChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <ScatterChart xLabel={t("Events")} yLabel={t("Duration")} points={[
+        { label: "A", x: 9, y: -4, size: 23 }, { label: "B", x: 4, y: 20, size: 42 }, { label: "C", x: 0, y: 5 },
+      ]} />;
+    },
+  }],
+  "sankey-chart": [SankeyChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <SankeyChart nodes={[{ id: "root", label: t("Events") }, { id: "a", label: "API" }, { id: "b", label: "API" }]}
+        links={[{ source: "root", target: "a", value: 52 }, { source: "root", target: "b", value: 28 }]} />;
+    },
+  }],
+  "treemap-chart": [TreemapChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <TreemapChart nodes={[{ label: t("Files"), children: [
+        { label: t("Images"), value: 82 }, { label: "PDF", value: 12 }, { label: "TXT", value: 1 },
+      ] }, { label: t("Other"), value: 32 }]} />;
+    },
+  }],
+  "mixed-chart": [MixedChart, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <MixedChart bars={{ id: "a", label: t("Events") }} line={{ id: "b", label: t("Duration"), unit: "ms" }} points={[
+        { label: "12/01", values: { a: 12, b: 4 } }, { label: "12/02", values: { a: 19, b: 11 } },
+        { label: "12/03", values: { a: null, b: 7 } }, { label: "12/04", values: { a: 11, b: 3 } },
+        { label: "12/05", values: { a: 24, b: 8 } },
+      ]} />;
+    },
+  }],
+  "data-bar": [DataBar, {
+    "Default": function Example() {
+      return <DataBar value={720} min={0} max={1000} format={value => value + " ms"} />;
+    },
+  }],
+  "chart-state": [ChartState, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [error, set] = useState(true);
+      return <ChartState error={error ? t("Chart could not load") : undefined} onRetry={() => set(false)} summary={t("Successful")}>
+        <DataBar value={72} />
+      </ChartState>;
+    },
+  }],
   "upload-queue": [UploadQueue, {
     "Default": function Example() {
       const t = useTranslate();
