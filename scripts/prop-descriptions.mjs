@@ -1,5 +1,11 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Upload one file with progress and an abort signal.", "上传单个文件，接收进度回调和取消信号。"],
+  ["Allow selecting and dropping several files in one batch.", "允许一次选择或拖入多个文件。"],
+  ["Receive the saved record once per successful upload.", "每个文件上传成功后接收保存的文件记录。"],
+  ["Control the folder, query, view, page and selection together.", "统一控制目录、查询、视图、页码和选择。"],
+  ["Resolve a preview or signal expired access without exposing private data.", "提供预览内容，授权过期时只返回过期状态。"],
+  ["Receive the square PNG. Reject to keep editing.", "接收方形 PNG 图片，保存失败时保留编辑状态。"],
   ["Change this key to discard a previous scope's file and preview.", "更换作用域键时清除上一次选择的文件和预检结果。"],
   ["The first available strategy is selected initially.", "初始选择第一个可用的重复处理策略。"],
   ["Validate without writing. Return the rows and a payload for the confirmed operation.", "只检查数据，返回逐行结果和确认后提交的凭据或数据。"],

@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)和[导入与导出](#transfer-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)和[文件管理](#files-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,7 +17,7 @@
 
 ## 开发进度
 
-**M7 已验收 109/138 项，已完成 10/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。下一阶段为 [M7.11 文件管理](#tasks-m7-11)。
+**M7 已验收 121/138 项，已完成 11/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。下一阶段为 [M7.12 数据展示与分析](#tasks-m7-12)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -29,7 +29,7 @@
 - [x] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
 - [x] [M7.9 配置与关联详情](#tasks-m7-9)　10 项
 - [x] [M7.10 导入与导出](#tasks-m7-10)　2 项
-- [ ] [M7.11 文件管理](#tasks-m7-11)　12 项
+- [x] [M7.11 文件管理](#tasks-m7-11)　12 项
 - [ ] [M7.12 数据展示与分析](#tasks-m7-12)　17 项
 - [ ] [M7.13 综合验收](#tasks-m7-13)　5 项整体验收
 
@@ -125,7 +125,7 @@
 | 反馈与表单 | [Modal 和 AlertDialog](components/base/modal/modal.tsx) · [Drawer](components/base/drawer/drawer.tsx) · [Toast](components/base/toast/) | 复用弹层与焦点管理。弹窗、抽屉共用表单内容和提交逻辑 |
 | 外壳与搜索 | [AppShell](components/application/app-shell/) · [导航布局](components/application/dashboard/navigation-layout.tsx) · [菜单模型](components/application/dashboard/navigation-model.ts) | 沿用一棵业务菜单树和五种布局。支持外部控制选中项、品牌和操作区 |
 | 团队与设置 | [成员管理](components/application/team-members/) · [设置行与分组](components/application/team-settings/shared.tsx) · [认证卡片](components/application/auth/) | 提取用户展示、设置行、字段和确认行为。演示账号、席位和套餐只留在示例中 |
-| 文件 | [FileUpload](components/base/file-upload/file-upload.tsx) | 当前为模拟上传。保留文件选择、拖放和校验，接入任务状态、取消、失败和重试 |
+| 文件 | [FileUpload](components/base/file-upload/file-upload.tsx) | 已扩展多文件选择、拖放和校验，支持外部上传回调、任务进度、取消、失败重试与本地模拟 |
 | 统计与图表 | [StatCards](components/application/dashboard/stat-cards.tsx) · [Insights](components/application/insights/) | 复用图形与交互，将固定示例数据替换为可传入的系列、标签、单位和格式化函数 |
 
 **表格选型**　少量静态信息用 Table。需要查询、分页、批量操作和列偏好的管理页用 ProTable。重度录入、区域编辑或粘贴用 DataGrid。可编辑行、树形行与虚拟滚动按需要组合，首批只承诺已验证的组合。避免把固定行高算法直接套到高度不定的展开行。
@@ -510,6 +510,7 @@
 | 认证与安全 | 登录验证、密码、设备、敏感信息 | 登录冲突、取消与重试、会话退出确认、密钥查看及敏感值变更 |
 | 配置与关联详情 | 系统设置、MCP 设置、身份策略、版本信息 | 动态校验、继承与重置、未保存保护、关联筛选、受限访问和加载重试 |
 | 导入与导出 | 用户管理工具栏 | 下载模板、逐行预检、重复策略、确认导入、按部门和搜索条件跨页导出、脱敏与失败重试 |
+| 文件管理 | 文件浏览器、上传队列、附件列表、详情与预览弹窗 | 目录切换、查询与选择、取消和重试、只读与删除确认、水印、授权过期和头像裁剪 |
 | 系统管理 | 系统设置、个人中心、身份安全 | 设置导航、动态字段、只读、失败重试、会话和密码 |
 | 文件与分析 | 文件管理、登录日志、操作日志、首页指标 | 上传、预览、详情、图表、筛选与表格联动 |
 
@@ -802,7 +803,41 @@ npm run build
 
 **交付边界**　通用组件通过外部回调处理数据，不依赖演示路由。用户管理只在浏览器内操作虚构数据，没有对接真实后台或迁移 ArcBase。生产环境由宿主负责权限、服务端校验、写入幂等、脱敏和审计。未执行真实读屏软件和全量 RTL 复测。原估算 3～5 人天，未统计实际人天。
 
-### 9.12 后续里程碑记录模板
+<a id="files-record"></a>
+
+### 9.12 M7.11 文件管理验收记录 · 2026-12-30
+
+**体验路径**　打开“企业管理 → 文件管理”（`/enterprise/files`）。[组合示例](components/application/enterprise/files.tsx)使用仓库图片和虚构数据。选择“上传文件”后可一次选择或拖入多个文件，单文件上限 8 MB。勾选“模拟下次上传失败”可验证重试。文件保留在当前页面，离开、重置或刷新后清除。示例不向服务器发送文件。
+
+1. 点击文件夹进入下级，使用路径返回。搜索“春花”，选中后切换列表、清空搜索、翻页，选择仍保留。“添加为附件”会将勾选文件加入列表。移除附件仅解除关联，不删除源文件。
+2. 点击文件名打开预览，使用更多菜单或右键打开详情。第二页的预算、归档报告和评审记录分别演示不支持预览、访问过期和首次失败后重试。勾选“水印”可同时覆盖浏览区与预览弹窗。
+3. 通过图片详情中的“裁剪头像”使用指定图片，也可直接裁剪当前头像。拖动图像或聚焦滑杆后使用方向键调整位置与缩放。取消不写入，保存后更新演示头像，并在当前目录新增可下载的方形 PNG。
+
+| 编号与源码 | 接入约定 |
+|---|---|
+| C85 [FileUpload](components/base/file-upload/file-upload.tsx) | `multiple` 开启批量选择和拖放。`upload(file, { signal, onProgress })` 逐文件接收任务，进度取 0～100，成功返回 [FileEntry](components/base/file-upload/file-model.ts)。`onUploaded` 将结果交给宿主。保留原单文件动画与 `onUploadComplete` 回调。 |
+| C86 [UploadQueue](components/base/file-upload/upload-queue.tsx) | `tasks` 由外部控制。支持取消、失败、重试、完成和移除，校验拒绝的文件需重新选择。重试使用新信号，旧任务即使迟到也不能写入结果。 |
+| C87 [FileAttachment](components/application/files/file-items.tsx) | 由宿主提供列表和可用操作。`readOnly` 隐藏移除入口。确认后执行 `onRemove`，异步失败保留弹窗。 |
+| C88 [FileTypeIcon](components/base/file-upload/upload-queue.tsx) | 支持显式文件类型或根据扩展名选择图标，未知类型回退到普通文件。 |
+| C89～C90 [FileNameCell、FileGridCard](components/application/files/file-items.tsx) | 文件名保留全文提示，按可用宽度截断。缩略图加载失败回退到图标。卡片支持受控选择、更多菜单和右键操作。 |
+| C91 [FileBrowser](components/application/files/file-browser.tsx) | 传入具有稳定 `id` 和可选 `parentId` 的记录。`value` 和 `onChange` 可联合控制路径、查询、视图、页码及选中 ID，省略 `value` 时内部管理。搜索当前目录，切换目录清空搜索并返回第一页，跨页保留文件选择。 |
+| C92 [FilePreview](components/application/files/preview.tsx) | `load(file, signal)` 可异步获取预览。内置图片和纯文本，其他格式通过 `renderers` 扩展。过期记录不挂载预览器。示例只读取上传文本的前 32,000 字节用于预览，下载保留原文件。 |
+| C93 [ImageViewer](components/application/files/preview.tsx) | 支持缩放、旋转、放大后拖动、前后切图。查看器聚焦时可用方向键，预览弹层可用 Escape 关闭。 |
+| C94 [FileDetail](components/application/files/file-items.tsx) | 复用详情抽屉，展示文件类型、大小、所有者、修改时间、关联记录及可用操作。 |
+| C95 [Watermark](components/application/files/preview.tsx) | 传入简短 `text`，SVG 图案随容器重复且不拦截点击。弹层独立渲染水印。水印只作视觉标识。 |
+| C96 [AvatarCropper](components/application/files/avatar-cropper.tsx) | 受控弹窗，默认输出 256 × 256 PNG。通过 `onSave(blob)` 交给宿主，拒绝时保留编辑状态。跨域图片需允许 Canvas 读取。 |
+
+**浏览器验收**　使用本地 ego-lite 运行[文件管理交互与布局检查](tests/appearance/enterprise-files.mjs)。`verifyFileLayout` 覆盖网格、列表、上传、附件、图片预览、头像裁剪 6 种状态 × BoardUI、Ant、Semi × 明暗 × 中英文 × 1440、1024、768、390、320 像素，共 360 组通过。验证标题、横向溢出、面板与底部操作的可见性，并修复了 768 像素英文文件名截断问题。
+
+`verifyFileActions` 在 BoardUI 浅色、Ant 深色、Semi 浅色验证目录、搜索、切换视图和跨页选择，检查附件只读、下载、取消与确认移除、菜单、详情、预览失败重试、授权过期、格式回退、缩放旋转切图、水印和 Escape 退出。每套风格完成 3 个虚构文件上传，包含模拟失败重试、拖放取消后重试和非法格式拒绝。验证裁剪取消不新增文件、键盘缩放改变画面、下载 PNG 文件头和 256 × 256 尺寸。另已复跑 [M7.10 用户导入与导出](tests/appearance/enterprise-transfer.mjs)的预检、取消、重试和两种格式下载。
+
+[独立组件示例](components/application/docs/catalog-enterprise.tsx)与[原上传入口](components/application/docs/catalog-base.tsx)均有本地详情。12 个组件及 1 个组合模板在 1440、320 像素下均无横向溢出。开发热更新期间文件名单元格和文件浏览器详情页首次加载出现按钮样式水合警告，逐个重新加载并操作预览后未复现，未确定触发原因。
+
+**自动检查**　`npm run typecheck`、`node tests/appearance/audit.mjs`、`node --test --test-concurrency=2 --test-reporter=spec tests/appearance/*.test.mjs`（160 项，含 [9 项本期测试](tests/appearance/enterprise-files.test.mjs)）、`node tests/appearance/standalone.mjs --tables --ant`、`npm run build`（248 个静态页面）和 `node tests/appearance/catalog-docs.mjs`（205 份文档、312 个示例模块）均通过。
+
+**交付边界**　不接入真实对象存储、不迁移 ArcBase。宿主应校验实际内容、大小和权限，按需提供临时访问地址，实现取消、持久化、审计及清理。客户端取消会忽略迟到的结果，服务端是否停止处理取决于上传实现。未做真实读屏软件和全量 RTL 复测。原估算 8～12 人天，未统计实际人天。
+
+### 9.13 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -857,7 +892,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.11 清单](#tasks-m7-11) 实施文件管理，接入外部上传方法、逐文件进度、取消和重试，并复核上传队列与导入预检的交互。
+**下一步**　按 [M7.12 清单](#tasks-m7-12) 实施数据展示与分析，复用首页、日志和文件统计的数据结构，补齐图表状态、脱敏 JSON 和事件记录。
 
 <a id="tasks"></a>
 
@@ -1052,18 +1087,18 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.11 文件管理
 
-- [ ] [C85](#spec-7) 接收外部上传方法 · `FileUpload`
-- [ ] [C86](#spec-7) 支持逐文件进度、取消和重试 · `UploadQueue`
-- [ ] [C87](#spec-7) 管理附件列表与只读操作 · `FileAttachment`
-- [ ] [C88](#spec-7) 补齐文件类型图标和回退 · `FileTypeIcon`
-- [ ] [C89](#spec-7) 组合文件名、大小和预览入口 · `FileNameCell`
-- [ ] [C90](#spec-7) 展示缩略图、选择和菜单 · `FileGridCard`
-- [ ] [C91](#spec-7) 联动文件夹、列表与网格 · `FileBrowser`
-- [ ] [C92](#spec-7) 按格式挂载预览器并处理失败 · `FilePreview`
-- [ ] [C93](#spec-7) 支持缩放、旋转和切换图片 · `ImageViewer`
-- [ ] [C94](#spec-7) 展示文件元数据和关联信息 · `FileDetail`
-- [ ] [C95](#spec-7) 为内容和弹层加水印 · `Watermark`
-- [ ] [C96](#spec-7) 裁剪、预览和导出头像 · `AvatarCropper`
+- [x] [C85](#spec-7) 接收外部上传方法 · `FileUpload`
+- [x] [C86](#spec-7) 支持逐文件进度、取消和重试 · `UploadQueue`
+- [x] [C87](#spec-7) 管理附件列表与只读操作 · `FileAttachment`
+- [x] [C88](#spec-7) 补齐文件类型图标和回退 · `FileTypeIcon`
+- [x] [C89](#spec-7) 组合文件名、大小和预览入口 · `FileNameCell`
+- [x] [C90](#spec-7) 展示缩略图、选择和菜单 · `FileGridCard`
+- [x] [C91](#spec-7) 联动文件夹、列表与网格 · `FileBrowser`
+- [x] [C92](#spec-7) 按格式挂载预览器并处理失败 · `FilePreview`
+- [x] [C93](#spec-7) 支持缩放、旋转和切换图片 · `ImageViewer`
+- [x] [C94](#spec-7) 展示文件元数据和关联信息 · `FileDetail`
+- [x] [C95](#spec-7) 为内容和弹层加水印 · `Watermark`
+- [x] [C96](#spec-7) 裁剪、预览和导出头像 · `AvatarCropper`
 
 <a id="tasks-m7-12"></a>
 

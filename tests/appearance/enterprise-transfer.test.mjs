@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { dependencies } from "./inventory.mjs";
 import { localEntries, slugOf } from "../../components/application/docs/components-index.ts";
 import { translateChinese } from "../../components/foundations/language/messages.ts";
-import { fileProblem, summarizeImport } from "../../components/application/data-transfer/model.ts";
+import { fileProblem } from "../../components/base/file-upload/file-model.ts";
+import { summarizeImport } from "../../components/application/data-transfer/model.ts";
 import { applyUsers, exportUsers, previewUsers, userTemplate } from "../../components/application/enterprise/user-files.ts";
 
 const original = { id: "u1", name: "Old", email: "one@example.com", role: "Admin", teams: ["Support"],

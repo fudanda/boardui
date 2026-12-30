@@ -144,6 +144,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Role management", href: "/components/role-management", description: "Assign users, menu permissions and data scopes to roles.", tier: "pro", status: "shipped", isNew: true },
   { name: "Global workspace", href: "/components/global-workspace", description: "Explore five layouts, tabs, favorites and organization switching.", tier: "pro", status: "shipped", isNew: true },
   { name: "Configuration and records", href: "/components/configuration-records", description: "Explore system settings, MCP, identity policies and related records.", tier: "pro", status: "shipped", isNew: true },
+  { name: "File management", href: "/components/file-management", description: "Upload, browse, preview and attach files in a local workspace.", tier: "pro", status: "shipped", isNew: true },
   { name: "Authentication and security", href: "/components/authentication-security", description: "Try sign-in, password changes, device sessions and secret access.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
@@ -183,6 +184,17 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Upload Queue", href: "/components/upload-queue", description: "Follow individual transfers, cancel them or retry failures.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Attachment", href: "/components/file-attachment", description: "Preview, download and remove attached files with confirmation.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Type Icon", href: "/components/file-type-icon", description: "Identify common file types and fall back to a generic icon.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Name Cell", href: "/components/file-name-cell", description: "Show the filename, size and a preview action.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Grid Card", href: "/components/file-grid-card", description: "Select thumbnails and open contextual actions.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Browser", href: "/components/file-browser", description: "Navigate folders, search and keep selections across views.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Preview", href: "/components/file-preview", description: "Preview supported files and handle failures or expired access.", tier: "free", status: "shipped", isNew: true },
+  { name: "Image Viewer", href: "/components/image-viewer", description: "Zoom, rotate and switch between images.", tier: "free", status: "shipped", isNew: true },
+  { name: "File Detail", href: "/components/file-detail", description: "Review metadata, related records and available actions.", tier: "free", status: "shipped", isNew: true },
+  { name: "Watermark", href: "/components/watermark", description: "Overlay a repeating label without blocking interaction.", tier: "free", status: "shipped", isNew: true },
+  { name: "Avatar Cropper", href: "/components/avatar-cropper", description: "Position an image, preview the crop and save a PNG.", tier: "free", status: "shipped", isNew: true },
   { name: "Import Dialog", href: "/components/import-dialog", description: "Download a template, check rows and confirm an import.", tier: "free", status: "shipped", isNew: true },
   { name: "Export Button", href: "/components/export-button", description: "Choose a format, prepare a file and retry failed exports.", tier: "free", status: "shipped", isNew: true },
   { name: "Schema Form", href: "/components/schema-form", description: "Render typed settings, nested fields and custom controls.", tier: "free", status: "shipped", isNew: true },

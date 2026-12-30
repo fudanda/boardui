@@ -8,11 +8,11 @@ import { Button } from "@/components/base/buttons/button";
 import { CheckCard, type CheckCardOption } from "@/components/base/check-card/check-card";
 import { Banner } from "@/components/base/feedback/feedback";
 import { StatusTag } from "@/components/base/feedback/details";
-import { formatFileSize } from "@/components/base/file-upload/file-upload";
+import { fileProblem, formatFileSize } from "@/components/base/file-upload/file-model";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { DownloadLink } from "./download-link";
-import { fileProblem, summarizeImport, type DownloadFile, type ImportPreview, type ImportSource, type ImportRow } from "./model";
+import { summarizeImport, type DownloadFile, type ImportPreview, type ImportSource, type ImportRow } from "./model";
 
 export type { DownloadFile, ImportPreview, ImportRow, ImportSource };
 

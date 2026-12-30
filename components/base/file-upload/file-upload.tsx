@@ -1,14 +1,13 @@
 "use client";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  RiFileExcel2Line,
-  RiFileImageLine,
-  RiFileTextLine,
-  RiUploadCloud2Line,
-} from "@remixicon/react";
+import { RiUploadCloud2Line } from "@remixicon/react";
+import { fileKind, fileProblem, formatFileSize, runUpload, type FileEntry, type Upload, type UploadTask } from "./file-model";
+import { FileTypeIcon, UploadQueue } from "./upload-queue";
+export { formatFileSize };
+export type { FileEntry, Upload, UploadTask };
 import { cx } from "@/utils/cx";
 
 /**
@@ -18,8 +17,7 @@ import { cx } from "@/utils/cx";
  *
  * Interactive drag-and-drop file upload with validation, a perimeter progress
  * indicator, animated content transitions, and a completion callback. The
- * upload is simulated so the component is backend-agnostic; connect
- * `onUploadComplete` to the application's upload/storage layer.
+ * original single-file demo remains available without an upload adapter.
  */
 
 const DEFAULT_MAX_BYTES = 8 * 1024 * 1024;
@@ -29,6 +27,12 @@ type UploadPhase = "idle" | "uploading" | "complete";
 type StaggerState = "shown" | "hiding" | "hidden";
 
 export interface FileUploadProps {
+  /** Upload one file with progress and an abort signal. */
+  upload?: Upload;
+  /** Allow selecting and dropping several files in one batch. */
+  multiple?: boolean;
+  /** Receive the saved record once per successful upload. */
+  onUploaded?: (entry: FileEntry, file: File) => void;
   /** Called after the progress and success states finish. */
   onUploadComplete?: (file: File) => void;
   /** Accepted filename extensions without dots. */
@@ -38,29 +42,6 @@ export interface FileUploadProps {
   /** Overrides the icon shown while a file uploads. */
   renderFileIcon?: (file: File) => ReactNode;
   className?: string;
-}
-
-export function formatFileSize(bytes: number) {
-  if (bytes >= 1024 * 1024) {
-    const mb = bytes / (1024 * 1024);
-    return `${mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10} MB`;
-  }
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-function extensionFor(fileName: string) {
-  return fileName.split(".").pop()?.toLowerCase() ?? "";
-}
-
-function DefaultFileIcon({ file }: { file: File }) {
-  const extension = extensionFor(file.name);
-  const Icon = extension === "xlsx"
-    ? RiFileExcel2Line
-    : ["jpg", "jpeg", "png"].includes(extension)
-      ? RiFileImageLine
-      : RiFileTextLine;
-
-  return <Icon className="size-6 shrink-0 text-foreground-icon-secondary" aria-hidden />;
 }
 
 /** Drives the Transitions.dev text-reveal states defined in globals.css. */
@@ -116,14 +97,74 @@ function ringPath(width: number, height: number, inset: number, radius: number) 
   ].join(" ");
 }
 
-export function FileUpload({
+export function FileUpload(props: FileUploadProps) {
+  return props.upload || props.multiple || props.onUploaded ? <ManagedUpload {...props} /> : <UploadArea {...props} />;
+}
+
+function ManagedUpload({ upload, onUploaded, onUploadComplete, allowedExtensions = DEFAULT_EXTENSIONS,
+  maxBytes = DEFAULT_MAX_BYTES, ...props }: FileUploadProps) {
+  const [tasks, setTasks] = useState<UploadTask[]>([]);
+  const active = useRef(new Map<string, AbortController>());
+  useEffect(() => {
+    const requests = active.current;
+    return () => { requests.forEach(controller => controller.abort()); requests.clear(); };
+  }, []);
+  function update(task: UploadTask) {
+    setTasks(rows => rows.map(row => row.id === task.id ? task : row));
+  }
+  async function start({ id, file }: UploadTask) {
+    if (active.current.has(id)) return;
+    const controller = new AbortController();
+    active.current.set(id, controller);
+    const task: UploadTask = { id, file, progress: 0, status: "uploading" };
+    update(task);
+    const result = await runUpload(task, upload ?? simulateUpload, controller.signal, update);
+    if (active.current.get(id) !== controller) return;
+    active.current.delete(id);
+    if (result) {
+      onUploaded?.(result, file);
+      onUploadComplete?.(file);
+    }
+  }
+  function enqueue(files: File[]) {
+    const batch = files.map((file): UploadTask => {
+      const error = fileProblem(file, allowedExtensions, maxBytes);
+      return { id: crypto.randomUUID(), file, error, progress: 0, status: error ? "rejected" : "uploading" };
+    });
+    setTasks(rows => [...rows, ...batch]);
+    for (const task of batch) if (!task.error) void start(task);
+  }
+  return <div className="grid min-w-0 grid-cols-1 gap-1">
+    <UploadArea {...props} allowedExtensions={allowedExtensions} maxBytes={maxBytes} onFiles={enqueue} />
+    <UploadQueue tasks={tasks} onCancel={id => {
+      active.current.get(id)?.abort();
+      active.current.delete(id);
+      setTasks(rows => rows.map(row => row.id === id ? { ...row, status: "cancelled" } : row));
+    }} onRetry={id => {
+      const task = tasks.find(row => row.id === id);
+      if (task) void start(task);
+    }} onRemove={id => setTasks(rows => rows.filter(row => row.id !== id))} />
+  </div>;
+}
+
+const simulateUpload: Upload = async (file, { signal, onProgress }) => {
+  for (let i = 1; i <= 10; i++) {
+    await new Promise(resolve => setTimeout(resolve, 150));
+    signal.throwIfAborted();
+    onProgress(i * 10);
+  }
+  return { id: crypto.randomUUID(), name: file.name, size: file.size, kind: fileKind(file.name) };
+};
+
+function UploadArea({
+  multiple, onFiles,
   onUploadComplete,
   allowedExtensions = DEFAULT_EXTENSIONS,
   maxBytes = DEFAULT_MAX_BYTES,
   renderFileIcon,
   className,
-}: FileUploadProps) {
-  const localize = useTemplateCopy();
+}: FileUploadProps & { onFiles?: (files: File[]) => void }) {
+  const t = useTranslate();
   const [phase, setPhase] = useState<UploadPhase>("idle");
   const [progress, setProgress] = useState(0);
   const [file, setFile] = useState<File | null>(null);
@@ -151,15 +192,13 @@ export function FileUpload({
     return () => pending.forEach(clearTimeout);
   }, []);
 
-  const startUpload = (nextFile: File) => {
-    const extension = extensionFor(nextFile.name);
-    if (!allowedExtensions.map((value) => value.toLowerCase()).includes(extension)) {
-      setRejection(`Only ${allowedExtensions.map((value) => value.toUpperCase()).join(", ")} files are supported`);
-      timers.current.push(setTimeout(() => setRejection(null), 2600));
-      return;
-    }
-    if (nextFile.size > maxBytes) {
-      setRejection(`That file is larger than ${formatFileSize(maxBytes)}`);
+  const startUpload = (files: File[]) => {
+    const nextFile = files[0];
+    if (!nextFile || phase !== "idle") return;
+    if (onFiles) return onFiles(multiple ? files : [nextFile]);
+    const problem = fileProblem(nextFile, allowedExtensions, maxBytes);
+    if (problem) {
+      setRejection(problem === "Unsupported file format" ? "Only listed file types are supported" : problem);
       timers.current.push(setTimeout(() => setRejection(null), 2600));
       return;
     }
@@ -200,14 +239,14 @@ export function FileUpload({
     .map((extension) => extension.toUpperCase())
     .join(", ");
 
-  return localize(
+  return (
     <div
       data-slot="file-upload"
       data-phase={phase}
       ref={boxRef}
       role="button"
       tabIndex={busy ? -1 : 0}
-      aria-label="Upload a file"
+      aria-label={t(multiple ? "Upload files" : "Upload a file")}
       onClick={() => !busy && inputRef.current?.click()}
       onKeyDown={(event) => {
         if (!busy && (event.key === "Enter" || event.key === " ")) {
@@ -223,8 +262,7 @@ export function FileUpload({
       onDrop={(event) => {
         event.preventDefault();
         setDragOver(false);
-        const droppedFile = event.dataTransfer.files?.[0];
-        if (droppedFile && !busy) startUpload(droppedFile);
+        startUpload(Array.from(event.dataTransfer.files));
       }}
       className={cx(
         "group relative h-[164px] w-full shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] outline-none",
@@ -237,14 +275,15 @@ export function FileUpload({
       <input
         ref={inputRef}
         type="file"
-        aria-label="Choose a file to upload"
+        multiple={multiple}
+        aria-label={t("Choose a file to upload")}
         accept={allowedExtensions.map((extension) => `.${extension}`).join(",")}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
-          const selectedFile = event.target.files?.[0];
+          const selected = Array.from(event.target.files ?? []);
           event.target.value = "";
-          if (selectedFile) startUpload(selectedFile);
+          startUpload(selected);
         }}
       />
 
@@ -295,7 +334,7 @@ export function FileUpload({
         aria-hidden
         className={cx(
           "absolute -top-[9.5px] left-1/2 -translate-x-1/2 rounded-md bg-accent-400 px-1.5 py-0.5",
-          "text-caption-1-medium whitespace-nowrap text-white tabular-nums",
+          "text-caption-1-medium whitespace-nowrap text-text-white tabular-nums",
           "[transition:opacity_160ms_ease-out,filter_160ms_ease-out,translate_300ms_ease-out]",
           busy ? "translate-y-0 opacity-100 blur-0" : "-translate-y-2.5 opacity-0 blur-[2px]",
         )}
@@ -316,21 +355,21 @@ export function FileUpload({
             aria-hidden
           />
         </span>
-        <div className="flex flex-col items-center gap-2 text-center">
+        <div className="flex max-w-full flex-col items-center gap-2 px-2 text-center">
           <p
             className={cx(
               "t-stagger-line t-stagger-line--2 text-body-medium",
               rejection ? "text-text-error-primary" : "text-text-secondary",
             )}
           >
-            {rejection ?? (
+            {rejection ? t(rejection) : (
               <>
-                Drag and drop to upload or <span className="text-accent-500">select</span>
+                {t("Drag and drop to upload or")} <span className="text-accent-500">{t("select")}</span>
               </>
             )}
           </p>
           <p className="t-stagger-line t-stagger-line--3 text-body-2-regular text-text-tertiary">
-            {allowedLabel} (max {formatFileSize(maxBytes)})
+            {allowedLabel} · {t("File size limit")} {formatFileSize(maxBytes)}
           </p>
         </div>
       </div>
@@ -343,7 +382,7 @@ export function FileUpload({
         )}
       >
         <span className="t-stagger-line t-stagger-line--1 flex size-10 items-center justify-center rounded-full border border-border-button-default bg-background-primary-default p-2">
-          {file && (renderFileIcon ? renderFileIcon(file) : <DefaultFileIcon file={file} />)}
+          {file && (renderFileIcon ? renderFileIcon(file) : <FileTypeIcon name={file.name} />)}
         </span>
         <p className="t-stagger-line t-stagger-line--2 mt-3.5 max-w-[90%] truncate text-body-medium text-text-primary">
           {file?.name}
@@ -355,7 +394,7 @@ export function FileUpload({
               staggerLine(uploadingLine),
             )}
           >
-            Uploading {file ? formatFileSize(file.size) : ""}
+            {t("Uploading")} {file ? formatFileSize(file.size) : ""}
             ...
           </p>
           <p
@@ -364,7 +403,7 @@ export function FileUpload({
               staggerLine(completeLine),
             )}
           >
-            Uploaded successfully!
+            {t("Uploaded successfully!")}
           </p>
         </div>
       </div>

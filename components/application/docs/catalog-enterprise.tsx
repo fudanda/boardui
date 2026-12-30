@@ -1,6 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { FileUpload } from "@/components/base/file-upload/file-upload";
+import { UploadQueue, FileTypeIcon } from "@/components/base/file-upload/upload-queue";
+import { FileGridCard, FileNameCell, FileAttachment, FileDetail } from "@/components/application/files/file-items";
+import { FileBrowser, type FileEntry } from "@/components/application/files/file-browser";
+import { FilePreview, ImageViewer, Watermark } from "@/components/application/files/preview";
+import { AvatarCropper } from "@/components/application/files/avatar-cropper";
 import { ImportDialog, type ImportRow } from "@/components/application/data-transfer/import-dialog";
 import { ExportButton } from "@/components/application/data-transfer/export-button";
 import { DetailPanel, EntityReference, RelationPanel } from "@/components/application/configuration/details";
@@ -56,6 +62,114 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "upload-queue": [UploadQueue, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [fail, simulate] = useState(true);
+      return <div className="grid min-w-0 grid-cols-1 gap-3">
+        <Button variant="secondary" onClick={() => simulate(true)} disabled={fail}>{t("Fail next upload")}</Button>
+        <FileUpload multiple allowedExtensions={["txt", "png"]} upload={async (file, { onProgress, signal }) => {
+          for (let i = 1; i <= 8; i++) {
+            await new Promise(resolve => setTimeout(resolve, 250));
+            signal.throwIfAborted();
+            onProgress(i * 12);
+          }
+          if (fail) { simulate(false); throw new Error(); }
+          return { id: crypto.randomUUID(), name: file.name, kind: "other", size: file.size };
+        }} />
+      </div>;
+    },
+  }],
+  "file-attachment": [FileAttachment, {
+    "Default": function Example() {
+      const [files, set] = useState<FileEntry[]>([{ id: "1", kind: "image", name: "BoardUI.webp", url: "/brand/boardui_logo_circle.webp" }]);
+      return <FileAttachment files={files} onRemove={() => set([])} onDownload={file => {
+        const link = document.createElement("a");
+        link.href = file.url!;
+        link.download = file.name;
+        link.click();
+      }} />;
+    },
+  }],
+  "file-type-icon": [FileTypeIcon, {
+    "Default": () => <div className="flex flex-wrap gap-4">
+      {[".jpg", ".pdf", ".csv", ".txt", ".zip", ".mp3", ".mp4", ".bin"].map(name =>
+        <div key={name} className="grid justify-items-center gap-1 text-body-2-regular text-text-secondary">
+          <FileTypeIcon name={name} />{name}
+        </div>)}
+    </div>,
+  }],
+  "file-name-cell": [FileNameCell, {
+    "Default": function Example() {
+      const [open, show] = useState(false);
+      const file: FileEntry = { id: "1", name: "BoardUI-file-library-example.txt", kind: "text", text: "BoardUI", size: 7 };
+      return <><FileNameCell file={file} onPreview={() => show(true)} />
+        <FilePreview file={open ? file : undefined} onClose={() => show(false)} /></>;
+    },
+  }],
+  "file-grid-card": [FileGridCard, {
+    "Default": function Example() {
+      const [selected, select] = useState(false);
+      const [open, show] = useState(false);
+      const file: FileEntry = { id: "1", name: "BoardUI.webp", kind: "image", url: "/brand/boardui_logo_circle.webp" };
+      return <div className="max-w-64"><FileGridCard file={file} selected={selected} onSelect={select} onDetail={() => show(true)} />
+        <FileDetail file={open ? file : undefined} onClose={() => show(false)} /></div>;
+    },
+  }],
+  "file-browser": [FileBrowser, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [file, set] = useState<FileEntry>();
+      return <><FileBrowser files={[
+        { id: "assets", name: t("Design assets"), kind: "folder" },
+        { id: "logo", name: "BoardUI.webp", kind: "image", parentId: "assets", url: "/brand/boardui_logo_circle.webp" },
+        { id: "brief", name: t("Project brief") + ".txt", kind: "text", text: "BoardUI", size: 7 },
+      ]} onPreview={set} /><FilePreview file={file} onClose={() => set(undefined)} /></>;
+    },
+  }],
+  "file-preview": [FilePreview, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [file, set] = useState<FileEntry>();
+      return <div className="flex flex-wrap gap-2">
+        <Button onClick={() => set({ id: "1", name: "BoardUI.txt", kind: "text", text: "BoardUI" })}>{t("Preview")}</Button>
+        <Button variant="secondary" onClick={() => set({ id: "2", name: "BoardUI.pdf", kind: "pdf", expired: true })}>{t("File access expired")}</Button>
+        <FilePreview file={file} watermark="BoardUI" onClose={() => set(undefined)} />
+      </div>;
+    },
+  }],
+  "image-viewer": [ImageViewer, {
+    "Default": () => <ImageViewer images={[
+      { id: "1", name: "01.webp", kind: "image", url: "/carousel/sunrise.webp" },
+      { id: "2", name: "02.webp", kind: "image", url: "/carousel/floral.webp" },
+    ]} />,
+  }],
+  "file-detail": [FileDetail, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, show] = useState(false);
+      return <><Button onClick={() => show(true)}>{t("File details")}</Button>
+        <FileDetail file={open ? { id: "1", name: "BoardUI.txt", kind: "text", owner: "BoardUI", size: 7 } : undefined}
+          relations={t("Design assets")} onClose={() => show(false)} /></>;
+    },
+  }],
+  "watermark": [Watermark, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Watermark text={t("Internal use")}><div className="grid min-h-48 place-items-center rounded-2xl bg-background-secondary-default text-title-2-medium text-text-primary">BoardUI</div></Watermark>;
+    },
+  }],
+  "avatar-cropper": [AvatarCropper, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [open, show] = useState(false);
+      const [size, save] = useState(0);
+      return <div className="flex flex-wrap items-center gap-2"><Button onClick={() => show(true)}>{t("Crop avatar")}</Button>
+        {size > 0 && <output>PNG · {size} B</output>}
+        <AvatarCropper src="/carousel/sunrise.webp" isOpen={open} onOpenChange={show} onSave={blob => save(blob.size)} />
+      </div>;
+    },
+  }],
   "import-dialog": [ImportDialog, {
     "Default": function Example() {
       const t = useTranslate();

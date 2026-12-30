@@ -9,6 +9,7 @@ import {
   RiChatAiLine,
   RiDashboardFill,
   RiFileList2Line,
+  RiFolder3Line,
   RiNotification3Line,
   RiLockPasswordLine,
   RiSettings4Line,
@@ -107,6 +108,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "global-workspace", label: "Global workspace", icon: RiLayoutColumnLine, href: base + "/enterprise/workspace" },
       { key: "authentication-security", label: "Authentication and security", icon: RiLockPasswordLine, href: base + "/enterprise/security" },
       { key: "configuration-records", label: "Configuration and records", icon: RiSettings4Line, href: base + "/enterprise/configuration" },
+      { key: "file-management", label: "File management", icon: RiFolder3Line, href: base + "/enterprise/files" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [
