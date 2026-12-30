@@ -12,7 +12,7 @@ import { useTableDensity } from "@/components/foundations/appearance/table-densi
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
 import { BatchActionBar, ColumnSettings, NarrowTable, ResizableColumn, TablePagination, TableToolbar } from "./controls";
-import { pageBounds, summarize, tablePreference, updateSelection, type ColumnConfig, type TablePreference, type TableQuery } from "./model";
+import { columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection, type ColumnConfig, type TablePreference, type TableQuery } from "./model";
 
 export type { TablePreference, TableQuery };
 
@@ -130,16 +130,26 @@ function ManagedTable<T extends object>({
     if (!loading && !error && (page !== query.page || pageSize !== query.pageSize)) onQueryChange({ ...query, page, pageSize });
   }, [page, pageSize, query, onQueryChange, loading, error]);
 
-  const visible = prefs.order.filter(id => !prefs.hidden.includes(id))
-    .map(id => columns.find(c => c.id === id)!)
-    .sort((a, b) => Number(prefs.pinned.includes(b.id)) - Number(prefs.pinned.includes(a.id)));
+  const visible = columnOrder(prefs).filter(id => !prefs.hidden.includes(id))
+    .map(id => columns.find(c => c.id === id)!);
   const checkboxWidth = selection ? 44 : 0;
-  const totalWidth = visible.reduce((w, c) => w + prefs.widths[c.id], checkboxWidth);
-  const flex = visible.find(c => !prefs.pinned.includes(c.id)) ?? visible[0];
+  const widths = tableWidths(visible, prefs, width - checkboxWidth);
+  function resize(id: string, next?: number) {
+    const resized = new Set(prefs.resized);
+    const sizes = { ...prefs.widths };
+    if (next === undefined) {
+      resized.delete(id);
+      delete sizes[id];
+    } else {
+      resized.add(id);
+      sizes[id] = next;
+    }
+    change({ ...prefs, widths: sizes, resized: [...resized] });
+  }
   const offsets = new Map<string, CSSProperties>();
   let offset = checkboxWidth;
   for (const col of visible) {
-    const size = prefs.widths[col.id] + (col === flex ? Math.max(0, width - totalWidth) : 0);
+    const size = widths[col.id];
     const pinned = prefs.pinned.includes(col.id) && offset + size <= width - 190;
     offsets.set(col.id, { width: size, ...(pinned && { position: "sticky", insetInlineStart: offset }) });
     offset += size;
@@ -159,7 +169,7 @@ function ManagedTable<T extends object>({
       event.preventDefault();
       event.stopPropagation();
       const step = (event.key === "ArrowRight") === (direction === "ltr") ? 8 : -8;
-      change({ ...prefs, widths: { ...prefs.widths, [id]: prefs.widths[id] + step } });
+      resize(id, widths[id] + step);
     }}
     className="min-w-0 overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default">
     <TableToolbar title={title ?? label} actions={typeof toolbar === "function" ? toolbar(sorted.map(row => row.original)) : toolbar}
@@ -177,7 +187,7 @@ function ManagedTable<T extends object>({
         scrollKey={hierarchy ? scrollKey : JSON.stringify([scrollKey, page, pageSize, sort])}
         className={cx("bui-pro-table", prefs.striped && "bui-striped", prefs.bordered && "bui-bordered")}
         containerClassName="max-h-[min(60dvh,42rem)] overflow-y-auto"
-        style={{ width: Math.max(width, totalWidth) }}
+        style={{ width: offset }}
         sortDescriptor={sort ? { column: sort.id, direction: sort.descending ? "descending" : "ascending" } : undefined}
         onSortChange={({ column, direction }) => request({ ...query, page: 1, sort: { id: String(column), descending: direction === "descending" } })}>
         <TableHeader>
@@ -195,8 +205,7 @@ function ManagedTable<T extends object>({
                 <span className="truncate">{col.label}</span>
                 {col.sortable && <Icon className={cx("size-3.5 shrink-0", sort?.id === col.id && "text-text-primary")} aria-hidden />}
               </span>
-              <ResizableColumn column={col} width={prefs.widths[col.id]} change={n =>
-                change({ ...prefs, widths: { ...prefs.widths, [col.id]: n } })} />
+              <ResizableColumn column={col} width={widths[col.id]} change={n => resize(col.id, n)} />
             </TableColumn>;
           })}
         </TableHeader>

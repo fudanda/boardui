@@ -69,3 +69,76 @@ export async function verifyHierarchy(page, origin, kind) {
     await page.cdp("Emulation.clearDeviceMetricsOverride");
   }
 }
+
+// Edit only in-memory menu fixtures and reload the demo when done.
+export async function verifyMenuActions(page, origin) {
+  const ready = "[data-edit-node=workspace]";
+  const dialog = "[role=dialog]";
+  const snap = () => page.snapshot({ scope: "full_page" });
+  const click = async selector => {
+    await snap();
+    await page.click(selector, { timeout: 5000 });
+    await frames(page);
+  };
+  const button = label => click('role:button[name="' + label + '"]');
+  const fill = async (name, value) => {
+    await snap();
+    await page.fill(dialog + " input[name=" + name + "]", value, { timeout: 5000 });
+    await frames(page);
+  };
+  const closed = () => page.waitForFunction(() => !document.querySelector("[role=dialog],[role=alertdialog]"),
+    undefined, { timeout: 5000 });
+  const count = () => page.evaluate(() => document.querySelectorAll("tbody tr[data-key]").length);
+  const status = async name => {
+    await click('button[aria-label="状态"]');
+    await click('role:option[name="' + name + '"]');
+  };
+  await page.goto(origin + "/enterprise/menus");
+  await page.waitForSelector(ready);
+  try {
+    assert.equal(await count(), 12);
+    assert.equal(await page.evaluate(() => !!document.querySelector('[data-add-node="admin.audit"],[data-add-node="admin.users.edit"]')), false);
+    await status("已停用");
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("tbody tr[data-key]")].map(tr => tr.dataset.key)),
+      ["admin", "admin.audit"]);
+    await status("所有状态");
+    await button("新增菜单");
+    await fill("label", "本地回归目录");
+    await fill("code", "workspace");
+    await button("保存");
+    await page.waitForFunction(() => document.querySelector("[role=dialog]")?.innerText.includes("该编码已存在。"));
+    await fill("code", "demo.check");
+    await button("保存");
+    await closed();
+    assert.equal(await count(), 13);
+
+    await click('[data-add-node="workspace"]');
+    await fill("label", "测试页面");
+    await fill("code", "demo.child");
+    await fill("path", "/dashboard");
+    await button("保存");
+    await page.waitForFunction(() => document.querySelector("[role=dialog]")?.innerText.includes("此路径已被使用。"));
+    await fill("path", "/demo-check");
+    await button("保存");
+    await closed();
+    assert.equal(await count(), 14);
+    const child = 'tr:has-text("demo.child") [data-edit-node]';
+    await click(child);
+    await fill("label", "丢弃草稿");
+    await page.keyboard.press("Escape");
+    await button("放弃更改");
+    await closed();
+    assert.ok(await page.evaluate(() => document.querySelector("tbody").innerText.includes("测试页面")));
+    await click(child);
+    await fill("label", "已修改页面");
+    await click('[role=dialog] [data-slot=radio-card]:has-text("已停用")');
+    await button("保存");
+    await closed();
+    await status("已停用");
+    const changed = await page.evaluate(() => [...document.querySelectorAll("tbody tr")].find(r => r.innerText.includes("demo.child"))?.innerText);
+    assert.match(changed, /已修改页面[\s\S]*已停用/);
+    return "filter, create, add child, duplicate code/route, discard, save and disable";
+  } finally {
+    await page.reload();
+  }
+}

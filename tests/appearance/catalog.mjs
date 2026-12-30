@@ -19,12 +19,13 @@ export async function verifyCatalog(page, { start = 0, end = localEntries.length
   assert.deepEqual(external, ["/components/places-map", "/components/places-map-chat", "/components/weather", "/components/weather-chat"]);
   const failures = [];
   for (const path of paths.slice(start, end)) {
-    await page.goto(origin + path);
+    // Template previews also wait for the embedded route to compile on a cold dev server.
+    await page.goto(origin + path, { timeout: 60000 });
     await page.waitForFunction(() => !!document.querySelector('[role=tab][aria-selected=true]') &&
       document.fonts.status === "loaded", undefined, { timeout: 5000 });
     const enterprise = COMPONENT_SECTIONS.find(section => section.title === "Enterprise components").entries
       .some(entry => entry.href === path) || !!examples[path.slice("/components/".length)]?.[0].startsWith("/enterprise/");
-    const issues = await page.evaluate(async enterprise => {
+    const issues = await page.evaluate(async ({ enterprise, path }) => {
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       const stage = document.querySelector("[data-slot=catalog-stage]");
       const scroller = document.querySelector("[data-slot=shell-content]");
@@ -38,11 +39,14 @@ export async function verifyCatalog(page, { start = 0, end = localEntries.length
       }
       if (stage.scrollWidth > stage.clientWidth + 1 || scroller.scrollWidth > scroller.clientWidth + 1) errors.push("Overflow");
       if (!stage.firstElementChild || stage.firstElementChild.getBoundingClientRect().height < 1) errors.push("Empty stage");
-      if (document.querySelectorAll('main a[href^="https://www.boardui.com/components/"][target="_blank"]').length !== (enterprise ? 0 : 1)) {
+      // The base upload control links to the same local workflow as the enterprise file components.
+      const upload = path === "/components/file-upload";
+      if (upload && !document.querySelector('main a[href="/enterprise/files"]')) errors.push("File management link");
+      if (document.querySelectorAll('main a[href^="https://www.boardui.com/components/"][target="_blank"]').length !== (enterprise || upload ? 0 : 1)) {
         errors.push("Official docs link");
       }
       return errors;
-    }, enterprise);
+    }, { enterprise, path });
     if (issues.length) failures.push({ path, issues });
   }
   assert.deepEqual(failures, []);

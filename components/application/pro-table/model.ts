@@ -19,6 +19,8 @@ export type TablePreference = {
   hidden: string[];
   pinned: string[];
   widths: Record<string, number>;
+  /** Columns explicitly sized by the user do not absorb spare space. */
+  resized?: string[];
   density: "inherit" | "compact" | "comfortable";
   bordered: boolean;
   striped: boolean;
@@ -41,6 +43,7 @@ export function tablePreference(columns: readonly ColumnConfig[], raw?: Partial<
   }
   const order = list(raw?.order, ids);
   const hidden = list(raw?.hidden, columns.filter(c => c.hidden).map(c => c.id));
+  const resized = list(raw?.resized, columns.filter(c => widths[c.id] !== clampWidth(c, c.width ?? 160)).map(c => c.id));
   return {
     order: [...order, ...ids.filter(id => !order.includes(id))],
     hidden: columns.filter((c, i) => i > 0 && !c.required && hidden.includes(c.id)).map(c => c.id),
@@ -49,7 +52,31 @@ export function tablePreference(columns: readonly ColumnConfig[], raw?: Partial<
     striped: raw?.striped === true,
     bordered: raw?.bordered === true,
     widths,
+    ...(resized.length && { resized }),
   };
+}
+
+/** Use the same presentation order for the settings dialog and the table. */
+export function columnOrder({ order, pinned }: TablePreference) {
+  const fixed = new Set(pinned);
+  return [...order.filter(id => fixed.has(id)), ...order.filter(id => !fixed.has(id))];
+}
+
+export function tableWidths(columns: readonly ColumnConfig[], prefs: TablePreference, available: number) {
+  const widths = { ...prefs.widths };
+  let spare = available - columns.reduce((sum, col) => sum + widths[col.id], 0);
+  // Keep pinned columns stable. Honour explicit widths even when every column is sized.
+  const automatic = columns.filter(c => !prefs.resized?.includes(c.id));
+  const scrolling = automatic.filter(c => !prefs.pinned.includes(c.id));
+  const flexible = scrolling.length ? scrolling : automatic;
+  for (const column of flexible) {
+    if (spare <= 0) break;
+    const width = widths[column.id];
+    const next = clampWidth(column, width + spare);
+    widths[column.id] = next;
+    spare -= next - width;
+  }
+  return widths;
 }
 
 export function pageBounds(page: number, size: number, count: number) {

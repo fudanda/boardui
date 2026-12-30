@@ -13,7 +13,7 @@ import { useDirection } from "@/components/foundations/direction/direction";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { tableDensities } from "@/components/foundations/appearance/table-density";
 import { cx } from "@/utils/cx";
-import { clampWidth, pageBounds, type ColumnConfig, type TablePreference } from "./model";
+import { clampWidth, columnOrder, pageBounds, type ColumnConfig, type TablePreference } from "./model";
 
 export function TableToolbar({ title, actions, children, refresh, busy }: {
   title?: ReactNode; actions?: ReactNode; children?: ReactNode; refresh?: () => void; busy?: boolean;
@@ -60,9 +60,12 @@ export function ColumnSettings({ columns, value, change, reset }: {
 }) {
   const t = useTranslate();
   const [open, setOpen] = useState(false);
-  function move(index: number, delta: number) {
+  const displayed = columnOrder(value);
+  function move(id: string, neighbor: string) {
     const order = [...value.order];
-    order.splice(index + delta, 0, ...order.splice(index, 1));
+    const from = order.indexOf(id);
+    const to = order.indexOf(neighbor);
+    [order[from], order[to]] = [order[to], order[from]];
     change({ ...value, order });
   }
   function toggle(key: "hidden" | "pinned", id: string) {
@@ -88,7 +91,7 @@ export function ColumnSettings({ columns, value, change, reset }: {
             <Checkbox size="sm" isSelected={value.bordered} onChange={bordered => change({ ...value, bordered })}>{t("Cell borders")}</Checkbox>
           </div>
           <div className="grid divide-y divide-separator-border">
-            {value.order.map((id, i) => {
+            {displayed.map((id, i) => {
               const column = columns.find(c => c.id === id)!;
               const pinned = value.pinned.includes(id);
               return <div key={id} className="flex items-center gap-1 py-1">
@@ -96,10 +99,10 @@ export function ColumnSettings({ columns, value, change, reset }: {
                   onChange={() => toggle("hidden", id)}>{column.label}</Checkbox>
                 <Button size="xs" variant={pinned ? "primary" : "ghost"} iconOnly leadingIcon={RiPushpinLine}
                   aria-pressed={pinned} aria-label={t("Pin column") + " " + column.label} onClick={() => toggle("pinned", id)} />
-                <Button size="xs" variant="ghost" iconOnly leadingIcon={RiArrowUpLine} disabled={i === 0}
-                  aria-label={t("Move up") + " " + column.label} onClick={() => move(i, -1)} />
-                <Button size="xs" variant="ghost" iconOnly leadingIcon={RiArrowDownLine} disabled={i === value.order.length - 1}
-                  aria-label={t("Move down") + " " + column.label} onClick={() => move(i, 1)} />
+                <Button size="xs" variant="ghost" iconOnly leadingIcon={RiArrowUpLine} disabled={i === 0 || i === value.pinned.length}
+                  aria-label={t("Move up") + " " + column.label} onClick={() => move(id, displayed[i - 1])} />
+                <Button size="xs" variant="ghost" iconOnly leadingIcon={RiArrowDownLine} disabled={i === displayed.length - 1 || i === value.pinned.length - 1}
+                  aria-label={t("Move down") + " " + column.label} onClick={() => move(id, displayed[i + 1])} />
               </div>;
             })}
           </div>
@@ -113,7 +116,7 @@ export function ColumnSettings({ columns, value, change, reset }: {
   </>;
 }
 
-export function ResizableColumn({ column, width, change }: { column: ColumnConfig; width: number; change: (width: number) => void }) {
+export function ResizableColumn({ column, width, change }: { column: ColumnConfig; width: number; change: (width?: number) => void }) {
   const t = useTranslate();
   const sign = useDirection() === "rtl" ? -1 : 1;
   const drag = useRef<{ x: number; start: number } | null>(null);
@@ -121,7 +124,7 @@ export function ResizableColumn({ column, width, change }: { column: ColumnConfi
   return <span role="separator" tabIndex={0} data-resize={column.id} aria-orientation="vertical" aria-label={t("Resize column") + " " + column.label}
     aria-valuenow={width} aria-valuemin={clampWidth(column, 0)} aria-valuemax={clampWidth(column, Infinity)}
     className="absolute inset-y-1 end-0 z-10 w-2 touch-none cursor-col-resize border-e border-border-table outline-none hover:border-accent-500 focus-visible:bg-accent-200"
-    onClick={e => e.stopPropagation()} onDoubleClick={() => resize(column.width ?? 160)}
+    onClick={e => e.stopPropagation()} onDoubleClick={() => change()}
     onPointerDown={e => {
       if (e.button !== 0) return;
       e.preventDefault();

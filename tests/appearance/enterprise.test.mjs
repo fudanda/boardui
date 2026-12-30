@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CalendarDate } from "@internationalized/date";
 import { dependencies } from "./inventory.mjs";
-import { pageBounds, summarize, tablePreference, updateSelection } from "../../components/application/pro-table/model.ts";
+import { columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection } from "../../components/application/pro-table/model.ts";
 import { createSessions, endSessions, initialFilters, listSessions } from "../../components/application/enterprise/sessions.ts";
 
 test("enterprise controls have no host router, example, or session dependency", () => {
@@ -28,6 +28,29 @@ test("preferences migrate missing and duplicate IDs, constrain widths and protec
   assert.equal(p.density, "inherit");
   assert.deepEqual(tablePreference(columns, JSON.parse(JSON.stringify(p))), p);
   assert.deepEqual(tablePreference(columns, { order: "corrupted" }), tablePreference(columns));
+});
+
+test("settings follow pinned groups without losing the underlying order on unpin", () => {
+  const columns = ["name", "code", "type", "status"].map(id => ({ id }));
+  const prefs = tablePreference(columns, { pinned: ["status", "name"], hidden: ["type"], striped: true, bordered: true });
+  assert.deepEqual(columnOrder(prefs), ["name", "status", "code", "type"]);
+  assert.deepEqual(columnOrder({ ...prefs, pinned: [] }), ["name", "code", "type", "status"]);
+  assert.equal(prefs.striped, true);
+  assert.equal(prefs.bordered, true);
+});
+
+test("resizing a stretched column uses its rendered width and moves spare space to the next automatic column", () => {
+  const cols = [{ id: "name", width: 300, pinned: true }, { id: "code", width: 194 }, { id: "type", width: 112 }];
+  const initial = tablePreference(cols);
+  assert.deepEqual(tableWidths(cols, initial, 802), { name: 300, code: 390, type: 112 });
+  const smaller = tablePreference(cols, { widths: { code: 382 }, resized: ["code", "obsolete"] });
+  assert.deepEqual(smaller.resized, ["code"]);
+  assert.deepEqual(tableWidths(cols, smaller, 802), { name: 300, code: 382, type: 120 });
+  assert.deepEqual(tableWidths(cols, smaller, 320), { name: 300, code: 382, type: 112 });
+  assert.deepEqual(tableWidths(cols, tablePreference(cols, { widths: { code: 398 } }), 802),
+    { name: 300, code: 398, type: 112 });
+  assert.equal(tableWidths(cols, tablePreference(cols, { resized: ["code"] }), 802).code, 194);
+  assert.equal(tableWidths(cols, initial, 802).code, 390);
 });
 
 test("selection respects scope and excludes locked rows and stale IDs on the current page", () => {

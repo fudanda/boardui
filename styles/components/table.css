@@ -31,6 +31,9 @@
   table-layout: fixed;
   border-spacing: 0;
   border-collapse: separate;
+  --bui-table-stripe: color-mix(in srgb, var(--color-text-primary) 7%, var(--color-background-primary-default));
+  --bui-table-hover: color-mix(in srgb, var(--color-text-primary) 12%, var(--color-background-primary-default));
+  --bui-table-selection: color-mix(in srgb, var(--bui-emphasis, var(--color-accent-500)) 18%, var(--color-background-primary-default));
 }
 .bui-pro-table th[data-allows-sorting] { cursor: pointer; }
 .bui-pro-table th[data-pinned] { z-index: 5; }
@@ -39,11 +42,13 @@
 .bui-pro-table tbody tr:not(:last-child) td {
   border-block-end: 1px solid var(--bui-table-rule, var(--color-separator-border));
 }
-.bui-pro-table.bui-bordered :is(td, th):not(:last-child) { border-inline-end: 1px solid var(--color-border-table); }
-.bui-pro-table.bui-striped tr:nth-child(even) td { background-color: var(--color-background-secondary-default); }
-.bui-pro-table tbody tr:is(:hover, [data-checked]) td {
-  background-color: var(--bui-selected-bg, var(--color-background-secondary-hover));
+.bui-pro-table.bui-bordered :is(td, th):not(:last-child) {
+  border-inline-end: 1px solid color-mix(in srgb, var(--color-text-primary) 17%, var(--color-background-primary-default));
 }
+/* Keep sticky cells opaque. A stripe must never override hover or selection. */
+.bui-pro-table:where(.bui-striped) > tbody > tr:where(:nth-child(even)) > td { background-color: var(--bui-table-stripe); }
+.bui-pro-table > tbody > tr:hover > td { background-color: var(--bui-table-hover); }
+.bui-pro-table > tbody > tr[data-checked] > td { background-color: var(--bui-table-selection); }
 [data-boardui-preset="ant"] [data-slot="pro-table"] { @apply rounded-lg; }
 [data-boardui-preset="semi"] [data-slot="pro-table"] { @apply rounded-xl; }
 /* Header background + border-y live on the cells: with border-collapse the
