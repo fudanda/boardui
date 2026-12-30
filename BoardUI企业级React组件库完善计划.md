@@ -1,6 +1,6 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)和[企业表单](#form-record)。M8 页面迁移尚未启动。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)和[树表与树选择](#tree-record)。M8 页面迁移尚未启动。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -17,13 +17,13 @@
 
 ## 开发进度
 
-**M7 已验收 57/138 项，已完成 4/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。下一阶段为 [M7.5 树表与树选择](#tasks-m7-5)。
+**M7 已验收 64/138 项，已完成 5/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门和菜单示例已完成[树表与树选择](#tree-record)验收。下一阶段为 [M7.6 组织与权限](#tasks-m7-6)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
 - [x] [M7.3 后台页面布局](#tasks-m7-3)　5 项
 - [x] [M7.4 企业表单](#tasks-m7-4)　13 项
-- [ ] [M7.5 树表与树选择](#tasks-m7-5)　7 项
+- [x] [M7.5 树表与树选择](#tasks-m7-5)　7 项
 - [ ] [M7.6 组织与权限](#tasks-m7-6)　11 项
 - [ ] [M7.7 全局工作区](#tasks-m7-7)　10 项
 - [ ] [M7.8 认证与安全交互](#tasks-m7-8)　12 项
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)和[用户管理](app/enterprise/users/page.tsx)。后续批次按里程碑补充页面与状态。
+“企业管理”示例区已接入全站导航，包含[在线会话](app/enterprise/sessions/page.tsx)、[字典管理](app/enterprise/dictionaries/page.tsx)、[用户管理](app/enterprise/users/page.tsx)、[部门管理](app/enterprise/departments/page.tsx)和[菜单管理](app/enterprise/menus/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -646,7 +646,32 @@ npm run build
 
 **范围**　示例只更新当前页面内存，刷新后恢复，未接入真实用户、权限或字典接口。树形选择与组织权限仍在 M7.5、M7.6，M8 迁移未启动。6～9 人天为原估算，未统计实际人天。
 
-### 9.6 后续里程碑记录模板
+<a id="tree-record"></a>
+
+### 9.6 M7.5 树表与树选择验收记录 · 2026-12-30
+
+**体验路径**　在企业管理的 `/enterprise/departments` 选择“编辑”变更上级、检索负责人或勾选协作部门。在 `/enterprise/menus` 选择“添加子项”建立目录、页面或操作。两页复用 [TreeTable 与企业表单](components/application/enterprise/hierarchy-management.tsx)，新增使用弹窗，编辑使用抽屉。输入与变更只保留在当前示例页，刷新后恢复。菜单数据与站点导航配置分离。
+
+| 编号与源码 | 用法和边界 |
+|---|---|
+| C17 [TreeTable](components/application/pro-table/tree-table.tsx) | `nodes` 接收扁平记录，`id` 为唯一非空字符串，`parentId` 为空或父级缺失时作为根。拒绝重复键和循环引用。传 `expandedKeys` 和 `onExpandedChange` 受控展开，或用 `defaultExpandedKeys` 初始化。默认收起，支持全部展开与收起。筛选条件变化时更新 `filterKey`。本期使用本地完整树，不对可见行分页或做虚拟化。 |
+| C54 [IconPicker](components/base/icon-picker/icon-picker.tsx) | 宿主按需传图标组件、稳定键、标签、分类与可选关键词。支持分类过滤、检索、预览和清空。未知图标保留原键并显示问号。 |
+| C57 [TreeView](components/base/tree-view/tree-view.tsx) | 保留原有嵌套用法。传 `nodes` 启用[树数据模型](components/base/tree-view/model.ts)，`query` 只筛选可见路径，清空后恢复原展开状态。传 `checkedKeys` 和 `onCheckedChange` 启用复选，`isReadOnly` 阻止变更。 |
+| C58、C59 [TreeSelect、MultiTreeSelect](components/base/tree-select/tree-select.tsx) | 传 `value` 和 `onChange`。单选为键或 `null`，多选为键数组，过多标签收纳。多选默认独立，`cascade` 开启联动。半选按整棵树计算，联动跳过禁用分支，搜索与展开不会发出勾选事件。禁用原因由 `disabledReason` 提供。 |
+| C60 [AsyncSelect](components/base/combobox/async-select.tsx) | `value` 是完整选项或 `null`，可回显未加载页的标签。`loadOptions({ query, page, signal })` 从第 1 页开始，返回 `{ items, hasMore }`。默认防抖 180 毫秒，按键去重，查询或 `sourceKey` 变化后取消旧请求并忽略迟到结果。输入 `error` 可在组件页模拟失败，按 Enter 重试。 |
+| C101 [DictTag](components/base/feedback/dict-tag.tsx) | 按值和类型精确匹配 `entries`，支持文字、图标与语义色。保留 `0` 和 `false`，未知值显示原值，空值使用 `empty` 或破折号。 |
+
+**操作与校验**　树表展开按钮支持左右方向键。树选择可用方向键移动焦点、空格勾选，Esc 退出并回到触发按钮。部门上级排除自身和后代。已有子项的菜单不能直接改变类型，操作只能挂在页面下，切换类型会清除不适用的上级、图标和路径。保存时检查重复编码、重复路径和非法上级。规则集中在[示例模型](components/application/enterprise/hierarchy-model.ts)。
+
+**浏览器复测**　在本机 `http://127.0.0.1:3194` 使用 ego-lite。用 [verifyHierarchy](tests/appearance/trees.mjs) 分别传入 `departments` 与 `menus`，每页 3 套风格（BoardUI、Ant、Semi）× 2 种明暗模式 × 2 种语言（中英）× 5 档宽度（1440、1024、768、390、320），合计 120 个布局组合通过。每种风格、模式、语言组合检查全部收起、查询路径、清空恢复与全部展开。另在 1024 × 600 下验证展开与折叠保留滚动位置，变更查询后回顶。
+
+实测部门改上级、负责人检索保存、协作部门选择、菜单类型联动、缺少所属页面报错和新增操作。组件目录验证 7 个组件与 2 个模板，6 个新增组件在 320 像素下无预览溢出。验证半选、只读、空格勾选、方向键、Esc 焦点恢复、异步分页回显和失败重试、图标分类与未知值回退。320 × 640 下切换全部 12 种风格、模式和语言组合，图标弹层与草稿保持，滚动渐隐随滚动出现，回顶消失。检查了 DOM 行层级和展开属性，未做真实读屏软件或 RTL 全量回归。
+
+**自动检查**　`npm run typecheck`、`node tests/appearance/audit.mjs`、`node --test --test-reporter=spec tests/appearance/*.test.mjs`（115 项通过，含 [8 项 M7.5 测试](tests/appearance/trees.test.mjs)）、`node tests/appearance/standalone.mjs --tables --ant`、`npm run build`（184 个静态页面）和 `node tests/appearance/catalog-docs.mjs`（146 份文档、251 个示例模块）均通过。
+
+**交付边界**　异步示例使用本地模拟数据，授权、真实接口和持久化由宿主接入。组件不依赖演示站路由或模拟账号。5～8 人天为原估算，未统计实际人天。
+
+### 9.7 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -701,7 +726,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按 [M7.5 清单](#tasks-m7-5) 开发树表与树选择，在部门和菜单示例中验证树表筛选、上级选择、类型联动与图标选择。
+**下一步**　按 [M7.6 清单](#tasks-m7-6) 开发组织与权限组件，在角色分配用户、菜单和数据范围时验证半选、继承、搜索与禁选。
 
 <a id="tasks"></a>
 
@@ -814,13 +839,13 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 ### M7.5 树表与树选择
 
-- [ ] [C17](#spec-2) 支持树形行和批量展开 · `TreeTable`
-- [ ] [C54](#spec-4) 搜索、选择和清空图标 · `IconPicker`
-- [ ] [C57](#spec-5) 支持树搜索、半选与只读 · `TreeView`
-- [ ] [C58](#spec-5) 选择单个树节点 · `TreeSelect`
-- [ ] [C59](#spec-5) 支持独立与联动多选 · `MultiTreeSelect`
-- [ ] [C60](#spec-5) 处理远程检索、分页与过期响应 · `AsyncSelect`
-- [ ] [C101](#spec-8) 按字典映射值和标签 · `DictTag`
+- [x] [C17](#spec-2) 支持树形行和批量展开 · `TreeTable`
+- [x] [C54](#spec-4) 搜索、选择和清空图标 · `IconPicker`
+- [x] [C57](#spec-5) 支持树搜索、半选与只读 · `TreeView`
+- [x] [C58](#spec-5) 选择单个树节点 · `TreeSelect`
+- [x] [C59](#spec-5) 支持独立与联动多选 · `MultiTreeSelect`
+- [x] [C60](#spec-5) 处理远程检索、分页与过期响应 · `AsyncSelect`
+- [x] [C101](#spec-8) 按字典映射值和标签 · `DictTag`
 
 <a id="tasks-m7-6"></a>
 

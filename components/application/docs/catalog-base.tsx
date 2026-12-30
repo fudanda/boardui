@@ -54,7 +54,7 @@ import { TimeField } from "@/components/base/time-field/time-field";
 import { Toaster, toast } from "@/components/base/toast/toast";
 import { TokenInput } from "@/components/base/token-input/token-input";
 import { TooltipTrigger, Tooltip } from "@/components/base/tooltip/tooltip";
-import { TreeView, TreeViewItem } from "@/components/base/tree-view/tree-view";
+import { TreeData, TreeView, TreeViewItem } from "@/components/base/tree-view/tree-view";
 import { cx } from "@/utils/cx";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
 import { CloseButton } from "@/components/base/buttons/close-button";
@@ -492,23 +492,42 @@ export const baseSamples = {
     },
   }],
   "tree-view": [TreeView, {
-    "Default": () => (
-      <TreeView aria-label="文件目录" defaultExpandedKeys={["root"]} defaultSelectedKeys={["docs"]}>
-        <TreeViewItem id="root" label="工作区">
-          <TreeViewItem id="docs" label="文档" />
-          <TreeViewItem id="media" label="素材" />
+    "Search and check": function Example() {
+      const t = useTranslate();
+      const [query, search] = useState("");
+      const [readOnly, lock] = useState(false);
+      const [checked, check] = useState(["web"]);
+      return <div className="grid min-w-0 grid-cols-1 gap-3">
+        <SearchField placeholder={t("Search departments")} value={query} onChange={search} clearLabel={t("Clear search")} />
+        <Checkbox isSelected={readOnly} onChange={lock}>{t("Read only")}</Checkbox>
+        <TreeView label={t("Departments")} query={query} isReadOnly={readOnly} cascade
+          checkedKeys={checked} onCheckedChange={check} defaultExpandedKeys={["hq", "eng"]} nodes={[
+            { id: "hq", label: t("Head office") }, { id: "eng", label: t("Engineering"), parentId: "hq" },
+            { id: "web", label: t("Frontend team"), parentId: "eng" },
+            { id: "qa", label: t("Quality assurance"), parentId: "eng" },
+            { id: "ops", label: t("Operations team"), parentId: "hq", disabled: true },
+          ]} />
+      </div>;
+    },
+    "Default": function Example() {
+      const t = useTranslate();
+      return <TreeView aria-label={t("File tree")} defaultExpandedKeys={["root"]} defaultSelectedKeys={["docs"]}>
+        <TreeViewItem id="root" label={t("Workspace")}>
+          <TreeViewItem id="docs" label={t("Documents")} />
+          <TreeViewItem id="media" label={t("Media assets")} />
         </TreeViewItem>
-      </TreeView>
-    ),
-    "Collapsed": () => (
-      <TreeView aria-label="文件目录">
-        <TreeViewItem id="root" label="工作区">
-          <TreeViewItem id="docs" label="文档" />
-          <TreeViewItem id="media" label="素材" />
+      </TreeView>;
+    },
+    "Collapsed": function Example() {
+      const t = useTranslate();
+      return <TreeView aria-label={t("File tree")}>
+        <TreeViewItem id="root" label={t("Workspace")}>
+          <TreeViewItem id="docs" label={t("Documents")} />
+          <TreeViewItem id="media" label={t("Media assets")} />
         </TreeViewItem>
-      </TreeView>
-    ),
-  }],
+      </TreeView>;
+    },
+  }, { "Search and check": TreeData }],
   "accordion": [Accordion, {
     "Default": () => (
       <Accordion variant="separated">

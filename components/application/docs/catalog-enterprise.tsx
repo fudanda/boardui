@@ -1,6 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { RiBuildingLine, RiCalendarLine, RiCheckboxCircleLine, RiForbidLine, RiHomeLine, RiTeamLine } from "@remixicon/react";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
+import { AsyncSelect, type AsyncOption } from "@/components/base/combobox/async-select";
+import { DictTag } from "@/components/base/feedback/dict-tag";
+import { IconPicker } from "@/components/base/icon-picker/icon-picker";
+import { MultiTreeSelect, TreeSelect } from "@/components/base/tree-select/tree-select";
+import { TreeTable } from "@/components/application/pro-table/tree-table";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { Button } from "@/components/base/buttons/button";
 import { CheckCard } from "@/components/base/check-card/check-card";
@@ -26,6 +33,91 @@ import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
 
 export const enterpriseSamples = {
+  "tree-table": [TreeTable, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [expanded, change] = useState(["hq", "eng"]);
+      const nodes = [
+        { id: "hq", label: t("Head office"), manager: t("Mertcan") },
+        { id: "eng", label: t("Engineering"), parentId: "hq", manager: t("John Clarkson") },
+        { id: "web", label: t("Frontend team"), parentId: "eng", manager: t("Robin Jones") },
+        { id: "ops", label: t("Operations team"), parentId: "hq", manager: t("Alex Chen") },
+      ];
+      return <TreeTable label={t("Departments")} nodes={nodes} expandedKeys={expanded} onExpandedChange={change}
+        columns={[{ id: "manager", label: t("Department manager"), value: row => row.manager }]} />;
+    },
+  }],
+  "tree-select": [TreeSelect, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, pick] = useState<string | null>("web");
+      return <TreeSelect label={t("Parent department")} value={value} onChange={pick} nodes={[
+        { id: "hq", label: t("Head office") }, { id: "engineering", parentId: "hq", label: t("Engineering") },
+        { id: "web", parentId: "engineering", label: t("Frontend team") },
+        { id: "ops", parentId: "hq", label: t("Operations team"), disabled: true, disabledReason: t("Disabled") },
+      ]} />;
+    },
+  }],
+  "multi-tree-select": [MultiTreeSelect, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [keys, select] = useState(["web", "growth"]);
+      const [cascade, toggle] = useState(true);
+      return <div className="grid grid-cols-1 gap-3">
+        <Checkbox isSelected={cascade} onChange={toggle}>{t("Cascade selection")}</Checkbox>
+        <MultiTreeSelect label={t("Partner departments")} value={keys} onChange={select} cascade={cascade}
+          defaultExpandedKeys={["hq", "eng"]} nodes={[
+            { id: "hq", label: t("Head office") }, { id: "eng", parentId: "hq", label: t("Engineering") },
+            { id: "web", parentId: "eng", label: t("Frontend team") },
+            { id: "qa", parentId: "eng", label: t("Quality assurance") },
+            { id: "product", parentId: "hq", label: t("Product team") },
+            { id: "ops", parentId: "hq", label: t("Operations team"), disabled: true },
+            { id: "growth", label: t("Growth team") },
+          ]} />
+      </div>;
+    },
+  }],
+  "icon-picker": [IconPicker, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [id, pick] = useState<string | null>("legacy");
+      return <IconPicker label={t("Menu icon")} value={id} onChange={pick} options={[
+        { id: "home", category: t("Workspace"), label: t("Home"), icon: RiHomeLine },
+        { id: "calendar", category: t("Workspace"), label: t("Calendar"), icon: RiCalendarLine },
+        { id: "team", category: t("Business icons"), label: t("Team"), icon: RiTeamLine },
+        { id: "building", category: t("Business icons"), label: t("Company"), icon: RiBuildingLine },
+      ]} />;
+    },
+  }],
+  "async-select": [AsyncSelect, {
+    "Default": function Example() {
+      const t = useTranslate();
+      const [value, choose] = useState<AsyncOption | null>({ id: "38", label: t("User") + " 38" });
+      const attempts = useRef(0);
+      return <div className="grid grid-cols-1 gap-2">
+        <AsyncSelect label={t("Department manager")} sourceKey={t("User")} value={value} onChange={choose}
+          loadOptions={async ({ query, page }) => {
+            await new Promise(resolve => setTimeout(resolve, query === "1" ? 1200 : 150));
+            if (query === "error" && attempts.current++ === 0) throw new Error("Demo");
+            const rows = Array.from({ length: 40 }, (_, i) => ({ id: String(i + 1), label: t("User") + " " + (i + 1) }))
+              .filter(row => query === "error" || row.label.toLowerCase().includes(query.toLowerCase()));
+            return { items: rows.slice((page - 1) * 10, page * 10), hasMore: page * 10 < rows.length };
+          }} />
+        <p className="text-body-2-regular text-text-secondary">{t("Search 1 then 2 to test late results. Search error to retry a failed request.")}</p>
+      </div>;
+    },
+  }],
+  "dict-tag": [DictTag, {
+    "Default": function Example() {
+      const t = useTranslate();
+      return <div className="flex flex-wrap gap-2">
+        {[1, 0, 99, null].map(value => <DictTag key={String(value)} value={value} entries={[
+          { value: 1, label: t("Enabled"), color: "lime", icon: RiCheckboxCircleLine },
+          { value: 0, label: t("Disabled"), color: "soft", icon: RiForbidLine },
+        ]} />)}
+      </div>;
+    },
+  }],
   "editable-table": [EditableTable, {
     "Default": function Example() {
       const t = useTranslate();

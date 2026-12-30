@@ -21,6 +21,11 @@ import type {
   TreeItemProps as AriaTreeItemProps,
 } from "react-aria-components";
 import { useDirection } from "@/components/foundations/direction/direction";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
+import { checkStates, toggleCheck, type TreeNode } from "./model";
+import { useTree, type ExpansionProps } from "./use-tree";
+export type { TreeNode } from "./model";
 import { MENU_ITEM_ACTIVE } from "@/components/base/dropdown/menu-styles";
 import { cx } from "@/utils/cx";
 
@@ -44,7 +49,13 @@ export interface TreeViewProps<T extends object> extends AriaTreeProps<T> {
  * Supply an aria-label or aria-labelledby and stable, unique item ids.
  * The tree grows with its content, leaving scrolling to the enclosing page.
  */
-export function TreeView<T extends object>({
+export function TreeView<T extends object>(props: TreeViewProps<T>): ReactNode;
+export function TreeView(props: TreeDataProps): ReactNode;
+export function TreeView<T extends object>(props: TreeViewProps<T> | TreeDataProps) {
+  return "nodes" in props ? <TreeData {...props} /> : <NativeTree {...props} />;
+}
+
+function NativeTree<T extends object>({
   size: requestedSize,
   showGuides = true,
   selectionMode = "single",
@@ -124,6 +135,7 @@ export interface TreeViewItemProps<T extends object = object>
   iconClassName?: string;
   /** Optional metadata or a badge at the end of the row. */
   trailingContent?: ReactNode;
+  leadingContent?: ReactNode;
   /** Nested TreeViewItem elements or a TreeViewCollection. */
   children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -136,6 +148,7 @@ export function TreeViewItem<T extends object = object>({
   expandedIcon,
   iconClassName,
   trailingContent,
+  leadingContent,
   children,
   className,
   style,
@@ -201,6 +214,7 @@ export function TreeViewItem<T extends object = object>({
                   iconClassName,
                 )} />}
               </span>
+              {leadingContent}
               <span className="min-w-0 flex-1 truncate text-start"><bdi>{label}</bdi></span>
               {trailingContent != null && (
                 <span className="ms-auto shrink-0 text-caption-1-regular text-text-tertiary">{trailingContent}</span>
@@ -216,6 +230,62 @@ export function TreeViewItem<T extends object = object>({
 
 /** Use Collection for recursive rendering of data-driven trees. */
 export { Collection as TreeViewCollection } from "react-aria-components";
+
+export interface TreeDataProps extends ExpansionProps {
+  label: string;
+  nodes: readonly TreeNode[];
+  query?: string;
+  checkedKeys?: readonly string[];
+  onCheckedChange?: (ids: string[]) => void;
+  selectedKey?: string | null;
+  onSelectedChange?: (id: string) => void;
+  cascade?: boolean;
+  isReadOnly?: boolean;
+  className?: string;
+}
+
+export function TreeData({ label, nodes, query = "", checkedKeys, onCheckedChange, selectedKey,
+  onSelectedChange, cascade = false, isReadOnly, className, ...expansion }: TreeDataProps) {
+  const t = useTranslate();
+  const { tree, included, expanded, expand } = useTree(nodes, query, expansion);
+  const states = checkStates(tree, checkedKeys ?? [], cascade);
+  const multiple = checkedKeys !== undefined;
+  function choose(id: string) {
+    if (isReadOnly || tree.byId.get(id)?.disabled) return;
+    if (multiple) onCheckedChange?.(toggleCheck(tree, checkedKeys, id, cascade));
+    else onSelectedChange?.(id);
+  }
+  function render(parent: string | null): ReactNode {
+    return tree.children.get(parent)?.filter(item => included.has(item.id)).map(item => {
+      const state = states.get(item.id);
+      const reason = item.disabled && (item.disabledReason || t("Unavailable"));
+      const selected = !multiple && selectedKey === item.id;
+      return <TreeViewItem key={item.id} id={item.id} label={item.label} icon={null}
+        textValue={item.label} aria-current={selected || undefined}
+        isDisabled={!!item.disabled && !tree.children.has(item.id)}
+        className={cx(selected && MENU_ITEM_ACTIVE, item.disabled && "text-text-placeholder")}
+        leadingContent={multiple && <Checkbox slot={null} aria-label={item.label} size="sm"
+          isSelected={state === "on"} isIndeterminate={state === "mixed"}
+          isDisabled={item.disabled} isReadOnly={isReadOnly} onChange={() => choose(item.id)} />}
+        trailingContent={reason ? <span title={reason} className="block max-w-24 truncate">{reason}</span> : null}>
+        {render(item.id)}
+      </TreeViewItem>;
+    });
+  }
+  return <NativeTree aria-label={label} selectionMode="none" className={className}
+    expandedKeys={expanded} onExpandedChange={keys => expand(Array.from(keys, String))}
+    renderEmptyState={() => t("No results")} onAction={key => choose(String(key))}
+    onKeyDownCapture={event => {
+      if (event.key !== " " || event.repeat || !(event.target instanceof HTMLElement)) return;
+      const id = event.target.dataset.key;
+      if (!id || event.target.getAttribute("role") !== "row") return;
+      event.preventDefault();
+      event.stopPropagation();
+      choose(id);
+    }}>
+    {render(null)}
+  </NativeTree>;
+}
 
 const TREE_VIEW_RENDERER = {
   ...DefaultCollectionRenderer,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from "@remixicon/react";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
@@ -56,6 +56,7 @@ export interface ProTableProps<T extends object> {
   summaryScope?: "page" | "all";
   emptyAction?: ReactNode;
   scrollKey?: string;
+  hierarchy?: (row: T) => { level: number; expanded?: boolean };
 }
 
 export function ProTable<T extends object>(props: ProTableProps<T>) {
@@ -66,7 +67,7 @@ export function ProTable<T extends object>(props: ProTableProps<T>) {
 function ManagedTable<T extends object>({
   label, title, data, columns, getRowId, query, onQueryChange, total, pageSizes, loading, error,
   onRefresh, filtered, onReset, selection, toolbar, preferenceKey, preference, onPreferenceChange,
-  summaryScope = "page", emptyAction, scrollKey,
+  summaryScope = "page", emptyAction, scrollKey, hierarchy,
 }: ProTableProps<T>) {
   const t = useTranslate();
   const { compact } = useTableDensity();
@@ -170,7 +171,8 @@ function ManagedTable<T extends object>({
     {!populated ? loading ? <LoadingState /> : !error && <Empty filtered={filtered} action={reset} /> :
       <NarrowTable.Provider value={width > 0 && width < 480}>
       <Table ref={setTable} aria-label={label} size={density ? "sm" : "md"} stickyHeader
-        scrollKey={JSON.stringify([scrollKey, page, pageSize, sort])}
+        render={hierarchy ? props => <table {...props as ComponentProps<"table">} role="treegrid" /> : undefined}
+        scrollKey={hierarchy ? scrollKey : JSON.stringify([scrollKey, page, pageSize, sort])}
         className={cx("bui-pro-table", prefs.striped && "bui-striped", prefs.bordered && "bui-bordered")}
         containerClassName="max-h-[min(60dvh,42rem)] overflow-y-auto"
         style={{ width: Math.max(width, totalWidth) }}
@@ -197,7 +199,11 @@ function ManagedTable<T extends object>({
           })}
         </TableHeader>
         <TableBody>
-          {rows.map(({ id, original }) => <TableRow id={id} key={id} data-checked={selected.includes(id) || undefined}>
+          {rows.map(({ id, original }) => <TableRow id={id} key={id} data-checked={selected.includes(id) || undefined}
+            render={hierarchy ? props => {
+              const state = hierarchy(original);
+              return <tr {...props as ComponentProps<"tr">} aria-level={state.level} aria-expanded={state.expanded} />;
+            } : undefined}>
             {selection && <TableCell data-pinned style={{ position: "sticky", insetInlineStart: 0 }}>
               <Checkbox slot={null} size="sm" aria-label={selection.label(original)} isSelected={selected.includes(id)}
                 isDisabled={disabled.includes(id)} onChange={v => select([id], v)} />
@@ -215,7 +221,7 @@ function ManagedTable<T extends object>({
         {t(c.summary === "average" ? "Average" : "Sum")} {summarize(summaryRows.map(r => c.value?.(r)), c.summary!) ?? "—"}
       </>}</span>)}
     </div>}
-    {!!count && <TablePagination total={count} page={page} pageSize={pageSize} sizes={pageSizes}
+    {!!count && !hierarchy && <TablePagination total={count} page={page} pageSize={pageSize} sizes={pageSizes}
       change={(next, size) => request({ ...query, page: next, pageSize: size })} />}
   </section>;
 }

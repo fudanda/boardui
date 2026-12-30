@@ -21,7 +21,7 @@ export function TableToolbar({ title, actions, children, refresh, busy }: {
   const t = useTranslate();
   return <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
     <div className="flex min-w-0 flex-wrap items-center gap-2 text-headline-medium text-text-primary">{title}</div>
-    <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+    <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
       {actions}
       {refresh && <Button size="small" variant="secondary" pending={busy} leadingIcon={RiRefreshLine}
         iconOnly aria-label={t("Refresh")} onClick={refresh} />}

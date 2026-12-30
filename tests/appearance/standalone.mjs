@@ -76,7 +76,10 @@ export default function Example() {
   const Form = enterpriseSamples["pro-form"][1].Default;
   const Edit = enterpriseSamples["editable-table"][1].Default;
   const Drawer = enterpriseSamples["drawer-form"][1].Default;
-  return <main><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  const Tree = enterpriseSamples["tree-table"][1].Default;
+  const Picker = enterpriseSamples["multi-tree-select"][1].Default;
+  const Remote = enterpriseSamples["async-select"][1].Default;
+  return <main><Tree /><Picker /><Remote /><Form /><Edit /><Drawer /><Page /><Layout /><Contents /><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

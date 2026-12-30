@@ -120,7 +120,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
-  const layout = [
+  const hierarchy = ["tree-table", "tree-select", "multi-tree-select", "icon-picker", "async-select", "dict-tag"].includes(slug);
+  const layout = hierarchy || [
     "page-container", "master-detail-layout", "split-pane", "nav-list-panel", "section-navigation",
     "editable-table", "form", "pro-form", "modal-form", "drawer-form", "form-field", "form-grid", "form-section",
     "form-list", "tag-input", "check-card", "date-time-picker", "form-actions",
@@ -137,8 +138,12 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
       {enterprise ? !path && (layout ? <div className="flex flex-wrap gap-2">
-        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/dictionaries"}>{t("Dictionary management")}</ButtonLink>
-        <ButtonLink size="small" variant="secondary" href={base + "/enterprise/users"}>{t("User management")}</ButtonLink>
+        <ButtonLink size="small" variant="secondary" href={base + (hierarchy ? "/enterprise/departments" : "/enterprise/dictionaries")}>
+          {t(hierarchy ? "Department management" : "Dictionary management")}
+        </ButtonLink>
+        <ButtonLink size="small" variant="secondary" href={base + (hierarchy ? "/enterprise/menus" : "/enterprise/users")}>
+          {t(hierarchy ? "Menu management" : "User management")}
+        </ButtonLink>
       </div> : <ButtonLink size="small" variant="secondary" href={base + "/enterprise/sessions"}>{t("Online sessions")}</ButtonLink>) :
       <a href={"https://www.boardui.com" + entry.href} target="_blank" rel="noreferrer"
         className="inline-flex items-center gap-1 rounded-md text-body-2-medium text-text-secondary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">

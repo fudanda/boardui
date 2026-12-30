@@ -29,6 +29,8 @@ import {
   RiLayoutColumnLine,
   RiRobot2Line,
   RiGroupLine,
+  RiMenuLine,
+  RiNodeTree,
   RiLayoutGridLine,
   RiLoginBoxLine,
   RiUserAddLine,
@@ -98,6 +100,8 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "online-sessions", label: "Online sessions", icon: RiComputerLine, href: base + "/enterprise/sessions" },
       { key: "dictionary-management", label: "Dictionary management", icon: RiBookOpenLine, href: base + "/enterprise/dictionaries" },
       { key: "user-management", label: "User management", icon: RiGroupLine, href: base + "/enterprise/users" },
+      { key: "department-management", label: "Department management", icon: RiNodeTree, href: base + "/enterprise/departments" },
+      { key: "menu-management", label: "Menu management", icon: RiMenuLine, href: base + "/enterprise/menus" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [

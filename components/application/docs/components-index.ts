@@ -139,6 +139,8 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Online sessions", href: "/components/online-sessions", description: "Filter devices, inspect sessions and confirm sign-outs.", tier: "pro", status: "shipped", isNew: true },
   { name: "Dictionary management", href: "/components/dictionary-management", description: "Explore dictionary entries and their values side by side.", tier: "pro", status: "shipped", isNew: true },
   { name: "User management", href: "/components/user-management", description: "Review users and roles by department.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Department management", href: "/components/department-management", description: "Arrange departments and assign managers.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Menu management", href: "/components/menu-management", description: "Organize directories, pages and actions.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
   { name: "AI Chat", href: "/components/ai-chat", description: "Full chat app with code panel and composer.", tier: "pro", status: "shipped" },
@@ -177,6 +179,12 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * of the width.
  */
 const enterprise: Entry[] = [
+  { name: "Tree Table", href: "/components/tree-table", description: "Filter hierarchical rows and control branch expansion.", tier: "free", status: "shipped", isNew: true },
+  { name: "Tree Select", href: "/components/tree-select", description: "Search a tree and choose one available node.", tier: "free", status: "shipped", isNew: true },
+  { name: "Multi Tree Select", href: "/components/multi-tree-select", description: "Check nodes independently or cascade changes to descendants.", tier: "free", status: "shipped", isNew: true },
+  { name: "Async Select", href: "/components/async-select", description: "Search paged results and retain the selected label.", tier: "free", status: "shipped", isNew: true },
+  { name: "Icon Picker", href: "/components/icon-picker", description: "Search and preview icons by category.", tier: "free", status: "shipped", isNew: true },
+  { name: "Dict Tag", href: "/components/dict-tag", description: "Map typed values to status text, icons and colors.", tier: "free", status: "shipped", isNew: true },
   { name: "Editable Table", href: "/components/editable-table", description: "Validate, save or discard edits to one row.", tier: "free", status: "shipped", isNew: true },
   { name: "Form", href: "/components/form", description: "Track values, validation and submission state.", tier: "free", status: "shipped", isNew: true },
   { name: "Form Field", href: "/components/form-field", description: "Connect labels, hints and errors to an input.", tier: "free", status: "shipped", isNew: true },

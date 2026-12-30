@@ -21,6 +21,9 @@ import { Counter } from "@/components/base/badges/counter";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
 import { DateTimePicker } from "@/components/base/date-picker/date-time-picker";
 import { CheckCard } from "@/components/base/check-card/check-card";
+import { TreeSelect } from "@/components/base/tree-select/tree-select";
+import { IconPicker } from "@/components/base/icon-picker/icon-picker";
+import { RiHomeLine, RiTeamLine } from "@remixicon/react";
 import { TagInput } from "@/components/base/tag-input/tag-input";
 import { DateRangePicker } from "@/components/base/date-picker/date-range-picker";
 import { Divider } from "@/components/base/divider/divider";
@@ -83,6 +86,8 @@ export function BaseGallery() {
   const [tags, setTags] = useState(["设计", "工程", "产品"]);
   const [keywords, setKeywords] = useState(["测试", "预发布"]);
   const [channels, setChannels] = useState(["email"]);
+  const [department, pick] = useState<string | null>("design");
+  const [glyph, choose] = useState<string | null>("home");
   const [deadline, setDeadline] = useState<string | null>(null);
   const [failed, setFailed] = useState(true);
   const [page, setPage] = useState(1);
@@ -206,6 +211,17 @@ export function BaseGallery() {
                 <ContextMenuSubmenu label="移动到"><ContextMenuItem id="归档">归档</ContextMenuItem></ContextMenuSubmenu>
               </ContextMenu>
             </ContextMenuTrigger>
+          </Sample>
+          <Sample name="tree-select" title="树形单选">
+            <TreeSelect label="上级部门" value={department} onChange={pick} nodes={[
+              { id: "company", label: "总部" }, { id: "design", label: "设计部", parentId: "company" },
+            ]} />
+          </Sample>
+          <Sample name="icon-picker" title="图标选择">
+            <IconPicker label="菜单图标" value={glyph} onChange={choose} options={[
+              { id: "home", label: "首页", icon: RiHomeLine, category: "工作区" },
+              { id: "team", label: "团队", icon: RiTeamLine, category: "组织" },
+            ]} />
           </Sample>
           <Sample name="combobox" title="组合框">
             <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员" selectionMode="multiple" defaultValue={["lin"]}>

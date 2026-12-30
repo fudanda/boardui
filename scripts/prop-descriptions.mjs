@@ -1,5 +1,6 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["The full option keeps its display text even when absent from the current results.", "传入完整选项，即使当前结果不含该选项，仍能显示选中的文字。"],
   ["Use panels when the content owns its own scroll regions.", "内容区由多个面板独立滚动时选择 panels。"],
   ["Preferred width of the primary pane in pixels.", "主面板的首选宽度，单位为像素。"],
   ["Below the combined minimum widths only one pane is visible.", "空间不足以容纳两个面板时只显示一栏。"],
