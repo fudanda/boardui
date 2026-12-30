@@ -77,9 +77,13 @@ function GridMenuTrigger({ label, icon: Icon, count }: { label: string; icon: ty
   </TooltipTrigger>;
 }
 
-function GridAction({ label, icon, disabled, onClick }: { label: string; icon: typeof RiSearchLine; disabled?: boolean; onClick: () => void }) {
+function GridAction({ label, tooltip = label, icon, disabled, onClick }: {
+  label: string; tooltip?: string; icon: typeof RiSearchLine; disabled?: boolean; onClick: () => void;
+}) {
   const t = useTranslate();
-  return <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={icon} aria-label={t(label)} disabled={disabled} onClick={onClick} /></Focusable><Tooltip>{t(label)}</Tooltip></TooltipTrigger>;
+  const button = <Button variant="secondary" size="small" iconOnly leadingIcon={icon}
+    aria-label={t(label)} disabled={disabled} onClick={onClick} />;
+  return disabled ? button : <TooltipTrigger><Focusable>{button}</Focusable><Tooltip>{t(tooltip)}</Tooltip></TooltipTrigger>;
 }
 
 function GridToolbarContent({ children }: { children: ReactNode }) {
@@ -276,7 +280,8 @@ export function DataGrid<T extends object>({
   const firstRow = Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN);
   const lastRow = Math.min(rows.length, Math.ceil((scrollTop + height) / rowHeight) + OVERSCAN);
   const renderIndices = Array.from({ length: Math.max(0, lastRow - firstRow) }, (_, i) => firstRow + i);
-  const pinned = editing && rowIndices.get(editing.rowId);
+  // Keep the active descendant mounted even when wheel scrolling past it.
+  const pinned = editing ? rowIndices.get(editing.rowId) : range && rowIndices.get(range.focus.rowId);
   if (pinned != null) {
     if (pinned < firstRow) renderIndices.unshift(pinned);
     else if (pinned >= lastRow) renderIndices.push(pinned);
@@ -307,7 +312,7 @@ export function DataGrid<T extends object>({
     if (!freezeFirstColumn && focusColumn === 0 && bodyRef.current) bodyRef.current.scrollLeft = 0;
   }, [freezeFirstColumn, focusColumn]);
   const cellId = (r: number, c: number) => `${id}-cell-${r}-${c}`;
-  const activeId = focusRow !== undefined && focusColumn !== undefined && focusRow >= firstRow && focusRow < lastRow ? cellId(focusRow, focusColumn) : undefined;
+  const activeId = focusRow !== undefined && focusColumn !== undefined && renderIndices.includes(focusRow) ? cellId(focusRow, focusColumn) : undefined;
   const selectionAddress = bounds ? `${columnLetter(bounds.start)}${bounds.top + 1}${bounds.top !== bounds.bottom || bounds.start !== bounds.end ? `:${columnLetter(bounds.end)}${bounds.bottom + 1}` : ""}` : "—";
 
   function resetScroll() {
@@ -520,8 +525,8 @@ export function DataGrid<T extends object>({
             <span data-grid-row-count className="whitespace-nowrap text-body-medium text-text-primary">{rows.length.toLocaleString()} {rows.length === 1 ? t("row") : t("rows")}</span>
           </div>
           <div className="order-3 ms-auto flex basis-full flex-wrap items-center justify-end gap-1.5 sm:order-2 sm:basis-auto sm:flex-1 sm:flex-nowrap">
-            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowGoBackLine} aria-label={t("Undo edit")} disabled={!history.undo.length || !onDataChange} onClick={() => travelHistory(true)} /></Focusable><Tooltip>{t("Undo")}</Tooltip></TooltipTrigger>
-            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowGoForwardLine} aria-label={t("Redo edit")} disabled={!history.redo.length || !onDataChange} onClick={() => travelHistory(false)} /></Focusable><Tooltip>{t("Redo")}</Tooltip></TooltipTrigger>
+            <GridAction label="Undo edit" tooltip="Undo" icon={RiArrowGoBackLine} disabled={!history.undo.length || !onDataChange} onClick={() => travelHistory(true)} />
+            <GridAction label="Redo edit" tooltip="Redo" icon={RiArrowGoForwardLine} disabled={!history.redo.length || !onDataChange} onClick={() => travelHistory(false)} />
             <div className="mx-1 h-5 w-px bg-separator-border" />
             <Dropdown>
               <GridMenuTrigger label={t("Filter")} icon={RiFilter3Line} count={filterCount} />
@@ -553,7 +558,7 @@ export function DataGrid<T extends object>({
                 </DropdownGroup>
               </DropdownPopover>
             </Dropdown>
-            <TooltipTrigger><Focusable><Button variant="secondary" size="small" iconOnly leadingIcon={RiDownload2Line} aria-label={t("Export")} disabled={!rows.length} onClick={exportCsv} /></Focusable><Tooltip>{t("Export")}</Tooltip></TooltipTrigger>
+            <GridAction label="Export" icon={RiDownload2Line} disabled={!rows.length} onClick={exportCsv} />
           </div>
           <Input aria-label={t(`Search ${label}`)} placeholder={t("Search")} leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default ring-0" />
         </GridToolbarContent>}

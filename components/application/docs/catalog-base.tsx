@@ -10,6 +10,7 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Breadcrumb, BreadcrumbItem } from "@/components/base/breadcrumb/breadcrumb";
 import { Button, buttonStyles } from "@/components/base/buttons/button";
 import { ButtonGroup, ButtonGroupItem } from "@/components/base/buttons/button-group";
+import { SplitButton } from "@/components/base/buttons/action-menu";
 import { Carousel, CarouselItem } from "@/components/base/carousel/carousel";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { CheckboxCard } from "@/components/base/checkbox/checkbox-card";
@@ -98,7 +99,16 @@ export const baseSamples = {
       const t = useTranslate();
       return <ButtonGroup aria-label={t("History")}><ButtonGroupItem>{t("Undo")}</ButtonGroupItem><ButtonGroupItem disabled>{t("Redo")}</ButtonGroupItem></ButtonGroup>;
     },
-  }],
+    "Split button": function Example() {
+      const t = useTranslate();
+      const [label, show] = useState("");
+      return <>
+        <SplitButton primary={{ id: "save", label: t("Save"), run: () => show("Saved") }}
+          actions={[{ id: "draft", label: t("Save draft"), run: () => show("Draft saved") }]} />
+        <output>{t(label)}</output>
+      </>;
+    },
+  }, { "Split button": SplitButton }],
   "input": [Input, {
     "Default": () => <Input label="项目名称" defaultValue="研发空间" />,
     "Invalid": () => <Input label="项目编号" size="small" isInvalid errorMessage="该编号已被使用" defaultValue="CN-02" />,

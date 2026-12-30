@@ -15,6 +15,7 @@ import { cx } from "@/utils/cx";
 import { baseSamples } from "./catalog-base";
 import { blockSamples } from "./catalog-blocks";
 import { chartSamples } from "./catalog-charts";
+import { enterpriseSamples } from "./catalog-enterprise";
 import { COMPONENT_SECTIONS, TEAM_SETTINGS_PAGE_ENTRIES, slugOf } from "./components-index";
 
 type Prop = { name: string; type: string; required: boolean; description: string; descriptionZh?: string; defaultValue?: string };
@@ -25,7 +26,7 @@ export type ComponentDoc = Reference & {
 };
 
 const samples: Record<string, readonly [unknown, Record<string, ComponentType>, Record<string, unknown>?]> = {
-  ...baseSamples, ...blockSamples, ...chartSamples,
+  ...baseSamples, ...blockSamples, ...chartSamples, ...enterpriseSamples,
 };
 
 function StyleControls() {
@@ -118,7 +119,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const [revision, reset] = useState(0);
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
-  const wide = (slug === "sidebar" && variant === "Layouts") || ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
+  const enterprise = section.title === "Enterprise components" || slug === "online-sessions";
+  const wide = enterprise || (slug === "sidebar" && variant === "Layouts") || ["data-table", "data-grid", "contributions-card", "most-active-days-card", "stat-cards"].includes(slug);
 
   return <AppShell title={t(entry.name)} icon={entry.icon ?? RiLayoutGridLine} showOffer={false}
     columnClassName="max-w-5xl" actions={<>
@@ -129,10 +131,11 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       <p className="text-body-regular text-text-secondary">
         <span className="me-2 text-body-medium text-text-primary">{t(section.title)}</span>{t(entry.description)}
       </p>
+      {enterprise ? slug !== "online-sessions" && <ButtonLink size="small" variant="secondary" href={base + "/enterprise/sessions"}>{t("Online sessions")}</ButtonLink> :
       <a href={"https://www.boardui.com" + entry.href} target="_blank" rel="noreferrer"
         className="inline-flex items-center gap-1 rounded-md text-body-2-medium text-text-secondary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring">
         {t("Official docs")} <RiArrowRightUpLine className="size-4" aria-hidden />
-      </a>
+      </a>}
     </div>
     {slug === "team-settings" && <nav aria-label={t("Settings documentation")} className="flex flex-wrap gap-2">
       {TEAM_SETTINGS_PAGE_ENTRIES.map(page =>

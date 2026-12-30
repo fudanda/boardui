@@ -8,6 +8,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
@@ -350,6 +351,7 @@ export interface AlertDialogProps
    * promise rejects.
    */
   onConfirm?: () => void | Promise<unknown>;
+  onConfirmError?: (error: unknown) => void;
   onCancel?: () => void;
   /** Confirm-button label while an async `onConfirm` runs. */
   pendingLabel?: ReactNode;
@@ -374,6 +376,7 @@ export function AlertDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   onConfirm,
+  onConfirmError,
   onCancel,
   pendingLabel,
   isConfirmDisabled = false,
@@ -383,21 +386,25 @@ export function AlertDialog({
   ...props
 }: AlertDialogProps) {
   const [pending, setPending] = useState(false);
+  const submitting = useRef(false);
 
   return (
     <Modal {...props} size={size} role="alertdialog" isDismissable={isDismissable && !pending} isKeyboardDismissDisabled={pending}>
       {({ close }) => {
         const confirm = async () => {
-          if (pending) return;
-          const result = onConfirm?.();
-          if (!result || typeof result.then !== "function") return close();
-          setPending(true);
+          if (submitting.current || isConfirmDisabled) return;
+          submitting.current = true;
           try {
-            await result;
+            const result = onConfirm?.();
+            if (result && typeof result.then === "function") {
+              setPending(true);
+              await result;
+            }
             close();
-          } catch {
-            // Stay open: the caller reports the failure.
+          } catch (error) {
+            onConfirmError?.(error);
           } finally {
+            submitting.current = false;
             setPending(false);
           }
         };

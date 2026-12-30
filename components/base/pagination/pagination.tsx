@@ -1,6 +1,6 @@
 "use client";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react";
@@ -106,18 +106,18 @@ export function Pagination({
   nextLabel = "Next",
   "aria-label": ariaLabel = "Pagination",
 }: PaginationProps) {
-  const localize = useTemplateCopy();
+  const t = useTranslate();
   const [navRef, layout] = usePagerLayout(totalPages > 1);
   const isCompact = layout !== "full";
   if (totalPages <= 1) return null;
   const pages = layout === "minimal" ? [page] : paginationRange(page, totalPages, isCompact ? 0 : siblingCount);
 
-  return localize((
+  return (
     <nav
       data-slot="pagination"
       data-layout={layout}
       ref={navRef}
-      aria-label={ariaLabel}
+      aria-label={t(ariaLabel)}
       className={cx("flex w-full flex-wrap items-center justify-between gap-2", className)}
     >
       <Button
@@ -125,11 +125,11 @@ export function Pagination({
         size="small"
         iconOnly={isCompact}
         leadingIcon={RiArrowLeftLine}
-        aria-label={isCompact ? previousLabel : undefined}
+        aria-label={isCompact ? t(previousLabel) : undefined}
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
       >
-        {isCompact ? undefined : previousLabel}
+        {isCompact ? undefined : t(previousLabel)}
       </Button>
 
       <ul className="flex min-w-0 items-center gap-0.5">
@@ -147,7 +147,7 @@ export function Pagination({
               <button
                 type="button"
                 data-slot="pagination-page"
-                aria-label={pageLabel(item)}
+                aria-label={t(pageLabel(item))}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onChange(item)}
                 className={cx(
@@ -171,12 +171,12 @@ export function Pagination({
         iconOnly={isCompact}
         leadingIcon={isCompact ? RiArrowRightLine : undefined}
         trailingIcon={isCompact ? undefined : RiArrowRightLine}
-        aria-label={isCompact ? nextLabel : undefined}
+        aria-label={isCompact ? t(nextLabel) : undefined}
         disabled={page >= totalPages}
         onClick={() => onChange(page + 1)}
       >
-        {isCompact ? undefined : nextLabel}
+        {isCompact ? undefined : t(nextLabel)}
       </Button>
     </nav>
-  ));
+  );
 }

@@ -1,5 +1,15 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Extra content between the description and the actions.","说明与操作区之间的附加内容。"],
+  ["Leading icon; `false` hides it. Defaults to a warning glyph.","标题图标，默认显示警告图标。传入 false 可隐藏。"],
+  ["Disables the confirm action, e.g. until a confirmation phrase is typed.","禁用确认操作，例如等待用户输入确认短语。"],
+  ["Close on a backdrop press. Off by default: an alert asks for an answer.","点击遮罩关闭。默认关闭此功能，等待用户明确选择。"],
+  ["Runs on confirm. Return a promise to keep the dialog open until it settles: Cancel is disabled, and the confirm button turns busy with a spinner and `pendingLabel`. It closes on success and stays open if the promise rejects.","确认回调。等待异步结果时禁用取消，确认按钮显示进度。成功后关闭，失败时保持打开。"],
+  ["Confirm-button label while an async `onConfirm` runs.","异步确认期间显示的按钮文案。"],
+  ["`danger` (default) pairs a tinted warning icon with a danger confirm button.","默认使用危险操作的图标与按钮样式。"],
+  ["Keep the focusable button busy until its owner finishes the request.", "提交期间保持焦点并阻止按钮重复触发。"],
+  ["Reset the scroll position on a page or query change.", "页码或查询条件变化时重置滚动位置。"],
+  ["Set the total only when data already contains the requested server page.", "仅在传入服务端分页结果时提供总条数。"],
   ["`chevron` flips to point up; `plus` turns into a close. Default `chevron`.", "展开时 chevron 箭头向上，plus 加号变成关闭图标。默认为 chevron。"],
   ["Whether all items are disabled.", "是否禁用所有项。"],
   ["Status label, e.g. \"Thinking\" or \"Searching the docs\".", "状态文字，例如“思考中”或“正在搜索文档”。"],

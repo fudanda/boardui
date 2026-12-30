@@ -206,6 +206,7 @@ export function DropdownGroup({ label, className, children }: DropdownGroupProps
 }
 
 export interface DropdownItemProps {
+  disabled?: boolean;
   /** Highlights the row like the hover state (current selection). */
   selected?: boolean;
   onSelect?: () => void;
@@ -218,12 +219,13 @@ export interface DropdownItemProps {
  * A menu row. Content is free-form — icon + label, avatar + name, label +
  * trailing badge — laid out in a gap-2 flex row.
  */
-export function DropdownItem({ selected, onSelect, className, children }: DropdownItemProps) {
+export function DropdownItem({ selected, onSelect, disabled, className, children }: DropdownItemProps) {
   const compact = useContext(DropdownVariantContext) === "compact";
   return (
     <button
       type="button"
       data-slot="dropdown-item"
+      disabled={disabled}
       aria-pressed={selected}
       onClick={onSelect}
       className={cx(

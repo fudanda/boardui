@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import {
   RiApps2Line,
+  RiComputerLine,
+  RiBuildingLine,
   RiChatAiLine,
   RiDashboardFill,
   RiFileList2Line,
@@ -90,6 +92,9 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "multi-agent", label: "Multi-agent chat", icon: RiGroup2Line, href: base + "/multi-agent" },
       { key: "ai-profile", label: "AI profile", icon: RiUserStarLine, href: base + "/ai-profile" },
       { key: "image-studio", label: "Image studio", icon: RiImageLine, href: base + "/image-studio" },
+    ] },
+    { key: "enterprise", label: "Enterprise management", icon: RiBuildingLine, items: [
+      { key: "online-sessions", label: "Online sessions", icon: RiComputerLine, href: base + "/enterprise/sessions" },
     ] },
     teamGroup(base),
     { key: "resources", label: "Components", icon: RiStackLine, items: [

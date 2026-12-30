@@ -9,6 +9,43 @@
 .bui-table {
   @apply w-full border-collapse text-start;
 }
+
+.bui-table-scroller:has(> .bui-sticky-header) {
+  scroll-padding-block-start: var(--bui-header-height, 2.5rem);
+}
+.bui-sticky-header thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+}
+
+[data-slot="pro-table"] {
+  .bui-table-scroller {
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+  .bui-table-scroller::-webkit-scrollbar { display: block; }
+}
+
+.bui-pro-table {
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+.bui-pro-table th[data-allows-sorting] { cursor: pointer; }
+.bui-pro-table th[data-pinned] { z-index: 5; }
+.bui-pro-table td { background-color: var(--color-background-primary-default); }
+.bui-pro-table td[data-pinned] { z-index: 2; }
+.bui-pro-table tbody tr:not(:last-child) td {
+  border-block-end: 1px solid var(--bui-table-rule, var(--color-separator-border));
+}
+.bui-pro-table.bui-bordered :is(td, th):not(:last-child) { border-inline-end: 1px solid var(--color-border-table); }
+.bui-pro-table.bui-striped tr:nth-child(even) td { background-color: var(--color-background-secondary-default); }
+.bui-pro-table tbody tr:is(:hover, [data-checked]) td {
+  background-color: var(--bui-selected-bg, var(--color-background-secondary-hover));
+}
+[data-boardui-preset="ant"] [data-slot="pro-table"] { @apply rounded-lg; }
+[data-boardui-preset="semi"] [data-slot="pro-table"] { @apply rounded-xl; }
 /* Header background + border-y live on the cells: with border-collapse the
  * browser doesn't paint backgrounds/borders set on the <thead> row group.
  * Backgrounds/borders are set with explicit CSS (theme vars) rather than

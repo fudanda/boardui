@@ -1,6 +1,6 @@
 "use client";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useRouter } from "next/navigation";
 import { useStarterBase } from "./starter-routes";
@@ -24,7 +24,7 @@ export function NotificationBell({
 }: {
   notifications?: NotificationCenterItem[];
 } = {}) {
-  const localize = useTemplateCopy();
+  const t = useTranslate();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -36,7 +36,7 @@ export function NotificationBell({
 
   useDismissOnOutsidePress(isOpen, () => setIsOpen(false), [triggerRef, popoverRef]);
 
-  return localize((
+  return (
     <>
       <span className="group relative inline-flex">
         <Button
@@ -46,7 +46,7 @@ export function NotificationBell({
           ref={triggerRef}
           leadingIcon={RiNotificationLine}
           size="medium"
-          aria-label="Notifications"
+          aria-label={t("Notifications")}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           onClick={() => setIsOpen((open) => !open)}
@@ -67,7 +67,7 @@ export function NotificationBell({
         isNonModal
         className="z-50 w-[440px] max-w-[calc(100vw-24px)] outline-none"
       >
-        <Dialog aria-label="Notifications" className="outline-none">
+        <Dialog aria-label={t("Notifications")} className="outline-none">
           <NotificationCenter notifications={messages}
             onMarkAllRead={() => markRead(messages.filter(item => item.unread).map(item => item.id))}
             onAction={(id, path) => {
@@ -80,5 +80,5 @@ export function NotificationBell({
         </Dialog>
       </Popover>
     </>
-  ));
+  );
 }

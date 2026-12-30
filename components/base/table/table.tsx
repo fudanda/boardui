@@ -12,6 +12,7 @@ import {
 } from "react-aria-components";
 import type { TableProps as AriaTableProps } from "react-aria-components";
 import { useDirection } from "@/components/foundations/direction/direction";
+import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { cx } from "@/utils/cx";
 
 /**
@@ -46,6 +47,9 @@ export interface TableProps extends Omit<AriaTableProps, "className"> {
   className?: string;
   /** Class for the scroll container that wraps the table. */
   containerClassName?: string;
+  stickyHeader?: boolean;
+  /** Reset the scroll position on a page or query change. */
+  scrollKey?: string;
   ref?: Ref<HTMLTableElement>;
 }
 
@@ -110,6 +114,8 @@ function useOverlayScrollbar(
 
     const measure = () => {
       rtl = getComputedStyle(scroller).direction === "rtl";
+      const header = scroller.querySelector<HTMLElement>(".bui-sticky-header thead");
+      if (header) root.style.setProperty("--bui-header-height", header.offsetHeight + "px");
       update();
     };
 
@@ -173,26 +179,33 @@ function useOverlayScrollbar(
   }, [rootRef, scrollerRef, trackRef, thumbRef, direction]);
 }
 
-export function Table({ size: requestedSize, className, containerClassName, ref, ...props }: TableProps) {
+export function Table({ size: requestedSize, stickyHeader, scrollKey, className, containerClassName, ref, ...props }: TableProps) {
   const size = requestedSize ?? "md";
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   useOverlayScrollbar(rootRef, scrollerRef, trackRef, thumbRef);
+  const { progress, onScroll, reset } = useScrollFade();
+  useEffect(() => {
+    if (scrollKey === undefined || !scrollerRef.current) return;
+    scrollerRef.current.scrollTop = 0;
+    reset();
+  }, [scrollKey, reset]);
 
   return (
     <div ref={rootRef} className="group/table-scroll relative isolate w-full">
-      <div ref={scrollerRef} className={cx("bui-table-scroller w-full overflow-x-auto", containerClassName)}>
+      <div ref={scrollerRef} onScroll={stickyHeader ? onScroll : undefined} className={cx("bui-table-scroller w-full overflow-x-auto", containerClassName)}>
         <AriaTable
           data-slot="table"
           data-size={size}
           data-auto-size={requestedSize === undefined || undefined}
           ref={ref}
           {...props}
-          className={cx("bui-table", size === "sm" && "bui-table-sm", className)}
+          className={cx("bui-table", stickyHeader && "bui-sticky-header", size === "sm" && "bui-table-sm", className)}
         />
       </div>
+      {stickyHeader && <ScrollFade progress={progress} className="top-(--bui-header-height)" />}
       <div
         ref={trackRef}
         aria-hidden

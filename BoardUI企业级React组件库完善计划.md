@@ -1,15 +1,15 @@
 # BoardUI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。文中的工期、目录建议和验收条件均为规划，尚未执行页面迁移或运行时验收。
+> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。首批组件的实施与复测见[验收记录](#records)。M8 页面迁移尚未启动。
 
-**先交付一张能用的管理列表。** 首批 M7.1 和 M7.2 预计 11～17 人天。在 BoardUI 演示站用模拟数据搭建“在线会话”，验证搜索、分页、列设置、权限差异和异步确认。通过后再用部门、用户和角色管理验证树形、主从布局和授权交互。
+**首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
 | 阅读目的 | 入口 |
 |---|---|
 | 确认工作边界和优先级 | [目标与基线](#scope) · [ArcBase 页面对照](#pages) |
 | 查找现有代码和设计约束 | [复用与架构](#architecture) · [交互与数据约定](#contracts) |
 | 领取组件任务 | [138 项能力清单](#inventory) · [13 个里程碑](#roadmap) |
-| 启动第一批开发 | [M7.1～M7.2 实施顺序和在线会话用例](#pilot) |
+| 复查首批实现 | [M7.1～M7.2 实施顺序和在线会话用例](#pilot) |
 | 组织示例与验收 | [演示站](#examples) · [验收矩阵](#qa) |
 | 评估工期与后续迁移 | [工作量与 M8](#budget) · [风险和暂缓项](#risks) |
 
@@ -17,10 +17,10 @@
 
 ## 开发进度
 
-**M7 已验收 0/138 项，已完成 0/13 个里程碑。** 从 [M7.1 通用基础](#tasks-m7-1) 开始，首批按[六步实施](#pilot)推进。点击里程碑名称可跳到对应任务。
+**M7 已验收 39/138 项，已完成 2/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。下一阶段为 [M7.3 后台页面布局](#tasks-m7-3)。
 
-- [ ] [M7.1 通用基础](#tasks-m7-1)　15 项
-- [ ] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
+- [x] [M7.1 通用基础](#tasks-m7-1)　15 项
+- [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
 - [ ] [M7.3 后台页面布局](#tasks-m7-3)　5 项
 - [ ] [M7.4 企业表单](#tasks-m7-4)　13 项
 - [ ] [M7.5 树表与树选择](#tasks-m7-5)　7 项
@@ -448,14 +448,14 @@
 
 ### 7.2 六步实施
 
-路径标有“建议新增”的位置尚待开发。优先查看现有实现，按组件职责确定最终文件名。
+以下六步已实施。第 3、4 步列出实际目录，第 9.3 节记录各组件的组合方式与限制。
 
 | 步骤 | 工作内容与入口 | 完成条件 | 人天 |
 |---|---|---|---:|
 | 1 · M7.1 | 从 [按钮](components/base/buttons/)、[弹层](components/base/modal/)、[外观](components/foundations/appearance/) 和 [语言](components/foundations/language/) 追踪依赖，确定忙碌、禁用、加载和失败约定 | 独立样例能渲染，页面对象和示例数据只由宿主提供 | 1～2 |
 | 2 · M7.1 | 复用 [菜单](components/base/dropdown/) 和 [确认弹窗](components/base/modal/modal.tsx)，在 `components/base/` 补齐反馈、详情、文本、标签和操作部件 | 单独演示加载、无数据、无结果、重试、复制失败及异步确认 | 2～3 |
-| 3 · M7.2 | 基于 [Table](components/base/table/) 和 [DataTableExample](components/application/data-table/) 提取受控列表。建议新增 `components/application/pro-table/` | 行键、列、行操作、加载、空态、本地和服务端分页排序可独立使用 | 3～4 |
-| 4 · M7.2 | 复用 [SearchField](components/base/search-field/)、[ComboBox](components/base/combobox/) 和 [日期范围](components/base/date-picker/)。建议新增 `components/application/query-filter/` | 简单、标准、高级查询可独立使用，也可接入表格。覆盖清空、重置和连续搜索 | 2～3 |
+| 3 · M7.2 | 基于 [Table](components/base/table/) 和 [DataTableExample](components/application/data-table/) 提取受控列表。已新增 `components/application/pro-table/` | 行键、列、行操作、加载、空态、本地和服务端分页排序可独立使用 | 3～4 |
+| 4 · M7.2 | 复用 [SearchField](components/base/search-field/)、[ComboBox](components/base/combobox/) 和 [日期范围](components/base/date-picker/)。已新增 `components/application/query-filter/` | 简单、标准、高级查询可独立使用，也可接入表格。覆盖清空、重置和连续搜索 | 2～3 |
 | 5 · M7.2 | 组合列设置、密度、批量操作、分页和自适应操作菜单。对照 [表格样式](styles/components/table.css) 与 [DataGrid](components/application/data-grid/) | 完成首批列表功能。借助独立表格示例补测会话页没有的多选、列调宽、汇总与固定行高虚拟化 | 2～3 |
 | 6 · M7.2 | 接入 [本地目录](components/application/docs/components-index.ts)、[详情页](components/application/docs/component-detail.tsx) 和 [验收目录](tests/appearance/) | 完成在线会话示例、三套风格和双语检查，记录结果、已知限制和下一批调整 | 1～2 |
 | **首批合计** | **步骤 1～2 为 M7.1，步骤 3～6 为 M7.2** | **已计入 M7 全部预算** | **11～17** |
@@ -499,7 +499,7 @@
 
 ### 8.1 企业管理示例区
 
-在现有本地组件目录之外建议增加“企业管理”示例区。各里程碑只补当期使用的页面和状态，避免复制两套业务代码。以下均为建议入口，实际路径在接入导航时确定。
+“企业管理”示例区已接入全站导航，首个入口为[在线会话](app/enterprise/sessions/page.tsx)。后续批次按里程碑补充页面与状态。
 
 | 批次 | 页面组合 | 应能验证的操作 |
 |---|---|---|
@@ -530,7 +530,7 @@
 
 ### 9.1 每批适用的检查
 
-下表是待执行计划。测试按风险分层，关键流程覆盖三套风格，重点组合交叉复测。记录实际环境、视口和未覆盖项。
+下表是各阶段的验收要求。测试按风险分层，关键流程覆盖三套风格，重点组合交叉复测。记录实际环境、视口和未覆盖项。
 
 | 维度 | 范围 | 可通过的表现 |
 |---|---|---|
@@ -546,7 +546,7 @@
 
 ### 9.2 现有检查入口
 
-后续代码开发时从仓库根目录运行适用检查。以下命令是复测入口，不代表本计划已执行。新增的业务行为需要增加针对性测试。
+在仓库根目录运行适用检查，具体执行结果见下方分批记录。
 
 ~~~sh
 npm run typecheck
@@ -559,7 +559,44 @@ npm run build
 
 <a id="records"></a>
 
-### 9.3 里程碑记录模板
+### 9.3 M7.1、M7.2 首批验收记录 · 2026-12-30
+
+**已通过 39 项能力和 10 条在线会话用例。** 在 Windows、Node 24.13.0、ego lite 的本地演示环境验收。入口为“企业管理 → 在线会话”（`/enterprise/sessions`），[示例代码](components/application/enterprise/online-sessions.tsx) 与[模拟数据](components/application/enterprise/sessions.ts) 由宿主维护。恢复示例数据会重建 41 条虚构会话，恢复列偏好需单独使用“表格设置 → 恢复默认”。
+
+#### 实现入口与使用约定
+
+| 编号 | 入口 | 可复用方式 |
+|---|---|---|
+| C01～C04 | [按钮](components/base/buttons/button.tsx)、[分裂按钮与操作菜单](components/base/buttons/action-menu.tsx)、[确认弹窗](components/base/modal/modal.tsx) | 宿主控制 `pending`。确认用 `AlertDialog`，`onConfirm` 返回 Promise 时锁定提交，失败交给 `onConfirmError` 提示。用 Tab、Enter 打开次要操作，Esc 返回触发按钮。 |
+| C05～C14、C105 | [反馈](components/base/feedback/feedback.tsx)、[详情与时间](components/base/feedback/details.tsx) | `Result` 页面演示空态、加载、重试和 403/404。`DateTimeText` 接受时区和相对时间基准。聚焦省略文本可读全文，标签按可用宽度收纳。 |
+| C15～C16、C20～C29 | [ProTable](components/application/pro-table/pro-table.tsx)、[工具栏与列设置](components/application/pro-table/controls.tsx)、[偏好模型](components/application/pro-table/model.ts) | 必传稳定 `getRowId`、受控 `query` 和 `onQueryChange`。传 `total` 时宿主提供当前页并负责排序，省略时对本地数据排序后分页。远程汇总只统计本页。`selection.scope` 明确选择本页或跨页，跨页 ID 的有效性由宿主校验。 |
+| C19、C30 | [VirtualTable](components/application/pro-table/virtual-table.tsx)、[DataGrid](components/application/data-grid/data-grid.tsx) | 前者复用固定行高虚拟窗口，只读。编辑、选区粘贴与撤销使用后者。未承诺树形行、可变高度与虚拟编辑的任意组合。 |
+| C31～C40 | [QueryFilter 与字段](components/application/query-filter/query-filter.tsx) | `value` 是已生效条件，可用 `draft` 和 `onDraftChange` 接管草稿。默认手动提交，`instant` 默认防抖 300 毫秒。日期按本地时区包含起止两天，单选全部为 `""`，多选全部为 `[]`。 |
+
+`ProTable` 默认不持久化。设置 `preferenceKey` 时由宿主按租户、用户和表格区分，或通过 `preference` 和 `onPreferenceChange` 接入外部存储。焦点在列分隔条时左右键每次调节 8 像素，拖动可连续调宽。窄表优先保留横滚空间，放不下的固定列恢复普通滚动，多项行操作收进菜单。完整用法见[本地目录样例](components/application/docs/catalog-enterprise.tsx) 和 [ButtonGroup 分裂按钮](components/application/docs/catalog-base.tsx)。
+
+#### 在线会话实测
+
+| 用例 | 观察结果 |
+|---|---|
+| S01 | 第 2 页查询“林若安”加桌面端得到 1 条，重置为 41 条。模拟输入法组合期间按回车未提交，结束后可提交。 |
+| S02 | 开启慢速网络，连续查询“许知远”和“林若安”。慢请求结束后仅保留后者的 S-8401、S-8420、S-8439。 |
+| S03 | 每页 20 条、登录时间升序，第二页刷新仍以 S-8421 开头且有 20 条。跳转 999 限制到第 3 页。 |
+| S04 | 模拟空列表和无匹配结果分别提供恢复和清除入口。模拟加载失败后重试保留关键词和 3 条结果。 |
+| S05 | 列显隐、移动、固定及跨账号隔离通过。指针和键盘可调宽，刷新后 218 像素保留，恢复默认回到 210。紧凑、斑马纹和边框跨风格保留。 |
+| S06 | 只读菜单禁用下线，键盘可打开菜单，Esc 返回对应行的更多操作。 |
+| S07 | 全部会话下线使 41 条变为 38 条。恢复数据后，取消保持 41 条，单会话下线仅删除目标记录。 |
+| S08 | 双击确认后模拟失败，范围仍为全部，重试成功。移除第 3 页唯一一条后剩余 40 条，回到第 2 页。 |
+| S09 | BoardUI、Ant、Semi × 浅深色 × 中英文共 12 组，弹窗标题随语言切换，查询草稿、页码、记录与范围保留。 |
+| S10 | 上述组合分别测 1440、1024、768、390、320 像素宽，共 60 组。无页面横溢，表内横滚、固定表头和遮罩通过。320 像素下菜单可达，Ctrl+Home 回到首行后滚动和遮罩都为 0。 |
+
+**补充复测**　高级表格首屏禁选 2 行，全选 3 行，跨页加选后共 4 行。本页数量合计 15，时长平均 6。万行虚拟表格快速到末尾时渲染 14 行，焦点记录 REQ-10002 和末行 REQ-20000 可定位。DataGrid 编辑、撤销与重做通过。即时多选、零值范围、逆序校验、快捷日期、移除条件、状态过滤、分裂按钮、键盘提示和标签展开均已实测。
+
+**检查与复测**　`npm run typecheck`、`node --test tests/appearance/*.test.mjs`（95 项）、`node tests/appearance/catalog-docs.mjs`（118 份文档、220 个示例）、`node tests/appearance/standalone.mjs --tables --semi` 和 `npm run build`（152 个静态页面）通过。[模型测试](tests/appearance/enterprise.test.mjs) 同时检查可复用组件的传递依赖，未引入 Next.js、React Router 或演示业务。用 ego-browser 在上述页面调用[浏览器验收脚本](tests/appearance/enterprise.mjs) 的 `checkSessionDialog(page)` 和 `checkSessionLayout(page)`。前者需先输入草稿、保留分页并打开确认框，后者需关闭弹窗并恢复默认表格和示例记录。
+
+**限制**　Windows 拒绝了测试工具的剪贴板写入。复制成功和拒绝通过模拟接口验证，双单元格粘贴与非法数字整批取消通过浏览器合成粘贴事件验证。系统剪贴板端到端链路待有条件时复测。未连接真实会话、执行 ArcBase 页面迁移或测量生产性能。11～17 人天仍为原估算，未统计实际人天。
+
+### 9.4 后续里程碑记录模板
 
 | 记录项 | 后续填写内容 |
 |---|---|
@@ -614,7 +651,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**第一次开发从哪里开始**　按 [第 7 节](#pilot) 做 M7.1 和 M7.2。先确定在线会话的受控数据与错误状态，再完成六步实施和十条用例。以这次交付结果决定是否调整 M7.3～M7.13 的范围与人天。
+**下一步**　按 [M7.3 清单](#tasks-m7-3) 开发后台页面布局，沿用本批查询、表格和反馈组件验证主从区域、滚动归属与窄屏返回。
 
 <a id="tasks"></a>
 
@@ -630,21 +667,21 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 按[步骤 1～2](#pilot-steps)统一状态，补齐交互和详情部件。
 
-- [ ] [C01](#spec-1) 防止按钮重复提交 · `Button`
-- [ ] [C02](#spec-1) 组合按钮与分裂按钮 · `ButtonGroup`
-- [ ] [C03](#spec-1) 收纳次要操作 · `ActionMenu`
-- [ ] [C04](#spec-1) 支持异步确认与失败重试 · `ConfirmDialog`
-- [ ] [C05](#spec-1) 统一警告和提示条 · `Alert / Banner`
-- [ ] [C06](#spec-1) 区分空数据与无搜索结果 · `Empty`
-- [ ] [C07](#spec-1) 补齐成功、失败和异常页 · `Result`
-- [ ] [C08](#spec-1) 统一加载状态 · `LoadingState`
-- [ ] [C09](#spec-1) 提供失败重试入口 · `ErrorState`
-- [ ] [C10](#spec-1) 反馈复制结果 · `CopyButton`
-- [ ] [C11](#spec-1) 展示被截断的完整文本 · `EllipsisText`
-- [ ] [C12](#spec-1) 收纳溢出标签 · `OverflowTagList`
-- [ ] [C13](#spec-1) 统一状态标签 · `StatusTag`
-- [ ] [C14](#spec-1) 支持响应式详情布局 · `Descriptions`
-- [ ] [C105](#spec-8) 统一日期、相对时间和时区显示 · `DateTimeText`
+- [x] [C01](#spec-1) 防止按钮重复提交 · `Button`
+- [x] [C02](#spec-1) 组合按钮与分裂按钮 · `ButtonGroup`
+- [x] [C03](#spec-1) 收纳次要操作 · `ActionMenu`
+- [x] [C04](#spec-1) 支持异步确认与失败重试 · `ConfirmDialog`
+- [x] [C05](#spec-1) 统一警告和提示条 · `Alert / Banner`
+- [x] [C06](#spec-1) 区分空数据与无搜索结果 · `Empty`
+- [x] [C07](#spec-1) 补齐成功、失败和异常页 · `Result`
+- [x] [C08](#spec-1) 统一加载状态 · `LoadingState`
+- [x] [C09](#spec-1) 提供失败重试入口 · `ErrorState`
+- [x] [C10](#spec-1) 反馈复制结果 · `CopyButton`
+- [x] [C11](#spec-1) 展示被截断的完整文本 · `EllipsisText`
+- [x] [C12](#spec-1) 收纳溢出标签 · `OverflowTagList`
+- [x] [C13](#spec-1) 统一状态标签 · `StatusTag`
+- [x] [C14](#spec-1) 支持响应式详情布局 · `Descriptions`
+- [x] [C105](#spec-8) 统一日期、相对时间和时区显示 · `DateTimeText`
 
 <a id="tasks-m7-2"></a>
 
@@ -654,46 +691,46 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **表格与工具栏**
 
-- [ ] [C15](#spec-2) 处理固定表头、固定列和滚动 · `Table`
-- [ ] [C16](#spec-2) 接入受控数据、查询和分页 · `ProTable`
-- [ ] [C19](#spec-2) 复用固定行高虚拟滚动 · `VirtualTable`
-- [ ] [C20](#spec-2) 组合表格工具栏 · `TableToolbar`
-- [ ] [C21](#spec-2) 配置列显隐、顺序和固定列 · `ColumnSettings`
-- [ ] [C22](#spec-2) 切换边框、斑马纹和密度 · `TableDisplaySettings`
-- [ ] [C23](#spec-2) 控制禁选行及跨页选择 · `TableRowSelection`
-- [ ] [C24](#spec-2) 展示批量操作和选中数 · `BatchActionBar`
-- [ ] [C25](#spec-2) 收纳行操作并恢复焦点 · `TableActions`
-- [ ] [C26](#spec-2) 支持总数、页大小和跳页 · `Pagination`
-- [ ] [C27](#spec-2) 区分本页与全量汇总 · `TableSummary`
-- [ ] [C28](#spec-2) 支持拖动和键盘调宽 · `ResizableColumn`
-- [ ] [C29](#spec-2) 保存、恢复和重置表格偏好 · `TablePreference`
-- [ ] [C30](#spec-2) 复测编辑、粘贴和历史记录 · `DataGrid`
+- [x] [C15](#spec-2) 处理固定表头、固定列和滚动 · `Table`
+- [x] [C16](#spec-2) 接入受控数据、查询和分页 · `ProTable`
+- [x] [C19](#spec-2) 复用固定行高虚拟滚动 · `VirtualTable`
+- [x] [C20](#spec-2) 组合表格工具栏 · `TableToolbar`
+- [x] [C21](#spec-2) 配置列显隐、顺序和固定列 · `ColumnSettings`
+- [x] [C22](#spec-2) 切换边框、斑马纹和密度 · `TableDisplaySettings`
+- [x] [C23](#spec-2) 控制禁选行及跨页选择 · `TableRowSelection`
+- [x] [C24](#spec-2) 展示批量操作和选中数 · `BatchActionBar`
+- [x] [C25](#spec-2) 收纳行操作并恢复焦点 · `TableActions`
+- [x] [C26](#spec-2) 支持总数、页大小和跳页 · `Pagination`
+- [x] [C27](#spec-2) 区分本页与全量汇总 · `TableSummary`
+- [x] [C28](#spec-2) 支持拖动和键盘调宽 · `ResizableColumn`
+- [x] [C29](#spec-2) 保存、恢复和重置表格偏好 · `TablePreference`
+- [x] [C30](#spec-2) 复测编辑、粘贴和历史记录 · `DataGrid`
 
 **查询与筛选**
 
-- [ ] [C31](#spec-3) 区分条件草稿与已生效查询 · `QueryFilter`
-- [ ] [C32](#spec-3) 适配三种搜索布局 · `SearchToolbar`
-- [ ] [C33](#spec-3) 处理中文输入法、回车和清空 · `KeywordInput`
-- [ ] [C34](#spec-3) 统一单选、多选和全部 · `FilterSelect`
-- [ ] [C35](#spec-3) 按业务状态筛选 · `StatusSelect`
-- [ ] [C36](#spec-3) 支持日期范围和快捷区间 · `DateRangeFilter`
-- [ ] [C37](#spec-3) 校验数值范围和零值 · `NumberRangeFilter`
-- [ ] [C38](#spec-3) 折叠时保留高级条件 · `AdvancedFilter`
-- [ ] [C39](#spec-3) 显示并移除已生效条件 · `ActiveFilters`
-- [ ] [C40](#spec-3) 区分即时查询和手动提交 · `InstantFilter`
+- [x] [C31](#spec-3) 区分条件草稿与已生效查询 · `QueryFilter`
+- [x] [C32](#spec-3) 适配三种搜索布局 · `SearchToolbar`
+- [x] [C33](#spec-3) 处理中文输入法、回车和清空 · `KeywordInput`
+- [x] [C34](#spec-3) 统一单选、多选和全部 · `FilterSelect`
+- [x] [C35](#spec-3) 按业务状态筛选 · `StatusSelect`
+- [x] [C36](#spec-3) 支持日期范围和快捷区间 · `DateRangeFilter`
+- [x] [C37](#spec-3) 校验数值范围和零值 · `NumberRangeFilter`
+- [x] [C38](#spec-3) 折叠时保留高级条件 · `AdvancedFilter`
+- [x] [C39](#spec-3) 显示并移除已生效条件 · `ActiveFilters`
+- [x] [C40](#spec-3) 区分即时查询和手动提交 · `InstantFilter`
 
 **在线会话试点**　按[第 7.3 节](#pilot-cases)的操作和预期结果逐条复测。
 
-- [ ] S01 中文关键词、终端筛选与重置
-- [ ] S02 连续查询，忽略过期结果
-- [ ] S03 页大小、排序、刷新和服务端分页
-- [ ] S04 空数据、无匹配、请求失败与重试
-- [ ] S05 列偏好恢复、重置和用户隔离
-- [ ] S06 只读权限、键盘操作与焦点恢复
-- [ ] S07 区分单会话、全部会话和取消
-- [ ] S08 防止重复提交，失败后重试并修正末页页码
-- [ ] S09 切换风格、明暗与语言后保留输入及弹窗状态
-- [ ] S10 窄屏滚动、键盘可达性和回顶遮罩
+- [x] S01 中文关键词、终端筛选与重置
+- [x] S02 连续查询，忽略过期结果
+- [x] S03 页大小、排序、刷新和服务端分页
+- [x] S04 空数据、无匹配、请求失败与重试
+- [x] S05 列偏好恢复、重置和用户隔离
+- [x] S06 只读权限、键盘操作与焦点恢复
+- [x] S07 区分单会话、全部会话和取消
+- [x] S08 防止重复提交，失败后重试并修正末页页码
+- [x] S09 切换风格、明暗与语言后保留输入及弹窗状态
+- [x] S10 窄屏滚动、键盘可达性和回顶遮罩
 
 <a id="tasks-m7-3"></a>
 

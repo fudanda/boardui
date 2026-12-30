@@ -15,7 +15,7 @@ test("every shipped entry except Generative UI has a unique local route", () => 
 });
 
 test("each local card has one live sample or a local full-page preview", () => {
-  const samples = ["base", "blocks", "charts"].flatMap(group => {
+  const samples = ["base", "blocks", "charts", "enterprise"].flatMap(group => {
     const source = readFileSync(new URL("../../components/application/docs/catalog-" + group + ".tsx", import.meta.url), "utf8");
     return Array.from(source.matchAll(/^  "([\w-]+)": \[/gm), m => m[1]);
   });

@@ -18,6 +18,7 @@ const base = process.platform === "win32" ? dirname(process.cwd()) : tmpdir();
 const dir = mkdtempSync(join(base, "boardui-standalone-"));
 const files = [
   "components/base/buttons/button.tsx",
+  "components/base/spinner/spinner.tsx",
   "components/base/input/input.tsx",
   "components/base/input/label.tsx",
   "components/base/input/hint-text.tsx",
@@ -33,6 +34,7 @@ const files = [
 if (preset) files.push(preset.entry);
 if (tables) {
   files.push("styles/components/application.css", ...dependencies([
+    "components/application/docs/catalog-enterprise.tsx",
     "components/application/docs/examples/data-grid-example.tsx",
     "components/application/data-table/data-table.tsx",
   ]).files);
@@ -60,10 +62,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   </html>;
 }`);
 writeFileSync(join(dir, "app/page.tsx"), tables ? `
+"use client";
+import { enterpriseSamples } from "@/components/application/docs/catalog-enterprise";
 import { DataGridExample } from "@/components/application/docs/examples/data-grid-example";
 import { DataTableExample } from "@/components/application/data-table/data-table";
 export default function Example() {
-  return <main><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
+  const Requests = enterpriseSamples["pro-table"][1]["Batch selection"];
+  const Search = enterpriseSamples["query-filter"][1]["Instant search"];
+  const Virtual = enterpriseSamples["virtual-table"][1]["Large dataset"];
+  return <main><Search /><Requests /><Virtual /><DataGridExample rowCount={200} /><DataTableExample pageSize={5} /></main>;
 }
 ` : gallery ? `
 import { BaseGallery } from "@/components/application/docs/base-gallery";

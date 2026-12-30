@@ -57,8 +57,9 @@ test("sort active and relative update dates before pagination", () => {
     .map(elapsedMinutes),[0,12,180,1440,2880,10080,43200]);
 });
 
-test("45 local examples have routes and do not include the excluded generative cards or chats", () => {
-  assert.equal(Object.keys(examples).length,45);
+test("local examples have routes and exclude generative cards and chats", () => {
+  assert.equal(Object.keys(examples).length, 46);
+  assert.deepEqual(examples["online-sessions"], ["/enterprise/sessions"]);
   for (const [slug,[path]] of Object.entries(examples)) {
     assert.doesNotMatch(slug,/weather|stocks|places-map/);
     assert.ok(existsSync(new URL("../../app" + path + "/page.tsx",import.meta.url)),path);

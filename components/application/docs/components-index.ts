@@ -136,6 +136,7 @@ const charts: Entry[] = [
  * this list, so a template added here shows up on both pages.
  */
 export const TEMPLATE_ENTRIES: Entry[] = [
+  { name: "Online sessions", href: "/components/online-sessions", description: "Filter devices, inspect sessions and confirm sign-outs.", tier: "pro", status: "shipped", isNew: true },
   { name: "Chat Starter", href: "/components/chat-starter", description: "Free, deployable chat on your own model key.", tier: "free", status: "shipped", isNew: true },
   { name: "Multi-agent Chat", href: "/components/multi-agent-chat", description: "Animated agents, individual and group chat, and a live avatar editor.", tier: "pro", status: "shipped", isNew: true },
   { name: "AI Chat", href: "/components/ai-chat", description: "Full chat app with code panel and composer.", tier: "pro", status: "shipped" },
@@ -173,7 +174,22 @@ const TEMPLATE_INDEX_ENTRIES: Entry[] = TEMPLATE_ENTRIES.flatMap((entry) =>
  * and a Generative UI card is 522 to 699px wide, both unreadable at a third
  * of the width.
  */
+const enterprise: Entry[] = [
+  { name: "Pro Table", href: "/components/pro-table", description: "Server pages, column settings, summaries and batch actions.", tier: "free", status: "shipped", isNew: true },
+  { name: "Virtual Table", href: "/components/virtual-table", description: "Browse large read-only datasets by keyboard.", tier: "free", status: "shipped", isNew: true },
+  { name: "Query Filter", href: "/components/query-filter", description: "Draft, apply and remove search conditions.", tier: "free", status: "shipped", isNew: true },
+  { name: "Action Menu", href: "/components/action-menu", description: "Secondary actions and unavailable options.", tier: "free", status: "shipped", isNew: true },
+  { name: "Confirm Dialog", href: "/components/confirm-dialog", description: "Confirm asynchronous actions and retry failures.", tier: "free", status: "shipped", isNew: true },
+  { name: "Banner", href: "/components/banner", description: "Inline feedback with contextual actions.", tier: "free", status: "shipped", isNew: true },
+  { name: "Result", href: "/components/result", description: "Empty, busy, failed and completed states.", tier: "free", status: "shipped", isNew: true },
+  { name: "Copy Button", href: "/components/copy-button", description: "Copy a value and report clipboard failures.", tier: "free", status: "shipped", isNew: true },
+  { name: "Ellipsis Text", href: "/components/ellipsis-text", description: "Reveal clipped text on focus or hover.", tier: "free", status: "shipped", isNew: true },
+  { name: "Status Tag", href: "/components/status-tag", description: "Status labels and collapsing tag groups.", tier: "free", status: "shipped", isNew: true },
+  { name: "Descriptions", href: "/components/descriptions", description: "Responsive key-value details and timestamps.", tier: "free", status: "shipped", isNew: true },
+];
+
 export const COMPONENT_SECTIONS: { title: string; blurb: string; entries: Entry[]; wide?: boolean }[] = [
+  { title: "Enterprise components", blurb: "Reusable controls for management pages.", entries: enterprise },
   { title: "Foundations", blurb: "The tokens everything else is built on.", entries: foundations },
   { title: "Generative UI", blurb: "Answers an assistant draws in the chat.", entries: generativeUi, wide: true },
   { title: "Base", blurb: "The everyday building blocks.", entries: components },

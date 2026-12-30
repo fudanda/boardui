@@ -9,7 +9,7 @@ import { localEntries, slugOf } from "../components/application/docs/components-
 const root = process.cwd();
 const config = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
 const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
-const files = ["base", "blocks", "charts"].map(group => "components/application/docs/catalog-" + group + ".tsx");
+const files = ["base", "blocks", "charts", "enterprise"].map(group => "components/application/docs/catalog-" + group + ".tsx");
 const pages = new Map(localEntries.flatMap(entry => {
   const slug = slugOf(entry);
   const path = slug === "chat-starter" ? "/" : examples[slug]?.[0];

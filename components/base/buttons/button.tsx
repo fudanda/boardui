@@ -6,6 +6,7 @@ import type {
   Ref,
 } from "react";
 import { cx, sortCx } from "@/utils/cx";
+import { SpinnerGlyph } from "@/components/base/spinner/spinner";
 import { directionalIconClass } from "@/utils/directional-icon";
 
 /**
@@ -72,6 +73,8 @@ type WithAccessibleName<P extends { iconOnly?: boolean }> =
 
 export interface ButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+  /** Keep the focusable button busy until its owner finishes the request. */
+  pending?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
   iconOnly?: boolean;
@@ -167,6 +170,7 @@ const styles = sortCx({
 });
 
 export function Button<P extends ButtonProps>({
+  pending,
   variant = "primary",
   size: requestedSize,
   iconOnly = false,
@@ -195,8 +199,12 @@ export function Button<P extends ButtonProps>({
         className,
       )}
       {...props}
+      aria-busy={pending || props["aria-busy"]}
+      aria-disabled={pending || props["aria-disabled"]}
+      onClick={pending ? event => event.preventDefault() : props.onClick}
     >
-      {Leading ? <Leading data-slot="button-leading-icon" className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
+      {pending ? <SpinnerGlyph size="sm" className="text-current" /> :
+        Leading ? <Leading data-slot="button-leading-icon" className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
       {!iconOnly && children !== undefined && children !== null && (
         <span data-slot="button-label" className={styles.label[size]}>{children}</span>
       )}

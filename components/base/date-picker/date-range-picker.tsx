@@ -24,7 +24,7 @@ import {
 import { RiCalendarLine } from "@remixicon/react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/base/buttons/button";
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import {
   DateChipInput,
   DateScrollArea,
@@ -124,7 +124,7 @@ function QuickSelect({
   compact: boolean;
   onSelect: (range: DateRangeValue) => void;
 }) {
-  const localize = useTemplateCopy();
+  const t = useTranslate();
   const presets = useQuickSelectPresets();
 
   const options = (
@@ -141,19 +141,19 @@ function QuickSelect({
               : "hover:bg-background-secondary-hover",
           )}
         >
-          {preset.label}
+          {t(preset.label)}
         </button>
       ))}
     </div>
   );
-  return localize(compact ? (
+  return compact ? (
     <details className="px-2">
       <summary className="cursor-pointer rounded-md py-1.5 text-body-medium text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
-        Quick select
+        {t("Quick select")}
       </summary>
       {options}
     </details>
-  ) : options);
+  ) : options;
 }
 
 function Footer({
@@ -169,9 +169,9 @@ function Footer({
   onCancel: () => void;
   onApply: () => void;
 }) {
-  const localize = useTemplateCopy();
+  const t = useTranslate();
   const reduceMotion = useBoardMotion();
-  return localize((
+  return (
     <div className={cx("flex flex-wrap items-center justify-between gap-y-2 pt-3", compact ? "px-1" : "pe-4")}>
       <div className="flex min-w-0 items-center gap-2.5">
         <AnimatePresence>
@@ -187,7 +187,7 @@ function Footer({
               <div className="flex flex-wrap items-center gap-[5px]">
                 <DateChipInput
                   date={value.start}
-                  label="Start date"
+                  label={t("Start date")}
                   onCommit={(start) =>
                     onChange({ start, end: start.compare(value.end) > 0 ? start : value.end })
                   }
@@ -195,14 +195,14 @@ function Footer({
                 <span className="text-body-medium text-text-secondary">-</span>
                 <DateChipInput
                   date={value.end}
-                  label="End date"
+                  label={t("End date")}
                   onCommit={(end) =>
                     onChange({ start: end.compare(value.start) < 0 ? end : value.start, end })
                   }
                 />
               </div>
               <span className="rounded-xl bg-background-tertiary-default px-2 py-2 text-body-medium text-text-secondary">
-                {`${daysInRange(value)} day${daysInRange(value) === 1 ? "" : "s"} selected`}
+                {t(`${daysInRange(value)} day${daysInRange(value) === 1 ? "" : "s"} selected`)}
               </span>
             </motion.div>
           )}
@@ -210,14 +210,14 @@ function Footer({
       </div>
       <div className="ms-auto flex flex-wrap items-center gap-2.5">
         <Button variant="secondary" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button onClick={onApply} disabled={!value}>
-          Apply
+          {t("Apply")}
         </Button>
       </div>
     </div>
-  ));
+  );
 }
 
 export function DateRangePicker({
@@ -230,7 +230,7 @@ export function DateRangePicker({
   "aria-label": ariaLabel = "Date range",
   placeholder = "Select date range",
 }: DateRangePickerProps) {
-  const localize = useTemplateCopy();
+  const t = useTranslate();
   const { locale } = useLocale();
   const compact = useCompactCalendar();
   const isControlled = value !== undefined;
@@ -253,14 +253,14 @@ export function DateRangePicker({
 
   const label = committedValue
     ? [committedValue.start, committedValue.end].map(date => formatTriggerDate(date, locale)).join(" - ")
-    : placeholder;
+    : t(placeholder);
   const shortLabel = committedValue && compact
     ? new Intl.DateTimeFormat(locale, { dateStyle: "short" }).formatRange(
         committedValue.start.toDate(getLocalTimeZone()), committedValue.end.toDate(getLocalTimeZone()),
       )
     : label;
 
-  return localize((
+  return (
     <DialogTrigger
       isOpen={isOpen}
       onOpenChange={(open) => {
@@ -290,10 +290,10 @@ export function DateRangePicker({
         className={cx(pickerPopoverClassName(compact), calendarClassName)}
       >
         <DateScrollArea>
-          <Dialog aria-label={ariaLabel} className="outline-none">
+          <Dialog aria-label={t(ariaLabel)} className="outline-none">
             {({ close }) => (
               <RangeCalendar
-                aria-label={ariaLabel}
+                aria-label={t(ariaLabel)}
                 visibleDuration={{ months: compact ? 1 : 2 }}
                 value={pendingValue}
                 onChange={setPendingValue}
@@ -332,5 +332,5 @@ export function DateRangePicker({
         </DateScrollArea>
       </Popover>
     </DialogTrigger>
-  ));
+  );
 }
