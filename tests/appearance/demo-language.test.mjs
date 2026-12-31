@@ -11,6 +11,15 @@ import { results } from "../../components/application/team-members/team.ts";
 
 const chinese = /[\u4e00-\u9fff]/;
 
+test("catalog labels, keyboard hints and page numbers use the selected locale", () => {
+  for (const [english, chinese] of [
+    ["Page 2", "第 2 页"], ["Page 2 of 12", "第 2 页，共 12 页"],
+    ["Review the layout", "复核排版"], ["Project members", "项目成员"],
+    ["Right-click or press Shift + F10", "右键或 Shift + F10"],
+    ["Saturation and brightness", "饱和度和亮度"], ["Type @ to search", "输入 @ 搜索"],
+  ]) assert.equal(t(english), chinese);
+});
+
 test("starter suggestions keep the selected language and match the right demo response", () => {
   for (const [prompt, english, chinese] of [
     ["Explain what this starter does", "chat starter", "仪表盘"],

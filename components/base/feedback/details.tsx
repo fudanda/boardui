@@ -35,7 +35,7 @@ export function CopyButton({ value, label }: { value: string; label?: string }) 
 
 export function EllipsisText({ children, lines = 1 }: { children: string; lines?: number }) {
   return <TooltipTrigger>
-    <AriaButton className="block max-w-full rounded text-start outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+    <AriaButton className="block min-w-0 max-w-full rounded text-start outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
       <span className={lines > 1 ? "line-clamp-2 wrap-anywhere whitespace-normal" : "block truncate"}
         style={lines > 1 ? { WebkitLineClamp: lines } : undefined}>{children}</span>
     </AriaButton>

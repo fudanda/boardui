@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useContext, useSyncExternalStore, type ReactNode } from "react";
 import {
   Button as RACButton,
   CalendarCell,
@@ -235,6 +235,20 @@ export function MonthPanel({
   const state = rangeState ?? singleState;
   const isRange = rangeState != null;
   const panelDate = state ? state.visibleRange.start.add({ months: offset }) : null;
+  // An inline calendar can live in a narrow column even on a desktop.
+  // Keep the outer card stable and let the seven day columns share its width.
+  const card = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const node = card.current;
+    if (!node || bare || fullWidth) return;
+    const measure = () => setNarrow(node.clientWidth < 326);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [bare, fullWidth]);
+  const fit = fullWidth || (!bare && narrow);
   const title = panelDate
     ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(panelDate.toDate(getLocalTimeZone()))
     : "";
@@ -246,12 +260,12 @@ export function MonthPanel({
   );
 
   return (
-    <div
+    <div ref={card}
       className={cx(
         bare
           ? "w-[296px] shrink-0"
-          : "w-[326px] shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] bg-background-primary-default p-[15px] shadow-xs",
-        fullWidth && "w-auto min-w-[280px] flex-1 shrink",
+          : "w-[326px] max-w-full shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] bg-background-primary-default p-[15px] shadow-xs",
+        fullWidth && "w-auto min-w-0 basis-70 grow shrink",
         compact && "min-w-0 p-2",
       )}
     >
@@ -286,13 +300,13 @@ export function MonthPanel({
           weekdayStyle={latinWeekdays ? "short" : "narrow"}
           className={cx(
             "border-separate outline-none",
-            fullWidth ? "-my-2 w-full table-fixed" : "-m-3 self-start",
+            fit ? "-my-2 w-full table-fixed" : "-m-3 self-start",
           )}
-          style={{ borderSpacing: fullWidth ? "0 8px" : "12px 12px" }}
+          style={{ borderSpacing: fit ? "0 8px" : "12px 12px" }}
         >
           <CalendarGridHeader>
             {(day) => (
-              <CalendarHeaderCell className={cx("pb-0 text-center text-body-medium text-text-secondary", fullWidth ? "h-6" : "size-6")}>
+              <CalendarHeaderCell className={cx("pb-0 text-center text-body-medium text-text-secondary", fit ? "h-6" : "size-6")}>
                 {latinWeekdays ? day.slice(0, 2) : day}
               </CalendarHeaderCell>
             )}
@@ -300,7 +314,7 @@ export function MonthPanel({
           <CalendarGridBody>
             {(date) => (
               <CalendarCell date={date} className="p-0 outline-none">
-                {(cellProps) => <DayCell {...cellProps} isRange={isRange} showToday={showToday} fullWidth={fullWidth} />}
+                {(cellProps) => <DayCell {...cellProps} isRange={isRange} showToday={showToday} fullWidth={fit} />}
               </CalendarCell>
             )}
           </CalendarGridBody>

@@ -140,7 +140,7 @@ export function InputOtp({
       aria-label={t(ariaLabel)}
       // No `aria-invalid` here: `group` does not support it. Each box carries
       // its own, which is where a screen reader looks anyway.
-      className={cx("flex items-center gap-2", className)}
+      className={cx("flex min-w-0 max-w-full items-center gap-2", className)}
     >
       {Array.from({ length }, (_, index) => {
         const filled = code[index] ?? "";

@@ -64,7 +64,7 @@ function Editor({ showAlpha = false, swatches, className }: EditorProps) {
 
   return (
     <div data-slot="color-picker" className={cx("flex w-[228px] max-w-full flex-col gap-2.5", className)}>
-      <AriaColorArea data-slot="color-area"
+      <AriaColorArea data-slot="color-area" aria-label={localize("Saturation and brightness")}
         colorSpace="hsb"
         xChannel="saturation"
         yChannel="brightness"
@@ -193,7 +193,7 @@ export function ColorWell({
         >
           <AriaColorSwatch className="size-full rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" />
         </button>
-        <Popover aria-label={label} placement={placement} className="w-[248px] rounded-(--bui-modal-radius)" dialogClassName="p-1">
+        <Popover aria-label={label} placement={placement} className="w-[248px] rounded-(--bui-modal-radius)" dialogClassName="px-2 py-1">
           <Editor showAlpha={showAlpha} swatches={swatches} className={cx("w-full", className)} />
         </Popover>
       </PopoverTrigger>

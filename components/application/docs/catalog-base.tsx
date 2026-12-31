@@ -102,11 +102,12 @@ export const baseSamples = {
   }],
   "button-group": [ButtonGroup, {
     "Toggle": function Example() {
+      const t = useTranslate();
       const [editing, setEditing] = useState(true);
       return (
-        <ButtonGroup aria-label="页面操作">
-          <ButtonGroupItem selected={editing} onClick={() => setEditing(true)}>编辑</ButtonGroupItem>
-          <ButtonGroupItem selected={!editing} onClick={() => setEditing(false)}>预览</ButtonGroupItem>
+        <ButtonGroup aria-label={t("Page actions")}>
+          <ButtonGroupItem selected={editing} onClick={() => setEditing(true)}>{t("Edit")}</ButtonGroupItem>
+          <ButtonGroupItem selected={!editing} onClick={() => setEditing(false)}>{t("Preview")}</ButtonGroupItem>
         </ButtonGroup>
       );
     },
@@ -132,163 +133,240 @@ export const baseSamples = {
     },
   }, { "Split button": SplitButton }],
   "input": [Input, {
-    "Default": () => <Input label="项目名称" defaultValue="研发空间" />,
-    "Invalid": () => <Input label="项目编号" size="small" isInvalid errorMessage="该编号已被使用" defaultValue="CN-02" />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Input label={t("Project name")} defaultValue={t("Development workspace")} />;
+    },
+    "Invalid": function Example() {
+      const t = useTranslate();
+      return <Input label={t("Project ID")} size="small" isInvalid errorMessage={t("This ID is already in use")} defaultValue="CN-02" />;
+    },
   }],
   "checkbox": [Checkbox, {
-    "Default": () => <Checkbox defaultSelected>共享给团队</Checkbox>,
-    "Card": () => <CheckboxCard title="更新通知" description="通过邮件接收" defaultSelected />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Checkbox defaultSelected>{t("Share with the team")}</Checkbox>;
+    },
+    "Card": function Example() {
+      const t = useTranslate();
+      return <CheckboxCard title={t("Update notifications")} description={t("Receive by email")} defaultSelected />;
+    },
   }],
   "switch": [Switch, {
-    "Default": () => <Switch defaultSelected>自动保存</Switch>,
-    "Card": () => <SwitchCard title="保存版本" description="保留修改记录" />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Switch defaultSelected>{t("Autosave")}</Switch>;
+    },
+    "Card": function Example() {
+      const t = useTranslate();
+      return <SwitchCard title={t("Save versions")} description={t("Keep a change history")} />;
+    },
   }],
   "slider": [Slider, {
-    "Default": () => <Slider thumbLabel="完成比例" label="完成比例" defaultValue={65} />,
-    "Range": () => <RangeSlider thumbLabels={["最小预算", "最大预算"]} label="预算区间" defaultValue={[20, 80]} />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Slider thumbLabel={t("Completion")} label={t("Completion")} defaultValue={65} />;
+    },
+    "Range": function Example() {
+      const t = useTranslate();
+      return <RangeSlider thumbLabels={[t("Minimum budget"), t("Maximum budget")]} label={t("Budget range")} defaultValue={[20, 80]} />;
+    },
   }],
   "textarea": [Textarea, {
-    "Default": () => <Textarea label="说明" autoResize rows={2} maxRows={4} defaultValue="记录本周的设计变更" />,
-    "Disabled": () => <Textarea label="说明" isDisabled defaultValue="记录本周的设计变更" />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Textarea label={t("Description")} autoResize rows={2} maxRows={4} defaultValue={t("Record this week's design changes")} />;
+    },
+    "Disabled": function Example() {
+      const t = useTranslate();
+      return <Textarea label={t("Description")} isDisabled defaultValue={t("Record this week's design changes")} />;
+    },
   }],
   "number-field": [NumberField, {
-    "Default": () => <NumberField label="成员上限" minValue={1} maxValue={100} defaultValue={8} />,
-    "At limit": () => <NumberField label="成员上限" minValue={1} maxValue={100} defaultValue={100} />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <NumberField label={t("Member limit")} minValue={1} maxValue={100} defaultValue={8} />;
+    },
+    "At limit": function Example() {
+      const t = useTranslate();
+      return <NumberField label={t("Member limit")} minValue={1} maxValue={100} defaultValue={100} />;
+    },
   }],
   "search-field": [SearchField, {
-    "Default": () => <SearchField aria-label="搜索项目" placeholder="搜索项目" defaultValue="文档" clearLabel="清除" />,
-    "Empty": () => <SearchField aria-label="搜索项目" placeholder="搜索项目" clearLabel="清除" />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <SearchField aria-label={t("Search projects")} placeholder={t("Search projects")} defaultValue={t("Documents")} clearLabel={t("Clear")} />;
+    },
+    "Empty": function Example() {
+      const t = useTranslate();
+      return <SearchField aria-label={t("Search projects")} placeholder={t("Search projects")} clearLabel={t("Clear")} />;
+    },
   }],
   "time-field": [TimeField, {
-    "Default": () => <TimeField label="提醒时间" hourCycle={24} defaultValue={new Time(9, 30)} />,
-    "12 hour": () => <TimeField label="提醒时间" hourCycle={12} defaultValue={new Time(9, 30)} />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <TimeField label={t("Reminder time")} hourCycle={24} defaultValue={new Time(9, 30)} />;
+    },
+    "12 hour": function Example() {
+      const t = useTranslate();
+      return <TimeField label={t("Reminder time")} hourCycle={12} defaultValue={new Time(9, 30)} />;
+    },
   }],
   "radio": [RadioGroup, {
-    "Default": () => (
-      <RadioGroup aria-label="可见范围" defaultValue="team">
-        <RadioCard value="team" title="团队可见" />
-        <Radio value="me">仅自己</Radio>
-      </RadioGroup>
-    ),
-    "Simple": () => (
-      <RadioGroup aria-label="可见范围" defaultValue="team">
-        <Radio value="team">团队可见</Radio>
-        <Radio value="me">仅自己</Radio>
-      </RadioGroup>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <RadioGroup aria-label={t("Visibility")} defaultValue="team">
+          <RadioCard value="team" title={t("Team only")} />
+          <Radio value="me">{t("Only me")}</Radio>
+        </RadioGroup>
+      );
+    },
+    "Simple": function Example() {
+      const t = useTranslate();
+      return (
+        <RadioGroup aria-label={t("Visibility")} defaultValue="team">
+          <Radio value="team">{t("Team only")}</Radio>
+          <Radio value="me">{t("Only me")}</Radio>
+        </RadioGroup>
+      );
+    },
   }],
   "segmented-control": [SegmentedControl, {
-    "Default": () => (
-      <SegmentedControl aria-label="统计周期" defaultSelectedKeys={["week"]}>
-        <SegmentedControlItem id="day">日</SegmentedControlItem>
-        <SegmentedControlItem id="week">本周</SegmentedControlItem>
-        <SegmentedControlItem id="month">本月</SegmentedControlItem>
-      </SegmentedControl>
-    ),
-    "Monthly": () => (
-      <SegmentedControl aria-label="统计周期" defaultSelectedKeys={["month"]}>
-        <SegmentedControlItem id="day">日</SegmentedControlItem>
-        <SegmentedControlItem id="week">本周</SegmentedControlItem>
-        <SegmentedControlItem id="month">本月</SegmentedControlItem>
-      </SegmentedControl>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <SegmentedControl aria-label={t("Reporting period")} defaultSelectedKeys={["week"]}>
+          <SegmentedControlItem id="day">{t("Day")}</SegmentedControlItem>
+          <SegmentedControlItem id="week">{t("This week")}</SegmentedControlItem>
+          <SegmentedControlItem id="month">{t("This month")}</SegmentedControlItem>
+        </SegmentedControl>
+      );
+    },
+    "Monthly": function Example() {
+      const t = useTranslate();
+      return (
+        <SegmentedControl aria-label={t("Reporting period")} defaultSelectedKeys={["month"]}>
+          <SegmentedControlItem id="day">{t("Day")}</SegmentedControlItem>
+          <SegmentedControlItem id="week">{t("This week")}</SegmentedControlItem>
+          <SegmentedControlItem id="month">{t("This month")}</SegmentedControlItem>
+        </SegmentedControl>
+      );
+    },
   }],
   "tabs": [Tabs, {
-    "Standard": () => (
-      <Tabs defaultSelectedKey="open">
-        <TabList aria-label="任务"><Tab id="open">进行中</Tab><Tab id="done">已完成</Tab></TabList>
-        <TabPanel id="open">整理交付清单</TabPanel>
-        <TabPanel id="done">复核排版</TabPanel>
-      </Tabs>
-    ),
+    "Standard": function Example() {
+      const t = useTranslate();
+      return (
+        <Tabs defaultSelectedKey="open">
+          <TabList aria-label={t("Tasks")}><Tab id="open">{t("In progress")}</Tab><Tab id="done">{t("Completed")}</Tab></TabList>
+          <TabPanel id="open">{t("Prepare the delivery checklist")}</TabPanel>
+          <TabPanel id="done">{t("Review the layout")}</TabPanel>
+        </Tabs>
+      );
+    },
     "Pills": function Example() {
       const t = useTranslate();
-      const [pill, setPill] = useState("全部");
+      const [pill, setPill] = useState("All");
       return (
-        <PillTabList aria-label="负责人">
-          {["全部", "我的"].map(name => <PillTab key={name} variant="gray" isSelected={pill === name} onSelect={() => setPill(name)}>{t(name)}</PillTab>)}
+        <PillTabList aria-label={t("Owner")}>
+          {["All", "Mine"].map(name => <PillTab key={name} variant="gray" isSelected={pill === name} onSelect={() => setPill(name)}>{t(name)}</PillTab>)}
         </PillTabList>
       );
     },
   }],
   "dropdown": [Dropdown, {
     "Actions": function Example() {
+      const t = useTranslate();
       const [actions, setActions] = useState(false);
       const [pinned, setPinned] = useState(false);
       return (
         <Dropdown isOpen={actions} onOpenChange={setActions}>
-          <DropdownTrigger className={cx(buttonStyles.base, buttonStyles.size.medium, buttonStyles.variant.secondary)}>更多操作</DropdownTrigger>
-          <DropdownPopover aria-label="更多操作">
-            <DropdownItem selected={pinned} onSelect={() => { setPinned(true); setActions(false); }}>置顶</DropdownItem>
-            <DropdownItem selected={!pinned} onSelect={() => { setPinned(false); setActions(false); }}>取消置顶</DropdownItem>
+          <DropdownTrigger className={cx(buttonStyles.base, buttonStyles.size.medium, buttonStyles.variant.secondary)}>{t("More actions")}</DropdownTrigger>
+          <DropdownPopover aria-label={t("More actions")}>
+            <DropdownItem selected={pinned} onSelect={() => { setPinned(true); setActions(false); }}>{t("Pin")}</DropdownItem>
+            <DropdownItem selected={!pinned} onSelect={() => { setPinned(false); setActions(false); }}>{t("Unpin")}</DropdownItem>
           </DropdownPopover>
         </Dropdown>
       );
     },
   }],
   "select": [Select, {
-    "Default": () => (
-      <Select label="工作进度" defaultSelectedKey="active">
-        <SelectItem id="active">进行中</SelectItem>
-        <SelectItem id="done">已完成</SelectItem>
-        <SelectItem id="archive" isDisabled>已归档</SelectItem>
-      </Select>
-    ),
-    "Disabled": () => (
-      <Select label="工作进度" isDisabled defaultSelectedKey="done">
-        <SelectItem id="active">进行中</SelectItem>
-        <SelectItem id="done">已完成</SelectItem>
-        <SelectItem id="archive" isDisabled>已归档</SelectItem>
-      </Select>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <Select label={t("Work status")} defaultSelectedKey="active">
+          <SelectItem id="active">{t("In progress")}</SelectItem>
+          <SelectItem id="done">{t("Completed")}</SelectItem>
+          <SelectItem id="archive" isDisabled>{t("Archived")}</SelectItem>
+        </Select>
+      );
+    },
+    "Disabled": function Example() {
+      const t = useTranslate();
+      return (
+        <Select label={t("Work status")} isDisabled defaultSelectedKey="done">
+          <SelectItem id="active">{t("In progress")}</SelectItem>
+          <SelectItem id="done">{t("Completed")}</SelectItem>
+          <SelectItem id="archive" isDisabled>{t("Archived")}</SelectItem>
+        </Select>
+      );
+    },
   }],
   "context-menu": [ContextMenu, {
     "Submenu": function Example() {
       const t = useTranslate();
       return (
-      <>
-      <ContextMenuTrigger>
-        <Button variant="secondary">{t("右键或 Shift + F10")}</Button>
-        <ContextMenu aria-label="文件操作" onAction={key => toast(String(key))}>
-          <ContextMenuItem id="复制">复制</ContextMenuItem>
-          <ContextMenuSubmenu label="移动到"><ContextMenuItem id="归档">归档</ContextMenuItem></ContextMenuSubmenu>
-        </ContextMenu>
-      </ContextMenuTrigger>
-      <Toaster />
-      </>
-    );
+        <>
+          <ContextMenuTrigger>
+            <Button variant="secondary">{t("Right-click or press Shift + F10")}</Button>
+            <ContextMenu aria-label={t("File actions")} onAction={key => toast(t(String(key)))}>
+              <ContextMenuItem id="Copy">{t("Copy")}</ContextMenuItem>
+              <ContextMenuSubmenu label={t("Move to")}><ContextMenuItem id="Archive">{t("Archive")}</ContextMenuItem></ContextMenuSubmenu>
+            </ContextMenu>
+          </ContextMenuTrigger>
+          <Toaster />
+        </>
+      );
     },
   }],
   "combobox": [ComboBox, {
-    "Default": () => (
-      <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员" selectionMode="multiple" removeTagLabel={name => "移除 " + name} defaultValue={["lin"]}>
-        <ComboBoxSection title="设计组">
-          <ComboBoxItem id="lin" textValue="林知夏">林知夏</ComboBoxItem>
-          <ComboBoxItem id="zhou" textValue="周舟">周舟</ComboBoxItem>
-          <ComboBoxItem id="chen" textValue="陈星河" isDisabled>陈星河</ComboBoxItem>
-        </ComboBoxSection>
-      </ComboBox>
-    ),
-    "Single": () => (
-      <ComboBox label="项目成员" placeholder="输入成员名" emptyMessage="未找到成员">
-        <ComboBoxSection title="设计组">
-          <ComboBoxItem id="lin" textValue="林知夏">林知夏</ComboBoxItem>
-          <ComboBoxItem id="zhou" textValue="周舟">周舟</ComboBoxItem>
-          <ComboBoxItem id="chen" textValue="陈星河" isDisabled>陈星河</ComboBoxItem>
-        </ComboBoxSection>
-      </ComboBox>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <ComboBox label={t("Project members")} placeholder={t("Enter a member name")} emptyMessage={t("No members found")} selectionMode="multiple" removeTagLabel={name => t("Remove") + " " + name} defaultValue={["lin"]}>
+          <ComboBoxSection title={t("Design team")}>
+            <ComboBoxItem id="lin" textValue={t("Lin Zhixia")}>{t("Lin Zhixia")}</ComboBoxItem>
+            <ComboBoxItem id="zhou" textValue={t("Zhou Zhou")}>{t("Zhou Zhou")}</ComboBoxItem>
+            <ComboBoxItem id="chen" textValue={t("Chen Xinghe")} isDisabled>{t("Chen Xinghe")}</ComboBoxItem>
+          </ComboBoxSection>
+        </ComboBox>
+      );
+    },
+    "Single": function Example() {
+      const t = useTranslate();
+      return (
+        <ComboBox label={t("Project members")} placeholder={t("Enter a member name")} emptyMessage={t("No members found")}>
+          <ComboBoxSection title={t("Design team")}>
+            <ComboBoxItem id="lin" textValue={t("Lin Zhixia")}>{t("Lin Zhixia")}</ComboBoxItem>
+            <ComboBoxItem id="zhou" textValue={t("Zhou Zhou")}>{t("Zhou Zhou")}</ComboBoxItem>
+            <ComboBoxItem id="chen" textValue={t("Chen Xinghe")} isDisabled>{t("Chen Xinghe")}</ComboBoxItem>
+          </ComboBoxSection>
+        </ComboBox>
+      );
+    },
   }],
   "command-palette": [CommandPalette, {
     "Commands": function Example() {
+      const t = useTranslate();
       const [commands, setCommands] = useState(false);
       return (
         <>
-        <Button variant="secondary" onClick={() => setCommands(true)}>查找命令</Button>
-        <CommandPalette isOpen={commands} onOpenChange={setCommands} placeholder="搜索命令" emptyState="没有匹配的命令" onAction={key => toast(String(key))}>
-          <CommandPaletteItem id="添加成员">添加成员</CommandPaletteItem>
-          <CommandPaletteItem id="导出">导出</CommandPaletteItem>
-          <CommandPaletteItem id="归档" isDisabled>归档</CommandPaletteItem>
+        <Button variant="secondary" onClick={() => setCommands(true)}>{t("Find a command")}</Button>
+        <CommandPalette isOpen={commands} onOpenChange={setCommands} placeholder={t("Search commands")} emptyState={t("No matching commands")} onAction={key => toast(t(String(key)))}>
+          <CommandPaletteItem id="Add member">{t("Add member")}</CommandPaletteItem>
+          <CommandPaletteItem id="Export">{t("Export")}</CommandPaletteItem>
+          <CommandPaletteItem id="Archive" isDisabled>{t("Archive")}</CommandPaletteItem>
         </CommandPalette>
         <Toaster />
         </>
@@ -296,124 +374,148 @@ export const baseSamples = {
     },
   }],
   "modal": [Modal, {
-    "Default": () => (
-      <ModalTrigger>
-        <Button>查看详情</Button>
-        <Modal size="sm">
-          {({ close }) => (
-            <>
-              <ModalHeader title="项目详情" closeLabel="关闭" />
-              <ModalBody>已完成初审。</ModalBody>
-              <ModalFooter>
-                <Button variant="secondary" onClick={close}>取消</Button>
-                <Button onClick={close}>确认</Button>
-              </ModalFooter>
-            </>
-          )}
-        </Modal>
-      </ModalTrigger>
-    ),
-    "Large": () => (
-      <ModalTrigger>
-        <Button>查看详情</Button>
-        <Modal size="lg">
-          {({ close }) => (
-            <>
-              <ModalHeader title="项目详情" closeLabel="关闭" />
-              <ModalBody>已完成初审。</ModalBody>
-              <ModalFooter>
-                <Button variant="secondary" onClick={close}>取消</Button>
-                <Button onClick={close}>确认</Button>
-              </ModalFooter>
-            </>
-          )}
-        </Modal>
-      </ModalTrigger>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <ModalTrigger>
+          <Button>{t("View details")}</Button>
+          <Modal size="sm">
+            {({ close }) => (
+              <>
+                <ModalHeader title={t("Project details")} closeLabel={t("Close")} />
+                <ModalBody>{t("Initial review complete.")}</ModalBody>
+                <ModalFooter>
+                  <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
+                  <Button onClick={close}>{t("Confirm")}</Button>
+                </ModalFooter>
+              </>
+            )}
+          </Modal>
+        </ModalTrigger>
+      );
+    },
+    "Large": function Example() {
+      const t = useTranslate();
+      return (
+        <ModalTrigger>
+          <Button>{t("View details")}</Button>
+          <Modal size="lg">
+            {({ close }) => (
+              <>
+                <ModalHeader title={t("Project details")} closeLabel={t("Close")} />
+                <ModalBody>{t("Initial review complete.")}</ModalBody>
+                <ModalFooter>
+                  <Button variant="secondary" onClick={close}>{t("Cancel")}</Button>
+                  <Button onClick={close}>{t("Confirm")}</Button>
+                </ModalFooter>
+              </>
+            )}
+          </Modal>
+        </ModalTrigger>
+      );
+    },
   }],
   "drawer": [Drawer, {
     "end": function Example() {
       const t = useTranslate();
       return (
-      <DrawerTrigger>
-        <Button>{t("Open drawer")}</Button>
-        <Drawer placement="end">
-          {({ close }) => <>
-            <DrawerHeader title={t("Project settings")} />
-            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
-            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
-          </>}
-        </Drawer>
-      </DrawerTrigger>
-    );
+        <DrawerTrigger>
+          <Button>{t("Open drawer")}</Button>
+          <Drawer placement="end">
+            {({ close }) => <>
+              <DrawerHeader title={t("Project settings")} />
+              <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+              <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
+            </>}
+          </Drawer>
+        </DrawerTrigger>
+      );
     },
     "start": function Example() {
       const t = useTranslate();
       return (
-      <DrawerTrigger>
-        <Button>{t("Open drawer")}</Button>
-        <Drawer placement="start">
-          {({ close }) => <>
-            <DrawerHeader title={t("Project settings")} />
-            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
-            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
-          </>}
-        </Drawer>
-      </DrawerTrigger>
-    );
+        <DrawerTrigger>
+          <Button>{t("Open drawer")}</Button>
+          <Drawer placement="start">
+            {({ close }) => <>
+              <DrawerHeader title={t("Project settings")} />
+              <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+              <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
+            </>}
+          </Drawer>
+        </DrawerTrigger>
+      );
     },
     "top": function Example() {
       const t = useTranslate();
       return (
-      <DrawerTrigger>
-        <Button>{t("Open drawer")}</Button>
-        <Drawer placement="top">
-          {({ close }) => <>
-            <DrawerHeader title={t("Project settings")} />
-            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
-            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
-          </>}
-        </Drawer>
-      </DrawerTrigger>
-    );
+        <DrawerTrigger>
+          <Button>{t("Open drawer")}</Button>
+          <Drawer placement="top">
+            {({ close }) => <>
+              <DrawerHeader title={t("Project settings")} />
+              <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+              <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
+            </>}
+          </Drawer>
+        </DrawerTrigger>
+      );
     },
     "bottom": function Example() {
       const t = useTranslate();
       return (
-      <DrawerTrigger>
-        <Button>{t("Open drawer")}</Button>
-        <Drawer placement="bottom">
-          {({ close }) => <>
-            <DrawerHeader title={t("Project settings")} />
-            <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
-            <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
-          </>}
-        </Drawer>
-      </DrawerTrigger>
-    );
+        <DrawerTrigger>
+          <Button>{t("Open drawer")}</Button>
+          <Drawer placement="bottom">
+            {({ close }) => <>
+              <DrawerHeader title={t("Project settings")} />
+              <DrawerBody>{t("Review the access permissions for this project.")}</DrawerBody>
+              <DrawerFooter><Button onClick={close}>{t("Done")}</Button></DrawerFooter>
+            </>}
+          </Drawer>
+        </DrawerTrigger>
+      );
     },
   }],
   "popover": [Popover, {
-    "Default": () => (
-      <PopoverTrigger>
-        <Button variant="secondary">版本说明</Button>
-        <Popover aria-label="版本说明" showArrow><PopoverHeader title="第二版" description="调整了导航和表单。" /></Popover>
-      </PopoverTrigger>
-    ),
-    "No arrow": () => (
-      <PopoverTrigger>
-        <Button variant="secondary">版本说明</Button>
-        <Popover aria-label="版本说明"><PopoverHeader title="第二版" description="调整了导航和表单。" /></Popover>
-      </PopoverTrigger>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <PopoverTrigger>
+          <Button variant="secondary">{t("Release notes")}</Button>
+          <Popover aria-label={t("Release notes")} showArrow><PopoverHeader title={t("Version two")} description={t("Updated navigation and forms.")} /></Popover>
+        </PopoverTrigger>
+      );
+    },
+    "No arrow": function Example() {
+      const t = useTranslate();
+      return (
+        <PopoverTrigger>
+          <Button variant="secondary">{t("Release notes")}</Button>
+          <Popover aria-label={t("Release notes")}><PopoverHeader title={t("Version two")} description={t("Updated navigation and forms.")} /></Popover>
+        </PopoverTrigger>
+      );
+    },
   }],
   "tooltip": [Tooltip, {
-    "Default": () => <TooltipTrigger><Pressable><Button variant="secondary">悬停或聚焦</Button></Pressable><Tooltip showArrow>按回车确认</Tooltip></TooltipTrigger>,
-    "No arrow": () => <TooltipTrigger><Pressable><Button variant="secondary">悬停或聚焦</Button></Pressable><Tooltip>按回车确认</Tooltip></TooltipTrigger>,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <TooltipTrigger><Pressable><Button variant="secondary">{t("Hover or focus")}</Button></Pressable><Tooltip showArrow>{t("Press Enter to confirm")}</Tooltip></TooltipTrigger>;
+    },
+    "No arrow": function Example() {
+      const t = useTranslate();
+      return <TooltipTrigger><Pressable><Button variant="secondary">{t("Hover or focus")}</Button></Pressable><Tooltip>{t("Press Enter to confirm")}</Tooltip></TooltipTrigger>;
+    },
   }],
   "notification": [Notification, {
-    "Default": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" dismissible={false} />,
-    "Dismissible": () => <Notification title="审核通过" description="设计文稿已归档。" status="success" closeLabel="关闭通知" dismissible />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Notification title={t("Review approved")} description={t("The design has been archived.")} status="success" dismissible={false} />;
+    },
+    "Dismissible": function Example() {
+      const t = useTranslate();
+      return <Notification title={t("Review approved")} description={t("The design has been archived.")} status="success" closeLabel={t("Dismiss notification")} dismissible />;
+    },
   }],
   "toast": [Toaster, {
     "Success": function Example() {
@@ -452,26 +554,44 @@ export const baseSamples = {
     },
   }],
   "color-picker": [ColorWell, {
-    "Default": () => <ColorWell aria-label="选择品牌色" />,
-    "Alpha": () => <ColorWell aria-label="选择品牌色" showAlpha />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <ColorWell aria-label={t("Select brand color")} />;
+    },
+    "Alpha": function Example() {
+      const t = useTranslate();
+      return <ColorWell aria-label={t("Select brand color")} showAlpha />;
+    },
   }],
   "input-otp": [InputOtp, {
-    "Default": () => <InputOtp aria-label="验证码" length={4} defaultValue="25" />,
-    "Six digits": () => <InputOtp aria-label="验证码" length={6} defaultValue="25" />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <InputOtp aria-label={t("Verification code")} length={4} defaultValue="25" />;
+    },
+    "Six digits": function Example() {
+      const t = useTranslate();
+      return <InputOtp aria-label={t("Verification code")} length={6} defaultValue="25" />;
+    },
   }],
   "token-input": [TokenInput, {
-    "Mention": () => (
-      <div className="w-full">
-        <TokenInput aria-label="提及成员" placeholder="输入 @ 搜索" className="rounded-lg border border-border-button-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          triggers={[{ type: "member", char: "@", title: "成员", items: ["Lin", "Zoe", "Chen"].map(label => ({ id: label, label })) }]} />
-      </div>
-    ),
-    "Topic": () => (
-      <div className="w-full">
-        <TokenInput aria-label="提及成员" placeholder="输入 # 搜索" className="rounded-lg border border-border-button-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          triggers={[{ type: "member", char: "#", title: "成员", items: ["Lin", "Zoe", "Chen"].map(label => ({ id: label, label })) }]} />
-      </div>
-    ),
+    "Mention": function Example() {
+      const t = useTranslate();
+      return (
+        <div className="w-full">
+          <TokenInput aria-label={t("Mention a member")} placeholder={t("Type @ to search")} className="rounded-lg border border-border-button-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            triggers={[{ type: "member", char: "@", title: t("Members"), items: ["Lin", "Zoe", "Chen"].map(label => ({ id: label, label })) }]} />
+        </div>
+      );
+    },
+    "Topic": function Example() {
+      const t = useTranslate();
+      return (
+        <div className="w-full">
+          <TokenInput aria-label={t("Mention a member")} placeholder={t("Type # to search")} className="rounded-lg border border-border-button-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            triggers={[{ type: "member", char: "#", title: t("Members"), items: ["Lin", "Zoe", "Chen"].map(label => ({ id: label, label })) }]} />
+        </div>
+      );
+    },
   }],
   "file-upload": [FileUpload, {
     "Multiple files": () => <FileUpload multiple allowedExtensions={["txt", "png", "pdf"]} />,
@@ -482,35 +602,37 @@ export const baseSamples = {
     "Default": function Example() {
       const t = useTranslate();
       return (
-      <Table aria-label="值班安排">
-        <TableHeader><TableColumn isRowHeader>负责人</TableColumn><TableColumn>时段</TableColumn></TableHeader>
-        <TableBody>{["林知夏", "陈星河"].map((name, i) =>
-          <TableRow key={name} id={name} textValue={t(name)}><TableCell>{t(name)}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
-      </Table>
-    );
+        <Table aria-label={t("Duty roster")}>
+          <TableHeader><TableColumn isRowHeader>{t("Owner")}</TableColumn><TableColumn>{t("Time slot")}</TableColumn></TableHeader>
+          <TableBody>{["Lin Zhixia", "Chen Xinghe"].map((name, i) =>
+            <TableRow key={name} id={name} textValue={t(name)}><TableCell>{t(name)}</TableCell><TableCell>{t(i ? "Afternoon" : "Morning")}</TableCell></TableRow>)}</TableBody>
+        </Table>
+      );
     },
     "Selectable": function Example() {
       const t = useTranslate();
       return (
-      <Table selectionMode="multiple" aria-label="值班安排">
-        <TableHeader><TableColumn isRowHeader>负责人</TableColumn><TableColumn>时段</TableColumn></TableHeader>
-        <TableBody>{["林知夏", "陈星河"].map((name, i) =>
-          <TableRow key={name} id={name} textValue={t(name)}><TableCell>{t(name)}</TableCell><TableCell>{i ? "下午" : "上午"}</TableCell></TableRow>)}</TableBody>
-      </Table>
-    );
+        <Table selectionMode="multiple" aria-label={t("Duty roster")}>
+          <TableHeader><TableColumn isRowHeader>{t("Owner")}</TableColumn><TableColumn>{t("Time slot")}</TableColumn></TableHeader>
+          <TableBody>{["Lin Zhixia", "Chen Xinghe"].map((name, i) =>
+            <TableRow key={name} id={name} textValue={t(name)}><TableCell>{t(name)}</TableCell><TableCell>{t(i ? "Afternoon" : "Morning")}</TableCell></TableRow>)}</TableBody>
+        </Table>
+      );
     },
   }],
   "pagination": [Pagination, {
     "Short": function Example() {
+      const t = useTranslate();
       const [page, setPage] = useState(1);
       return (
-        <Pagination page={page} onChange={setPage} totalPages={3} previousLabel="上一页" nextLabel="下一页" pageLabel={n => `第 ${n} 页`} />
+        <Pagination page={page} onChange={setPage} totalPages={3} previousLabel={t("Previous page")} nextLabel={t("Next page")} pageLabel={n => t("Page " + n)} />
       );
     },
     "Long": function Example() {
+      const t = useTranslate();
       const [page, setPage] = useState(5);
       return (
-        <Pagination page={page} onChange={setPage} totalPages={12} previousLabel="上一页" nextLabel="下一页" pageLabel={n => `第 ${n} 页`} />
+        <Pagination page={page} onChange={setPage} totalPages={12} previousLabel={t("Previous page")} nextLabel={t("Next page")} pageLabel={n => t("Page " + n)} />
       );
     },
   }],
@@ -552,22 +674,34 @@ export const baseSamples = {
     },
   }, { "Search and check": TreeData }],
   "accordion": [Accordion, {
-    "Default": () => (
-      <Accordion variant="separated">
-        <AccordionItem id="review" title="审核流程">提交后由负责人确认。</AccordionItem>
-        <AccordionItem id="history" title="版本记录">保留最近十次修改。</AccordionItem>
-      </Accordion>
-    ),
-    "Joined": () => (
-      <Accordion>
-        <AccordionItem id="review" title="审核流程">提交后由负责人确认。</AccordionItem>
-        <AccordionItem id="history" title="版本记录">保留最近十次修改。</AccordionItem>
-      </Accordion>
-    ),
+    "Default": function Example() {
+      const t = useTranslate();
+      return (
+        <Accordion variant="separated">
+          <AccordionItem id="review" title={t("Review process")}>{t("The owner confirms after submission.")}</AccordionItem>
+          <AccordionItem id="history" title={t("Version history")}>{t("The ten most recent changes are kept.")}</AccordionItem>
+        </Accordion>
+      );
+    },
+    "Joined": function Example() {
+      const t = useTranslate();
+      return (
+        <Accordion>
+          <AccordionItem id="review" title={t("Review process")}>{t("The owner confirms after submission.")}</AccordionItem>
+          <AccordionItem id="history" title={t("Version history")}>{t("The ten most recent changes are kept.")}</AccordionItem>
+        </Accordion>
+      );
+    },
   }],
   "announcement": [Announcement, {
-    "Default": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" />,
-    "Dismissible": () => <Announcement title="工作区更新" description="现在可以查看变更记录。" closeLabel="关闭公告" dismissible />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Announcement title={t("Workspace update")} description={t("You can now view the change history.")} />;
+    },
+    "Dismissible": function Example() {
+      const t = useTranslate();
+      return <Announcement title={t("Workspace update")} description={t("You can now view the change history.")} closeLabel={t("Dismiss announcement")} dismissible />;
+    },
   }],
   "avatar": [Avatar, {
     "Small": () => <Avatar size="sm" initials="IZ" />,
@@ -603,27 +737,36 @@ export const baseSamples = {
     "Default": function Example() {
       const t = useTranslate();
       return (
-      <Carousel aria-label="阶段">
-        {["规划", "开发", "验收"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{t(name)}</div></CarouselItem>)}
-      </Carousel>
-    );
+        <Carousel aria-label={t("Stage")}>
+          {["Planning", "Development", "Acceptance"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{t(name)}</div></CarouselItem>)}
+        </Carousel>
+      );
     },
     "Five slides": function Example() {
       const t = useTranslate();
       return (
-      <Carousel aria-label="阶段">
-        {["One", "Two", "Three", "Four", "Five"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{t(name)}</div></CarouselItem>)}
-      </Carousel>
-    );
+        <Carousel aria-label={t("Stage")}>
+          {["One", "Two", "Three", "Four", "Five"].map(name => <CarouselItem key={name}><div className="rounded-xl bg-background-secondary-default p-6 text-center text-headline-medium">{t(name)}</div></CarouselItem>)}
+        </Carousel>
+      );
     },
   }],
   "divider": [Divider, {
-    "Default": () => <Divider>今天</Divider>,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Divider>{t("Today")}</Divider>;
+    },
     "Plain": () => <Divider />,
   }],
   "meter": [Meter, {
-    "Default": () => <Meter label="已用空间" value={72} />,
-    "Full": () => <Meter label="已用空间" value={100} />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Meter label={t("Storage used")} value={72} />;
+    },
+    "Full": function Example() {
+      const t = useTranslate();
+      return <Meter label={t("Storage used")} value={100} />;
+    },
   }],
   "progress": [ProgressBar, {
     "Linear": function Example() {
@@ -650,15 +793,22 @@ export const baseSamples = {
     },
   }],
   "spinner": [Spinner, {
-    "Default": () => <Spinner aria-label="正在加载" />,
-    "Large": () => <Spinner aria-label="正在加载" size="xl" />,
+    "Default": function Example() {
+      const t = useTranslate();
+      return <Spinner aria-label={t("Loading")} />;
+    },
+    "Large": function Example() {
+      const t = useTranslate();
+      return <Spinner aria-label={t("Loading")} size="xl" />;
+    },
   }],
   "tag-group": [TagGroup, {
     "Removable": function Example() {
-      const [tags, setTags] = useState(["设计", "工程", "产品"]);
+      const t = useTranslate();
+      const [tags, setTags] = useState(["Design", "Engineering", "Product"]);
       return (
-        <TagGroup label="领域" selectionMode="multiple" defaultSelectedKeys={["设计"]} onRemove={keys => setTags(tags.filter(tag => !keys.has(tag)))}>
-          {tags.map(tag => <Tag key={tag} id={tag}>{tag}</Tag>)}
+        <TagGroup label={t("Discipline")} selectionMode="multiple" defaultSelectedKeys={["Design"]} onRemove={keys => setTags(tags.filter(tag => !keys.has(tag)))}>
+          {tags.map(tag => <Tag key={tag} id={tag}>{t(tag)}</Tag>)}
         </TagGroup>
       );
     },
