@@ -136,7 +136,7 @@ export function TeamMembers({ save = saveDemo }: { save?: typeof saveDemo }) {
       <SettingsNav active="people" />
       <StatCards stats={metrics(team)} className="gap-2 sm:gap-4" />
       <section aria-label={t("People")} data-slot="data-table" ref={region} tabIndex={-1}
-        className={cx(styles.panel, "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>
+        className={cx(styles.panel, "min-w-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>
         <div className="flex flex-wrap items-center justify-between gap-3 p-3">
           <SegmentedControl aria-label={t("Show")} selectedKeys={[view]} isDisabled={busy}
             className={styles.views} onSelectionChange={keys => {

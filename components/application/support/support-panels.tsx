@@ -16,7 +16,7 @@ const services = [
   { name: "Webhooks", uptime: "99.71%", degraded: true },
 ];
 const address = "support@example.com";
-const card = "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default p-4 sm:p-5";
+const card = "min-w-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default p-4 sm:p-5";
 const row = "flex flex-wrap items-center justify-between gap-2 border-b border-separator-border py-3";
 const heading = "flex items-center gap-2 text-headline-medium text-text-primary";
 const label = "flex items-center gap-2 text-body-medium text-text-primary";

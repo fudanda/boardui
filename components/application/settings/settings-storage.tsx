@@ -63,7 +63,7 @@ import { cx } from "@/utils/cx";
  * fading/blurring out, incoming settles in from -10px — nothing snaps.
  * The upload itself is front-end-only (simulated progress, max 8 MB).
  *
- * The table below is the BoardUI table recipe (same chrome as the
+ * The table below is the FanoQuench UI table recipe (same chrome as the
  * dashboard's customers table): toolbar with live filters/search, sortable
  * columns, row selection, per-row delete + a ⋮ dropdown, pagination.
  */

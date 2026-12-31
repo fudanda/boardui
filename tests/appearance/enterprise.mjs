@@ -18,12 +18,12 @@ export async function appearance(page, values) {
 }
 
 export async function matrix(page, check, readySelector = '[data-slot="pro-table"][aria-busy="false"]') {
-  const style = "boardui:appearance:v1";
-  const language = "boardui:language:v1";
+  const style = "fanoquench-ui:appearance:v1";
+  const language = "fanoquench-ui:language:v1";
   const original = await page.evaluate(keys => Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), [style, language]);
   const cases = [];
   try {
-    for (const preset of ["boardui", "ant", "semi"]) {
+    for (const preset of ["fanoquench-ui", "ant", "semi"]) {
       for (const mode of ["light", "dark"]) {
         for (const lang of ["en-US", "zh-CN"]) {
           await appearance(page, {
@@ -32,7 +32,7 @@ export async function matrix(page, check, readySelector = '[data-slot="pro-table
           });
           await page.waitForFunction(([preset, mode, lang, ready]) => {
             const html = document.documentElement;
-            return html.dataset.boarduiPreset === preset && html.classList.contains("dark") === (mode === "dark")
+            return html.dataset.fanoquenchUiPreset === preset && html.classList.contains("dark") === (mode === "dark")
               && html.lang === lang && !!document.querySelector(ready);
           }, [preset, mode, lang, readySelector], { timeout: 5000 });
           await check(lang);
@@ -78,7 +78,7 @@ export async function checkSessionLayout(page) {
         await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: false });
         await frames(page);
         const measure = () => page.evaluate(() => {
-          const scroller = document.querySelector(".bui-table-scroller");
+          const scroller = document.querySelector(".fanoquench-ui-table-scroller");
           const header = scroller.querySelector("thead th");
           return {
             width: innerWidth, overflow: document.documentElement.scrollWidth - innerWidth,
@@ -88,12 +88,12 @@ export async function checkSessionLayout(page) {
           };
         });
         const before = await measure();
-        await page.evaluate(() => document.querySelector(".bui-table-scroller").scrollTo(10000, 300));
+        await page.evaluate(() => document.querySelector(".fanoquench-ui-table-scroller").scrollTo(10000, 300));
         await frames(page);
         const after = await measure();
         assert.ok(after.width === width && after.overflow <= 1 && (width > 768 || after.left > 0)
           && after.top > 0 && after.opacity === 1 && Math.abs(after.offset - before.offset) <= 1, JSON.stringify({ before, after }));
-        await page.evaluate(() => document.querySelector(".bui-table-scroller").scrollTo(0, 0));
+        await page.evaluate(() => document.querySelector(".fanoquench-ui-table-scroller").scrollTo(0, 0));
         await frames(page);
         assert.equal((await measure()).opacity, 0);
       }

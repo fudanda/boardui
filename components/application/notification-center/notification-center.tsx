@@ -178,7 +178,7 @@ export function NotificationCenter({
       ref={ref}
       aria-label={title}
       className={cx(
-        "flex w-full max-w-[430px] flex-col overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] border border-border-button-default bg-notification-center-background shadow-dropdown",
+        "flex w-full max-w-[430px] flex-col overflow-hidden rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] border border-border-button-default bg-notification-center-background shadow-dropdown",
         className,
       )}
       {...props}
@@ -223,10 +223,10 @@ export function NotificationCenter({
       </div>
 
       <div className="bg-notification-center-background p-1.5">
-        <div className="relative overflow-hidden rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default">
+        <div className="relative overflow-hidden rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default">
           <div onScroll={fade.onScroll} className="max-h-[min(516px,50dvh)] overflow-y-auto overscroll-contain bg-background-secondary-default p-2">
             {visibleNotifications.length === 0 ? (
-              <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default px-6 text-center">
+              <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-primary-default px-6 text-center">
                 <span className="flex size-11 items-center justify-center rounded-full bg-background-secondary-default text-foreground-icon-secondary">
                   <RiNotificationOffLine className="size-5" aria-hidden />
                 </span>
@@ -242,7 +242,7 @@ export function NotificationCenter({
                   return (
                     <article data-notification
                       key={item.id}
-                      className="group/item relative flex gap-3 rounded-[var(--bui-app-card,var(--radius-notification-card))] bg-background-primary-default px-3 py-3"
+                      className="group/item relative flex gap-3 rounded-[var(--fanoquench-ui-app-card,var(--radius-notification-card))] bg-background-primary-default px-3 py-3"
                     >
                       <NotificationVisual item={item} />
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

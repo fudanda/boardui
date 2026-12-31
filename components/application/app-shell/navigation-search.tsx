@@ -36,7 +36,7 @@ export function NavigationSearch({ groups, selected, shortcut }: {
   const content = workspaceSidebar(groups, undefined, "grouped");
   return <Dropdown isOpen={open} onOpenChange={toggle}>
     <DropdownTrigger aria-label={t("Quick Search")} aria-keyshortcuts="Control+k Meta+k"
-      className="flex size-9 items-center justify-center gap-2 rounded-[var(--bui-control-radius,var(--radius-xl))] text-text-secondary hover:bg-background-secondary-hover @min-[70rem]/toolbar:w-auto @min-[70rem]/toolbar:bg-background-secondary-default @min-[70rem]/toolbar:px-3">
+      className="flex size-9 items-center justify-center gap-2 rounded-[var(--fanoquench-ui-control-radius,var(--radius-xl))] text-text-secondary hover:bg-background-secondary-hover @min-[70rem]/toolbar:w-auto @min-[70rem]/toolbar:bg-background-secondary-default @min-[70rem]/toolbar:px-3">
       <RiSearchLine className="size-5" aria-hidden /><span className="hidden text-body-regular @min-[70rem]/toolbar:inline">{t("Quick Search")}</span>
     </DropdownTrigger>
     <DropdownPopover aria-label={t("Quick Search")} placement="bottom end" className="w-80 max-w-[calc(100vw-24px)]" dialogClassName="gap-2">

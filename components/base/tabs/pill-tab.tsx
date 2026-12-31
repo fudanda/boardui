@@ -37,7 +37,7 @@ export type PillTabVariant = "blue" | "gray";
 const styles = sortCx({
   radius: {
     blue: "rounded-full",
-    gray: "rounded-(--bui-control-radius)",
+    gray: "rounded-(--fanoquench-ui-control-radius)",
   },
   thumb: {
     blue: "bg-pill-tab-blue-selected-background",
@@ -165,7 +165,7 @@ export function PillTab({
       data-pill-variant={variant}
       onClick={onSelect}
       className={cx(
-        "group relative z-10 flex shrink-0 cursor-pointer items-center gap-1 px-2 py-[var(--bui-segment-py,5px)]",
+        "group relative z-10 flex shrink-0 cursor-pointer items-center gap-1 px-2 py-[var(--fanoquench-ui-segment-py,5px)]",
         styles.radius[variant],
         "outline-none transition-colors duration-150 ease",
         "focus-visible:ring-2 focus-visible:ring-border-focus-ring",

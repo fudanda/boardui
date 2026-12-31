@@ -79,7 +79,7 @@ export interface AnnouncementProps
 const styles = sortCx({
   card: [
     "relative flex w-full flex-col items-start gap-3 p-3",
-    "rounded-[var(--bui-card-radius,var(--radius-xl))] border border-border-button-default bg-background-primary-default",
+    "rounded-[var(--fanoquench-ui-card-radius,var(--radius-xl))] border border-border-button-default bg-background-primary-default",
   ].join(" "),
   content: "flex w-full flex-col items-start gap-1",
   icon: "size-5 shrink-0 text-foreground-icon-secondary",

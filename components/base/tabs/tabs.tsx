@@ -96,7 +96,7 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
     // React Aria also renders into a virtual collection document during hydration.
     // The appearance attributes belong to the real page root.
     rootObserver.observe(document.documentElement, {
-      attributes: true, attributeFilter: ["data-boardui-preset", "dir"],
+      attributes: true, attributeFilter: ["data-fanoquench-ui-preset", "dir"],
     });
     return () => {
       rootObserver.disconnect();
@@ -113,7 +113,7 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
         {...props}
         className={(state) =>
           cx(
-            "flex w-full items-center gap-(--bui-tab-gap) border-b border-separator-border",
+            "flex w-full items-center gap-(--fanoquench-ui-tab-gap) border-b border-separator-border",
             typeof className === "function" ? className(state) : className,
           )
         }
@@ -122,7 +122,7 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
         <span
           data-slot="tabs-indicator"
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-(--bui-tab-accent) transition-[transform,width] duration-200 ease"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-(--fanoquench-ui-tab-accent) transition-[transform,width] duration-200 ease"
           style={{
             transform: `translateX(${underline.left}px)`,
             width: underline.width,
@@ -150,7 +150,7 @@ export function Tab({ className, children, icon: Icon, count, ref, ...props }: T
       {...props}
       className={(state) =>
         cx(
-          "relative inline-flex cursor-pointer items-center gap-2.5 px-(--bui-tab-px) py-[var(--bui-tab-py,0.5rem)] whitespace-nowrap",
+          "relative inline-flex cursor-pointer items-center gap-2.5 px-(--fanoquench-ui-tab-px) py-[var(--fanoquench-ui-tab-py,0.5rem)] whitespace-nowrap",
           "outline-none transition-colors duration-150 ease",
           "focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-border-focus-ring",
           state.isDisabled && "cursor-not-allowed opacity-50",
@@ -165,7 +165,7 @@ export function Tab({ className, children, icon: Icon, count, ref, ...props }: T
             className={cx(
               "inline-flex items-center gap-1.5",
               isSelected
-                ? "text-body-medium text-(color:--bui-tab-accent)"
+                ? "text-body-medium text-(color:--fanoquench-ui-tab-accent)"
                 : "text-body-regular text-text-primary",
             )}
           >
@@ -178,7 +178,7 @@ export function Tab({ className, children, icon: Icon, count, ref, ...props }: T
               className={cx(
                 "inline-flex items-center justify-center rounded-sm px-1 py-px text-caption-1-medium whitespace-nowrap",
                 isSelected
-                  ? "bg-tab-count-selected-background text-(color:--bui-tab-accent)"
+                  ? "bg-tab-count-selected-background text-(color:--fanoquench-ui-tab-accent)"
                   : "bg-black/10 text-text-primary opacity-50",
               )}
             >

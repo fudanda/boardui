@@ -94,12 +94,12 @@ const styles = sortCx({
   // of providers should line up without a wrapper doing the work, and
   // `fullWidth` opts out.
   size: {
-    medium: "h-(--bui-control-height-md) w-[300px] rounded-(--bui-control-radius) px-3 text-body-medium",
-    small: "h-(--bui-control-height-sm) w-[250px] rounded-(--bui-control-radius-sm) px-2.5 text-body-medium",
+    medium: "h-(--fanoquench-ui-control-height-md) w-[300px] rounded-(--fanoquench-ui-control-radius) px-3 text-body-medium",
+    small: "h-(--fanoquench-ui-control-height-sm) w-[250px] rounded-(--fanoquench-ui-control-radius-sm) px-2.5 text-body-medium",
   },
   iconOnlySize: {
-    medium: "size-(--bui-control-height-md) w-(--bui-control-height-md) rounded-(--bui-control-radius) px-0",
-    small: "size-(--bui-control-height-sm) w-(--bui-control-height-sm) rounded-(--bui-control-radius-sm) px-0",
+    medium: "size-(--fanoquench-ui-control-height-md) w-(--fanoquench-ui-control-height-md) rounded-(--fanoquench-ui-control-radius) px-0",
+    small: "size-(--fanoquench-ui-control-height-sm) w-(--fanoquench-ui-control-height-sm) rounded-(--fanoquench-ui-control-radius-sm) px-0",
   },
   // A touch under the base Button's icon sizes (20/18): a brand mark is
   // denser than a line icon and reads heavier at the same box.
@@ -110,13 +110,13 @@ const styles = sortCx({
   appearance: {
     // The same recipe as `bg-button-primary`: a 180deg gradient from the
     // brand colour into a darker stop, with the system's own button shadow.
-    // A flat fill read as a foreign control next to BoardUI's own buttons.
+    // A flat fill read as a foreign control next to FanoQuench UI's own buttons.
     // The gradient itself is set inline, since it is per-brand.
     colorful: "text-white shadow-xs",
     black:
       "bg-neutral-950 text-white shadow-xs hover:bg-neutral-800 active:bg-neutral-900",
     // Matches the system's secondary button, so it sits in a form beside the
-    // rest of BoardUI without looking like a different family.
+    // rest of FanoQuench UI without looking like a different family.
     white: [
       "bg-background-primary-default text-text-primary",
       "border border-border-button-default shadow-xs",

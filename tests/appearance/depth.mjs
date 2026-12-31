@@ -5,7 +5,7 @@ import { settle } from "./pilot.mjs";
 // Isolated local demo. No account, network or clipboard operations.
 export async function verifyDepth(p) {
   const origin = new URL(await p.url()).origin;
-  assert.ok(await p.evaluate(() => localStorage.getItem("boardui:group-chat:v1") === null),
+  assert.ok(await p.evaluate(() => localStorage.getItem("fanoquench-ui:group-chat:v1") === null),
     "Run on an isolated demo origin without saved conversations");
   const snapshot = () => p.snapshot({ scope: "full_page" });
   const go = async path => { await p.goto(origin + path); await settle(p); console.log("Checking", path); };
@@ -81,7 +81,7 @@ export async function verifyDepth(p) {
 // Keep appearance constant while resizing. Restore the isolated preview after each batch.
 export async function matrix(p, paths, preset, mode, widths = [1366,1024,768,390,320]) {
   const origin = new URL(await p.url()).origin;
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const prev = await p.evaluate(k => localStorage.getItem(k),key);
   const issues = [];
   let checked = 0;
@@ -91,7 +91,7 @@ export async function matrix(p, paths, preset, mode, widths = [1366,1024,768,390
     await p.evaluate(([key,options]) => localStorage.setItem(key,JSON.stringify(options)),[key,options]);
     for (const path of paths) {
       await p.goto(origin+path,{timeout:45000});
-      await p.waitForFunction(([preset,mode]) => document.documentElement.dataset.boarduiPreset === preset &&
+      await p.waitForFunction(([preset,mode]) => document.documentElement.dataset.fanoquenchUiPreset === preset &&
         document.documentElement.classList.contains("dark") === (mode==="dark"),[preset,mode]);
       await p.evaluate(async () => { await document.fonts.ready; });
       for (const width of widths) {
@@ -107,7 +107,7 @@ export async function matrix(p, paths, preset, mode, widths = [1366,1024,768,390
             if (el.parentElement?.closest(".landing-showcase-card")) continue;
             if (!el.clientWidth || el.closest('[hidden], [aria-hidden=true]')) continue;
             const rect = el.getBoundingClientRect();
-            if (el.scrollWidth > el.clientWidth+2 || ((rect.right > innerWidth+1 || rect.left < -1) && !el.closest(".bui-table-scroller"))) {
+            if (el.scrollWidth > el.clientWidth+2 || ((rect.right > innerWidth+1 || rect.left < -1) && !el.closest(".fanoquench-ui-table-scroller"))) {
               problems.push([el.dataset.slot ?? el.tagName,el.innerText.slice(0,22),el.clientWidth,el.scrollWidth]);
             }
           }

@@ -3,119 +3,119 @@
  *
  * React Aria's collection components (Column/Row/Cell/…) can't be wrapped in
  * custom components without losing collection behaviour, so the primitive
- * re-exports them untouched and styling lives here, scoped to `.bui-table`.
+ * re-exports them untouched and styling lives here, scoped to `.fanoquench-ui-table`.
  * React Aria renders real <table>/<thead>/<th>/<tr>/<td> elements.
  * --------------------------------------------------------------------------- */
-.bui-table {
+.fanoquench-ui-table {
   @apply w-full border-collapse text-start;
 }
 
-.bui-table-scroller:has(> .bui-sticky-header) {
-  scroll-padding-block-start: var(--bui-header-height, 2.5rem);
+.fanoquench-ui-table-scroller:has(> .fanoquench-ui-sticky-header) {
+  scroll-padding-block-start: var(--fanoquench-ui-header-height, 2.5rem);
 }
-.bui-sticky-header thead th {
+.fanoquench-ui-sticky-header thead th {
   position: sticky;
   inset-block-start: 0;
   z-index: 4;
 }
 
 [data-slot="pro-table"] {
-  .bui-table-scroller {
+  .fanoquench-ui-table-scroller {
     mask-image: none;
     scrollbar-width: thin;
   }
-  .bui-table-scroller::-webkit-scrollbar { display: block; }
+  .fanoquench-ui-table-scroller::-webkit-scrollbar { display: block; }
 }
 
-.bui-pro-table {
+.fanoquench-ui-pro-table {
   table-layout: fixed;
   border-spacing: 0;
   border-collapse: separate;
-  --bui-table-stripe: color-mix(in srgb, var(--color-text-primary) 7%, var(--color-background-primary-default));
-  --bui-table-hover: color-mix(in srgb, var(--color-text-primary) 12%, var(--color-background-primary-default));
-  --bui-table-selection: color-mix(in srgb, var(--bui-emphasis, var(--color-accent-500)) 18%, var(--color-background-primary-default));
+  --fanoquench-ui-table-stripe: color-mix(in srgb, var(--color-text-primary) 7%, var(--color-background-primary-default));
+  --fanoquench-ui-table-hover: color-mix(in srgb, var(--color-text-primary) 12%, var(--color-background-primary-default));
+  --fanoquench-ui-table-selection: color-mix(in srgb, var(--fanoquench-ui-emphasis, var(--color-accent-500)) 18%, var(--color-background-primary-default));
 }
-.bui-pro-table th[data-allows-sorting] { cursor: pointer; }
-.bui-pro-table th[data-pinned] { z-index: 5; }
-.bui-pro-table td { background-color: var(--color-background-primary-default); }
-.bui-pro-table td[data-pinned] { z-index: 2; }
-.bui-pro-table tbody tr:not(:last-child) td {
-  border-block-end: 1px solid var(--bui-table-rule, var(--color-separator-border));
+.fanoquench-ui-pro-table th[data-allows-sorting] { cursor: pointer; }
+.fanoquench-ui-pro-table th[data-pinned] { z-index: 5; }
+.fanoquench-ui-pro-table td { background-color: var(--color-background-primary-default); }
+.fanoquench-ui-pro-table td[data-pinned] { z-index: 2; }
+.fanoquench-ui-pro-table tbody tr:not(:last-child) td {
+  border-block-end: 1px solid var(--fanoquench-ui-table-rule, var(--color-separator-border));
 }
-.bui-pro-table.bui-bordered :is(td, th):not(:last-child) {
+.fanoquench-ui-pro-table.fanoquench-ui-bordered :is(td, th):not(:last-child) {
   border-inline-end: 1px solid color-mix(in srgb, var(--color-text-primary) 17%, var(--color-background-primary-default));
 }
 /* Keep sticky cells opaque. A stripe must never override hover or selection. */
-.bui-pro-table:where(.bui-striped) > tbody > tr:where(:nth-child(even)) > td { background-color: var(--bui-table-stripe); }
-.bui-pro-table > tbody > tr:hover > td { background-color: var(--bui-table-hover); }
-.bui-pro-table > tbody > tr[data-checked] > td { background-color: var(--bui-table-selection); }
-[data-boardui-preset="ant"] [data-slot="pro-table"] { @apply rounded-lg; }
-[data-boardui-preset="semi"] [data-slot="pro-table"] { @apply rounded-xl; }
+.fanoquench-ui-pro-table:where(.fanoquench-ui-striped) > tbody > tr:where(:nth-child(even)) > td { background-color: var(--fanoquench-ui-table-stripe); }
+.fanoquench-ui-pro-table > tbody > tr:hover > td { background-color: var(--fanoquench-ui-table-hover); }
+.fanoquench-ui-pro-table > tbody > tr[data-checked] > td { background-color: var(--fanoquench-ui-table-selection); }
+[data-fanoquench-ui-preset="ant"] [data-slot="pro-table"] { @apply rounded-lg; }
+[data-fanoquench-ui-preset="semi"] [data-slot="pro-table"] { @apply rounded-xl; }
 /* Header background + border-y live on the cells: with border-collapse the
  * browser doesn't paint backgrounds/borders set on the <thead> row group.
  * Backgrounds/borders are set with explicit CSS (theme vars) rather than
  * @apply, which drops border-width/bg on these row-group cells. */
-.bui-table th {
+.fanoquench-ui-table th {
   @apply text-start align-middle text-body-medium whitespace-nowrap outline-none;
-  padding: var(--bui-table-header-py, 0.625rem) var(--bui-table-px, 0.75rem);
-  color: var(--bui-table-heading, var(--color-text-tertiary));
+  padding: var(--fanoquench-ui-table-header-py, 0.625rem) var(--fanoquench-ui-table-px, 0.75rem);
+  color: var(--fanoquench-ui-table-heading, var(--color-text-tertiary));
   background-color: var(--color-background-secondary-default);
-  border-top: 1px solid var(--bui-table-rule, var(--color-separator-border));
-  border-bottom: 1px solid var(--bui-table-rule, var(--color-separator-border));
+  border-top: 1px solid var(--fanoquench-ui-table-rule, var(--color-separator-border));
+  border-bottom: 1px solid var(--fanoquench-ui-table-rule, var(--color-separator-border));
   transition: padding 200ms ease, font-size 200ms ease;
 }
-.bui-table td {
+.fanoquench-ui-table td {
   @apply align-middle text-body-medium text-text-primary outline-none;
-  padding: var(--bui-table-row-py, 0.625rem) var(--bui-table-px, 0.75rem);
+  padding: var(--fanoquench-ui-table-row-py, 0.625rem) var(--fanoquench-ui-table-px, 0.75rem);
   transition: padding 200ms ease, font-size 200ms ease;
 }
 /* Separators sit *between* rows only: the trailing row's boundary is drawn by
  * whatever follows the table (the container's bottom edge, or the pagination
  * footer's own border-top), so a filtered-down table never doubles up lines. */
-.bui-table tbody tr:not(:last-child) {
-  border-bottom: 1px solid var(--bui-table-rule, var(--color-separator-border));
+.fanoquench-ui-table tbody tr:not(:last-child) {
+  border-bottom: 1px solid var(--fanoquench-ui-table-rule, var(--color-separator-border));
 }
-.bui-table tbody tr {
+.fanoquench-ui-table tbody tr {
   @apply transition-colors duration-150;
 }
-.bui-table tbody tr[data-focus-visible] {
+.fanoquench-ui-table tbody tr[data-focus-visible] {
   @apply ring-2 ring-inset ring-border-focus-ring;
 }
-.bui-table.bui-table-sm th,
-.bui-table.bui-table-sm td {
+.fanoquench-ui-table.fanoquench-ui-table-sm th,
+.fanoquench-ui-table.fanoquench-ui-table-sm td {
   @apply text-body-2-medium;
-  padding: var(--bui-table-sm-py, 0.375rem) var(--bui-table-sm-px, 0.625rem);
+  padding: var(--fanoquench-ui-table-sm-py, 0.375rem) var(--fanoquench-ui-table-sm-px, 0.625rem);
 }
 
-.bui-table :is(th,td)[data-focus-visible] {
+.fanoquench-ui-table :is(th,td)[data-focus-visible] {
   @apply ring-2 ring-inset ring-border-focus-ring;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bui-table :is(tr, th, td) {
+  .fanoquench-ui-table :is(tr, th, td) {
     transition: none;
   }
 }
 /* The table's scroll container hides the native scrollbar: Table draws an
  * overlay thumb instead (transparent track, no reserved gutter, visible only
  * while the table scrolls sideways). While the
- * columns overflow, Table sets --bui-table-fade-left/-right from the scroll
+ * columns overflow, Table sets --fanoquench-ui-table-fade-left/-right from the scroll
  * position (physical sides, so RTL needs nothing extra) and the mask fades
  * whichever edge still hides content. overscroll-behavior keeps a trackpad
  * swipe at the end of the table from turning into browser back/forward. */
-.bui-table-scroller {
+.fanoquench-ui-table-scroller {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
-.bui-table-scroller::-webkit-scrollbar {
+.fanoquench-ui-table-scroller::-webkit-scrollbar {
   display: none;
 }
-[data-overflow] > .bui-table-scroller {
+[data-overflow] > .fanoquench-ui-table-scroller {
   mask-image: linear-gradient(
     to right,
     transparent,
-    currentColor var(--bui-table-fade-left, 0px),
-    currentColor calc(100% - var(--bui-table-fade-right, 0px)),
+    currentColor var(--fanoquench-ui-table-fade-left, 0px),
+    currentColor calc(100% - var(--fanoquench-ui-table-fade-right, 0px)),
     transparent
   );
 }

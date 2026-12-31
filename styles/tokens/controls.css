@@ -1,107 +1,107 @@
 /* Original measurements are also used by standalone copies without a preset. */
 :root {
-  --bui-control-height-md: 2.25rem;
-  --bui-control-height-sm: 2rem;
-  --bui-control-height-xs: 1.5rem;
-  --bui-control-radius: var(--radius-2lg);
-  --bui-control-radius-sm: var(--radius-lg);
-  --bui-control-py: 0.5rem;
-  --bui-control-shadow: var(--shadow-xs);
-  --bui-menu-radius: 14px;
-  --bui-menu-item-radius: var(--radius-2lg);
-  --bui-tab-gap: 0.25rem;
-  --bui-tab-px: 0.625rem;
-  --bui-tab-accent: var(--color-accent-600);
-  --bui-modal-radius: var(--radius-3xl);
-  --bui-modal-surface: var(--color-background-full);
-  --bui-modal-backdrop: color-mix(in srgb, var(--color-black) 70%, transparent);
-  --bui-modal-shadow: var(--shadow-xs);
-  --bui-modal-padding: 1rem;
+  --fanoquench-ui-control-height-md: 2.25rem;
+  --fanoquench-ui-control-height-sm: 2rem;
+  --fanoquench-ui-control-height-xs: 1.5rem;
+  --fanoquench-ui-control-radius: var(--radius-2lg);
+  --fanoquench-ui-control-radius-sm: var(--radius-lg);
+  --fanoquench-ui-control-py: 0.5rem;
+  --fanoquench-ui-control-shadow: var(--shadow-xs);
+  --fanoquench-ui-menu-radius: 14px;
+  --fanoquench-ui-menu-item-radius: var(--radius-2lg);
+  --fanoquench-ui-tab-gap: 0.25rem;
+  --fanoquench-ui-tab-px: 0.625rem;
+  --fanoquench-ui-tab-accent: var(--color-accent-600);
+  --fanoquench-ui-modal-radius: var(--radius-3xl);
+  --fanoquench-ui-modal-surface: var(--color-background-full);
+  --fanoquench-ui-modal-backdrop: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --fanoquench-ui-modal-shadow: var(--shadow-xs);
+  --fanoquench-ui-modal-padding: 1rem;
 }
 
 /* Keep the user's exact accent ramp. Bound the lightness of functional colors
    separately so even near-white and near-black picks have a visible focus. */
-html[data-boardui-preset] {
-  --bui-solid: oklch(from var(--color-accent-500) 48% min(c, .19) h);
-  --bui-boardui-action: linear-gradient(var(--bui-solid), oklch(from var(--bui-solid) 44% c h));
-  --bui-emphasis: var(--bui-solid);
-  --bui-track-active: var(--bui-solid);
-  --bui-table-heading: var(--color-text-secondary);
-  --bui-hairline: color-mix(in srgb, var(--color-text-primary) 48%, var(--color-background-primary-default));
+html[data-fanoquench-ui-preset] {
+  --fanoquench-ui-solid: oklch(from var(--color-accent-500) 48% min(c, .19) h);
+  --fanoquench-ui-default-action: linear-gradient(var(--fanoquench-ui-solid), oklch(from var(--fanoquench-ui-solid) 44% c h));
+  --fanoquench-ui-emphasis: var(--fanoquench-ui-solid);
+  --fanoquench-ui-track-active: var(--fanoquench-ui-solid);
+  --fanoquench-ui-table-heading: var(--color-text-secondary);
+  --fanoquench-ui-hairline: color-mix(in srgb, var(--color-text-primary) 48%, var(--color-background-primary-default));
   --color-text-secondary: var(--color-neutral-600);
   --color-text-error-primary: var(--color-red-700);
-  --color-tab-count-selected-background: color-mix(in srgb, var(--bui-emphasis) 10%, var(--color-background-primary-default));
-  --color-border-focus-ring: var(--bui-emphasis);
-  --bui-tab-accent: var(--bui-emphasis);
+  --color-tab-count-selected-background: color-mix(in srgb, var(--fanoquench-ui-emphasis) 10%, var(--color-background-primary-default));
+  --color-border-focus-ring: var(--fanoquench-ui-emphasis);
+  --fanoquench-ui-tab-accent: var(--fanoquench-ui-emphasis);
 }
 /* SearchField shares InputBase but uses tertiary text for its placeholder. */
-html[data-boardui-preset] [data-slot="input-control"] {
+html[data-fanoquench-ui-preset] [data-slot="input-control"] {
   --color-text-tertiary: var(--color-text-secondary);
 }
 
-html.dark[data-boardui-preset] {
+html.dark[data-fanoquench-ui-preset] {
   --color-border-table: var(--color-separator-border-strong);
-  --bui-table-rule: var(--color-border-table);
+  --fanoquench-ui-table-rule: var(--color-border-table);
   --color-text-secondary: var(--color-neutral-300);
   --color-text-error-primary: var(--color-red-300);
-  --bui-emphasis: oklch(from var(--color-accent-500) 80% min(c, .14) h);
+  --fanoquench-ui-emphasis: oklch(from var(--color-accent-500) 80% min(c, .14) h);
   /* Keep the track distinct from both the dark rail and the light thumb. */
-  --bui-track-active: oklch(from var(--color-accent-500) 62% min(c, .16) h);
+  --fanoquench-ui-track-active: oklch(from var(--color-accent-500) 62% min(c, .16) h);
 }
 
 /* Opted-in pilot surfaces retain the gradient, with readable stops. The
-   unconfigured host continues to use the original BoardUI theme. */
-html[data-boardui-preset="boardui"] {
-  --bui-danger: oklch(from var(--color-text-error-primary) 49% .18 h);
-  --gradient-button-danger-default: linear-gradient(var(--bui-danger), oklch(from var(--bui-danger) 43% c h));
-  --gradient-button-danger-hover: linear-gradient(oklch(from var(--bui-danger) 53% c h), var(--bui-danger));
-  --gradient-button-danger-active: linear-gradient(var(--bui-danger), oklch(from var(--bui-danger) 38% c h));
-  --gradient-button-primary-default: var(--bui-boardui-action);
-  --gradient-button-primary-hover: linear-gradient(oklch(from var(--bui-solid) 53% c h), var(--bui-solid));
-  --gradient-button-primary-active: linear-gradient(var(--bui-solid), oklch(from var(--bui-solid) 38% c h));
+   unconfigured host continues to use the original FanoQuench UI theme. */
+html[data-fanoquench-ui-preset="fanoquench-ui"] {
+  --fanoquench-ui-danger: oklch(from var(--color-text-error-primary) 49% .18 h);
+  --gradient-button-danger-default: linear-gradient(var(--fanoquench-ui-danger), oklch(from var(--fanoquench-ui-danger) 43% c h));
+  --gradient-button-danger-hover: linear-gradient(oklch(from var(--fanoquench-ui-danger) 53% c h), var(--fanoquench-ui-danger));
+  --gradient-button-danger-active: linear-gradient(var(--fanoquench-ui-danger), oklch(from var(--fanoquench-ui-danger) 38% c h));
+  --gradient-button-primary-default: var(--fanoquench-ui-default-action);
+  --gradient-button-primary-hover: linear-gradient(oklch(from var(--fanoquench-ui-solid) 53% c h), var(--fanoquench-ui-solid));
+  --gradient-button-primary-active: linear-gradient(var(--fanoquench-ui-solid), oklch(from var(--fanoquench-ui-solid) 38% c h));
 }
 
-html[data-boardui-preset="boardui"] :is([data-slot="checkbox-control"][data-marked],
+html[data-fanoquench-ui-preset="fanoquench-ui"] :is([data-slot="checkbox-control"][data-marked],
     [data-slot="switch-track"][data-selected], [data-slot="radio-selected"]) {
   background-image: var(--gradient-button-primary-default);
 }
 
 /* A dark tertiary field can otherwise disappear against a dark card. */
-html[data-boardui-preset="boardui"] [data-slot="input-control"]:not([data-disabled]) {
-  --tw-ring-color: var(--bui-hairline);
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="input-control"]:not([data-disabled]) {
+  --tw-ring-color: var(--fanoquench-ui-hairline);
   --tw-ring-shadow: inset 0 0 0 1px var(--tw-ring-color);
 }
-html[data-boardui-preset="boardui"] [data-slot="input-control"][data-hovered]:where(:not([data-disabled], [data-focus-within], [data-invalid])) {
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="input-control"][data-hovered]:where(:not([data-disabled], [data-focus-within], [data-invalid])) {
   --tw-ring-shadow: inset 0 0 0 2px var(--tw-ring-color);
 }
-html[data-boardui-preset="boardui"] [data-slot="input-control"][data-focus-within] {
-  --tw-ring-color: var(--bui-emphasis);
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="input-control"][data-focus-within] {
+  --tw-ring-color: var(--fanoquench-ui-emphasis);
   --tw-ring-shadow: inset 0 0 0 2px var(--tw-ring-color);
 }
-html[data-boardui-preset="boardui"] [data-slot="select-trigger"]:is([aria-expanded="true"], [data-focus-visible]) {
-  border-color: var(--bui-emphasis);
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="select-trigger"]:is([aria-expanded="true"], [data-focus-visible]) {
+  border-color: var(--fanoquench-ui-emphasis);
 }
-html[data-boardui-preset="boardui"] [data-slot="select"][data-invalid] [data-slot="select-trigger"] {
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="select"][data-invalid] [data-slot="select-trigger"] {
   border-color: var(--color-border-error-default);
 }
-html[data-boardui-preset="boardui"] [data-slot="input-control"][data-invalid],
-html[data-boardui-preset="boardui"] [data-slot="input-field"][data-invalid] [data-slot="input-control"] {
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="input-control"][data-invalid],
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="input-field"][data-invalid] [data-slot="input-control"] {
   --tw-ring-color: var(--color-border-error-default);
 }
 
 /* Focus and selection can point at different options while navigating. */
-html[data-boardui-preset="boardui"] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-focused]:not([data-disabled]) {
-  outline: 1px solid var(--bui-emphasis);
+html[data-fanoquench-ui-preset="fanoquench-ui"] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-focused]:not([data-disabled]) {
+  outline: 1px solid var(--fanoquench-ui-emphasis);
   outline-offset: -1px;
 }
-html[data-boardui-preset="boardui"] [data-slot="dropdown-item"][aria-pressed="true"],
-html[data-boardui-preset="boardui"] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-selected]:not([data-disabled]) {
-  color: var(--bui-emphasis);
+html[data-fanoquench-ui-preset="fanoquench-ui"] [data-slot="dropdown-item"][aria-pressed="true"],
+html[data-fanoquench-ui-preset="fanoquench-ui"] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-selected]:not([data-disabled]) {
+  color: var(--fanoquench-ui-emphasis);
   background-color: var(--color-tab-count-selected-background);
 }
 
 [data-slot="switch-decoration"] {
-  display: var(--bui-switch-decoration, block);
+  display: var(--fanoquench-ui-switch-decoration, block);
 }
 
 @layer components {

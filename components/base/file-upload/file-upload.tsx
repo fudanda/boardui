@@ -272,7 +272,7 @@ function UploadArea({
         startUpload(Array.from(event.dataTransfer.files));
       }}
       className={cx(
-        "group relative h-[164px] w-full shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] outline-none",
+        "group relative h-[164px] w-full shrink-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] outline-none",
         "transition-colors duration-300 ease-out",
         busy ? "bg-background-primary-default" : "cursor-pointer bg-background-secondary-default",
         "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
@@ -297,7 +297,7 @@ function UploadArea({
       <div
         aria-hidden
         className={cx(
-          "pointer-events-none absolute inset-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] border-2 border-dashed",
+          "pointer-events-none absolute inset-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border-2 border-dashed",
           dragOver
             ? "border-border-button-active"
             : "border-border-checkbox-default group-hover:border-border-button-active",

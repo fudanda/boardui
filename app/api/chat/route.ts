@@ -13,7 +13,7 @@ import {
 } from "ai";
 
 /**
- * The chat runtime every BoardUI agent template talks to.
+ * The chat runtime every FanoQuench UI agent template talks to.
  *
  * This file is the contract the starter's chat screen installs against, and
  * the one any later live chat screen should share: UI ships separately and
@@ -285,10 +285,10 @@ function resolveProvider(): Resolution {
  */
 function systemPrompt(provider: Provider) {
   return [
-    "You are the assistant inside the BoardUI chat starter, and you are answering from within the app itself.",
+    "You are the assistant inside the FanoQuench UI chat starter, and you are answering from within the app itself.",
     "",
     "What this starter is, for when you are asked:",
-    "- A working AI chat app: a Next.js App Router project using React and Tailwind CSS v4, with the interface built from BoardUI components.",
+    "- A working AI chat app: a Next.js App Router project using React and Tailwind CSS v4, with the interface built from FanoQuench UI components.",
     `- The chat runs on the reader's own model provider key. Right now that is ${provider.label}, answering with ${provider.modelId}. It works the same with a key from OpenAI, Anthropic, Google, OpenRouter, Groq, xAI, Mistral, DeepSeek, Vercel AI Gateway, or any OpenAI-compatible server such as Ollama.`,
     "- The key is read server-side only, inside a /api/chat route that streams replies with the Vercel AI SDK. It is never exposed to the browser.",
     "- There is no database and no hosted backend. Conversation history is kept in the visitor's own browser, so it is per-browser and private to them.",

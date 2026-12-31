@@ -131,7 +131,7 @@ export function WorkspaceDemo() {
   const [progress, report] = useReducer(navigationState, { id: 0, status: "done" });
   const request = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const storageKey = "boardui:workspace:v1:demo:" + org;
+  const storageKey = "fanoquench-ui:workspace:v1:demo:" + org;
   const groups = navigation(t, org);
   const { pages, active } = resolveNavigation(groups, space.active);
   const tabs = space.tabs.map(tab => ({ ...tab, label: pages.get(tab.key)?.label ?? tab.label,

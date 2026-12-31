@@ -35,7 +35,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 1rem;
-  border-radius: var(--bui-app-card, var(--radius-2xl));
+  border-radius: var(--fanoquench-ui-app-card, var(--radius-2xl));
   background: var(--color-background-secondary-default);
 }
 

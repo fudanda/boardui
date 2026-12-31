@@ -34,13 +34,13 @@ export const SOFT_EASE = [0.22, 1, 0.36, 1] as const;
  * jump.
  *
  * Growing a row from height 0 means `overflow-hidden` cuts a hard line through
- * the text while it emerges. `--bui-reveal-fade` softens that edge: the row is
+ * the text while it emerges. `--fanoquench-ui-reveal-fade` softens that edge: the row is
  * masked with a gradient whose solid portion ends that many pixels short of the
  * bottom, and the reveal animates it to 0, at which point the mask is a no-op
  * and nothing pops. The fade is longer than a text line, so a row is always
  * faintest exactly where it is being clipped.
  */
-const REVEAL_FADE_VAR = "--bui-reveal-fade";
+const REVEAL_FADE_VAR = "--fanoquench-ui-reveal-fade";
 
 // The transparent stop sits just past the box: with both stops at exactly 100%
 // the gradient is degenerate and browsers soften the final pixel row, which

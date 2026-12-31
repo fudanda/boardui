@@ -1,4 +1,8 @@
-# BoardUI 多设计风格验收记录
+# FanoQuench UI 多设计风格验收
+
+当前安装和检查步骤见[仓库说明](../../README.md)。当前预设为 `fanoquench-ui`、`ant` 和 `semi`，站点键为 `fanoquench-ui:appearance:v1`。运行时使用 `data-fanoquench-ui-preset` 和 `--fanoquench-ui-*`。以下记录保留各阶段的名称、旧环境和实测结果。
+
+## 历史记录 · BoardUI 多设计风格验收记录
 
 M1、M1b 见[方案第 7 节](../../BoardUI多设计风格改造方案.md#pilot)，M2 见[基础组件验收](#m2)，M3 见[应用与真实表格](#m3)，M4 见[Semi 全站预设](#m4)。基线为 `33a5796` 的组件源码，先搭建同一份表单，再改共享样式。记录环境为 Windows、Node 24.13、Next 16.4.6、React Aria Components 1.23.0、ego-lite 0.6.5.39。仓库未锁定依赖版本，复测时先记录实际安装版本。
 

@@ -6,7 +6,7 @@ const root = "[data-slot=configuration-demo]";
 const content = "[data-slot=settings-content]";
 const size = (page, width) => page.cdp("Emulation.setDeviceMetricsOverride",
   { width, height: 844, deviceScaleFactor: 1, mobile: false });
-const locale = "boardui:language:v1";
+const locale = "fanoquench-ui:language:v1";
 
 function controls(page) {
   const snapshot = () => page.snapshot({ scope: "full_page" });
@@ -199,7 +199,7 @@ export async function verifyConfigurationActions(page) {
     await button("返回列表");
     await select("system");
     await button("重置示例");
-    assert.equal(await value(name), "BoardUI");
+    assert.equal(await value(name), "FanoQuench UI");
     return "Configuration forms, guard, validation, save retry, policies, update, relations, focus, narrow back and scroll fade passed";
   } finally {
     await page.cdp("Emulation.clearDeviceMetricsOverride");

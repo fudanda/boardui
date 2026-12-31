@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { appearance, frames, matrix } from "./enterprise.mjs";
 
 const root = "[data-slot=security-demo]";
-const locale = "boardui:language:v1";
+const locale = "fanoquench-ui:language:v1";
 const size = (page, width) => page.cdp("Emulation.setDeviceMetricsOverride",
   { width, height: 844, deviceScaleFactor: 1, mobile: false });
 

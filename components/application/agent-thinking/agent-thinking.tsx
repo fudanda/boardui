@@ -152,7 +152,7 @@ function StarsIndicator() {
   return localize((
     <span
       aria-hidden
-      className="bui-agent-thinking-stars relative block shrink-0"
+      className="fanoquench-ui-agent-thinking-stars relative block shrink-0"
       style={{ width: box, height: box }}
     >
       {STAR_LAYOUT.slice(0, STAR_COUNT).map((star, i) => {
@@ -161,7 +161,7 @@ function StarsIndicator() {
           <svg
             key={i}
             viewBox="0 0 24 24"
-            className="bui-agent-thinking-star absolute"
+            className="fanoquench-ui-agent-thinking-star absolute"
             style={{
               width: size,
               height: size,
@@ -217,7 +217,7 @@ function InfinityIndicator() {
         strokeWidth={INFINITY_STROKE}
         strokeLinecap="round"
         strokeDasharray={`${INFINITY_TRAIL} ${100 - INFINITY_TRAIL}`}
-        className="bui-agent-thinking-comet"
+        className="fanoquench-ui-agent-thinking-comet"
         style={{ animationDuration: `${INFINITY_DURATION_S}s` }}
       />
     </svg>
@@ -263,14 +263,14 @@ export function AgentThinking({
     <div
       role="status"
       className={cx("flex items-center gap-2.5", className)}
-      style={{ color, "--bui-agent-thinking-tone": color } as CSSProperties}
+      style={{ color, "--fanoquench-ui-agent-thinking-tone": color } as CSSProperties}
     >
       {(variant === "wave" || variant === "spin") && <DotsIndicator variant={variant} />}
       {variant === "stars" && <StarsIndicator />}
       {variant === "infinity" && <InfinityIndicator />}
       <span
         aria-label={label}
-        className={cx("text-body-medium", shimmer && "bui-agent-thinking-label")}
+        className={cx("text-body-medium", shimmer && "fanoquench-ui-agent-thinking-label")}
       >
         {label}
       </span>

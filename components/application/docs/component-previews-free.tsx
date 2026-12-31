@@ -677,7 +677,7 @@ function InputPreviewCard() {
 
   useEffect(() => {
     if (!hovered) return;
-    const EMAIL = "hello@boardui.com";
+    const EMAIL = "hello@example.com";
     const QUERY = "data table";
     const timers: number[] = [];
     let delay = 350;
@@ -843,7 +843,7 @@ export const FREE_PREVIEW_OPTIONS: Record<string, PreviewOptions> = {
 function DataGridPreview() {
   const localize = useTemplateCopy();
   return localize((
-    <div data-slot="grid-preview" className="absolute top-[15px] end-4 start-4 h-[212px] overflow-hidden rounded-[var(--bui-app-card,6px)] xl:end-auto xl:start-[15px] xl:h-[179px] xl:w-[275px]">
+    <div data-slot="grid-preview" className="absolute top-[15px] end-4 start-4 h-[212px] overflow-hidden rounded-[var(--fanoquench-ui-app-card,6px)] xl:end-auto xl:start-[15px] xl:h-[179px] xl:w-[275px]">
       <div className="w-[960px] origin-top-left rtl:origin-top-right scale-[calc((100cqw-32px)/960)] xl:scale-100">
         <DataGridExample rowCount={48} showTitle={false} height={264} />
       </div>
@@ -928,7 +928,7 @@ export const FREE_COMPONENT_PREVIEWS: Partial<Record<PreviewHref, () => React.Re
           closeLabel={t("Dismiss notification")}
           status="success"
           title={t("Deployment finished")}
-          description={t("boardui.com is live on production.")}
+          description={t("example.com is live on production.")}
           timestamp={t("2m ago")}
         />
       </div>

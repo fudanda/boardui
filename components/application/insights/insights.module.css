@@ -60,7 +60,7 @@
   gap: .875rem;
   padding: 1rem;
   min-width: 0;
-  border-radius: var(--bui-app-card, var(--radius-2xl));
+  border-radius: var(--fanoquench-ui-app-card, var(--radius-2xl));
   background: var(--color-background-secondary-default);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;

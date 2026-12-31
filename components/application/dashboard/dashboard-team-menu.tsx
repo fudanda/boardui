@@ -33,10 +33,10 @@ import { cx } from "@/utils/cx";
 /**
  * Figma source: Board UI → sidebar profile menu (node 3823:3699).
  *
- * Dropdown opened from the sidebar's "Board team" card. Floats to the right of
- * the sidebar: white panel, 1px border/button/default, radius 14, p 4 (BoardUI's compact dropdown),
+ * Dropdown opened from the sidebar's "FanoQuench team" card. Floats to the right of
+ * the sidebar: white panel, 1px border/button/default, radius 14, p 4 (FanoQuench UI's compact dropdown),
  * shadow/dropdown. Header (team avatar + name/email), three grouped sections of
- * sidebar-style rows separated by full-bleed dividers, and a "BoardUI" + version
+ * sidebar-style rows separated by full-bleed dividers, and a "FanoQuench UI" + version
  * footer. Rows mirror the sidebar nav item pattern (icon + label + optional
  * counter) but use the menu tokens from Figma (text/primary label,
  * background/primary/hover on hover + the selected row).
@@ -117,7 +117,7 @@ function Collapsible({ collapsed, children }: { collapsed: boolean; children: Re
 function TeamMenuItem({ icon: Icon, label, badge, isSelected, href, onSelect }: MenuRow & { onSelect: () => void }) {
   const localize = useTemplateCopy();
   const className = cx(
-    "flex w-full cursor-pointer items-center gap-2.5 rounded-(--bui-menu-item-radius) px-2 py-1.5 text-start outline-none transition-colors",
+    "flex w-full cursor-pointer items-center gap-2.5 rounded-(--fanoquench-ui-menu-item-radius) px-2 py-1.5 text-start outline-none transition-colors",
     isSelected
       ? "bg-background-primary-hover"
       : "hover:bg-background-primary-hover focus-visible:bg-background-primary-hover",
@@ -201,7 +201,7 @@ export function DashboardTeamMenu({
     <AriaDialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       {isRow ? (
         <AriaButton
-          aria-label="Board team"
+          aria-label="FanoQuench team"
           onPointerLeave={() => {
             if (suppressHover) onHoverSuppressionEnd?.();
           }}
@@ -216,17 +216,17 @@ export function DashboardTeamMenu({
             className,
           )}
         >
-          <Avatar size="md" color="blue" src="/brand/boardui_logo_circle.webp" alt="Board team" />
+          <Avatar size="md" color="blue" src="/brand/fanoquench-ui.svg" alt="FanoQuench team" />
           <Collapsible collapsed={collapsed}>
             <span className="flex items-center gap-0.5">
-              <span className="text-body-medium whitespace-nowrap text-text-primary">Board team</span>
+              <span className="text-body-medium whitespace-nowrap text-text-primary">FanoQuench team</span>
               <ChevronUpDownSmall className="size-4 shrink-0 text-foreground-icon-tertiary" />
             </span>
           </Collapsible>
         </AriaButton>
       ) : (
       <AriaButton
-        aria-label="Board team"
+        aria-label="FanoQuench team"
         className={cx(
           "flex cursor-pointer items-center overflow-hidden outline-none",
           "border-2 border-transparent hover:border-border-button-hover",
@@ -241,11 +241,11 @@ export function DashboardTeamMenu({
         )}
       >
         <span className="flex min-w-0 items-center gap-2">
-          <Avatar size="md" color="blue" src="/brand/boardui_logo_circle.webp" alt="Board team" />
+          <Avatar size="md" color="blue" src="/brand/fanoquench-ui.svg" alt="FanoQuench team" />
           <Collapsible collapsed={collapsed}>
             <span className="flex min-w-0 flex-col items-start justify-center">
-              <span className="text-body-medium whitespace-nowrap text-text-primary">Board team</span>
-              <span className="text-body-regular whitespace-nowrap text-text-secondary">hi@boardui.com</span>
+              <span className="text-body-medium whitespace-nowrap text-text-primary">FanoQuench team</span>
+              <span className="text-body-regular whitespace-nowrap text-text-secondary">team@example.com</span>
             </span>
           </Collapsible>
         </span>
@@ -263,19 +263,19 @@ export function DashboardTeamMenu({
         className={cx(
           "w-[265px] max-w-[calc(100vw-32px)] overflow-y-auto",
           isRow ? "origin-top-left" : "origin-bottom-left",
-          "rounded-(--bui-menu-radius) border border-border-button-default bg-background-primary-default p-1 shadow-dropdown",
+          "rounded-(--fanoquench-ui-menu-radius) border border-border-button-default bg-background-primary-default p-1 shadow-dropdown",
           "transition duration-150 ease-out",
           "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
           "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
         )}
       >
-        <AriaDialog aria-label="Board team menu" className="flex flex-col gap-1 outline-none">
+        <AriaDialog aria-label="FanoQuench team menu" className="flex flex-col gap-1 outline-none">
           {/* Header */}
           <div className="flex w-full items-center gap-2 px-2 pt-1">
-            <Avatar size="md" color="blue" src="/brand/boardui_logo_circle.webp" alt="Board team" />
+            <Avatar size="md" color="blue" src="/brand/fanoquench-ui.svg" alt="FanoQuench team" />
             <div className="flex min-w-0 flex-col items-start justify-center">
-              <span className="text-body-medium whitespace-nowrap text-text-primary">Board team</span>
-              <span className="text-body-regular whitespace-nowrap text-text-secondary">hi@boardui.com</span>
+              <span className="text-body-medium whitespace-nowrap text-text-primary">FanoQuench team</span>
+              <span className="text-body-regular whitespace-nowrap text-text-secondary">team@example.com</span>
             </div>
           </div>
 
@@ -291,7 +291,7 @@ export function DashboardTeamMenu({
                 onSelect={() => setIsOpen(false)}
               >
                 {showThemeToggle && group.id === "personal" && (
-                  <div className="flex w-full items-center justify-between gap-2.5 rounded-(--bui-menu-item-radius) px-2 py-0.5">
+                  <div className="flex w-full items-center justify-between gap-2.5 rounded-(--fanoquench-ui-menu-item-radius) px-2 py-0.5">
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <RiPaletteLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
                       <span className="truncate text-body-medium text-text-primary">Appearance</span>
@@ -306,7 +306,7 @@ export function DashboardTeamMenu({
 
           {/* Footer */}
           <div className="flex w-full items-center justify-between px-2 py-1">
-            <span className="text-body-2-medium whitespace-nowrap text-text-tertiary">BoardUI</span>
+            <span className="text-body-2-medium whitespace-nowrap text-text-tertiary">FanoQuench UI</span>
             <span className="inline-flex items-center justify-center rounded-sm bg-background-tertiary-default px-1 py-px text-body-2-medium whitespace-nowrap text-text-tertiary">
               v1.0.1
             </span>

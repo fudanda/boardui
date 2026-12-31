@@ -24,7 +24,7 @@ import {
  *   1. identity   Email / First name / Last name as editable design-system
  *                 Inputs (small, 202px — mail icon on Email), Date of birth
  *                 (white date-picker trigger, 202px)
- *   2. account    BoardUI account → "Manage", Public profile toggle (on),
+ *   2. account    FanoQuench UI account → "Manage", Public profile toggle (on),
  *                 Device ID (muted, truncated), Log out from all devices.
  */
 
@@ -128,7 +128,7 @@ export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
       </SettingsCard>
 
       <SettingsCard>
-        <SettingsRow label="BoardUI account">
+        <SettingsRow label="FanoQuench UI account">
           <Button variant="secondary" size="small" leadingIcon={RiExternalLinkLine}>
             Manage
           </Button>

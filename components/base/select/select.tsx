@@ -40,10 +40,10 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  *            Body 1/Medium text color/neutral/950,
  *            16px chevron (custom stroke glyph) in text/secondary
  *
- * The open popover/listbox shares the BoardUI menu recipe with Dropdown
+ * The open popover/listbox shares the FanoQuench UI menu recipe with Dropdown
  * (surface, shadow/dropdown, 150ms fade/scale/blur motion, row hover and
  * selected surface) in one of two densities:
- *   compact      (default) BoardUI's compact dropdown, as the canvas editor's
+ *   compact      (default) FanoQuench UI's compact dropdown, as the canvas editor's
  *                menus wear it: a 14px panel at 4px padding over px-2 py-1.5
  *                rows 4px apart, as wide as the trigger (or its longest row)
  *   comfortable  the roomy menu: a 266px radius/2xl panel at 8px padding
@@ -138,16 +138,16 @@ export function Select<T extends object>({
             data-auto-size={requestedSize === undefined || undefined}
             ref={triggerRef}
             className={cx(
-              "flex w-full cursor-pointer items-center justify-between rounded-(--bui-control-radius)",
-              "border border-border-button-default bg-background-primary-default shadow-(--bui-control-shadow)",
+              "flex w-full cursor-pointer items-center justify-between rounded-(--fanoquench-ui-control-radius)",
+              "border border-border-button-default bg-background-primary-default shadow-(--fanoquench-ui-control-shadow)",
               "text-text-primary",
               "transition-[background-color,border-color,box-shadow,font-size] duration-200 ease",
               "hover:bg-background-primary-hover hover:border-border-button-hover",
               "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
               "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
               size === "sm"
-                ? "gap-1 px-[7px] h-[var(--bui-select-height-sm,1.75rem)] text-body-2-medium"
-                : "gap-1.5 px-2.5 h-[var(--bui-select-height,2.375rem)] text-body-medium",
+                ? "gap-1 px-[7px] h-[var(--fanoquench-ui-select-height-sm,1.75rem)] text-body-2-medium"
+                : "gap-1.5 px-2.5 h-[var(--fanoquench-ui-select-height,2.375rem)] text-body-medium",
               triggerClassName,
             )}
           >
@@ -255,7 +255,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
             ? [MENU_ITEM_COMPACT, "text-body-2-medium"]
             : [variant === "compact" && MENU_ITEM_COMPACT, "text-body-medium"],
           state.isFocused && MENU_ITEM_ACTIVE,
-          state.isSelected && "bg-[var(--bui-selected-bg,var(--color-dropdown-item-hover-background))]",
+          state.isSelected && "bg-[var(--fanoquench-ui-selected-bg,var(--color-dropdown-item-hover-background))]",
           state.isDisabled && "cursor-not-allowed text-text-disabled",
           typeof className === "function" ? className(state) : className,
         )

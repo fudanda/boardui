@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from "@remixicon/react";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
@@ -12,6 +12,7 @@ import { useTableDensity } from "@/components/foundations/appearance/table-densi
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
 import { BatchActionBar, ColumnSettings, NarrowTable, ResizableColumn, TablePagination, TableToolbar } from "./controls";
+import { recoverPagerFocus } from "./pagination-focus";
 import { columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection, type ColumnConfig, type TablePreference, type TableQuery } from "./model";
 
 export type { TablePreference, TableQuery };
@@ -75,7 +76,7 @@ function ManagedTable<T extends object>({
   const direction = useDirection();
   const [saved, save] = useState<Partial<TablePreference>>();
   const [ready, setReady] = useState(false);
-  const storage = preferenceKey && "boardui:table:v1:" + preferenceKey;
+  const storage = !preference && preferenceKey && "fanoquench-ui:table:v1:" + preferenceKey;
   useEffect(() => {
     if (storage) {
       try { save(JSON.parse(localStorage.getItem(storage) ?? "null")); } catch { /* Use defaults. */ }
@@ -159,9 +160,43 @@ function ManagedTable<T extends object>({
   const summaries = visible.filter(c => c.summary);
   const density = prefs.density === "inherit" ? compact : prefs.density === "compact";
   const populated = rows.length > 0;
-  const reset = filtered && onReset ? <Button size="small" variant="secondary" onClick={onReset}>{t("Clear filters")}</Button> : emptyAction;
+  // Retry and Clear filters can disappear on the very next loading render.
+  // Only recover focus lost with that action, never override a host focus change.
+  const section = useRef<HTMLElement>(null);
+  const pagerFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (section.current) return recoverPagerFocus(section.current, pagerFocus, !!loading, !!error);
+  }, [page, pageSize, count, loading, error]);
+  const pendingAction = useRef<Element | null>(null);
+  function runAction(action: () => void) {
+    const active = section.current?.ownerDocument.activeElement;
+    pendingAction.current = active && section.current?.contains(active) ? active : null;
+    action();
+  }
+  useLayoutEffect(() => {
+    const previous = pendingAction.current;
+    if (!previous) return;
+    const doc = previous.ownerDocument;
+    if (previous.isConnected && doc.activeElement === previous) return;
+    pendingAction.current = null;
+    if (!previous.isConnected && doc.activeElement === doc.body) {
+      section.current?.querySelector<HTMLButtonElement>("[data-table-action]")?.focus({ preventScroll: true });
+    }
+  }, [loading, error, filtered, populated]);
+  const reset = filtered && onReset ? <Button size="small" variant="secondary" onClick={() => runAction(onReset)}>{t("Clear filters")}</Button> : emptyAction;
 
-  return <section aria-label={label} aria-busy={loading} data-slot="pro-table"
+  return <section ref={section} aria-label={label} aria-busy={loading} data-slot="pro-table"
+    onFocusCapture={({ target }) => {
+      pagerFocus.current = target.closest('[data-slot="pro-table"]') === section.current &&
+        target.closest('[data-slot="table-pagination"]') ? target : null;
+    }}
+    onBlurCapture={({ target }) => {
+      // Removal fires blur before the browser detaches the node.
+      if (target === pagerFocus.current) queueMicrotask(() => {
+        if (target === pagerFocus.current && target.isConnected && !target.matches(":disabled") &&
+          target.ownerDocument.activeElement !== target) pagerFocus.current = null;
+      });
+    }}
     onKeyDownCapture={event => {
       // The grid consumes arrow keys in capture phase. Resize handles own only horizontal arrows.
       const id = (event.target as HTMLElement).dataset.resize;
@@ -177,7 +212,7 @@ function ManagedTable<T extends object>({
       {loading && populated && <LoadingState inline />}
       <ColumnSettings columns={columns} value={prefs} change={change} reset={() => change(tablePreference(columns))} />
     </TableToolbar>
-    {error && <ErrorState message={error} inline={populated} onRetry={onRefresh} />}
+    {error && <ErrorState message={error} inline={populated} onRetry={onRefresh && (() => runAction(onRefresh))} />}
     {selection && selected.length > 0 && <BatchActionBar count={selected.length} scope={selection.scope}
       restricted={!!disabled.length} clear={() => selection.onChange([])}>{selection.actions?.(selected)}</BatchActionBar>}
     {!populated ? loading ? <LoadingState /> : !error && <Empty filtered={filtered} action={reset} /> :
@@ -185,7 +220,7 @@ function ManagedTable<T extends object>({
       <Table ref={setTable} aria-label={label} size={density ? "sm" : "md"} stickyHeader
         render={hierarchy ? props => <table {...props as ComponentProps<"table">} role="treegrid" /> : undefined}
         scrollKey={hierarchy ? scrollKey : JSON.stringify([scrollKey, page, pageSize, sort])}
-        className={cx("bui-pro-table", prefs.striped && "bui-striped", prefs.bordered && "bui-bordered")}
+        className={cx("fanoquench-ui-pro-table", prefs.striped && "fanoquench-ui-striped", prefs.bordered && "fanoquench-ui-bordered")}
         containerClassName="max-h-[min(60dvh,42rem)] overflow-y-auto"
         style={{ width: offset }}
         sortDescriptor={sort ? { column: sort.id, direction: sort.descending ? "descending" : "ascending" } : undefined}

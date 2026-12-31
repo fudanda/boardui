@@ -58,17 +58,17 @@ export async function verifyThemeInterruptions(p, origin) {
     await tap(mode);
     await p.waitForFunction(value =>
       document.querySelector("[aria-label=Theme] input:checked")?.value === value &&
-      document.getAnimations().some(a => a.animationName === "boardui-theme-mask-reveal" && a.playState === "running"),
+      document.getAnimations().some(a => a.animationName === "fanoquench-ui-theme-mask-reveal" && a.playState === "running"),
     mode, { timeout: 3000 });
   }
   await tap("system");
   await settle(p);
   assert.deepEqual(await p.evaluate(() => [
     document.querySelector("[aria-label=Theme] input:checked")?.value,
-    JSON.parse(localStorage.getItem("boardui:appearance:v1")).mode,
+    JSON.parse(localStorage.getItem("fanoquench-ui:appearance:v1")).mode,
     document.documentElement.classList.contains("dark") === matchMedia("(prefers-color-scheme: dark)").matches,
     document.documentElement.classList.contains("theme-transitioning"),
-    !!document.getElementById("boardui-theme-transition-style"),
+    !!document.getElementById("fanoquench-ui-theme-transition-style"),
   ]), ["system", "system", true, false, false]);
   await p.snapshot({ scope: "full_page" });
   await p.click("text=Reset appearance");
@@ -100,8 +100,8 @@ async function verifyPreset(p, origin, { id, name }) {
   });
   assert.deepEqual(style, {
     id, count: presets.length, radii: ["5px", "3px", "2px"], overflow: false,
-    fieldRadius: { boardui: "10px", ant: "6px", semi: "3px" }[id],
-    fieldHeight: id === "boardui" ? 38 : 32,
+    fieldRadius: { "fanoquench-ui": "10px", ant: "6px", semi: "3px" }[id],
+    fieldHeight: id === "fanoquench-ui" ? 38 : 32,
   });
   const light = await previewStyles(p);
   assert.deepEqual(light.map(parts => parts[0][0]), [18, 16, 16]);
@@ -128,7 +128,7 @@ async function verifyPreset(p, origin, { id, name }) {
       const root = document.documentElement;
       const content = document.querySelector("[data-slot=shell-content]");
       return [
-        root.dataset.boarduiPreset, root.dataset.density, root.dataset.motion, root.dataset.fontSize,
+        root.dataset.fanoquenchUiPreset, root.dataset.density, root.dataset.motion, root.dataset.fontSize,
         root.classList.contains("dark"), root.lang, root.scrollWidth - root.clientWidth,
         content ? content.scrollWidth - content.clientWidth : 0,
       ];
@@ -146,8 +146,8 @@ async function verifyPreset(p, origin, { id, name }) {
           })).size,
         };
       });
-      assert.equal(dashboard.radius, { boardui: "16px", ant: "8px", semi: "6px" }[id]);
-      if (id !== "boardui") assert.equal(dashboard.search, style.fieldRadius);
+      assert.equal(dashboard.radius, { "fanoquench-ui": "16px", ant: "8px", semi: "6px" }[id]);
+      if (id !== "fanoquench-ui") assert.equal(dashboard.search, style.fieldRadius);
       assert.equal(dashboard.colors, 4);
       await p.click('button[aria-label="Quick Search"]');
       await p.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search navigation");
@@ -162,7 +162,7 @@ async function verifyPreset(p, origin, { id, name }) {
   await p.click("text=Reset appearance");
   await settle(p);
   await close(p);
-  assert.equal(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), "boardui");
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset), "fanoquench-ui");
   return { light, dark };
 }
 
@@ -178,9 +178,9 @@ export async function verifyStylePicker(p, origin) {
       await p.click("text=Reset appearance");
       await settle(p);
       await p.snapshot({ scope: "full_page" });
-      await p.focus('role:radio[name="BoardUI"]');
+      await p.focus('role:radio[name="FanoQuench UI"]');
       for (const { id } of presets) {
-        if (id !== "boardui") {
+        if (id !== "fanoquench-ui") {
           await p.keyboard.press("ArrowRight");
           await p.keyboard.press("Space");
           await settle(p);
@@ -190,7 +190,7 @@ export async function verifyStylePicker(p, origin) {
           const selected = group.querySelectorAll('[aria-checked="true"]');
           const items = [...group.querySelectorAll("button")];
           const fits = [document.documentElement, group, ...items].every(el => el.scrollWidth <= el.clientWidth + 1);
-          return [document.documentElement.dataset.boarduiPreset, selected.length,
+          return [document.documentElement.dataset.fanoquenchUiPreset, selected.length,
             document.activeElement === selected[0], fits, new Set(items.map(el => el.offsetTop)).size];
         });
         assert.deepEqual(result, [id, 1, true, true, 1], width + "px " + id + " " + result.join(","));

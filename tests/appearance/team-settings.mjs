@@ -6,7 +6,7 @@ const paths = ["", "/company", "/integrations", "/notifications", "/account", "/
 
 // Run on a local /settings page. Include only the paths needed for a focused rerun.
 export async function verifySettings(p, routes = paths) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const origin = new URL(await p.url()).origin;
   const report = [];
@@ -22,7 +22,7 @@ export async function verifySettings(p, routes = paths) {
           await p.goto(origin + "/settings" + path, { timeout: 45000 });
           await p.waitForFunction(data => {
             const root = document.documentElement;
-            return root.dataset.boarduiPreset === data.preset && root.dataset.density === data.density &&
+            return root.dataset.fanoquenchUiPreset === data.preset && root.dataset.density === data.density &&
               root.dataset.fontSize === data.fontSize && root.classList.contains("dark") === (data.mode === "dark") &&
               document.querySelector("[data-slot=team-settings]");
           }, data);

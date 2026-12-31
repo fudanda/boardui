@@ -50,7 +50,7 @@ export function PasswordStrength({ value, rules }: { value: string; rules: reado
         const Icon = passed ? RiCheckboxCircleLine : RiCheckboxBlankCircleLine;
         return <li key={id} data-passed={passed} className={cx("flex items-center gap-2 text-caption-1-medium wrap-anywhere",
           passed ? "text-text-primary" : "text-text-secondary")}>
-          <Icon aria-hidden className={cx("size-4 shrink-0", passed && "text-(--bui-emphasis)")} />
+          <Icon aria-hidden className={cx("size-4 shrink-0", passed && "text-(--fanoquench-ui-emphasis)")} />
           <span className="sr-only">{t(passed ? "Met" : "Not met")}</span>{label}
         </li>;
       })}

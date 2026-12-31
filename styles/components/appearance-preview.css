@@ -5,20 +5,20 @@
   color: var(--color-text-primary);
   --preview-radius: 3px;
   --preview-fill: var(--color-background-primary-default);
-  --preview-line: var(--bui-hairline);
+  --preview-line: var(--fanoquench-ui-hairline);
   --preview-shadow: none;
-  --preview-action: var(--bui-ant-action);
+  --preview-action: var(--fanoquench-ui-ant-action);
 
-  &[data-style="boardui"] {
+  &[data-style="fanoquench-ui"] {
     --preview-radius: 5px;
     --preview-fill: var(--color-background-tertiary-default);
     --preview-shadow: var(--shadow-xs);
-    --preview-action: var(--bui-boardui-action);
+    --preview-action: var(--fanoquench-ui-default-action);
   }
   &[data-style="semi"] {
     --preview-radius: 2px;
-    --preview-fill: var(--bui-semi-field);
-    --preview-action: var(--bui-semi-action);
+    --preview-fill: var(--fanoquench-ui-semi-field);
+    --preview-action: var(--fanoquench-ui-semi-action);
     --preview-line: transparent;
   }
   & :is([data-preview-field], [data-preview-secondary], [data-preview-primary]) {
@@ -31,18 +31,18 @@
     border: 1px solid var(--preview-line);
   }
   & [data-preview-primary] { background: var(--preview-action); border-color: transparent; }
-  &[data-style="boardui"] [data-preview-secondary] {
+  &[data-style="fanoquench-ui"] [data-preview-secondary] {
     background: var(--color-background-primary-default);
     border-color: var(--color-border-button-default);
   }
-  &[data-style="semi"] [data-preview-secondary] { background: var(--bui-semi-secondary); }
-  &[data-style="boardui"] :is([data-preview-field], [data-preview-secondary], [data-preview-primary]) {
+  &[data-style="semi"] [data-preview-secondary] { background: var(--fanoquench-ui-semi-secondary); }
+  &[data-style="fanoquench-ui"] :is([data-preview-field], [data-preview-secondary], [data-preview-primary]) {
     height: 1.125rem;
   }
 }
 
-html:is([data-boardui-preset="ant"], [data-boardui-preset="semi"]) {
-  & [data-slot="theme-preview"] [data-preview-nav] { border-radius: var(--bui-control-radius-sm); }
+html:is([data-fanoquench-ui-preset="ant"], [data-fanoquench-ui-preset="semi"]) {
+  & [data-slot="theme-preview"] [data-preview-nav] { border-radius: var(--fanoquench-ui-control-radius-sm); }
   & [data-slot="theme-preview"] [data-preview-selected] {
     background-color: color-mix(in srgb, var(--color-accent-500) 18%, transparent);
     border-inline-start: 2px solid var(--color-accent-500);

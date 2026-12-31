@@ -70,7 +70,7 @@ export type ModalSize = "sm" | "md" | "lg" | "xl";
 const styles = sortCx({
   overlay: "group/modal fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) items-center justify-center p-4 sm:p-6",
   backdrop: [
-    "absolute inset-0 bg-(--bui-modal-backdrop)",
+    "absolute inset-0 bg-(--fanoquench-ui-modal-backdrop)",
     "transition-opacity duration-300 ease-out",
     "group-data-[entering]/modal:opacity-0 group-data-[exiting]/modal:opacity-0",
   ].join(" "),
@@ -85,11 +85,11 @@ const styles = sortCx({
     // overflow-CLIP, not hidden: a hidden box is still programmatically
     // scrollable, so focusing a field clipped by the body's scroller could
     // scroll the whole panel instead (see Settings Modal).
-    // BoardUI defaults to 16px insets and an 8px gap between sections.
-    "flex min-h-0 flex-col gap-[var(--bui-modal-gap,0.5rem)] overflow-clip py-[var(--bui-modal-py,1rem)] outline-none",
+    // FanoQuench UI defaults to 16px insets and an 8px gap between sections.
+    "flex min-h-0 flex-col gap-[var(--fanoquench-ui-modal-gap,0.5rem)] overflow-clip py-[var(--fanoquench-ui-modal-py,1rem)] outline-none",
     // Settings Modal's surface: page white in light mode, and in dark mode a
     // ground darker than the inputs and menus it holds, so they keep an edge.
-    "rounded-(--bui-modal-radius) border border-separator-border bg-(--bui-modal-surface) shadow-(--bui-modal-shadow)",
+    "rounded-(--fanoquench-ui-modal-radius) border border-separator-border bg-(--fanoquench-ui-modal-surface) shadow-(--fanoquench-ui-modal-shadow)",
   ].join(" "),
   size: {
     sm: "max-w-[400px]",
@@ -123,7 +123,7 @@ export function useModalClose() {
 export interface ModalTriggerProps extends Omit<DialogTriggerProps, "children"> {
   /**
    * The trigger, then the Modal (or AlertDialog). The trigger can be any
-   * BoardUI button: anything that forwards its ref and spreads its props.
+   * FanoQuench UI button: anything that forwards its ref and spreads its props.
    * React Aria's own Button already speaks to DialogTrigger; use that
    * directly instead of wrapping it here.
    */
@@ -255,7 +255,7 @@ export function ModalHeader({
   }, [hasDescription, setDescribed]);
 
   return (
-    <div data-slot="modal-header" className={cx("flex shrink-0 items-start gap-3 px-(--bui-modal-padding)", className)}>
+    <div data-slot="modal-header" className={cx("flex shrink-0 items-start gap-3 px-(--fanoquench-ui-modal-padding)", className)}>
       <div className="flex min-w-0 flex-1 flex-col">
         {Icon ? (
           <span className={cx("mb-3 flex size-10 shrink-0 items-center justify-center rounded-full", styles.icon[tone])}>
@@ -300,18 +300,18 @@ export function ModalBody({ className, children }: ModalBodyProps) {
   return (
     // flex-1 fills a full-height panel (Drawer) and is inert in an
     // auto-height one: a 0% basis against an indefinite height acts as auto.
-    <div className="group/body relative flex min-h-0 flex-1 flex-col last:-mb-[var(--bui-modal-py,1rem)]">
+    <div className="group/body relative flex min-h-0 flex-1 flex-col last:-mb-[var(--fanoquench-ui-modal-py,1rem)]">
       <div
         data-slot="modal-body"
         onScroll={fade.onScroll}
         className={cx(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--bui-modal-padding) py-1 text-body-regular text-text-secondary group-last/body:pb-[var(--bui-modal-py,1rem)]",
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--fanoquench-ui-modal-padding) py-1 text-body-regular text-text-secondary group-last/body:pb-[var(--fanoquench-ui-modal-py,1rem)]",
           className,
         )}
       >
         {children}
       </div>
-      <ScrollFade progress={fade.progress} surfaceClassName="from-(--bui-modal-surface)" />
+      <ScrollFade progress={fade.progress} surfaceClassName="from-(--fanoquench-ui-modal-surface)" />
     </div>
   );
 }
@@ -323,7 +323,7 @@ export function ModalFooter({ className, children }: { className?: string; child
         // Stacked full-width on phones (primary action on top), a trailing
         // row from sm up. 8px extra over the dialog's gap-2 sets the actions
         // 16px from the content, the panel's own inset.
-        "mt-2 flex shrink-0 flex-col-reverse gap-2 px-(--bui-modal-padding) sm:flex-row sm:items-center sm:justify-end",
+        "mt-2 flex shrink-0 flex-col-reverse gap-2 px-(--fanoquench-ui-modal-padding) sm:flex-row sm:items-center sm:justify-end",
         className,
       )}
     >

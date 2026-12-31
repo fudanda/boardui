@@ -60,7 +60,7 @@ export function JsonViewer({ value, maskKeys, defaultDepth = 2, label = "JSON", 
       </div>
     </header>
     {!data.valid && <Banner tone="warning">{t("Invalid JSON")}</Banner>}
-    {!!data.text && <div dir="ltr" className="min-w-0 rounded-[var(--bui-panel-radius,var(--radius-xl))] bg-background-secondary-default p-3 text-start text-body-2-regular text-text-primary">
+    {!!data.text && <div dir="ltr" className="min-w-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-xl))] bg-background-secondary-default p-3 text-start text-body-2-regular text-text-primary">
       {data.valid ? <JsonNode key={depth} value={data.value} depth={0} expand={depth} /> :
         <pre className="whitespace-pre-wrap wrap-anywhere">{data.text}</pre>}
     </div>}

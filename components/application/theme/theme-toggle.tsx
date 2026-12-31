@@ -12,12 +12,12 @@ import { cx } from "@/utils/cx";
 
 export type ThemeMode = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "boardui:theme";
-export const THEME_CHANGE_EVENT = "boardui:theme-change";
+export const THEME_STORAGE_KEY = "fanoquench-ui:theme";
+export const THEME_CHANGE_EVENT = "fanoquench-ui:theme-change";
 
 const THEME_TRANSITION_DURATION = 820;
 const THEME_TRANSITION_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
-const THEME_TRANSITION_STYLE_ID = "boardui-theme-transition-style";
+const THEME_TRANSITION_STYLE_ID = "fanoquench-ui-theme-transition-style";
 
 type ThemeTransitionOrigin = { x: number; y: number };
 
@@ -80,11 +80,11 @@ function installThemeTransitionStyle(
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       mask-repeat: no-repeat;
-      animation: boardui-theme-mask-reveal ${duration}ms ${THEME_TRANSITION_EASING} both;
+      animation: fanoquench-ui-theme-mask-reveal ${duration}ms ${THEME_TRANSITION_EASING} both;
       will-change: mask-size, mask-position;
     }
 
-    @keyframes boardui-theme-mask-reveal {
+    @keyframes fanoquench-ui-theme-mask-reveal {
       from {
         mask-position: 0 0, ${x}px ${y}px;
         mask-size: 100% 100%, 0px 0px;
@@ -260,7 +260,7 @@ export function ThemeToggle({
   const switchRef = useRef<HTMLLabelElement | null>(null);
   const pointerOriginRef = useRef<ThemeTransitionOrigin | null>(null);
 
-  // Makes the component self-contained in customer projects. BoardUI itself
+  // Makes the component self-contained in customer projects. FanoQuench UI itself
   // also runs the same lookup before hydration to avoid a first-paint flash.
   useEffect(() => {
     if (!appearanceOwner) applyTheme(storedTheme(), { persist: false });

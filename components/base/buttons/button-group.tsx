@@ -34,7 +34,7 @@ type IconComponent = ComponentType<{
 const styles = sortCx({
   group: [
     "inline-flex items-stretch isolate",
-    "rounded-(--bui-control-radius) border border-border-button-group bg-background-primary-default shadow-(--bui-control-shadow)",
+    "rounded-(--fanoquench-ui-control-radius) border border-border-button-group bg-background-primary-default shadow-(--fanoquench-ui-control-shadow)",
     // Hairlines between items, outer corners rounded on the first/last item
     "divide-x divide-border-button-default overflow-hidden",
   ].join(" "),
@@ -49,17 +49,17 @@ const styles = sortCx({
   ].join(" "),
 
   size: {
-    medium: "h-[calc(var(--bui-control-height-md)-2px)] px-[var(--bui-group-px,0.75rem)] text-body-medium",
-    small: "h-[calc(var(--bui-control-height-sm)-2px)] px-2.5 text-body-medium",
+    medium: "h-[calc(var(--fanoquench-ui-control-height-md)-2px)] px-[var(--fanoquench-ui-group-px,0.75rem)] text-body-medium",
+    small: "h-[calc(var(--fanoquench-ui-control-height-sm)-2px)] px-2.5 text-body-medium",
   },
 
   iconOnlySize: {
-    medium: "w-[calc(var(--bui-control-height-md)-2px)] px-0",
-    small: "w-[calc(var(--bui-control-height-sm)-2px)] px-0",
+    medium: "w-[calc(var(--fanoquench-ui-control-height-md)-2px)] px-0",
+    small: "w-[calc(var(--fanoquench-ui-control-height-sm)-2px)] px-0",
   },
 
   icon: {
-    medium: "size-[var(--bui-group-icon,1.25rem)] shrink-0",
+    medium: "size-[var(--fanoquench-ui-group-icon,1.25rem)] shrink-0",
     small: "size-[18px] shrink-0",
   },
 

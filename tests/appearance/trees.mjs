@@ -1,4 +1,4 @@
-// Run with an ego-browser Page against the local BoardUI demo.
+// Run with an ego-browser Page against the local FanoQuench UI demo.
 import assert from "node:assert/strict";
 import { frames, matrix } from "./enterprise.mjs";
 
@@ -36,7 +36,7 @@ export async function verifyHierarchy(page, origin, kind) {
         await frames(page);
         const result = await page.evaluate(() => {
           const table = document.querySelector("[data-slot=tree-table]");
-          const scroll = table.querySelector(".bui-table-scroller");
+          const scroll = table.querySelector(".fanoquench-ui-table-scroller");
           const bounds = table.getBoundingClientRect();
           return { overflow: document.documentElement.scrollWidth - innerWidth, width: innerWidth,
             left: bounds.left, right: bounds.right, horizontal: scroll.scrollWidth > scroll.clientWidth,
@@ -52,8 +52,8 @@ export async function verifyHierarchy(page, origin, kind) {
     await frames(page);
     const branch = department ? "eng" : "admin.users";
     const toggle = `[data-expand="${branch}"]`;
-    const measure = () => page.evaluate(() => document.querySelector(".bui-table-scroller").scrollTop);
-    await page.evaluate(() => { document.querySelector(".bui-table-scroller").scrollTop = 110; });
+    const measure = () => page.evaluate(() => document.querySelector(".fanoquench-ui-table-scroller").scrollTop);
+    await page.evaluate(() => { document.querySelector(".fanoquench-ui-table-scroller").scrollTop = 110; });
     await frames(page);
     const before = await measure();
     assert.ok(before > 0);

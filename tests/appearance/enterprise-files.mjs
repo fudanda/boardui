@@ -10,7 +10,7 @@ const size = (page, width) => page.cdp("Emulation.setDeviceMetricsOverride",
 const root = "[data-slot=files-demo]";
 const dialog = "[role=dialog]";
 async function session(page) {
-  const locale = "boardui:language:v1";
+  const locale = "fanoquench-ui:language:v1";
   const original = await page.evaluate(k => localStorage.getItem(k), locale);
   await size(page, 1440);
   await appearance(page, { [locale]: "zh-CN" });
@@ -88,7 +88,7 @@ export async function verifyFileLayout(page) {
 
 export async function verifyFileActions(page) {
   const { button, text, click, snap, escape, restore, count } = await session(page);
-  const dir = await mkdtemp(join(tmpdir(), "boardui-files-"));
+  const dir = await mkdtemp(join(tmpdir(), "fanoquench-ui-files-"));
   const wait = (selector, message = "") => page.waitForFunction(([selector, message]) =>
     document.querySelector(selector)?.innerText.includes(message), [selector, message], { timeout: 8500 });
   const search = async query => {
@@ -108,7 +108,7 @@ export async function verifyFileActions(page) {
   try {
     await button("设计素材");
     await button("品牌素材");
-    await wait("[data-slot=file-browser]", "BoardUI.webp");
+    await wait("[data-slot=file-browser]", "FanoQuench UI.svg");
     await button("全部文件");
     await search("春花");
     await click('label:has(input[aria-label="选择 春花.webp"])');

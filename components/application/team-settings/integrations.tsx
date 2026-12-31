@@ -39,7 +39,7 @@ function Apps() {
           const Icon = icons[apps.indexOf(app)];
           const connected = connections[name];
           return (
-            <article key={name} aria-label={name} className="flex min-w-0 flex-col gap-3 rounded-(--bui-menu-item-radius) border border-separator-border bg-background-primary-default p-4">
+            <article key={name} aria-label={name} className="flex min-w-0 flex-col gap-3 rounded-(--fanoquench-ui-menu-item-radius) border border-separator-border bg-background-primary-default p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Icon className="size-6 text-foreground-icon-primary" aria-hidden />
                 <h3 className="text-body-medium text-text-primary">{name}</h3>

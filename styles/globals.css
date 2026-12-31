@@ -5,6 +5,8 @@
 /* The app loads Fontsource's unicode-range subsets in app/layout.tsx.
    Standalone consumers can supply their own Simplified Chinese family. */
 :root {
+  --font-inter: "Inter Variable";
+  --font-mono-source: "JetBrains Mono Variable";
   --font-noto-sans-sc: "Noto Sans SC Variable";
 }
 
@@ -90,7 +92,7 @@ body {
   color: var(--color-text-primary);
 }
 
-/* Theme-aware monochrome BoardUI mark. Both images keep their intrinsic
+/* Theme-aware monochrome FanoQuench UI mark. Both images keep their intrinsic
  * dimensions while the root theme class decides which one participates in
  * layout, avoiding a light-logo flash during hydration. */
 .theme-logo-dark,
@@ -530,14 +532,14 @@ body {
 /* Agent Thinking (components/application/agent-thinking): the agent thinking state
  * above a chat composer. The label reuses the ai-chat-text-shimmer travel;
  * its base/highlight both derive from the tone the component sets via
- * --bui-agent-thinking-tone, so every tone shimmers consistently. */
-.bui-agent-thinking-label {
+ * --fanoquench-ui-agent-thinking-tone, so every tone shimmers consistently. */
+.fanoquench-ui-agent-thinking-label {
   color: transparent;
   background-image: linear-gradient(
     100deg,
-    color-mix(in oklab, var(--bui-agent-thinking-tone) 55%, transparent) 30%,
-    var(--bui-agent-thinking-tone) 50%,
-    color-mix(in oklab, var(--bui-agent-thinking-tone) 55%, transparent) 70%
+    color-mix(in oklab, var(--fanoquench-ui-agent-thinking-tone) 55%, transparent) 30%,
+    var(--fanoquench-ui-agent-thinking-tone) 50%,
+    color-mix(in oklab, var(--fanoquench-ui-agent-thinking-tone) 55%, transparent) 70%
   );
   background-position: 200% center;
   background-size: 300% 100%;
@@ -549,7 +551,7 @@ body {
 
 /* Star sparkle: scale + fade in, settle, and vanish; per-star duration and
  * stagger come in via inline animation-duration/-delay. */
-@keyframes bui-agent-thinking-star {
+@keyframes fanoquench-ui-agent-thinking-star {
   0%,
   100% {
     transform: scale(0);
@@ -565,60 +567,60 @@ body {
   }
 }
 
-.bui-agent-thinking-star {
+.fanoquench-ui-agent-thinking-star {
   transform: scale(0);
-  animation-name: bui-agent-thinking-star;
+  animation-name: fanoquench-ui-agent-thinking-star;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
 /* Infinity comet: the dash segment laps the normalized (pathLength=100)
  * figure-eight once per animation-duration. */
-@keyframes bui-agent-thinking-dash {
+@keyframes fanoquench-ui-agent-thinking-dash {
   to {
     stroke-dashoffset: -100;
   }
 }
 
-.bui-agent-thinking-comet {
-  animation-name: bui-agent-thinking-dash;
+.fanoquench-ui-agent-thinking-comet {
+  animation-name: fanoquench-ui-agent-thinking-dash;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bui-agent-thinking-label {
-    color: var(--bui-agent-thinking-tone);
+  .fanoquench-ui-agent-thinking-label {
+    color: var(--fanoquench-ui-agent-thinking-tone);
     background-image: none;
     animation: none;
   }
 
   /* Stars rest visible instead of frozen at scale(0). */
-  .bui-agent-thinking-star {
+  .fanoquench-ui-agent-thinking-star {
     animation: none;
     transform: none;
     opacity: 0.7;
   }
 
-  .bui-agent-thinking-comet {
+  .fanoquench-ui-agent-thinking-comet {
     animation: none;
   }
 }
 
 /* Star glyphs read a touch heavier than the dot grids on light backgrounds;
  * soften only them (not the label) there. Dark mode keeps the full tone. */
-.bui-agent-thinking-stars {
+.fanoquench-ui-agent-thinking-stars {
   color: color-mix(in oklab, currentColor 75%, transparent);
 }
 
-.dark .bui-agent-thinking-stars {
+.dark .fanoquench-ui-agent-thinking-stars {
   color: inherit;
 }
 
 /* Composer Loader (components/application/composer-loader): the light band
  * orbiting the composer while the agent works. Dash segments on a
  * pathLength-normalized SVG stroke — the offset laps once per duration. */
-@keyframes bui-composer-loader-dash {
+@keyframes fanoquench-ui-composer-loader-dash {
   from {
     stroke-dashoffset: 0;
   }
@@ -629,7 +631,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bui-composer-loader-rect {
+  .fanoquench-ui-composer-loader-rect {
     animation: none !important;
   }
 }
@@ -637,7 +639,7 @@ body {
 /* Composer mic listening state (components/application/ai-chat): equalizer
  * bars dancing while voice input is active. Per-bar duration/delay come in
  * inline so the bars drift out of phase like real audio. */
-@keyframes bui-composer-mic-bars {
+@keyframes fanoquench-ui-composer-mic-bars {
   0%,
   100% {
     transform: scaleY(0.4);
@@ -648,19 +650,19 @@ body {
   }
 }
 
-.bui-composer-mic-bar {
-  animation: bui-composer-mic-bars 0.9s ease-in-out infinite;
+.fanoquench-ui-composer-mic-bar {
+  animation: fanoquench-ui-composer-mic-bars 0.9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bui-composer-mic-bar {
+  .fanoquench-ui-composer-mic-bar {
     animation: none;
     transform: scaleY(0.7);
   }
 }
 
 /* Shimmer sweep on a primary call to action (the Pro prompt card). */
-@keyframes bui-badge-shimmer {
+@keyframes fanoquench-ui-badge-shimmer {
   0% {
     transform: translateX(0) skewX(-12deg);
   }
@@ -670,12 +672,12 @@ body {
   }
 }
 
-.bui-badge-shimmer {
-  animation: bui-badge-shimmer 2.5s ease-in-out infinite;
+.fanoquench-ui-badge-shimmer {
+  animation: fanoquench-ui-badge-shimmer 2.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bui-badge-shimmer {
+  .fanoquench-ui-badge-shimmer {
       animation: none;
       opacity: 0;
     }

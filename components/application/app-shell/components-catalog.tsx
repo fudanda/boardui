@@ -139,9 +139,9 @@ function LocalExample({ entry }: { entry: Entry }) {
       <ModalHeader title={entry.name} description="Live local page · Appearance changes apply across this workspace." />
       <ModalBody>
         {appearance && <div className="mb-3 flex flex-wrap gap-2">
-          {(["boardui","ant","semi"] as const).map((preset,i) => <Button key={preset} size="small"
+          {(["fanoquench-ui","ant","semi"] as const).map((preset,i) => <Button key={preset} size="small"
             variant={appearance.value.preset === preset ? "primary" : "secondary"} onClick={() => appearance.change({preset})}>
-            {["BoardUI","Ant","Semi"][i]}</Button>)}
+            {["FanoQuench UI","Ant","Semi"][i]}</Button>)}
           {(["light","dark","system"] as const).map(mode => <Button key={mode} size="small" variant="secondary"
             aria-pressed={appearance.value.mode === mode} onClick={() => appearance.change({mode})}>{t(mode[0].toUpperCase() + mode.slice(1))}</Button>)}
         </div>}
@@ -194,7 +194,7 @@ function CatalogCard({ entry }: { entry: Entry }) {
   const base = useStarterBase();
   if (entry.status !== "shipped") {
     return localize((
-      <div className="flex flex-col gap-1 rounded-(--bui-menu-item-radius) border border-dashed border-border-button-default p-4">
+      <div className="flex flex-col gap-1 rounded-(--fanoquench-ui-menu-item-radius) border border-dashed border-border-button-default p-4">
         <div className="flex items-center gap-2">
           <span className="text-body-medium text-text-tertiary">{entry.name}</span>
           <Tag>Soon</Tag>
@@ -209,7 +209,7 @@ function CatalogCard({ entry }: { entry: Entry }) {
       href={(isGenerative(entry) ? SITE : base) + entry.href}
       {...(isGenerative(entry) ? { target: "_blank", rel: "noreferrer" } : {})}
       className={cx(
-        "group relative flex flex-col gap-1 rounded-(--bui-menu-item-radius) border border-border-button-default bg-background-primary-default p-4",
+        "group relative flex flex-col gap-1 rounded-(--fanoquench-ui-menu-item-radius) border border-border-button-default bg-background-primary-default p-4",
         "transition-[background-color,box-shadow] duration-150 ease",
         "hover:bg-background-primary-hover hover:shadow-xs",
         "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2",

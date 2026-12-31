@@ -21,7 +21,7 @@ import { cx } from "@/utils/cx";
 import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-on-outside-press";
 
 /**
- * Dropdown — the BoardUI popover-menu recipe as composable primitives, built
+ * Dropdown — the FanoQuench UI popover-menu recipe as composable primitives, built
  * on React Aria's DialogTrigger/Popover. Unlike Select (which picks a value
  * into a trigger), Dropdown is a free-form menu surface: grouped rows of
  * actions, headers, footers, whatever the panel needs.
@@ -53,7 +53,7 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  * State can be uncontrolled (omit isOpen/onOpenChange) — control it when the
  * trigger needs to react to the open state (e.g. rotating a chevron).
  *
- * `variant="compact"` on the DropdownPopover is BoardUI's compact dropdown,
+ * `variant="compact"` on the DropdownPopover is FanoQuench UI's compact dropdown,
  * the one Select opens and the sidebar's account menu wears: a 14px panel at
  * 4px padding over px-2 py-1.5 rows. Rows, group labels and dividers inside
  * it tighten to match, so nothing needs a className of its own.

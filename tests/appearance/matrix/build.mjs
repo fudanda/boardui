@@ -11,7 +11,7 @@ const cases = [];
 const routes = new Map();
 for (const entry of localEntries) {
   const slug = slugOf(entry);
-  const doc = JSON.parse(await readFile(".boardui-docs/" + slug + ".json", "utf8"));
+  const doc = JSON.parse(await readFile(".fanoquench-ui-docs/" + slug + ".json", "utf8"));
   for (const variant of Object.keys(doc.snippets)) {
     cases.push([slug, variant]);
     if (variant === "Page") routes.set(slug, slug === "chat-starter" ? "" : examples[slug][0]);

@@ -20,7 +20,7 @@ const scroll = "[data-slot=section-navigation] [data-slot=layout-scroll]";
 
 // Start with the default dictionary layout. Restore only this example's preference when done.
 export async function verifyPanelControls(page, origin) {
-  const key = "boardui:panes:v1:demo:admin:dictionaries";
+  const key = "fanoquench-ui:panes:v1:demo:admin:dictionaries";
   await open(page, origin, "dictionaries");
   const original = await page.evaluate(key => localStorage.getItem(key), key);
   const button = label => click(page, 'role:button[name="' + label + '"]');
@@ -146,7 +146,7 @@ export async function verifyDirectory(page, origin, kind) {
 }
 
 export async function verifyNavigationModes(page, origin) {
-  const storage = "boardui:appearance:v1";
+  const storage = "fanoquench-ui:appearance:v1";
   const layouts = ["vertical", "horizontal", "mixed", "double", "grouped"];
   const original = await page.evaluate(key => localStorage.getItem(key), storage);
   try {

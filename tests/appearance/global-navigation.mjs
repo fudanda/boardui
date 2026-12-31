@@ -34,7 +34,7 @@ export async function verifyGlobalNavigation(page, origin) {
     document.querySelector('[data-slot=settings-appearance] [aria-label="' + name + '"] [data-selected]')?.closest("label,button")?.textContent.trim()));
   assert.ok(initial.every(Boolean));
   try {
-    for (const preset of ["BoardUI", "Ant", "Semi"]) {
+    for (const preset of ["FanoQuench UI", "Ant", "Semi"]) {
       await radio(preset);
       for (const theme of ["Light", "Dark"]) {
         await click("text=" + theme);
@@ -51,7 +51,7 @@ export async function verifyGlobalNavigation(page, origin) {
             const names = primary?.querySelectorAll(":scope > a, :scope > button") ??
               panel.querySelectorAll("button[data-section], [role=group] > p");
             return {
-              style: document.documentElement.dataset.boarduiPreset,
+              style: document.documentElement.dataset.fanoquenchUiPreset,
               dark: document.documentElement.classList.contains("dark"),
               header: ["Preferences", "Notifications", "Quick Search", "Account menu"].every(label =>
                 !!frame.querySelector('[data-slot=navigation-header] button[aria-label="' + label + '"]')),
@@ -69,7 +69,7 @@ export async function verifyGlobalNavigation(page, origin) {
             };
           });
           assert.deepEqual(info, {
-            style: preset.toLowerCase(), dark: theme === "Dark", header: true, legacy: false,
+            style: preset.toLowerCase().replace(" ", "-"), dark: theme === "Dark", header: true, legacy: false,
             breadcrumb: ["Dashboard", "Overview"],
             primary: ["horizontal", "mixed", "double"].includes(mode), sidebar: name !== "Top", tabs: false,
             names: modules, active: "dashboards", expanded: name === "Left" ? "dashboards" : null,
@@ -108,7 +108,7 @@ export async function verifyGlobalNavigation(page, origin) {
             const panel = document.querySelector('[role=dialog][aria-label=Navigation] aside');
             const scroller = panel.querySelector("nav").closest(".overflow-y-auto");
             const overlay = scroller.nextElementSibling;
-            const header = panel.querySelector('[aria-label="BoardUI"]');
+            const header = panel.querySelector('[aria-label="FanoQuench UI"]');
             const headerY = header.getBoundingClientRect().top;
             const frames = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
             const read = () => [...overlay.children].map(el => Number(el.style.opacity));

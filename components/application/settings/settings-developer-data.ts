@@ -7,8 +7,8 @@
 
 export const DEVELOPER_SERVER_PORT = 4517;
 export const DEVELOPER_SERVER_ADDRESS = `http://localhost:${DEVELOPER_SERVER_PORT}`;
-export const DEVELOPER_LOGS_PATH = "~/Library/Logs/BoardUI";
-export const DEVELOPER_CONFIG_PATH = "~/.boardui/config.json";
+export const DEVELOPER_LOGS_PATH = "~/Library/Logs/FanoQuench UI";
+export const DEVELOPER_CONFIG_PATH = "~/.fanoquench-ui/config.json";
 
 export type DeveloperLogLevel = "error" | "warning" | "info" | "debug" | "trace";
 

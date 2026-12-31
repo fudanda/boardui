@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { appearance, frames, matrix } from "./enterprise.mjs";
 
-const menuKey = "boardui:table:v1:demo:admin:menus";
-const sampleKey = "boardui:table:v1:examples:requests";
-const lang = "boardui:language:v1";
-const table = ".bui-pro-table";
+const menuKey = "fanoquench-ui:table:v1:demo:admin:menus";
+const sampleKey = "fanoquench-ui:table:v1:examples:requests";
+const lang = "fanoquench-ui:language:v1";
+const table = ".fanoquench-ui-pro-table";
 
 async function colors(page) {
   return page.evaluate(() => {
@@ -16,7 +16,7 @@ async function colors(page) {
       ctx.fillRect(0, 0, 1, 1);
       return [...ctx.getImageData(0, 0, 1, 1).data];
     };
-    return [...document.querySelectorAll(".bui-pro-table > tbody > tr[data-key]")].map(row =>
+    return [...document.querySelectorAll(".fanoquench-ui-pro-table > tbody > tr[data-key]")].map(row =>
       [...row.cells].map(pixel));
   });
 }
@@ -89,7 +89,7 @@ export async function verifyTableSettings(page, origin) {
     await size(1024);
     assert.equal(await page.evaluate(s => getComputedStyle(document.querySelector(s).closest("th")).position, handle), "sticky");
     await page.reload();
-    await page.waitForSelector("table.bui-striped.bui-bordered.bui-table-sm");
+    await page.waitForSelector("table.fanoquench-ui-striped.fanoquench-ui-bordered.fanoquench-ui-table-sm");
     assert.deepEqual(await headers(), ["__tree", "code", "type", "enabled", "actions"]);
     await page.hover('button[aria-label="表格设置"]');
     const layouts = await matrix(page, async () => {

@@ -33,7 +33,7 @@ export function MasterDetailLayout({
 }: MasterDetailLayoutProps) {
   const t = useTranslate();
   const controlled = layout !== undefined;
-  const storedKey = !controlled && preferenceKey ? "boardui:panes:v1:" + preferenceKey : undefined;
+  const storedKey = !controlled && preferenceKey ? "fanoquench-ui:panes:v1:" + preferenceKey : undefined;
   const defaults: PaneLayout = { width: defaultWidth, position: "start", collapsed: false };
   const [local, setLocal] = useState(defaults);
   useLayoutEffect(() => {
@@ -79,7 +79,7 @@ export function MasterDetailLayout({
     onWidthChange={width => update({ ...value, width })}
     primary={<div ref={list} tabIndex={-1} className="h-full outline-none">{master(select)}</div>}
     secondary={compact => (
-      <section data-slot="detail-panel" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
+      <section data-slot="detail-panel" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
         <header className="flex flex-wrap items-center gap-2 border-b border-separator-border px-3 py-2.5">
           {compact ? <Button size="small" variant="ghost" ref={back} leadingIcon={RiArrowLeftLine}
             onClick={() => { pendingFocus.current = "list"; setOpened(false); }}>{t("Back to list")}</Button> :

@@ -38,7 +38,7 @@ export function PatientInfoCard({ className, patient }: {
   return localize((
     <section data-slot="patient-info-card"
       className={cx(
-        "flex min-h-[330px] w-full min-w-0 flex-col items-center gap-[15px] rounded-[var(--bui-app-panel,20px)] bg-background-secondary-default px-2.5 pt-6 pb-2.5",
+        "flex min-h-[330px] w-full min-w-0 flex-col items-center gap-[15px] rounded-[var(--fanoquench-ui-app-panel,20px)] bg-background-secondary-default px-2.5 pt-6 pb-2.5",
         className,
       )}
     >
@@ -58,7 +58,7 @@ export function PatientInfoCard({ className, patient }: {
         {DETAILS.map((detail, index) => (
           <div
             key={detail.label}
-            className="flex w-full flex-wrap items-center justify-between gap-x-2 rounded-(--bui-menu-item-radius) bg-background-inner-default px-2.5 py-2"
+            className="flex w-full flex-wrap items-center justify-between gap-x-2 rounded-(--fanoquench-ui-menu-item-radius) bg-background-inner-default px-2.5 py-2"
           >
             <div className="flex items-center gap-1.5">
               <detail.icon className="size-4 shrink-0 text-text-secondary" aria-hidden />

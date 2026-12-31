@@ -29,7 +29,7 @@ const styles = sortCx({
   withContent: {
     single: "flex items-center gap-3",
     double: "flex items-center border-y border-separator-border py-2.5",
-    fill: "flex items-center rounded-(--bui-control-radius) bg-background-secondary-default px-4 py-2.5",
+    fill: "flex items-center rounded-(--fanoquench-ui-control-radius) bg-background-secondary-default px-4 py-2.5",
   },
   empty: {
     single: "h-px bg-separator-border",
@@ -39,7 +39,7 @@ const styles = sortCx({
 });
 
 /**
- * Horizontal content divider with three BoardUI surface treatments.
+ * Horizontal content divider with three FanoQuench UI surface treatments.
  *
  * `single` places content within one continuous hairline, `double` frames it
  * with a line above and below, and `fill` uses the secondary surface color.

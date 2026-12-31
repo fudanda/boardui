@@ -1,5 +1,5 @@
 /**
- * Shared visual recipe for BoardUI menu surfaces.
+ * Shared visual recipe for FanoQuench UI menu surfaces.
  *
  * Select and Dropdown intentionally keep their distinct React Aria semantics
  * (single-value listbox vs. action menu), while consuming the same panel,
@@ -9,7 +9,7 @@ export const MENU_POPOVER_SURFACE = [
   // z-110 sits above the modal layer (z-100), so menus opened inside a
   // Modal or Drawer render over it rather than behind its backdrop.
   "z-110 max-w-[calc(100vw-32px)] overflow-y-auto",
-  "rounded-[var(--bui-menu-surface-radius,var(--radius-2xl))] border border-border-button-default bg-background-primary-default p-2.5 shadow-dropdown",
+  "rounded-[var(--fanoquench-ui-menu-surface-radius,var(--radius-2xl))] border border-border-button-default bg-background-primary-default p-2.5 shadow-dropdown",
   "transition duration-150 ease-out",
   "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
   "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
@@ -20,14 +20,14 @@ export const MENU_POPOVER_SURFACE = [
 export const MENU_POPOVER_WIDTH = "w-[266px]";
 
 /**
- * BoardUI's compact dropdown (the project board's and the chat's menus, and
+ * FanoQuench UI's compact dropdown (the project board's and the chat's menus, and
  * the canvas editor's app menus): a 14px panel at 4px padding over
- * px-2 py-[var(--bui-menu-py,0.375rem)] rows. Layered over `MENU_POPOVER_SURFACE` and `MENU_ITEM`; the
+ * px-2 py-[var(--fanoquench-ui-menu-py,0.375rem)] rows. Layered over `MENU_POPOVER_SURFACE` and `MENU_ITEM`; the
  * rows' 10px radius sits concentric 4px inside the panel's 14px.
  */
-export const MENU_POPOVER_COMPACT = "rounded-(--bui-menu-radius) p-1";
+export const MENU_POPOVER_COMPACT = "rounded-(--fanoquench-ui-menu-radius) p-1";
 
-export const MENU_ITEM_COMPACT = "px-[var(--bui-menu-px,0.5rem)] py-[var(--bui-menu-py,0.375rem)]";
+export const MENU_ITEM_COMPACT = "px-[var(--fanoquench-ui-menu-px,0.5rem)] py-[var(--fanoquench-ui-menu-py,0.375rem)]";
 
 /**
  * `DropdownDivider` bleeds through the default p-2.5 panel; in the compact
@@ -38,7 +38,7 @@ export const MENU_DIVIDER_COMPACT = "-mx-1 my-0";
 export const MENU_ITEMS_CONTAINER = "flex w-full flex-col gap-1 outline-none";
 
 export const MENU_ITEM = [
-  "flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-[var(--bui-menu-px,0.5rem)] py-[var(--bui-menu-py,0.5rem)] text-start",
+  "flex w-full cursor-pointer items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) px-[var(--fanoquench-ui-menu-px,0.5rem)] py-[var(--fanoquench-ui-menu-py,0.5rem)] text-start",
   "text-text-primary outline-none transition-colors",
 ].join(" ");
 

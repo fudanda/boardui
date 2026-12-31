@@ -7,7 +7,7 @@ import { appearance, frames, matrix } from "./enterprise.mjs";
 
 const size = (page, width) => page.cdp("Emulation.setDeviceMetricsOverride",
   { width, height: 844, deviceScaleFactor: 1, mobile: false });
-const locale = "boardui:language:v1";
+const locale = "fanoquench-ui:language:v1";
 const report = "[data-slot=import-report]";
 const dialog = "[role=dialog]";
 const root = "[data-slot=detail-panel]";
@@ -16,7 +16,7 @@ const valid = 'name,email\n测试姓名,alex.chen@example.com\n"转入, 用户",
 const invalid = "name,email\nMissing,bad\nFirst,case@example.org\nAgain,CASE@example.org\nWrong,other@example.org,extra";
 
 async function session(page) {
-  const dir = await mkdtemp(join(tmpdir(), "boardui-transfer-"));
+  const dir = await mkdtemp(join(tmpdir(), "fanoquench-ui-transfer-"));
   const original = await page.evaluate(k => localStorage.getItem(k), locale);
   await size(page, 1440);
   await appearance(page, { [locale]: "zh-CN" });

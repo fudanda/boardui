@@ -60,7 +60,7 @@ export const PLUGIN_CATALOG: Plugin[] = [
   {
     id: "code-review",
     name: "Code review",
-    publisher: "BoardUI",
+    publisher: "FanoQuench UI",
     version: "2.3.1",
     description: "Reviews your diff before you commit and flags risky changes.",
     icon: RiGitPullRequestLine,
@@ -80,7 +80,7 @@ export const PLUGIN_CATALOG: Plugin[] = [
   {
     id: "token-sync",
     name: "Token sync",
-    publisher: "BoardUI",
+    publisher: "FanoQuench UI",
     version: "3.1.0",
     description: "Keeps design tokens in step between your design files and code.",
     icon: RiPaletteLine,
@@ -140,7 +140,7 @@ export const PLUGIN_CATALOG: Plugin[] = [
   {
     id: "icon-finder",
     name: "Icon finder",
-    publisher: "BoardUI",
+    publisher: "FanoQuench UI",
     version: "1.0.3",
     description: "Searches thousands of icons and drops them into your code.",
     icon: RiShapesLine,

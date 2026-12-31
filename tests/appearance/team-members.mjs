@@ -4,7 +4,7 @@ import { settle } from "./pilot.mjs";
 
 // Run on an isolated local /settings/people page. Restore the exact preference on exit.
 export async function verifyTeamLayouts(p) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const report = [];
   try {
@@ -16,7 +16,7 @@ export async function verifyTeamLayouts(p) {
           [key, { preset, mode, density, fontSize, accent: { kind: "default" }, motion: "reduced" }]);
         await p.reload();
         await p.waitForFunction(([style, dark, spacing, size]) =>
-          document.documentElement.dataset.boarduiPreset === style &&
+          document.documentElement.dataset.fanoquenchUiPreset === style &&
           document.documentElement.dataset.density === spacing &&
           document.documentElement.dataset.fontSize === size &&
           document.documentElement.classList.contains("dark") === dark &&
@@ -26,7 +26,7 @@ export async function verifyTeamLayouts(p) {
           await p.cdp("Emulation.setDeviceMetricsOverride", { width, height: 880, deviceScaleFactor: 1, mobile: false });
           await settle(p);
           const overflows = await p.evaluate(() => {
-            const selectors = "main, main header, [data-slot=shell-content], [data-slot=data-table], .bui-table-scroller, main [data-slot=segmented-control], main [data-slot=stat-card]";
+            const selectors = "main, main header, [data-slot=shell-content], [data-slot=data-table], .fanoquench-ui-table-scroller, main [data-slot=segmented-control], main [data-slot=stat-card]";
             return [...document.querySelectorAll(selectors)].filter(el =>
               el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth + 1
             ).map(el => [el.dataset.slot || el.tagName, el.clientWidth, el.scrollWidth]);

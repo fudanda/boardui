@@ -22,8 +22,8 @@ import { cx } from "@/utils/cx";
  * React Aria's `Column`, `Row`, `Cell`, `TableHeader` and `TableBody` are
  * *collection* components: React Aria introspects them at build time, so they
  * can't be wrapped in custom components without losing that behaviour. We
- * therefore re-export them as-is and apply BoardUI styling through scoped CSS
- * keyed on `.bui-table` (see styles/components/table.css). Only the root `<Table>` is
+ * therefore re-export them as-is and apply FanoQuench UI styling through scoped CSS
+ * keyed on `.fanoquench-ui-table` (see styles/components/table.css). Only the root `<Table>` is
  * wrapped — to add the scroll container and the size flag.
  *
  * Sizes: `md` (h-16 rows) and `sm` (h-12 rows), set once via `data-size`.
@@ -100,8 +100,8 @@ function useOverlayScrollbar(
       const hiddenLeft = Math.min(max, Math.max(0, rtl ? max + scroller.scrollLeft : scroller.scrollLeft));
       const hiddenRight = max - hiddenLeft;
       const fade = (hidden: number) => `${Math.min(1, hidden / EDGE_FADE_DISTANCE) * EDGE_FADE_WIDTH}px`;
-      scroller.style.setProperty("--bui-table-fade-left", fade(hiddenLeft));
-      scroller.style.setProperty("--bui-table-fade-right", fade(hiddenRight));
+      scroller.style.setProperty("--fanoquench-ui-table-fade-left", fade(hiddenLeft));
+      scroller.style.setProperty("--fanoquench-ui-table-fade-right", fade(hiddenRight));
 
       const trackWidth = track.clientWidth;
       const thumbWidth = Math.min(
@@ -114,8 +114,8 @@ function useOverlayScrollbar(
 
     const measure = () => {
       rtl = getComputedStyle(scroller).direction === "rtl";
-      const header = scroller.querySelector<HTMLElement>(".bui-sticky-header thead");
-      if (header) root.style.setProperty("--bui-header-height", header.offsetHeight + "px");
+      const header = scroller.querySelector<HTMLElement>(".fanoquench-ui-sticky-header thead");
+      if (header) root.style.setProperty("--fanoquench-ui-header-height", header.offsetHeight + "px");
       update();
     };
 
@@ -195,17 +195,17 @@ export function Table({ size: requestedSize, stickyHeader, scrollKey, className,
 
   return (
     <div ref={rootRef} className="group/table-scroll relative isolate w-full">
-      <div ref={scrollerRef} onScroll={stickyHeader ? onScroll : undefined} className={cx("bui-table-scroller w-full overflow-x-auto", containerClassName)}>
+      <div ref={scrollerRef} onScroll={stickyHeader ? onScroll : undefined} className={cx("fanoquench-ui-table-scroller w-full overflow-x-auto", containerClassName)}>
         <AriaTable
           data-slot="table"
           data-size={size}
           data-auto-size={requestedSize === undefined || undefined}
           ref={ref}
           {...props}
-          className={cx("bui-table", stickyHeader && "bui-sticky-header", size === "sm" && "bui-table-sm", className)}
+          className={cx("fanoquench-ui-table", stickyHeader && "fanoquench-ui-sticky-header", size === "sm" && "fanoquench-ui-table-sm", className)}
         />
       </div>
-      {stickyHeader && <ScrollFade progress={progress} className="top-(--bui-header-height)" />}
+      {stickyHeader && <ScrollFade progress={progress} className="top-(--fanoquench-ui-header-height)" />}
       <div
         ref={trackRef}
         aria-hidden

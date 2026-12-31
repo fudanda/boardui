@@ -65,7 +65,7 @@ export function WorkspacePage({ item }: { item?: NavigationItem }) {
         <SegmentedControlItem id="active">{t("Active")}</SegmentedControlItem>
       </SegmentedControl>
     </div>
-    <ul className="divide-y divide-separator-border rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default px-4">
+    <ul className="divide-y divide-separator-border rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border border-border-button-default px-4">
       {rows.slice(0, activeOnly ? 2 : 3).map((name, i) => (
         <li key={name} className="flex items-center gap-3 py-4">
           <Avatar size="sm" initials={["AW", "LM", "MC"][i]} color={i === 0 ? "blue" : "neutral"} />

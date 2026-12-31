@@ -20,7 +20,7 @@ export async function verifyGrid(p) {
     const grid = document.querySelector("[data-data-grid]");
     const editor = body.querySelector('[data-grid-cell="104:0"] input');
     return {
-      preset: document.documentElement.dataset.boarduiPreset,
+      preset: document.documentElement.dataset.fanoquenchUiPreset,
       pitch: Number(grid.dataset.rowHeight),
       top: body.scrollTop,
       changes: Number(document.querySelector("[data-grid-changes]").value),
@@ -42,8 +42,8 @@ export async function verifyGrid(p) {
     window.gridDraft.setSelectionRange(1, 4);
   });
   for (const [shortcut, preset, pitch, top] of [
-    ["d", "boardui", 36, 3600], ["s", "ant", 36, 3600],
-    ["s", "semi", 36, 3600], ["d", "semi", 44, 4400], ["s", "boardui", 44, 4400],
+    ["d", "fanoquench-ui", 36, 3600], ["s", "ant", 36, 3600],
+    ["s", "semi", 36, 3600], ["d", "semi", 44, 4400], ["s", "fanoquench-ui", 44, 4400],
   ]) {
     await key("Alt+Shift+" + shortcut);
     const s = await state();
@@ -118,10 +118,10 @@ export async function verifyTable(p) {
   await settle(p);
   const row = () => p.evaluate(() => document.querySelector("[data-slot=data-table] tbody tr").offsetHeight);
   // The actions column is 32px even when the compact Select is only 24px.
-  for (const [preset, normal, compact] of [["boardui", 59, 45], ["ant", 65, 41], ["semi", 65, 45]]) {
-    if (preset !== "boardui") await p.keyboard.press("Alt+Shift+s");
+  for (const [preset, normal, compact] of [["fanoquench-ui", 59, 45], ["ant", 65, 41], ["semi", 65, 45]]) {
+    if (preset !== "fanoquench-ui") await p.keyboard.press("Alt+Shift+s");
     await settle(p);
-    assert.equal(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), preset);
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset), preset);
     for (const height of [normal, compact]) {
       await settle(p);
       assert.equal(await row(), height);
@@ -130,8 +130,8 @@ export async function verifyTable(p) {
         return [...actions.querySelectorAll("button, [data-slot=skeleton]")].map(el =>
           [el.offsetWidth, el.offsetHeight, getComputedStyle(el).borderRadius]);
       });
-      const size = { boardui: 32, ant: 28, semi: 24 }[preset];
-      const radius = { boardui: "8px", ant: "4px", semi: "3px" }[preset];
+      const size = { "fanoquench-ui": 32, ant: 28, semi: 24 }[preset];
+      const radius = { "fanoquench-ui": "8px", ant: "4px", semi: "3px" }[preset];
       const expected = Array(3).fill([size, size, radius]);
       assert.deepEqual(await actionSizes(), expected);
       await p.click("text=显示加载骨架");

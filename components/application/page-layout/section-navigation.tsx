@@ -64,7 +64,7 @@ export function SectionNavigation({ sections, label, onActiveChange }: SectionNa
         {sections.map(({ id, label }, i) => <Button key={id} variant="ghost" size="small" onClick={() => jump(id)}
           aria-current={id === current ? "location" : undefined} aria-controls={base + "-" + i}
           className={cx("max-w-full [&_[data-slot=button-label]]:truncate", id === current ?
-            "bg-[var(--bui-selected-bg,var(--color-tab-count-selected-background))] text-(--bui-emphasis)" :
+            "bg-[var(--fanoquench-ui-selected-bg,var(--color-tab-count-selected-background))] text-(--fanoquench-ui-emphasis)" :
             "bg-transparent text-text-secondary hover:bg-background-secondary-hover")}>{label}</Button>)}
       </div>
       <div className="@md/sections:hidden">

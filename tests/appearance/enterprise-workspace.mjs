@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { appearance, frames, matrix } from "./enterprise.mjs";
 
-const key = "boardui:workspace:v1:demo:studio";
+const key = "fanoquench-ui:workspace:v1:demo:studio";
 const slot = "[data-slot=workspace-content]";
 const layouts = ["vertical", "horizontal", "mixed", "double", "grouped"];
 const width = (page, width) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: false });
@@ -71,7 +71,7 @@ export async function verifyEnterpriseWorkspace(page) {
 
 export async function verifyWorkspaceActions(page) {
   const { snapshot, click, button, fill, closed } = controls(page);
-  const locale = "boardui:language:v1";
+  const locale = "fanoquench-ui:language:v1";
   const original = await page.evaluate(keys => Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), [key, locale]);
   const note = 'input[placeholder="为当前标签页添加备注"]';
   const order = () => page.evaluate(() => [...document.querySelectorAll("[data-workspace-key]")].map(el => el.dataset.workspaceKey));

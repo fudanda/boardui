@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { appearance, frames } from "./enterprise.mjs";
 
-const style = "boardui:appearance:v1";
-const language = "boardui:language:v1";
+const style = "fanoquench-ui:appearance:v1";
+const language = "fanoquench-ui:language:v1";
 const viewport = (page, width) => page.cdp("Emulation.setDeviceMetricsOverride",
   { width, height: 844, deviceScaleFactor: 1, mobile: false });
 
@@ -51,7 +51,7 @@ export async function verifyEnterpriseJourney(page) {
     await frames(page);
     assert.deepEqual(await page.evaluate(() => {
       const html = document.documentElement;
-      return [html.dataset.boarduiPreset, html.classList.contains("dark"), html.lang,
+      return [html.dataset.fanoquenchUiPreset, html.classList.contains("dark"), html.lang,
         document.querySelector('aside a[aria-current=page]')?.getAttribute("href")];
     }), [preset, mode === "dark", lang, href], path);
   };
@@ -65,7 +65,7 @@ export async function verifyEnterpriseJourney(page) {
           const actual = await page.evaluate(s => {
             const html = document.documentElement;
             const box = document.querySelector(s)?.getBoundingClientRect();
-            return [html.dataset.boarduiPreset, html.classList.contains("dark"), html.lang, innerWidth,
+            return [html.dataset.fanoquenchUiPreset, html.classList.contains("dark"), html.lang, innerWidth,
               html.scrollWidth <= innerWidth + 1, !!box?.width && box.left >= -1 && box.right <= innerWidth + 1];
           }, selector);
           assert.deepEqual(actual, [preset, mode === "dark", lang, width, true, true], selector);
@@ -84,7 +84,7 @@ export async function verifyEnterpriseJourney(page) {
   try {
     await viewport(page, 1440);
     await page.waitForSelector(view);
-    for (const preset of ["boardui", "ant", "semi"]) {
+    for (const preset of ["fanoquench-ui", "ant", "semi"]) {
       await set(preset, "light", "zh-CN");
       await activateRowAction(view);
       await page.waitForSelector("[role=dialog] input[name=name][readonly]");

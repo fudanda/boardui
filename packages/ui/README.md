@@ -1,0 +1,57 @@
+# FanoQuench UI
+
+React 19 ESM components. Install the checked local archive alongside matching React and React DOM versions satisfying `^19.2.4`. Load the compiled stylesheet once in the application entry. It includes Tailwind preflight, semantic tokens, control styles and all three presets. The host supplies fonts. No Tailwind scanner or source alias is needed.
+
+```tsx
+import { Button, FanoQuenchUIProvider } from "@fanoquench/ui";
+import "@fanoquench/ui/styles.css";
+
+export function Example() {
+  return <FanoQuenchUIProvider locale="zh-CN" defaultValue={{ preset: "fanoquench-ui", mode: "system" }}>
+    <Button>保存</Button>
+  </FanoQuenchUIProvider>;
+}
+```
+
+Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `value` and `onChange` or `useAppearance().change`. The provider applies the preset to `html[data-fanoquench-ui-preset]`, including portalled content. Use BCP 47 locales for direction. English and Simplified Chinese control labels are built in. Set matching lang and dir on the document for server rendering. The host owns its data and persistence. Omit `persist` and supply ProTable's `preference` and `onPreferenceChange` for host-managed settings.
+
+| Entry | Main API |
+| --- | --- |
+| `@fanoquench/ui/button` | Button, ButtonLink, buttonStyles |
+| `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference |
+| `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState |
+| `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationGroup |
+| `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds |
+| `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
+| `@fanoquench/ui/feedback` | Banner, toast, Toaster |
+
+All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+
+### Controlled confirmation
+
+Mount one `<Toaster />` inside the provider. Keep the dialog mounted outside changing rows. Return the submission promise from `onConfirm`. A rejection keeps the dialog open. Handle errors inside the dialog and use a toast after success.
+
+```tsx
+import { useState } from "react";
+import { AlertDialog } from "@fanoquench/ui/modal";
+import { Banner, toast } from "@fanoquench/ui/feedback";
+
+export function ConfirmRemoval({ open, setOpen, remove }: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  remove: () => Promise<void>;
+}) {
+  const [failed, setFailed] = useState(false);
+  return <AlertDialog isOpen={open} title="Remove item?" cancelLabel="Cancel"
+    confirmLabel="Remove" pendingLabel="Removing…"
+    onOpenChange={next => { setFailed(false); setOpen(next); }}
+    onConfirm={async () => { setFailed(false); await remove(); toast.success("Removed"); }}
+    onConfirmError={() => setFailed(true)}>
+    {failed && <Banner tone="error">Could not remove this item. Try again.</Banner>}
+  </AlertDialog>;
+}
+```
+
+For custom content, compose `Modal` with `ModalHeader`, `ModalBody` and `ModalFooter`. Pass `isOpen` and guard every close path in `onOpenChange`. During a save, set `isDismissable={false}`, `isKeyboardDismissDisabled`, hide the header close button and disable Cancel. Use `pending` on the submit Button. If the original trigger disappears, the host can focus a surviving control after the overlay exits. Respect focus already moved by the user or another dialog.
+
+The original MIT copyright notice is in LICENSE. See NOTICE for the origin and dependencies.

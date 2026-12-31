@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * BoardUI theme tokens
+ * FanoQuench UI theme tokens
  *
  * Layered as Tailwind v4 expects:
  *   @theme { ... }     primitives + ramp overrides → Tailwind utilities
@@ -45,7 +45,7 @@
   --color-accent-950: var(--color-blue-950);
 
   /* Locale stacks are defined in typography.css. */
-  --font-sans: var(--bui-font-default);
+  --font-sans: var(--fanoquench-ui-font-default);
 
   /* Monospace ramp for code blocks. Loaded via next/font in app/layout.tsx
    * (--font-mono-source → JetBrains Mono). Figma's spec uses IBM Plex Mono;
@@ -965,11 +965,11 @@
     border-color var(--button-transition-ms) ease,
     box-shadow var(--button-transition-ms) ease,
     color var(--button-transition-ms) ease,
-    transform var(--bui-button-release-ms, 420ms) cubic-bezier(0.4, 0, 0.2, 1);
+    transform var(--fanoquench-ui-button-release-ms, 420ms) cubic-bezier(0.4, 0, 0.2, 1);
 
   &:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: var(--bui-button-press, scale(0.98));
-    transition-duration: var(--button-transition-ms), var(--button-transition-ms), var(--button-transition-ms), var(--button-transition-ms), var(--bui-button-release-ms, 220ms);
+    transform: var(--fanoquench-ui-button-press, scale(0.98));
+    transition-duration: var(--button-transition-ms), var(--button-transition-ms), var(--button-transition-ms), var(--button-transition-ms), var(--fanoquench-ui-button-release-ms, 220ms);
   }
 
   &:disabled,
@@ -987,7 +987,7 @@
   position: relative;
   isolation: isolate;
   background-image: var(--gradient-button-primary-default);
-  background-color: var(--bui-primary-default, transparent);
+  background-color: var(--fanoquench-ui-primary-default, transparent);
 
   &::before {
     content: "";
@@ -997,7 +997,7 @@
     pointer-events: none;
     border-radius: inherit;
     background-image: var(--gradient-button-primary-hover);
-    background-color: var(--bui-primary-hover, transparent);
+    background-color: var(--fanoquench-ui-primary-hover, transparent);
     opacity: 0;
     transition: opacity var(--button-transition-ms) ease;
   }
@@ -1006,7 +1006,7 @@
   }
   &:active:not(:disabled):not([aria-disabled="true"]) {
     background-image: var(--gradient-button-primary-active);
-    background-color: var(--bui-primary-active, transparent);
+    background-color: var(--fanoquench-ui-primary-active, transparent);
   }
   &:active:not(:disabled):not([aria-disabled="true"])::before {
     opacity: 0;
@@ -1014,7 +1014,7 @@
   &:disabled,
   &[aria-disabled="true"] {
     background-image: var(--gradient-button-primary-disabled);
-    background-color: var(--bui-primary-disabled, transparent);
+    background-color: var(--fanoquench-ui-primary-disabled, transparent);
   }
   &:disabled::before,
   &[aria-disabled="true"]::before {
@@ -1026,7 +1026,7 @@
   position: relative;
   isolation: isolate;
   background-image: var(--gradient-button-danger-default);
-  background-color: var(--bui-danger-default, transparent);
+  background-color: var(--fanoquench-ui-danger-default, transparent);
 
   &::before {
     content: "";
@@ -1036,7 +1036,7 @@
     pointer-events: none;
     border-radius: inherit;
     background-image: var(--gradient-button-danger-hover);
-    background-color: var(--bui-danger-hover, transparent);
+    background-color: var(--fanoquench-ui-danger-hover, transparent);
     opacity: 0;
     transition: opacity var(--button-transition-ms) ease;
   }
@@ -1045,7 +1045,7 @@
   }
   &:active:not(:disabled):not([aria-disabled="true"]) {
     background-image: var(--gradient-button-danger-active);
-    background-color: var(--bui-danger-active, transparent);
+    background-color: var(--fanoquench-ui-danger-active, transparent);
   }
   &:active:not(:disabled):not([aria-disabled="true"])::before {
     opacity: 0;
@@ -1053,7 +1053,7 @@
   &:disabled,
   &[aria-disabled="true"] {
     background-image: var(--gradient-button-danger-disabled);
-    background-color: var(--bui-danger-disabled, transparent);
+    background-color: var(--fanoquench-ui-danger-disabled, transparent);
   }
   &:disabled::before,
   &[aria-disabled="true"]::before {

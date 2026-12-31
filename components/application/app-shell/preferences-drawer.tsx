@@ -12,7 +12,7 @@ export function PreferencesDrawer({ open, onOpenChange }: { open: boolean; onOpe
   const t = useTranslate();
   const appearance = useAppearance();
   return <Drawer placement="end" isOpen={open} onOpenChange={onOpenChange}
-    overlayClassName="[--bui-drawer-width:30rem]">
+    overlayClassName="[--fanoquench-ui-drawer-width:30rem]">
     <DrawerHeader title={t("Preferences")} closeLabel={t("Close preferences")} />
     <DrawerBody><SettingsAppearance preferences /></DrawerBody>
     <DrawerFooter className="flex-row items-center justify-between sm:justify-between">

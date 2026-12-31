@@ -27,10 +27,10 @@ import { ACCENT_OPTIONS, FONT_SIZES, THEME_CHOICES, type ThemeChoice } from "./s
 import { DesignStylePreview, ThemePreview } from "./settings-appearance-preview";
 
 // Standalone legacy settings may be mounted without the application provider.
-const PREFERENCE_KEY = "boardui:theme-preference";
+const PREFERENCE_KEY = "fanoquench-ui:theme-preference";
 const noSubscription = () => () => {};
 const noPreference = () => false;
-const PREFERENCE_EVENT = "boardui:theme-preference-change";
+const PREFERENCE_EVENT = "fanoquench-ui:theme-preference-change";
 let followsSystemFallback = false;
 
 function readFollowsSystem(): boolean {
@@ -347,10 +347,10 @@ export function SettingsAppearance({ preferences = false }: { preferences?: bool
                         isHovered && "scale-110",
                       )}
                       style={{
-                        background: appearance && appearance.value.preset !== "boardui" ? TAILWIND_RAMPS[option.id][500] : `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
+                        background: appearance && appearance.value.preset !== "fanoquench-ui" ? TAILWIND_RAMPS[option.id][500] : `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
                       }}
                     >
-                      {(!appearance || appearance.value.preset === "boardui") && <AccentGloss />}
+                      {(!appearance || appearance.value.preset === "fanoquench-ui") && <AccentGloss />}
                       {isSelected && (
                         <span
                           aria-hidden

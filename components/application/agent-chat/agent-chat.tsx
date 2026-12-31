@@ -36,9 +36,9 @@ import { cx } from "@/utils/cx";
  */
 
 const ENDPOINT = "/api/chat";
-const STORAGE_KEY = "boardui:agent-chat-threads";
+const STORAGE_KEY = "fanoquench-ui:agent-chat-threads";
 /** Remembered so a reload of a keyless deploy lands back in the demo, not on the notice. */
-const DEMO_KEY = "boardui:agent-chat-demo";
+const DEMO_KEY = "fanoquench-ui:agent-chat-demo";
 /** Enough history to be useful without letting localStorage grow unbounded. */
 const MAX_THREADS = 30;
 
@@ -333,7 +333,7 @@ export function AgentChat({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "boardui-chats.json";
+    link.download = "fanoquench-ui-chats.json";
     // In the document because some browsers ignore click() on a detached
     // anchor, and revoked a tick later rather than immediately: revoking in the
     // same turn can kill the URL before the browser has read the blob, which
@@ -365,7 +365,7 @@ export function AgentChat({
   return <StarterFrame chat contained={contained} className={className}>
     {localize((
       <div className="relative flex min-h-0 min-w-0 flex-1 gap-3 overflow-hidden">
-        <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] bg-background-secondary-default">
+        <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] bg-background-secondary-default">
             <header
               className={cx(
                 "absolute inset-x-0 top-0 z-10 flex h-12 items-center gap-2 border-b px-4 pt-[7px] transition-colors",
@@ -523,7 +523,7 @@ function SetupNotice({ onSkip }: { onSkip: () => void }) {
   const localize = useTemplateCopy();
   return localize((
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-      <div className="flex max-w-md flex-col gap-3 rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-primary-default p-6 shadow-card">
+      <div className="flex max-w-md flex-col gap-3 rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-primary-default p-6 shadow-card">
         <h2 className="text-headline-medium text-text-primary">Add an API key to start</h2>
         <p className="text-body-regular text-text-secondary">
           The chat is wired up and ready. It needs a model provider key before it can answer.

@@ -31,8 +31,8 @@ for (const file of dependencies([
 ]).files) all.add(file);
 const source = [...all].map(read).join("\n");
 const slots = new Set(parts(source));
-const tokens = code => new Set(code.match(/--bui-[a-z0-9-]+/g));
-const definitions = code => new Set([...code.matchAll(/(--bui-[\w-]+)\s*:/g)].map(m => m[1]));
+const tokens = code => new Set(code.match(/--fanoquench-ui-[a-z0-9-]+/g));
+const definitions = code => new Set([...code.matchAll(/(--fanoquench-ui-[\w-]+)\s*:/g)].map(m => m[1]));
 const shared = core.map(read).join("\n");
 const layout = read("app/layout.tsx");
 const contract = {};
@@ -41,19 +41,19 @@ assert.equal(new Set(presets.map(p => p.id)).size, presets.length);
 
 // Audit every standalone combination. A different preset must never supply a missing token.
 for (const { id, entry } of presets) {
-  const extra = id === "boardui" ? "" : read(entry);
+  const extra = id === "fanoquench-ui" ? "" : read(entry);
   const overrides = definitions(extra);
-  if (id !== "boardui") {
+  if (id !== "fanoquench-ui") {
     assert.ok(layout.includes('import "@/' + entry + '"'), "missing application import " + entry);
-    assert.ok(extra.includes("--bui-" + id + "-ready: 1"), id + " missing readiness flag");
-    assert.ok(extra.includes('data-boardui-preset="' + id + '"'), id + " missing root scope");
+    assert.ok(extra.includes("--fanoquench-ui-" + id + "-ready: 1"), id + " missing readiness flag");
+    assert.ok(extra.includes('data-fanoquench-ui-preset="' + id + '"'), id + " missing root scope");
     counts[id + "Overrides"] = overrides.size;
   }
   const css = shared + "\n" + extra;
   for (const slot of parts(css)) assert.ok(slots.has(slot), id + " missing slot " + slot);
   const defined = definitions(css);
   const graph = new Map();
-  for (const [, name, value] of css.matchAll(/(--bui-[\w-]+):\s*([^;}]+)/g)) {
+  for (const [, name, value] of css.matchAll(/(--fanoquench-ui-[\w-]+):\s*([^;}]+)/g)) {
     if (/^-?[\d.]+$/.test(value)) assert.ok(["0", "1"].includes(value), "unexpected unitless " + name);
     graph.set(name, new Set([...(graph.get(name) ?? []), ...tokens(value)]));
   }

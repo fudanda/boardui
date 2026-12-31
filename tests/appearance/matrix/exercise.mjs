@@ -61,7 +61,7 @@ export async function exercise({ tests, preset, mode, lang, width }) {
       try {
         window.matrix.mount(i);
         await tick();
-        check(root.dataset.boarduiPreset === preset && root.classList.contains("dark") === (mode === "dark")
+        check(root.dataset.fanoquenchUiPreset === preset && root.classList.contains("dark") === (mode === "dark")
           && root.lang === lang && innerWidth === width, "wrong environment");
         const stage = document.querySelector("[data-slot=catalog-stage]");
         const area = page ? document.querySelector("main") || document.body : stage;

@@ -34,7 +34,7 @@ function samples(t: (key: string) => string): FileEntry[] {
     { id: "retry", name: t("Review notes") + ".txt", kind: "text", size, text },
     { id: "brand", name: t("Brand assets"), parentId: "design", kind: "folder" },
     { id: "vending", name: t("Vending machine") + ".webp", parentId: "design", kind: "image", size: 116124, url: "/carousel/vending-machine.webp" },
-    { id: "logo", name: "BoardUI.webp", parentId: "brand", kind: "image", url: "/brand/boardui_logo_circle.webp" },
+    { id: "logo", name: "FanoQuench UI.svg", parentId: "brand", kind: "image", url: "/brand/fanoquench-ui.svg" },
     { id: "report", name: t("Monthly report") + ".txt", parentId: "reports", kind: "text", size, text },
   ];
   return entries.map(file => ({ ...file, owner: t("Design team"), modified: "2026-12-18" }));
@@ -85,7 +85,7 @@ function Library({ title, reset }: { title: string; reset: () => void }) {
   const current = files.find(file => file.id === detail);
   const active = files.find(file => file.id === preview);
   const selected = files.filter(file => attachments.includes(file.id));
-  const watermark = marked ? "BoardUI · " + t("Internal use") : undefined;
+  const watermark = marked ? "FanoQuench UI · " + t("Internal use") : undefined;
   const upload: Upload = async (file, { signal, onProgress }) => {
     if (!destinations.current.has(file)) destinations.current.set(file, browser.folder);
     const reject = fail.current;
@@ -109,7 +109,7 @@ function Library({ title, reset }: { title: string; reset: () => void }) {
     if (file.kind === "folder") change({ ...browser, folder: file.id, page: 1, query: "" });
     else view(file.id);
   };
-  const section = "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-3 sm:p-4";
+  const section = "min-w-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-3 sm:p-4";
   const documents = files.filter(file => file.kind !== "folder");
   const photos = documents.filter(file => file.kind === "image").length;
   const types = ["image", "text", "pdf", "sheet", "other"];

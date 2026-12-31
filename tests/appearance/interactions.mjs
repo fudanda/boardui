@@ -48,7 +48,7 @@ export async function verifyResponsivePickers(p) {
       }
       for (const rtl of [false, true]) {
         if (rtl !== await p.evaluate(() => document.documentElement.dir === "rtl")) await click("text=从右向左布局");
-        for (const preset of ["BoardUI", "Ant", "Semi"]) {
+        for (const preset of ["FanoQuench UI", "Ant", "Semi"]) {
           await click('role:button[name="' + preset + '"]');
           for (const width of [390, 360, 320]) {
             await resize(width);
@@ -144,7 +144,7 @@ export async function verifyPanels(p) {
         const slot = modal ? "modal-panel" : "drawer-panel";
         const trigger = modal ? "[data-example=modal] button" : "[data-open-edge=" + edge + "]";
         await click(trigger);
-        for (const id of ["boardui", "ant", "semi"]) {
+        for (const id of ["fanoquench-ui", "ant", "semi"]) {
           await waitForPortal(p, slot);
           const panel = await p.evaluate(() => {
             const dialog = document.querySelector("[data-slot=modal-dialog]");
@@ -153,7 +153,7 @@ export async function verifyPanels(p) {
             const overlay = dialog.closest("[data-slot=drawer-overlay]")?.getBoundingClientRect();
             const footer = dialog.querySelector("[data-slot=modal-footer]");
             return {
-              id: document.documentElement.dataset.boarduiPreset,
+              id: document.documentElement.dataset.fanoquenchUiPreset,
               radius: getComputedStyle(dialog).borderRadius,
               padding: getComputedStyle(dialog).paddingTop,
               inset: getComputedStyle(footer).paddingInlineStart,
@@ -170,13 +170,13 @@ export async function verifyPanels(p) {
           assert.equal(panel.direction, rtl ? "rtl" : "ltr");
           assert.ok(panel.trapped && !panel.overflow, JSON.stringify(panel));
           const side = edge === "start" || edge === "end";
-          const docked = side && id !== "boardui";
+          const docked = side && id !== "fanoquench-ui";
           const gap = docked ? 0 : width < 640 ? 8 : 12;
-          assert.equal(panel.radius, docked ? "0px" : { boardui: "24px", ant: "8px", semi: "12px" }[id]);
-          assert.equal(panel.padding, { boardui: "16px", ant: "20px", semi: "24px" }[id]);
+          assert.equal(panel.radius, docked ? "0px" : { "fanoquench-ui": "24px", ant: "8px", semi: "12px" }[id]);
+          assert.equal(panel.padding, { "fanoquench-ui": "16px", ant: "20px", semi: "24px" }[id]);
           assert.equal(panel.inset, modal && id === "ant" ? "24px" : panel.padding);
           if (modal && width === 1440) assert.equal(panel.width, 400); // Explicit sm
-          if (side && width === 1440) assert.equal(panel.width, { boardui: 400, ant: 378, semi: 448 }[id]);
+          if (side && width === 1440) assert.equal(panel.width, { "fanoquench-ui": 400, ant: 378, semi: 448 }[id]);
           assert.equal(panel.gap, id === "semi" ? "12px" : "8px");
           if (side) {
             assert.deepEqual(panel.sides.slice(2), [gap, gap]);
@@ -220,10 +220,10 @@ export async function verifyPortals(p) {
       await p.keyboard.press(key);
     } else await p.click(selector);
     await waitForPortal(p, slot);
-    const preset = await p.evaluate(() => document.documentElement.dataset.boarduiPreset);
+    const preset = await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset);
     await p.keyboard.press("Alt+Shift+s");
     await waitForPortal(p, slot);
-    assert.notEqual(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), preset);
+    assert.notEqual(await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset), preset);
     if (name === "date-picker") {
       const gap = await p.evaluate(() => {
         const overlay = document.querySelector("[data-slot=date-content]");

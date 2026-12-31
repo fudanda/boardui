@@ -23,9 +23,9 @@ const hires = PHOTO_PEOPLE.map((person, index) => ({
 
 export function RecentHires() {
   const t = useTranslate();
-  const [team, setTeam] = useState("Board team");
+  const [team, setTeam] = useState("FanoQuench team");
   const [page, setPage] = useState(0);
-  const people = hires.filter(person => team === "Board team" || person.team === team);
+  const people = hires.filter(person => team === "FanoQuench team" || person.team === team);
   return (
     <section data-slot="recent-hires" aria-label={t("Recent hires")} className={cx(styles.card, "gap-3")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -35,12 +35,12 @@ export function RecentHires() {
         </div>
         <Select size="sm" aria-label={t("Hiring team")} selectedKey={team}
           onSelectionChange={key => { setTeam(String(key)); setPage(0); }}>
-          {["Board team", "Design", "Engineering"].map(item => <SelectItem key={item} id={item}>{t(item)}</SelectItem>)}
+          {["FanoQuench team", "Design", "Engineering"].map(item => <SelectItem key={item} id={item}>{t(item)}</SelectItem>)}
         </Select>
       </div>
       <ul aria-live="polite" className={cx(styles.hires, "grid flex-1 grid-cols-2 gap-2")}>
         {people.slice(page * 4, page * 4 + 4).map(person => (
-          <li key={person.name} className="flex min-w-0 flex-col justify-center gap-2 rounded-(--bui-menu-item-radius) bg-background-inner-default p-2 shadow-2xs">
+          <li key={person.name} className="flex min-w-0 flex-col justify-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) bg-background-inner-default p-2 shadow-2xs">
             <div className="flex min-w-0 items-center gap-2">
               <Avatar size="md" src={person.avatar} aria-hidden />
               <div className="min-w-0">

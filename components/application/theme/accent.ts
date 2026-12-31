@@ -25,8 +25,8 @@ import { appearanceOwner } from "@/components/foundations/appearance/compat";
  * Whoever wants to count accent changes listens for ACCENT_CHANGE_EVENT.
  */
 
-export const ACCENT_STORAGE_KEY = "boardui:accent";
-export const ACCENT_CHANGE_EVENT = "boardui:accent-change";
+export const ACCENT_STORAGE_KEY = "fanoquench-ui:accent";
+export const ACCENT_CHANGE_EVENT = "fanoquench-ui:accent-change";
 
 export const ACCENT_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
 export type AccentShade = (typeof ACCENT_SHADES)[number];
@@ -255,7 +255,7 @@ export function accentCssSnippet(selection: AccentSelection): string | null {
     (s) => `  ${`--color-accent-${s}:`.padEnd(20)} ${ramp[s]};`,
   ).join("\n");
   return [
-    `/* BoardUI accent — ${label}.`,
+    `/* FanoQuench UI accent — ${label}.`,
     ...(selection.kind === "custom"
       ? [` * ${ramp[BRAND_SHADE]} is exact on accent-${BRAND_SHADE}, where primary buttons start; the other stops are built around it.`]
       : []),

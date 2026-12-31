@@ -91,12 +91,12 @@ export async function verifyNavigation(page) {
     await railWidth(260);
     assert.equal(await page.evaluate(() => document.querySelector(
       '[data-slot=navigation-layout] [aria-label="Team conversations"]').getAttribute("aria-expanded")), "true");
-    for (const style of ["BoardUI", "Ant", "Semi"]) {
+    for (const style of ["FanoQuench UI", "Ant", "Semi"]) {
       await radio(style);
       for (const theme of ["Light", "Dark"]) {
         await radio(theme);
-        await page.waitForFunction(([preset, dark]) => document.documentElement.dataset.boarduiPreset === preset &&
-          document.documentElement.classList.contains("dark") === dark, [style.toLowerCase(), theme === "Dark"]);
+        await page.waitForFunction(([preset, dark]) => document.documentElement.dataset.fanoquenchUiPreset === preset &&
+          document.documentElement.classList.contains("dark") === dark, [style.toLowerCase().replace(" ", "-"), theme === "Dark"]);
         for (const [name, layout] of Object.entries(routes)) {
           await radio(name);
           await mode(layout);

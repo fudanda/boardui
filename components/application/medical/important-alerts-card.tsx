@@ -215,7 +215,7 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
         // but content clips at the padding box (inside the border), so the
         // white alert rows stop 1px shy of the rounded edge instead of
         // touching it when scrolled to the bottom.
-        "flex h-[330px] w-full min-w-0 flex-col gap-4 overflow-hidden rounded-[var(--bui-app-panel,20px)] border border-background-secondary-default bg-background-secondary-default px-2.5 pt-2.5",
+        "flex h-[330px] w-full min-w-0 flex-col gap-4 overflow-hidden rounded-[var(--fanoquench-ui-app-panel,20px)] border border-background-secondary-default bg-background-secondary-default px-2.5 pt-2.5",
         className,
       )}
     >
@@ -249,7 +249,7 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
               key={`${shown}-${alert.title}`}
               style={{ transitionDelay: leaving ? "0ms" : `${index * 50}ms` }}
               className={cx(
-                "relative flex w-full shrink-0 flex-col gap-2 rounded-(--bui-menu-item-radius) bg-background-inner-default p-2.5",
+                "relative flex w-full shrink-0 flex-col gap-2 rounded-(--fanoquench-ui-menu-item-radius) bg-background-inner-default p-2.5",
                 "transition-[opacity,translate,filter] ease-out",
                 "starting:opacity-0 motion-safe:starting:translate-x-(--alert-in) motion-safe:starting:blur-[2px]",
                 leaving

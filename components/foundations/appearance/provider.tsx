@@ -3,14 +3,15 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { presetIds } from "@/styles/presets/presets";
 import { MotionConfig } from "motion/react";
+import { ControlLocale } from "@/components/foundations/language/control-locale";
 import { ACCENT_HUES, ACCENT_SHADES, ACCENT_CHANGE_EVENT, rampFor } from "@/components/application/theme/accent";
 import { applyAppearance, captureAppearance } from "./apply";
 import { appearanceKey, readAppearance } from "./preferences";
-import { registerAppearance, type BoardUIAppearance } from "./compat";
+import { registerAppearance, type FanoQuenchUIAppearance } from "./compat";
 
-type Patch = Partial<BoardUIAppearance>;
+type Patch = Partial<FanoQuenchUIAppearance>;
 type Controls = {
-  value: BoardUIAppearance;
+  value: FanoQuenchUIAppearance;
   change: (patch: Patch) => void;
   reset: () => void;
 };
@@ -22,15 +23,19 @@ export function useOptionalAppearance() {
 
 export function useAppearance() {
   const controls = useOptionalAppearance();
-  if (!controls) throw new Error("useAppearance requires BoardUIProvider");
+  if (!controls) throw new Error("useAppearance requires FanoQuenchUIProvider");
   return controls;
 }
 
-interface Props {
+export interface FanoQuenchUIProviderProps {
   children: ReactNode;
+  /** Opt into the standalone site's appearance storage. Hosts own persistence by default. */
+  persist?: boolean;
+  /** BCP 47 locale. Omit when the application already provides its own language boundary. */
+  locale?: string;
   value?: Patch;
   defaultValue?: Patch;
-  onChange?: (requested: BoardUIAppearance) => void;
+  onChange?: (requested: FanoQuenchUIAppearance) => void;
 }
 
 const empty = {};
@@ -38,7 +43,7 @@ function resolve(data: Patch, host: Patch = empty) {
   return readAppearance(() => JSON.stringify(data), appearanceKey, ACCENT_HUES, presetIds, {}, host).value;
 }
 
-export function BoardUIProvider({ children, value: host = empty, defaultValue = empty, onChange }: Props) {
+export function FanoQuenchUIProvider({ children, value: host = empty, defaultValue = empty, onChange, persist = false, locale }: FanoQuenchUIProviderProps) {
   const [value, setValue] = useState(() => resolve(defaultValue, host));
   const [reduced, setReduced] = useState(false);
   const local = useRef(value);
@@ -50,8 +55,8 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
   function commit() {
     const next = resolve(local.current, controls.current.host);
     const root = document.documentElement;
-    if (next.preset !== "boardui" && getComputedStyle(root).getPropertyValue(`--bui-${next.preset}-ready`).trim() !== "1") {
-      next.preset = "boardui";
+    if (next.preset !== "fanoquench-ui" && getComputedStyle(root).getPropertyValue(`--fanoquench-ui-${next.preset}-ready`).trim() !== "1") {
+      next.preset = "fanoquench-ui";
     }
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -75,7 +80,7 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
       });
     }
     if (wasDark !== root.classList.contains("dark")) {
-      window.dispatchEvent(new CustomEvent("boardui:theme-change", { detail: wasDark ? "light" : "dark" }));
+      window.dispatchEvent(new CustomEvent("fanoquench-ui:theme-change", { detail: wasDark ? "light" : "dark" }));
     }
     if (JSON.stringify(previous.accent) !== JSON.stringify(next.accent)) {
       const selection = next.accent.kind === "default" ? null : next.accent;
@@ -94,27 +99,30 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
       const next = resolve({ ...local.current, ...writable });
       local.current = next;
       commit();
-      const ramp = next.accent.kind === "custom" ? rampFor(next.accent) : undefined;
-      try { localStorage.setItem(appearanceKey, JSON.stringify({ ...next, ramp })); }
-      catch { /* The current tab keeps its in-memory snapshot. */ }
+      if (persist) {
+        const ramp = next.accent.kind === "custom" ? rampFor(next.accent) : undefined;
+        try { localStorage.setItem(appearanceKey, JSON.stringify({ ...next, ramp })); }
+        catch { /* The current tab keeps its in-memory snapshot. */ }
+      }
     }
     onChange?.(requested);
   }
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const restore = window.restoreBoardUIAppearance ?? captureAppearance(root, ACCENT_SHADES);
-    delete window.restoreBoardUIAppearance;
+    const site = window as Window & { restoreFanoQuenchUIAppearance?: () => void };
+    const restore = (persist && site.restoreFanoQuenchUIAppearance) || captureAppearance(root, ACCENT_SHADES);
+    if (persist) delete site.restoreFanoQuenchUIAppearance;
     const unregister = registerAppearance({ read: () => active.current, change });
     const scheme = matchMedia("(prefers-color-scheme: dark)");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     function reload(event?: StorageEvent) {
       if (event && event.key !== appearanceKey && event.key !== null) return;
-      local.current = readAppearance(k => localStorage.getItem(k), appearanceKey, ACCENT_HUES, presetIds,
+      local.current = readAppearance(k => persist ? localStorage.getItem(k) : null, appearanceKey, ACCENT_HUES, presetIds,
         controls.current.defaultValue).value;
       commit();
     }
-    window.addEventListener("storage", reload);
+    if (persist) window.addEventListener("storage", reload);
     scheme.addEventListener("change", commit);
     motion.addEventListener("change", commit);
     reload();
@@ -126,7 +134,7 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
       unregister();
       restore();
     };
-  }, []);
+  }, [persist]);
 
   useLayoutEffect(() => {
     const previous = controls.current.host;
@@ -136,7 +144,9 @@ export function BoardUIProvider({ children, value: host = empty, defaultValue = 
 
   return (
     <Context.Provider value={{ value, change, reset: () => change(resolve(controls.current.defaultValue)) }}>
-      <MotionConfig reducedMotion={reduced ? "always" : "user"}>{children}</MotionConfig>
+      <MotionConfig reducedMotion={reduced ? "always" : "user"}>
+        {locale ? <ControlLocale locale={locale}>{children}</ControlLocale> : children}
+      </MotionConfig>
     </Context.Provider>
   );
 }

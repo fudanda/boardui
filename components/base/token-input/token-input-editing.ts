@@ -294,12 +294,12 @@ export function bindTokenEditing(el: HTMLElement, view: TokenView, host: Editing
     const text = toText(part, host.codec());
     data.setData("text/plain", host.copy() === "label" ? toLabel(part) : text);
     // The codec text rides in an attribute, so a paste into a token input gets the tokens back.
-    data.setData("text/html", `<span data-boardui-tokens="${escapeHtml(text)}">${escapeHtml(toLabel(part))}</span>`);
+    data.setData("text/html", `<span data-fanoquench-ui-tokens="${escapeHtml(text)}">${escapeHtml(toLabel(part))}</span>`);
   }
 
   function readClipboard(data: DataTransfer | null) {
     if (!data) return [];
-    const tokens = /data-boardui-tokens="([^"]*)"/.exec(data.getData("text/html"));
+    const tokens = /data-fanoquench-ui-tokens="([^"]*)"/.exec(data.getData("text/html"));
     return fromText(tokens ? unescapeHtml(tokens[1]) : data.getData("text/plain"), host.codec());
   }
 

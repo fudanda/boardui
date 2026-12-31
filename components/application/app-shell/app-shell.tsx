@@ -25,7 +25,7 @@ export {
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
 /**
- * The page standard every BoardUI template follows, free or Pro: content sits
+ * The page standard every FanoQuench UI template follows, free or Pro: content sits
  * directly on the page background inside a 1300px column, so cards and tables
  * carry their own surfaces; above it the active menu path
  * and the page heading. Pages pass what differs and get the rest.

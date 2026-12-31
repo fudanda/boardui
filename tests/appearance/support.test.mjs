@@ -16,9 +16,9 @@ test("new requests validate both fields, normalize text and allocate IDs indepen
   assert.equal(ticket.urgent, true);
   assert.equal(ticket.diagnostics, undefined);
   assert.deepEqual(ticket.messages, [{ from: "you", time: "Now", body: "March" }]);
-  const next = createTicket([ticket], { ...fields, diagnostics: "Board team" }, "Now");
+  const next = createTicket([ticket], { ...fields, diagnostics: "FanoQuench team" }, "Now");
   assert.equal(next.id, "SUP-2320");
-  assert.equal(next.diagnostics, "Board team");
+  assert.equal(next.diagnostics, "FanoQuench team");
 });
 
 test("filters combine status and case-insensitive request ID, subject, category or assignee", () => {

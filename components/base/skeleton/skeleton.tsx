@@ -15,7 +15,7 @@ import { cx, sortCx } from "@/utils/cx";
  * light, eased to its peak with no hard edge, sweeps them at one steady pace,
  * so the blocks of a card light up in step as a single wave. It mirrors in
  * RTL and gives way to a gentle opacity pulse under reduced motion. The
- * sheen lives in globals.css (`.bui-skeleton`).
+ * sheen lives in globals.css (`.fanoquench-ui-skeleton`).
  *
  * With children, a Skeleton sizes itself to them: it lays the real content
  * out invisibly, then, once `isLoaded`, cross-fades the block away while the
@@ -28,9 +28,9 @@ import { cx, sortCx } from "@/utils/cx";
 export type SkeletonShape = "rect" | "text" | "circle";
 
 const styles = sortCx({
-  block: "bui-skeleton block bg-text-primary/8",
+  block: "fanoquench-ui-skeleton block bg-text-primary/8",
   shape: {
-    rect: "rounded-[var(--bui-card-radius,var(--radius-xl))]",
+    rect: "rounded-[var(--fanoquench-ui-card-radius,var(--radius-xl))]",
     text: "rounded-md",
     circle: "rounded-full",
   },

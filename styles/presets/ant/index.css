@@ -2,28 +2,28 @@
 
 /* Optional entry. Load after core.css, including for static, provider-free use. */
 :root {
-  --bui-ant-ready: 1;
-  --bui-ant-action: oklch(from var(--color-accent-500) 51% min(c, .19) h);
+  --fanoquench-ui-ant-ready: 1;
+  --fanoquench-ui-ant-action: oklch(from var(--color-accent-500) 51% min(c, .19) h);
 }
-html.dark { --bui-ant-action: oklch(from var(--color-accent-500) 47% min(c, .17) h); }
-html[data-boardui-preset="ant"] {
-  --bui-control-height-md: 2rem;
-  --bui-control-height-sm: 1.75rem;
-  --bui-control-radius: 6px;
-  --bui-control-radius-sm: 4px;
-  --bui-control-py: 0.375rem;
-  --bui-control-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-  --bui-button-press: none;
-  --bui-button-release-ms: 0ms;
+html.dark { --fanoquench-ui-ant-action: oklch(from var(--color-accent-500) 47% min(c, .17) h); }
+html[data-fanoquench-ui-preset="ant"] {
+  --fanoquench-ui-control-height-md: 2rem;
+  --fanoquench-ui-control-height-sm: 1.75rem;
+  --fanoquench-ui-control-radius: 6px;
+  --fanoquench-ui-control-radius-sm: 4px;
+  --fanoquench-ui-control-py: 0.375rem;
+  --fanoquench-ui-control-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  --fanoquench-ui-button-press: none;
+  --fanoquench-ui-button-release-ms: 0ms;
   --button-transition-ms: 200ms;
-  --bui-primary-default: var(--bui-ant-action);
-  --bui-primary-hover: oklch(from var(--bui-ant-action) calc(l + .03) c h);
-  --bui-primary-active: oklch(from var(--bui-ant-action) calc(l - .07) c h);
-  --bui-danger-default: oklch(from var(--color-text-error-primary) 49% c h);
-  --bui-danger-hover: oklch(from var(--color-text-error-primary) 53% c h);
-  --bui-danger-active: oklch(from var(--color-text-error-primary) 42% c h);
-  --bui-primary-disabled: var(--color-background-primary-disabled);
-  --bui-danger-disabled: var(--color-background-primary-disabled);
+  --fanoquench-ui-primary-default: var(--fanoquench-ui-ant-action);
+  --fanoquench-ui-primary-hover: oklch(from var(--fanoquench-ui-ant-action) calc(l + .03) c h);
+  --fanoquench-ui-primary-active: oklch(from var(--fanoquench-ui-ant-action) calc(l - .07) c h);
+  --fanoquench-ui-danger-default: oklch(from var(--color-text-error-primary) 49% c h);
+  --fanoquench-ui-danger-hover: oklch(from var(--color-text-error-primary) 53% c h);
+  --fanoquench-ui-danger-active: oklch(from var(--color-text-error-primary) 42% c h);
+  --fanoquench-ui-primary-disabled: var(--color-background-primary-disabled);
+  --fanoquench-ui-danger-disabled: var(--color-background-primary-disabled);
   --gradient-button-primary-default: none;
   --gradient-button-primary-hover: none;
   --gradient-button-primary-active: none;
@@ -32,62 +32,62 @@ html[data-boardui-preset="ant"] {
   --gradient-button-danger-hover: none;
   --gradient-button-danger-active: none;
   --gradient-button-danger-disabled: none;
-  --bui-select-height: var(--bui-control-height-md);
-  --bui-select-height-sm: var(--bui-control-height-sm);
-  --bui-selected-bg: var(--bui-tint);
-  --bui-panel-radius: 8px;
-  --bui-card-radius: 6px;
-  --bui-tag-radius: 4px;
-  --bui-progress-radius: 2px;
-  --bui-date-py: 0.3125rem;
-  --bui-tree-height: 1.5rem;
-  --bui-tree-height-sm: 1.5rem;
-  --bui-segment-inset: 0.125rem;
-  --bui-otp-size: 2rem;
-  --bui-tag-height: 1.5rem;
-  --bui-chip-py: 0.0625rem;
-  --bui-menu-radius: 8px;
-  --bui-menu-surface-radius: 8px;
-  --bui-table-heading: var(--color-text-primary);
-  --bui-table-header-py: 1rem;
-  --bui-table-row-py: 1rem;
-  --bui-table-px: 1rem;
-  --bui-table-sm-py: 0.25rem;
-  --bui-table-sm-px: 0.75rem;
-  --bui-table-rule: var(--color-border-table);
-  --bui-menu-item-radius: 4px;
-  --bui-menu-row-radius: var(--bui-menu-item-radius);
-  --bui-drawer-width: 378px;
-  --bui-tab-gap: 1.5rem;
-  --bui-tab-px: 0px;
-  --bui-switch-height: 22px;
-  --bui-switch-width: 44px;
-  --bui-switch-inset-md: 2px;
-  --bui-switch-decoration: none;
-  --bui-modal-backdrop: color-mix(in srgb, var(--color-black) 45%, transparent);
-  --bui-modal-radius: 8px;
-  --bui-modal-surface: var(--color-background-primary-default);
-  --bui-modal-padding: 1.25rem;
-  --bui-modal-py: 1.25rem;
-  --bui-modal-shadow: var(--shadow-lg);
-  --bui-tint: color-mix(in srgb, var(--bui-emphasis) 12%, var(--color-background-primary-default));
+  --fanoquench-ui-select-height: var(--fanoquench-ui-control-height-md);
+  --fanoquench-ui-select-height-sm: var(--fanoquench-ui-control-height-sm);
+  --fanoquench-ui-selected-bg: var(--fanoquench-ui-tint);
+  --fanoquench-ui-panel-radius: 8px;
+  --fanoquench-ui-card-radius: 6px;
+  --fanoquench-ui-tag-radius: 4px;
+  --fanoquench-ui-progress-radius: 2px;
+  --fanoquench-ui-date-py: 0.3125rem;
+  --fanoquench-ui-tree-height: 1.5rem;
+  --fanoquench-ui-tree-height-sm: 1.5rem;
+  --fanoquench-ui-segment-inset: 0.125rem;
+  --fanoquench-ui-otp-size: 2rem;
+  --fanoquench-ui-tag-height: 1.5rem;
+  --fanoquench-ui-chip-py: 0.0625rem;
+  --fanoquench-ui-menu-radius: 8px;
+  --fanoquench-ui-menu-surface-radius: 8px;
+  --fanoquench-ui-table-heading: var(--color-text-primary);
+  --fanoquench-ui-table-header-py: 1rem;
+  --fanoquench-ui-table-row-py: 1rem;
+  --fanoquench-ui-table-px: 1rem;
+  --fanoquench-ui-table-sm-py: 0.25rem;
+  --fanoquench-ui-table-sm-px: 0.75rem;
+  --fanoquench-ui-table-rule: var(--color-border-table);
+  --fanoquench-ui-menu-item-radius: 4px;
+  --fanoquench-ui-menu-row-radius: var(--fanoquench-ui-menu-item-radius);
+  --fanoquench-ui-drawer-width: 378px;
+  --fanoquench-ui-tab-gap: 1.5rem;
+  --fanoquench-ui-tab-px: 0px;
+  --fanoquench-ui-switch-height: 22px;
+  --fanoquench-ui-switch-width: 44px;
+  --fanoquench-ui-switch-inset-md: 2px;
+  --fanoquench-ui-switch-decoration: none;
+  --fanoquench-ui-modal-backdrop: color-mix(in srgb, var(--color-black) 45%, transparent);
+  --fanoquench-ui-modal-radius: 8px;
+  --fanoquench-ui-modal-surface: var(--color-background-primary-default);
+  --fanoquench-ui-modal-padding: 1.25rem;
+  --fanoquench-ui-modal-py: 1.25rem;
+  --fanoquench-ui-modal-shadow: var(--shadow-lg);
+  --fanoquench-ui-tint: color-mix(in srgb, var(--fanoquench-ui-emphasis) 12%, var(--color-background-primary-default));
 }
-html[data-boardui-preset="ant"]:not([data-density="compact"]) {
-  --bui-tab-py: 0.75rem;
-  --bui-menu-px: 0.75rem;
-  --bui-menu-py: 0.3125rem;
+html[data-fanoquench-ui-preset="ant"]:not([data-density="compact"]) {
+  --fanoquench-ui-tab-py: 0.75rem;
+  --fanoquench-ui-menu-px: 0.75rem;
+  --fanoquench-ui-menu-py: 0.3125rem;
   & [data-slot="pagination"] {
-    --bui-control-height-sm: 2rem;
-    --bui-control-radius-sm: var(--bui-control-radius);
+    --fanoquench-ui-control-height-sm: 2rem;
+    --fanoquench-ui-control-radius-sm: var(--fanoquench-ui-control-radius);
   }
 }
-html.dark[data-boardui-preset="ant"] {
-  --bui-control-shadow: 0 0 transparent;
-  --bui-tint: color-mix(in srgb, var(--bui-emphasis) 18%, var(--color-background-primary-default));
+html.dark[data-fanoquench-ui-preset="ant"] {
+  --fanoquench-ui-control-shadow: 0 0 transparent;
+  --fanoquench-ui-tint: color-mix(in srgb, var(--fanoquench-ui-emphasis) 18%, var(--color-background-primary-default));
 }
 
 /* Only the standard text roles change. Preserve xs and explicit type overrides. */
-:where(html[data-boardui-preset="ant"]) {
+:where(html[data-fanoquench-ui-preset="ant"]) {
   & :is([data-slot="button"], [data-slot="button-group-item"], [data-slot="dropdown-trigger"],
         [data-slot="select-trigger"], [data-slot="select-item"], [data-slot="combobox-item"]).text-body-medium,
   & [data-slot="dropdown-item"], & [data-slot="context-item"], & [data-slot="tabs-label"],
@@ -111,15 +111,15 @@ html.dark[data-boardui-preset="ant"] {
     line-height: 1.5rem;
     padding-block: 0.125rem;
   }
-  & .bui-table:not(.bui-table-sm) th { @apply text-body-semibold; line-height: 1.375rem; }
-  & .bui-table:not(.bui-table-sm) td { @apply text-body-regular; line-height: 1.375rem; }
-  & .bui-table.bui-table-sm th { @apply text-body-2-semibold; }
-  & .bui-table.bui-table-sm td { @apply text-body-2-regular; }
+  & .fanoquench-ui-table:not(.fanoquench-ui-table-sm) th { @apply text-body-semibold; line-height: 1.375rem; }
+  & .fanoquench-ui-table:not(.fanoquench-ui-table-sm) td { @apply text-body-regular; line-height: 1.375rem; }
+  & .fanoquench-ui-table.fanoquench-ui-table-sm th { @apply text-body-2-semibold; }
+  & .fanoquench-ui-table.fanoquench-ui-table-sm td { @apply text-body-2-regular; }
 }
 
 /* Compact keeps a 20px line box. Explicit table sizes and small options
    keep their own type scale, even when global density changes. */
-html[data-boardui-preset="ant"][data-density="compact"] {
+html[data-fanoquench-ui-preset="ant"][data-density="compact"] {
   & [data-slot="table"][data-auto-size] :is(th, td),
   & [data-slot="tabs-label"], & [data-slot="dropdown-item"], & [data-slot="context-item"],
   & :is([data-slot="select-item"], [data-slot="combobox-item"]).text-body-medium {
@@ -130,23 +130,23 @@ html[data-boardui-preset="ant"][data-density="compact"] {
 /* Match utilities in their own layer. Only target the actual field,
    never an arbitrary descendant of a composite field or a portalled trigger. */
 @layer utilities {
-  :where(html[data-boardui-preset="ant"]) {
+  :where(html[data-fanoquench-ui-preset="ant"]) {
     & [data-slot="input-control"]:where(:not([data-disabled])) {
       background-color: var(--color-background-primary-default);
-      --tw-ring-color: var(--bui-hairline);
+      --tw-ring-color: var(--fanoquench-ui-hairline);
       --tw-ring-shadow: inset 0 0 0 1px var(--tw-ring-color);
     }
     & [data-slot="select-trigger"]:where(:not([data-disabled])) {
-      border-color: var(--bui-hairline);
+      border-color: var(--fanoquench-ui-hairline);
     }
     & [data-slot="input-control"]:is([data-hovered], [data-focus-within]) {
-      --tw-ring-color: var(--bui-emphasis);
+      --tw-ring-color: var(--fanoquench-ui-emphasis);
     }
     & [data-slot="input-control"][data-focus-within] {
-      --tw-shadow: 0 0 0 2px var(--bui-tint);
+      --tw-shadow: 0 0 0 2px var(--fanoquench-ui-tint);
     }
     & [data-slot="select-trigger"]:is([data-hovered], [aria-expanded="true"], [data-focus-visible]) {
-      border-color: var(--bui-emphasis);
+      border-color: var(--fanoquench-ui-emphasis);
     }
     & [data-slot="input-field"][data-invalid] [data-slot="input-control"],
     & [data-slot="select"][data-invalid] [data-slot="select-trigger"] {
@@ -154,28 +154,28 @@ html[data-boardui-preset="ant"][data-density="compact"] {
       border-color: var(--color-border-error-default);
     }
     & [data-slot="select-item"][data-selected]:not([data-disabled]) {
-      color: var(--bui-emphasis);
+      color: var(--fanoquench-ui-emphasis);
     }
     & [data-slot="select-item"][data-focused]:not([data-disabled]) {
-      outline: 1px solid var(--bui-emphasis);
+      outline: 1px solid var(--fanoquench-ui-emphasis);
       outline-offset: -1px;
     }
   }
 }
 
 /* Keep state selectors on the interactive parts, including portal content. */
-:where(html[data-boardui-preset="ant"]) {
+:where(html[data-fanoquench-ui-preset="ant"]) {
   & :is([data-slot="checkbox-card"], [data-slot="radio-card"], [data-slot="switch-card"])[data-selected]:not([data-disabled]) {
-    border-color: var(--bui-emphasis);
-    background-color: var(--bui-tint);
+    border-color: var(--fanoquench-ui-emphasis);
+    background-color: var(--fanoquench-ui-tint);
   }
   & :is([data-slot="button-group-item"][aria-pressed="true"], [data-slot="combobox-item"][data-selected],
       [data-slot="tree-item"][data-selected], [data-slot="tag"][data-selected]):not([data-disabled], :disabled) {
-    color: var(--bui-emphasis);
-    background-color: var(--bui-tint);
+    color: var(--fanoquench-ui-emphasis);
+    background-color: var(--fanoquench-ui-tint);
   }
   & :is([data-slot="combobox-item"], [data-slot="context-item"], [data-slot="token-item"], [data-slot="command-item"])[data-focused]:not([data-disabled]) {
-    outline: 1px solid var(--bui-emphasis);
+    outline: 1px solid var(--fanoquench-ui-emphasis);
     outline-offset: -1px;
   }
   & [data-slot="input-control"][data-invalid], & [data-slot="otp-digit"][aria-invalid="true"] {
@@ -188,7 +188,7 @@ html[data-boardui-preset="ant"][data-density="compact"] {
   }
   & :is([data-slot="slider-fill"], [data-slot="slider-dot"]) {
     background-image: none;
-    background-color: var(--bui-track-active);
+    background-color: var(--fanoquench-ui-track-active);
   }
   /* The 10px visual thumb lives inside a 24px draggable focus target. */
   & [data-slot="slider-thumb"] {
@@ -200,22 +200,22 @@ html[data-boardui-preset="ant"][data-density="compact"] {
     & [data-slot="slider-dot"] {
       width: 0.625rem;
       height: 0.625rem;
-      border: 2px solid var(--bui-emphasis);
+      border: 2px solid var(--fanoquench-ui-emphasis);
       background: var(--color-background-primary-default);
       box-shadow: none;
     }
     &:is([data-hovered], [data-dragging], [data-focus-visible]) [data-slot="slider-dot"] {
-      box-shadow: 0 0 0 4px var(--bui-tint);
+      box-shadow: 0 0 0 4px var(--fanoquench-ui-tint);
     }
   }
-  & [data-slot="progress"] { --bui-progress-height: 0.5rem; }
+  & [data-slot="progress"] { --fanoquench-ui-progress-height: 0.5rem; }
   & [data-slot="tree-item"] { margin-block: 0.125rem; }
   & [data-slot="accordion-trigger"] { padding-block: 0.75rem; }
   & [data-slot="accordion-title"] { @apply text-body-regular; line-height: 1.375rem; }
   @media (min-width: 640px) {
     & [data-slot="otp-digit"] { @apply text-body-regular; }
   }
-  & [data-slot="segmented-item"][data-selected] { color: var(--bui-emphasis); }
+  & [data-slot="segmented-item"][data-selected] { color: var(--fanoquench-ui-emphasis); }
   & :is([data-slot="context-menu"], [data-slot="context-submenu"], [data-slot="drawer-panel"],
         [data-slot="popover"], [data-slot="date-content"], [data-slot="combobox-content"],
         [data-slot="command-dialog"], [data-slot="token-menu"], [data-slot="dropdown-content"]) {
@@ -224,50 +224,50 @@ html[data-boardui-preset="ant"][data-density="compact"] {
     transition-duration: 150ms;
   }
   & [data-slot="calendar-day"][data-edge] [data-slot="calendar-edge"] {
-    background: var(--bui-solid);
+    background: var(--fanoquench-ui-solid);
   }
   & [data-slot="calendar-day"][data-edge] [data-slot="calendar-label"] {
     color: var(--color-text-white);
   }
-  & [data-slot="calendar-range"] { background-color: var(--bui-tint); }
+  & [data-slot="calendar-range"] { background-color: var(--fanoquench-ui-tint); }
   & [data-slot="token-input"]:focus-within {
     --color-text-tertiary: var(--color-text-secondary);
   }
-  & [data-slot="carousel"] { --bui-carousel-dot: 4px; }
-  & [data-slot="spinner"] { color: var(--bui-emphasis); }
-  & [data-slot="breadcrumb"] a:hover { color: var(--bui-emphasis); }
+  & [data-slot="carousel"] { --fanoquench-ui-carousel-dot: 4px; }
+  & [data-slot="spinner"] { color: var(--fanoquench-ui-emphasis); }
+  & [data-slot="breadcrumb"] a:hover { color: var(--fanoquench-ui-emphasis); }
   & [data-slot="avatar"] { transition-duration: 150ms; }
-  & [data-slot="meter"] { --bui-progress-radius: 2px; }
+  & [data-slot="meter"] { --fanoquench-ui-progress-radius: 2px; }
 }
 
-:where(html[data-boardui-preset="ant"]) {
+:where(html[data-fanoquench-ui-preset="ant"]) {
   & [data-slot="table"] tbody tr:where(:hover, :focus-within):not([data-selected]) {
     background-color: var(--color-background-secondary-hover);
   }
   & [data-slot="dropdown-item"][aria-pressed="true"] {
-    background-color: var(--bui-tint);
-    color: var(--bui-emphasis);
+    background-color: var(--fanoquench-ui-tint);
+    color: var(--fanoquench-ui-emphasis);
   }
   & [data-slot="pagination-page"][aria-current="page"] {
-    border-color: var(--bui-emphasis);
-    color: var(--bui-emphasis);
-    box-shadow: var(--bui-control-shadow);
+    border-color: var(--fanoquench-ui-emphasis);
+    color: var(--fanoquench-ui-emphasis);
+    box-shadow: var(--fanoquench-ui-control-shadow);
   }
 }
 
-:where(html[data-boardui-preset="ant"]) [data-slot="modal-panel"] {
-  --bui-modal-padding: 1.5rem;
+:where(html[data-fanoquench-ui-preset="ant"]) [data-slot="modal-panel"] {
+  --fanoquench-ui-modal-padding: 1.5rem;
   @media (prefers-reduced-motion: no-preference) { transition-duration: 150ms; }
   scale: 1;
   filter: none;
 }
-:where(html[data-boardui-preset="ant"]) [data-slot="modal-backdrop"] {
+:where(html[data-fanoquench-ui-preset="ant"]) [data-slot="modal-backdrop"] {
   @media (prefers-reduced-motion: no-preference) { transition-duration: 150ms; }
 }
-:where(html[data-boardui-preset="ant"]) [data-slot="modal-close"] {
-  border-radius: var(--bui-control-radius-sm);
+:where(html[data-fanoquench-ui-preset="ant"]) [data-slot="modal-close"] {
+  border-radius: var(--fanoquench-ui-control-radius-sm);
 }
-:where(html[data-boardui-preset="ant"]) [data-slot="drawer-overlay"][data-side] {
+:where(html[data-fanoquench-ui-preset="ant"]) [data-slot="drawer-overlay"][data-side] {
   --drawer-gap: 0px;
   & [data-slot="modal-dialog"] { border-radius: 0; border-width: 0; }
   & [data-slot="modal-header"] {
@@ -280,37 +280,37 @@ html[data-boardui-preset="ant"][data-density="compact"] {
   }
 }
 
-:where(html[data-boardui-preset="ant"]) {
-  & .bui-button-secondary:is(:hover, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+:where(html[data-fanoquench-ui-preset="ant"]) {
+  & .fanoquench-ui-button-secondary:is(:hover, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
     background-color: var(--color-background-primary-default);
-    color: var(--bui-emphasis);
-    border-color: var(--bui-emphasis);
+    color: var(--fanoquench-ui-emphasis);
+    border-color: var(--fanoquench-ui-emphasis);
   }
-  & .bui-button-secondary:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
-    background-color: var(--bui-tint);
+  & .fanoquench-ui-button-secondary:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background-color: var(--fanoquench-ui-tint);
   }
   & [data-slot="checkbox-control"], & [data-slot="radio-surface"] {
     --tw-shadow: 0 0 transparent;
-    border-color: var(--bui-hairline);
+    border-color: var(--fanoquench-ui-hairline);
   }
   & [data-slot="checkbox-control"][data-marked],
   & [data-slot="radio-selected"] {
     --tw-shadow: 0 0 transparent;
     background-image: none;
-    background-color: var(--bui-solid);
+    background-color: var(--fanoquench-ui-solid);
   }
   & [data-slot="switch-track"][data-selected] {
     --tw-shadow: 0 0 transparent;
     background-image: none;
-    background-color: var(--bui-track-active);
+    background-color: var(--fanoquench-ui-track-active);
   }
   & [data-slot="switch-track"]:not([data-selected]) {
-    background-color: var(--bui-hairline);
+    background-color: var(--fanoquench-ui-hairline);
   }
   & [data-slot="switch-thumb"] {
     background-image: none;
     background-color: var(--color-control-indicator-background);
-    box-shadow: var(--bui-control-shadow);
+    box-shadow: var(--fanoquench-ui-control-shadow);
   }
   & [data-slot="radio-dot"] {
     width: 50%;

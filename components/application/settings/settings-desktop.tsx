@@ -83,7 +83,7 @@ export function SettingsDesktop() {
       <div className="flex w-full flex-col gap-2">
         <SettingsSectionLabel>Startup</SettingsSectionLabel>
         <SettingsCard>
-          <SettingsRow label="Open at login" description="Start BoardUI when you sign in to your computer.">
+          <SettingsRow label="Open at login" description="Start FanoQuench UI when you sign in to your computer.">
             <Switch aria-label="Open at login" isSelected={openAtLogin} onChange={setOpenAtLogin} />
           </SettingsRow>
           <DesktopReveal open={openAtLogin}>
@@ -91,7 +91,7 @@ export function SettingsDesktop() {
               <Switch aria-label="Open in the background" isSelected={startHidden} onChange={setStartHidden} />
             </SettingsRow>
           </DesktopReveal>
-          <SettingsRow label="Show in menu bar" description="Keep BoardUI one click away while it runs.">
+          <SettingsRow label="Show in menu bar" description="Keep FanoQuench UI one click away while it runs.">
             <Switch aria-label="Show in menu bar" isSelected={menuBar} onChange={toggleMenuBar} />
           </SettingsRow>
         </SettingsCard>
@@ -107,7 +107,7 @@ export function SettingsDesktop() {
             description={
               menuBar
                 ? "What happens when you close the main window."
-                : "Turn on the menu bar icon to hide BoardUI there."
+                : "Turn on the menu bar icon to hide FanoQuench UI there."
             }
           >
             <Select
@@ -123,8 +123,8 @@ export function SettingsDesktop() {
               <SelectItem id="minimize" textValue="Minimize the window">
                 Minimize the window
               </SelectItem>
-              <SelectItem id="quit" textValue="Quit BoardUI">
-                Quit BoardUI
+              <SelectItem id="quit" textValue="Quit FanoQuench UI">
+                Quit FanoQuench UI
               </SelectItem>
             </Select>
           </DesktopRow>

@@ -55,7 +55,7 @@ export function NavListPanel({ title, items, selectedKey, onSelectionChange, sea
     onQueryChange?.({ search, page });
   }
   return <section data-slot="nav-list-panel" aria-label={title}
-    className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
+    className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
     <header className="grid grid-cols-1 gap-3 p-3">
       <div className="flex items-center gap-2 px-1">
         <h2 className="truncate text-headline-medium text-text-primary">{title}</h2>
@@ -69,12 +69,12 @@ export function NavListPanel({ title, items, selectedKey, onSelectionChange, sea
       {filtered.length ? <ul className="grid grid-cols-1 gap-1">
         {filtered.slice((page - 1) * size, page * size).map(item => {
           const active = selectedKey === item.id;
-          return <li key={item.id} className={cx("flex min-w-0 items-center gap-1 rounded-(--bui-menu-item-radius) pe-1",
+          return <li key={item.id} className={cx("flex min-w-0 items-center gap-1 rounded-(--fanoquench-ui-menu-item-radius) pe-1",
             "[&_[data-slot=dropdown-trigger]]:bg-transparent [&_[data-slot=dropdown-trigger]]:text-foreground-icon-secondary [&_[data-slot=dropdown-trigger]:hover]:bg-background-secondary-hover",
-            active ? "bg-[var(--bui-selected-bg,var(--color-tab-count-selected-background))]" : "hover:bg-background-secondary-hover")}>
+            active ? "bg-[var(--fanoquench-ui-selected-bg,var(--color-tab-count-selected-background))]" : "hover:bg-background-secondary-hover")}>
             <Button variant="ghost" aria-current={active || undefined} aria-label={item.label}
               className={cx("h-auto min-w-0 flex-1 justify-start gap-2.5 bg-transparent p-2.5 text-start hover:bg-transparent focus-visible:ring-inset focus-visible:ring-offset-0 [&>[data-slot=button-label]]:contents",
-                active ? "text-(--bui-emphasis)" : "text-text-primary")}
+                active ? "text-(--fanoquench-ui-emphasis)" : "text-text-primary")}
               onClick={() => onSelectionChange(item.id)}>
               {item.leading}
               <span className="grid min-w-0 flex-1 gap-0.5">

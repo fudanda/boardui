@@ -25,7 +25,7 @@ export async function generateMetadata(props: Params) {
 
 export default async function Page(props: Params) {
   const slug = slugOf(await resolveEntry(props));
-  const path = join(process.cwd(), ".boardui-docs", slug + ".json");
+  const path = join(process.cwd(), ".fanoquench-ui-docs", slug + ".json");
   const doc: ComponentDoc = JSON.parse(readFileSync(path, "utf8"));
   return <ComponentDetail key={slug} slug={slug} doc={doc} />;
 }

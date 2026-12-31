@@ -32,7 +32,7 @@ export function StatCard({ metric }: { metric: Metric }) {
   // Preserve pointer movement on the embedded sparkline as well as keyboard activation.
   return <Pressable onPress={metric.onClick}>
     <div data-slot="metric" role="button" tabIndex={0} aria-label={stat.label + " · " + metric.value}
-      className="min-w-0 cursor-pointer rounded-[var(--bui-app-card,var(--radius-2xl))] outline-none hover:ring-2 hover:ring-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+      className="min-w-0 cursor-pointer rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] outline-none hover:ring-2 hover:ring-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
       {card}
     </div>
   </Pressable>;
@@ -78,7 +78,7 @@ export interface ChartPanelProps extends ChartStateProps {
 export function ChartPanel({ title, unit, toolbar, range, ...state }: ChartPanelProps) {
   const t = useTranslate();
   return <section aria-label={title} data-slot="chart-panel"
-    className="grid min-w-0 grid-cols-1 content-start gap-4 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-3 sm:p-4">
+    className="grid min-w-0 grid-cols-1 content-start gap-4 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-3 sm:p-4">
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 flex-wrap items-baseline gap-2">
         <h2 className="wrap-anywhere text-headline-medium text-text-primary">{title}</h2>

@@ -45,7 +45,7 @@ async function drag(p, state, [x, y], check) {
 
 // Run on a dedicated local preview. All data changes are page-scoped.
 export async function verifyBoardDrag(p, screenshotDir) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const url = new URL("/project-board", await p.url()).href;
   const report = [];
@@ -67,7 +67,7 @@ export async function verifyBoardDrag(p, screenshotDir) {
           fontSize: "default", motion, accent: { kind: "default" } };
         await p.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [key, data]);
         const initial = await load();
-        assert.equal(await p.evaluate(() => document.documentElement.dataset.boarduiPreset), preset);
+        assert.equal(await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset), preset);
         const cross = await drag(p, initial, initial.gap, async current => {
           assert.equal(current.top, initial.top);
           assert.equal(current.marker, "To do");

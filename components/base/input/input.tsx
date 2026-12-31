@@ -135,21 +135,21 @@ export interface InputBaseProps extends Omit<AriaInputProps, "size" | "className
 const inputStyles = sortCx({
   field: [
     "relative flex w-full items-center",
-    "rounded-[var(--bui-input-radius,var(--bui-control-radius))]",
+    "rounded-[var(--fanoquench-ui-input-radius,var(--fanoquench-ui-control-radius))]",
     "bg-background-tertiary-default text-foreground-icon-tertiary",
     "ring-2 ring-inset ring-transparent",
     "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
   ].join(" "),
 
   fieldSize: {
-    medium: "px-2 py-(--bui-control-py)",
-    small: "h-(--bui-control-height-sm) px-1.5 py-1",
+    medium: "px-2 py-(--fanoquench-ui-control-py)",
+    small: "h-(--fanoquench-ui-control-height-sm) px-1.5 py-1",
   },
 
   // When a leadingAddon is present (Phone basic): tighten left padding.
   fieldWithAddonSize: {
-    medium: "h-(--bui-control-height-md) ps-1 pe-2 py-(--bui-control-py)",
-    small: "h-(--bui-control-height-sm) ps-1 pe-1.5 py-1",
+    medium: "h-(--fanoquench-ui-control-height-md) ps-1 pe-2 py-(--fanoquench-ui-control-py)",
+    small: "h-(--fanoquench-ui-control-height-sm) ps-1 pe-1.5 py-1",
   },
 
   content: "flex w-full items-center gap-2 min-w-0",

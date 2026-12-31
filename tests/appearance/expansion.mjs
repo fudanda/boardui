@@ -10,7 +10,7 @@ export const pilots = ["/style-pilot", "/style-pilot/base",
   "/style-pilot/grid", "/style-pilot/members"];
 
 const viewport = (p, width, height) => p.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-const look = "boardui:appearance:v1";
+const look = "fanoquench-ui:appearance:v1";
 export async function survey(p, paths, preset, mode, width, directory) {
   const origin = new URL(await p.url()).origin;
   const previous = await p.evaluate(key => localStorage.getItem(key), look);
@@ -27,7 +27,7 @@ export async function survey(p, paths, preset, mode, width, directory) {
       await settle(p);
       const data = await p.evaluate(() => {
         const html = document.documentElement;
-        return [html.dataset.boarduiPreset, html.classList.contains("dark"), html.scrollWidth - innerWidth,
+        return [html.dataset.fanoquenchUiPreset, html.classList.contains("dark"), html.scrollWidth - innerWidth,
           document.body.innerText.length, document.body.innerText.includes("Application error:") || document.title.startsWith("404"),
           [...document.images].filter(i => i.complete && !i.naturalWidth && i.src.startsWith(location.origin)).map(i => i.pathname || i.src)];
       });
@@ -87,7 +87,7 @@ export async function verifyExpansion(p, paths = routes, width = 1440) {
   const check = async pattern => assert.match(await read(), pattern);
   const wait = text => p.waitForFunction(text => document.querySelector("main").innerText.includes(text), text, { timeout: 8500 });
   const result = [];
-  const keys = ["boardui:agent:v1", "boardui:group-chat:v1"];
+  const keys = ["fanoquench-ui:agent:v1", "fanoquench-ui:group-chat:v1"];
   const previous = await p.evaluate(keys => keys.map(k => localStorage.getItem(k)), keys);
   assert.ok(previous.every(v => v === null), "Use a fresh local preview with no existing agent or group history");
   try {

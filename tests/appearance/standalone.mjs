@@ -12,10 +12,10 @@ const tables = process.argv.includes("--tables");
 const gallery = process.argv.includes("--base");
 const selected = presets.filter(({ id }) => process.argv.includes("--" + id));
 if (selected.length > 1) throw new Error("Choose one standalone style");
-const preset = selected.find(({ id }) => id !== "boardui");
+const preset = selected.find(({ id }) => id !== "fanoquench-ui");
 // Webpack's relative entry paths cannot cross Windows drive letters.
 const base = process.platform === "win32" ? dirname(process.cwd()) : tmpdir();
-const dir = mkdtempSync(join(base, "boardui-standalone-"));
+const dir = mkdtempSync(join(base, "fanoquench-ui-standalone-"));
 const files = [
   "components/base/buttons/button.tsx",
   "components/base/spinner/spinner.tsx",
@@ -49,7 +49,7 @@ for (const file of new Set(files)) {
 
 console.log("Standalone project:", dir);
 symlinkSync(join(process.cwd(), "node_modules"), join(dir, "node_modules"), "junction");
-writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "boardui-standalone", private: true }));
+writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fanoquench-ui-standalone", private: true }));
 mkdirSync(join(dir, "app"));
 writeFileSync(join(dir, "app/layout.tsx"), `
 import "@/styles/core.css";
@@ -57,7 +57,7 @@ ${tables ? 'import "@/styles/components/application.css";' : ""}
 ${preset ? 'import "@/' + preset.entry + '";' : ""}
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="zh-CN" dir="ltr" ${preset ? 'data-boardui-preset="' + preset.id + '"' : ""}>
+  return <html lang="zh-CN" dir="ltr" ${preset ? 'data-fanoquench-ui-preset="' + preset.id + '"' : ""}>
     <body><DirectionProvider locale="zh-CN">{children}</DirectionProvider></body>
   </html>;
 }`);

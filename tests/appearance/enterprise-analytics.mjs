@@ -15,7 +15,7 @@ const charts = [
 ];
 
 async function session(page, run) {
-  const locale = "boardui:language:v1";
+  const locale = "fanoquench-ui:language:v1";
   const original = await page.evaluate(k => localStorage.getItem(k), locale);
   const snap = () => page.snapshot({ scope: "full_page" });
   const click = async selector => {

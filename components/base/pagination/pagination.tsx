@@ -69,7 +69,7 @@ function paginationRange(
 
 // No transition on the cells: animating background/shadow/color makes the
 // previously-active number visibly fade out ("flicker") on every page change.
-const cell = "flex size-(--bui-control-height-sm) shrink-0 items-center justify-center rounded-(--bui-control-radius-sm) text-body-medium";
+const cell = "flex size-(--fanoquench-ui-control-height-sm) shrink-0 items-center justify-center rounded-(--fanoquench-ui-control-radius-sm) text-body-medium";
 
 /** Below this nav width, Previous/Next drop their labels and siblingCount
  *  clamps to 0 — the full-label, full-sibling layout starts clipping

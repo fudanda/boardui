@@ -15,7 +15,7 @@ export function Company() {
   const [c, patch] = useSection("company");
   const { data: { people } } = useWorkspace();
   const [target, setTarget] = useState("");
-  const companyName = c.name === "Board team" ? t("Board workspace") : c.name;
+  const companyName = c.name === "FanoQuench team" ? t("FanoQuench workspace") : c.name;
   const street = c.street === "241 Keizersgracht" ? t(c.street) : c.street;
   const city = c.city === "Amsterdam" ? t(c.city) : c.city;
   const candidates = people.filter(person => person.status === "Members" && person.role === "Admin").map(person => person.email);
@@ -23,14 +23,14 @@ export function Company() {
     <Page active="company" actions={
       <Action label={t("Preview details")} title={t("Invoice details")} description={t("Preview the current company information used in billing.")} confirm={t("Done")} onConfirm={() => {}}>
         <p className="text-headline-medium wrap-anywhere">{companyName}</p>
-        <bdi dir="ltr" className="wrap-anywhere">{t("boardui.com/")}{c.slug}</bdi>
+        <bdi dir="ltr" className="wrap-anywhere">{t("example.com/")}{c.slug}</bdi>
         <p className="wrap-anywhere">{[street, c.postal, city, t(c.country)].filter(Boolean).join(" · ")}</p>
         <p className="text-body-medium">{t("Tax ID ·")} <bdi dir="ltr">{c.tax || "—"}</bdi></p>
       </Action>}>
       <Section title={t("Profile")} description={t("Your workspace identity. Edit a field and press Enter or click away to save. Esc discards a draft.")}>
         <Picture logo name={c.name} src={c.logo} change={logo => patch({ logo })} />
         <Field label={t("Company name")} value={companyName} change={name => patch({ name })} />
-        <Field label={t("Workspace address")} kind="slug" description={"boardui.com/" + c.slug} value={c.slug} change={slug => patch({ slug })} />
+        <Field label={t("Workspace address")} kind="slug" description={"example.com/" + c.slug} value={c.slug} change={slug => patch({ slug })} />
         <Row label={t("Industry")}><Choice label={t("Industry")} options={industries} value={c.industry} change={industry => patch({ industry })} /></Row>
         <Row label={t("Company size")}><Choice label={t("Company size")} options={["1–10", "11–50", "51–200", "201–1,000", "1,001+"]} value={c.size} change={size => patch({ size })} /></Row>
       </Section>

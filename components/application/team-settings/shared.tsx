@@ -30,7 +30,7 @@ export function SettingsNav({ active }: { active: SettingsKey }) {
     <nav aria-label={t(title)} className={styles.nav}>
       {items.map(({ key, label, icon: Icon, href }) => (
         <Link key={key} href={href} aria-current={page.key === key ? "page" : undefined}
-          className={cx("flex min-w-0 items-center justify-center gap-1.5 rounded-(--bui-menu-item-radius) px-2 py-2 text-center text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+          className={cx("flex min-w-0 items-center justify-center gap-1.5 rounded-(--fanoquench-ui-menu-item-radius) px-2 py-2 text-center text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             page.key === key ? "bg-background-inner-default text-text-primary shadow-xs" : "text-text-secondary hover:bg-background-secondary-hover")}>
           <Icon className="size-4 shrink-0" aria-hidden />{t(label)}
         </Link>

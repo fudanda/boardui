@@ -56,14 +56,14 @@ export function FileBrowser({ files, pageSize = 8, value, onChange, onPreview, s
           leadingIcon={RiGridLine} onClick={() => change({ view: "grid" })} />
       </div>
     </div>
-    {chosen.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-(--bui-control-radius) bg-background-secondary-default p-2">
+    {chosen.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-(--fanoquench-ui-control-radius) bg-background-secondary-default p-2">
       <span role="status" className="text-body-medium text-text-primary">{t("Selected files")} · {chosen.length}</span>
       {selectionActions?.(chosen)}
       <Button size="small" variant="ghost" onClick={() => change({ selected: [] })}>{t("Clear selection")}</Button>
     </div>}
     {!rows.length ? <Empty filtered={!!state.query} /> :
       <div data-view={state.view} className={cx("grid min-w-0 grid-cols-1", list ?
-        "divide-y divide-separator-border rounded-(--bui-panel-radius) border border-border-button-default" :
+        "divide-y divide-separator-border rounded-(--fanoquench-ui-panel-radius) border border-border-button-default" :
         "gap-3 @sm:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4")}>
         {rows.map(file => <FileGridCard key={file.id} file={file} list={list} {...actions}
           onPreview={file.kind === "folder" ? () => go(file.id) : onPreview}

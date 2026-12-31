@@ -42,7 +42,7 @@ export function IconPicker({ options, value, onChange, ...props }: IconPickerPro
         [item.id, item.label, item.keywords].some(text => text?.toLowerCase().includes(term)));
       return visible.length ? <div data-slot="icon-options" className="grid grid-cols-4 gap-1 p-1">
         {visible.map(({ id, icon: Glyph, label }) => <Button key={id} variant="ghost" title={label} aria-pressed={value === id}
-          className={cx("h-auto min-w-0 py-2 [&_[data-slot=button-label]]:min-w-0", value === id && "bg-accent-500/10 text-(--bui-emphasis)")}
+          className={cx("h-auto min-w-0 py-2 [&_[data-slot=button-label]]:min-w-0", value === id && "bg-accent-500/10 text-(--fanoquench-ui-emphasis)")}
           onClick={() => { onChange(id); close(); }}>
           <span className="grid min-w-0 justify-items-center gap-1">
             <Glyph className="size-5" aria-hidden />

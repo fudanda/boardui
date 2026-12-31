@@ -173,7 +173,7 @@ export function InputOtp({
               onPaste={(event) => onPaste(event, index)}
               onFocus={(event) => event.target.select()}
               className={cx(
-                "size-[var(--bui-otp-size,3rem)] min-w-0 max-w-full rounded-(--bui-control-radius) text-center font-mono text-title-3-medium tabular-nums",
+                "size-[var(--fanoquench-ui-otp-size,3rem)] min-w-0 max-w-full rounded-(--fanoquench-ui-control-radius) text-center font-mono text-title-3-medium tabular-nums",
                 "bg-background-primary-default text-text-primary",
                 "border border-border-button-default shadow-xs",
                 "transition-[background-color,border-color,box-shadow] duration-150 ease outline-none",

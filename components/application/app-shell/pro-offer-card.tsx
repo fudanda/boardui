@@ -12,7 +12,7 @@ import { TEMPLATE_PRO_RAYS } from "@/components/application/templates/pro-prompt
 import { useThemeMode } from "@/components/application/theme/theme-toggle";
 import { ButtonLink } from "@/components/base/buttons/button";
 
-const DISMISSED_KEY = "boardui:pro-offer-dismissed";
+const DISMISSED_KEY = "fanoquench-ui:pro-offer-dismissed";
 const PRICING_URL = "https://www.boardui.com/#pricing";
 
 /**

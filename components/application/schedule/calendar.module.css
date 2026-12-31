@@ -1,5 +1,5 @@
 .month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.25rem; }
-.cell { background:var(--color-background-primary-default); min-height:8.5rem; min-width:0; padding:.25rem; border-radius:var(--bui-app-card,var(--radius-xl)); }
+.cell { background:var(--color-background-primary-default); min-height:8.5rem; min-width:0; padding:.25rem; border-radius:var(--fanoquench-ui-app-card,var(--radius-xl)); }
 .cell[data-outside=true] { background:var(--color-background-tertiary-default); }
 .summary { display:grid; gap:.25rem; grid-template-columns:minmax(0,1fr); }
 .entry[data-slot=button], .event[data-slot=button] { justify-content:flex-start; width:100%; min-width:0; background:var(--color-background-secondary-hover); }

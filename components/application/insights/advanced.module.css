@@ -91,12 +91,12 @@
   scroll-padding-top: 1.5rem;
 }
 .fade { --tw-gradient-from: var(--color-background-secondary-default); }
-:global(html[data-boardui-preset="ant"]) .fade { --tw-gradient-from: var(--color-background-primary-default); }
-:global(html[data-boardui-preset="semi"]) .fade { --tw-gradient-from: var(--color-background-full); }
+:global(html[data-fanoquench-ui-preset="ant"]) .fade { --tw-gradient-from: var(--color-background-primary-default); }
+:global(html[data-fanoquench-ui-preset="semi"]) .fade { --tw-gradient-from: var(--color-background-full); }
 .month .day {
   padding: .125rem;
   min-height: 0;
-  border-radius: var(--bui-menu-item-radius, var(--radius-md));
+  border-radius: var(--fanoquench-ui-menu-item-radius, var(--radius-md));
 }
 .month .day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-border-focus-ring); }
 .month .day [data-slot="button-label"], .bars .bar [data-slot="button-label"] {

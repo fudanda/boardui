@@ -93,7 +93,7 @@ export function NewRequest({ open, onClose, create, diagnostics }: {
             {diagnostics && <p className="text-body-2-regular text-text-secondary">{t("Included diagnostics ·")} {diagnostics}</p>}
           </div>
         </ModalBody>
-        {error && <p role="alert" className="px-(--bui-modal-padding) text-body-2-medium text-text-error-primary">{error}</p>}
+        {error && <p role="alert" className="px-(--fanoquench-ui-modal-padding) text-body-2-medium text-text-error-primary">{error}</p>}
         <ModalFooter>
           <Button disabled={pending} variant="secondary" onClick={reset}>{t("Cancel")}</Button>
           <Button type="submit" leadingIcon={RiAddLine} disabled={invalid || pending}>

@@ -13,7 +13,7 @@ async function ready(p) {
 }
 
 export async function verifyAdvancedCharts(p, screenshotDir) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const url = new URL("/charts", await p.url()).href;
   const report = [];
@@ -41,7 +41,7 @@ export async function verifyAdvancedCharts(p, screenshotDir) {
         await ready(p);
         assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll("main [data-slot=insight-card]")].slice(6)
           .map(node => node.ariaLabel)), titles);
-        assert.deepEqual(await p.evaluate(() => [document.documentElement.dataset.boarduiPreset,
+        assert.deepEqual(await p.evaluate(() => [document.documentElement.dataset.fanoquenchUiPreset,
           document.documentElement.classList.contains("dark")]), [preset, mode === "dark"]);
         for (const name of ["Analytics", "Activity"]) {
           await group(name);

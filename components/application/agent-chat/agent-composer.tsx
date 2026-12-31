@@ -167,7 +167,7 @@ export function AgentComposer({
                 data-slot="chat-send"
                 aria-label="Send message"
                 disabled={value.trim().length === 0}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-[var(--bui-app-card,9999px)] bg-button-primary text-text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-[var(--fanoquench-ui-app-card,9999px)] bg-button-primary text-text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RiArrowUpLine className="size-5" aria-hidden />
               </button>

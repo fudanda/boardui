@@ -36,7 +36,7 @@ export async function verifyMembers(p) {
     const layout = await p.evaluate(() => {
       const trigger = document.querySelector("[data-slot=dropdown-trigger]").getBoundingClientRect();
       const menu = document.querySelector("[data-slot=dropdown-content]");
-      return [document.documentElement.dataset.boarduiPreset, trigger.height,
+      return [document.documentElement.dataset.fanoquenchUiPreset, trigger.height,
         menu.getBoundingClientRect().top - trigger.bottom,
         menu.querySelector('[aria-pressed=true]').innerText, menu.contains(document.activeElement)];
     });
@@ -111,7 +111,7 @@ export async function verifyMemberLayout(p) {
   };
   const inspect = async () => {
     const values = await p.evaluate(() => {
-      const table = document.querySelector(".bui-table-scroller");
+      const table = document.querySelector(".fanoquench-ui-table-scroller");
       const nav = document.querySelector("nav");
       const search = document.querySelector("input[type=search]");
       const ctx = document.createElement("canvas").getContext("2d");
@@ -134,12 +134,12 @@ export async function verifyMemberLayout(p) {
       const bg = luminance("transparent");
       const text = luminance(getComputedStyle(search, "::placeholder").color);
       return {
-        preset: document.documentElement.dataset.boarduiPreset,
+        preset: document.documentElement.dataset.fanoquenchUiPreset,
         dark: document.documentElement.classList.contains("dark"),
         contrast: (Math.max(text, bg) + .05) / (Math.min(text, bg) + .05),
         overflow: document.documentElement.scrollWidth > innerWidth || nav.scrollWidth > nav.clientWidth,
         layout: nav.dataset.layout,
-        edge: ["left", "right"].map(side => parseFloat(table.style.getPropertyValue("--bui-table-fade-" + side)) > 0),
+        edge: ["left", "right"].map(side => parseFloat(table.style.getPropertyValue("--fanoquench-ui-table-fade-" + side)) > 0),
       };
     });
     assert.ok(!values.overflow && values.contrast >= 4.5, JSON.stringify(values));

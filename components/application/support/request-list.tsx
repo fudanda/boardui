@@ -87,7 +87,7 @@ export function RequestList({ tickets, view, toggle, notice, notify }: {
 
   return (
     <section ref={region} tabIndex={-1} data-slot="data-table" aria-label={t("Requests")}
-      className={cx(styles.requests, "min-w-0 rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>
+      className={cx(styles.requests, "min-w-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-table bg-background-primary-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring")}>
       <div className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <h2 className="text-headline-medium text-text-primary">{t("Requests")}</h2>

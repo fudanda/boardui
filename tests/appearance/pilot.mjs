@@ -22,7 +22,7 @@ async function checkMatrix(p) {
       const icon = document.querySelector("[data-samples] button");
       const addon = document.querySelector("[data-samples] [data-slot=input-control]");
       const normal = document.querySelector("section [data-slot=input-control]");
-      return { preset: document.documentElement.dataset.boarduiPreset, count: tracks.length,
+      return { preset: document.documentElement.dataset.fanoquenchUiPreset, count: tracks.length,
         errors, icon: [icon.offsetWidth, icon.offsetHeight], inputs: [addon.offsetHeight, normal.offsetHeight] };
     }));
   }
@@ -61,35 +61,35 @@ async function checkColors(p) {
       probe.style.color = "var(" + token + ")";
       return luminance(getComputedStyle(probe).color);
     };
-    const preset = root.dataset.boarduiPreset;
+    const preset = root.dataset.fanoquenchUiPreset;
     const dark = root.classList.contains("dark");
     const orig = root.style.getPropertyValue("--color-accent-500");
     const minima = { text: 100, focus: 100, hint: 100, tab: 100, action: 100, secondary: 100, track: 100 };
     try {
       for (const mode of [true, false]) for (const style of styles) {
         root.classList.toggle("dark", mode);
-        root.dataset.boarduiPreset = style;
+        root.dataset.fanoquenchUiPreset = style;
         for (const accent of ["", "#ffff00", "#fefefe", "#010101", "#00ff00", "#ff00ff"]) {
           root.style.setProperty("--color-accent-500", accent);
           const surface = sample("--color-background-primary-default");
-          minima.text = Math.min(minima.text, contrast(sample("--bui-solid"), sample("--color-text-white")));
+          minima.text = Math.min(minima.text, contrast(sample("--fanoquench-ui-solid"), sample("--color-text-white")));
           minima.focus = Math.min(minima.focus, contrast(sample("--color-border-focus-ring"), surface));
           minima.hint = Math.min(minima.hint, contrast(sample("--color-text-secondary"), surface));
-          minima.tab = Math.min(minima.tab, contrast(sample("--bui-tab-accent"), surface));
-          if (style !== "boardui") {
-            const track = sample("--bui-track-active");
+          minima.tab = Math.min(minima.tab, contrast(sample("--fanoquench-ui-tab-accent"), surface));
+          if (style !== "fanoquench-ui") {
+            const track = sample("--fanoquench-ui-track-active");
             minima.track = Math.min(minima.track, contrast(track, surface),
               contrast(track, sample("--color-background-tertiary-default")));
             for (const state of ["default", "hover", "active"]) {
-              minima.action = Math.min(minima.action, contrast(sample("--bui-primary-" + state), sample("--color-text-white")));
+              minima.action = Math.min(minima.action, contrast(sample("--fanoquench-ui-primary-" + state), sample("--color-text-white")));
             }
-            minima.secondary = Math.min(minima.secondary, contrast(sample("--bui-emphasis"), sample("--bui-tint")));
+            minima.secondary = Math.min(minima.secondary, contrast(sample("--fanoquench-ui-emphasis"), sample("--fanoquench-ui-tint")));
           }
         }
       }
       return minima;
     } finally {
-      root.dataset.boarduiPreset = preset;
+      root.dataset.fanoquenchUiPreset = preset;
       root.classList.toggle("dark", dark);
       root.style.setProperty("--color-accent-500", orig);
       probe.remove();
@@ -104,18 +104,18 @@ async function checkColors(p) {
 async function checkMinimal(p) {
   const values = await p.evaluate(async () => {
     const root = document.documentElement;
-    const saved = root.dataset.boarduiPreset;
+    const saved = root.dataset.fanoquenchUiPreset;
     const sheet = document.createElement("style");
-    sheet.textContent = 'html[data-boardui-preset="minimal"] { --bui-control-height-md:40px; --bui-control-py:10px; --bui-control-radius:2px; --bui-switch-decoration:none; }';
+    sheet.textContent = 'html[data-fanoquench-ui-preset="minimal"] { --fanoquench-ui-control-height-md:40px; --fanoquench-ui-control-py:10px; --fanoquench-ui-control-radius:2px; --fanoquench-ui-switch-decoration:none; }';
     document.head.append(sheet);
     try {
-      root.dataset.boarduiPreset = "minimal";
+      root.dataset.fanoquenchUiPreset = "minimal";
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const get = name => getComputedStyle(document.querySelector('section [data-slot="' + name + '"]'));
       return [get("button").height, get("input-control").height, get("input-control").borderRadius, get("switch-decoration").display];
     } finally {
       sheet.remove();
-      root.dataset.boarduiPreset = saved;
+      root.dataset.fanoquenchUiPreset = saved;
     }
   });
   console.log(values);
@@ -179,10 +179,10 @@ export async function verifyPilot(p) {
   await checkColors(p);
   await checkMinimal(p);
   const toggle = async () => {
-    const before = await p.evaluate(() => document.documentElement.dataset.boarduiPreset);
+    const before = await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset);
     await p.keyboard.press("Alt+Shift+s");
     await settle(p);
-    const after = await p.evaluate(() => document.documentElement.dataset.boarduiPreset);
+    const after = await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset);
     assert.equal(after, nextPreset(before));
   };
   async function click(name) {
@@ -214,8 +214,8 @@ export async function verifyPilot(p) {
   await click("保存修改");
   await click("当前项目 生效范围");
   await toggle();
-  const current = await p.evaluate(() => document.documentElement.dataset.boarduiPreset);
-  const strong = current === "boardui" ? 500 : 600;
+  const current = await p.evaluate(() => document.documentElement.dataset.fanoquenchUiPreset);
+  const strong = current === "fanoquench-ui" ? 500 : 600;
   await checkFonts(p, [["[data-slot=modal-title]", strong], ["[data-slot=select-item][data-selected]", strong]]);
   assert.ok(await p.evaluate(() => document.querySelector('[role=dialog]') &&
     document.activeElement.dataset.slot === "select-item"));
@@ -266,7 +266,7 @@ export async function verifyMenuDensity(p) {
         const selected = list.querySelector('[aria-selected="true"]');
         const focused = document.activeElement;
         return [
-          document.documentElement.dataset.boarduiPreset,
+          document.documentElement.dataset.fanoquenchUiPreset,
           selected.innerText, focused.innerText, getComputedStyle(focused).outlineStyle,
           focused.offsetHeight, getComputedStyle(focused).paddingInlineStart,
           getComputedStyle(focused).fontWeight, getComputedStyle(selected).fontWeight,
@@ -276,9 +276,9 @@ export async function verifyMenuDensity(p) {
       });
       const height = compact ? 28 : id === "semi" ? 36 : 32;
       assert.deepEqual(result, [id, "设计师", "开发者", "solid", height,
-        compact || id === "boardui" ? "8px" : "12px",
-        id === "boardui" ? "500" : "400", id === "boardui" ? "500" : "600", true,
-        { boardui: "10px", ant: "4px", semi: "0px" }[id]]);
+        compact || id === "fanoquench-ui" ? "8px" : "12px",
+        id === "fanoquench-ui" ? "500" : "400", id === "fanoquench-ui" ? "500" : "600", true,
+        { "fanoquench-ui": "10px", ant: "4px", semi: "0px" }[id]]);
       await p.keyboard.press("Alt+Shift+s");
       await settle(p);
     }

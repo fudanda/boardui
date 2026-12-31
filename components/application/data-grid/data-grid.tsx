@@ -512,7 +512,7 @@ export function DataGrid<T extends object>({
   const cellClass = (c: number) => cx("relative isolate flex min-w-0 items-center border-e border-border-table px-3 text-body-regular text-text-primary", c === 0 && freezeFirstColumn && "sticky z-10 bg-background-primary-default");
 
   return (
-    <div dir={direction} data-data-grid data-slot="data-grid" data-row-height={rowHeight} className={cx("w-full min-w-0 overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default bg-background-primary-default", className)}>
+    <div dir={direction} data-data-grid data-slot="data-grid" data-row-height={rowHeight} className={cx("w-full min-w-0 overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border border-border-button-default bg-background-primary-default", className)}>
       <div data-grid-toolbar className="grid border-b border-border-table px-2 py-[7px]">
         <AnimatePresence initial={false}>
         {visibleSelected > 0 ? <GridToolbarContent key="selection">
@@ -566,7 +566,7 @@ export function DataGrid<T extends object>({
             </Dropdown>
             <GridAction label="Export" icon={RiDownload2Line} disabled={!rows.length} onClick={exportCsv} />
           </div>
-          <Input aria-label={t(`Search ${label}`)} placeholder={t("Search")} leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default ring-0" />
+          <Input aria-label={t(`Search ${label}`)} placeholder={t("Search")} leadingIcon={RiSearchLine} value={query} onChange={(value) => { setQuery(value); resetScroll(); }} className="order-2 ms-auto w-40 min-w-24 flex-1 sm:order-3 sm:w-56 sm:flex-none" fieldClassName="rounded-[var(--fanoquench-ui-search-radius,9999px)] bg-background-secondary-default ring-0" />
         </GridToolbarContent>}
         </AnimatePresence>
       </div>

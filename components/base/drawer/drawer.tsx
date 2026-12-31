@@ -137,7 +137,7 @@ export function Drawer({
       <div aria-hidden className={styles.backdrop} />
       <AriaModal
         data-slot="drawer-panel"
-        className={cx(styles.modal, edge.modal, side && (size ? styles.size[size] : "max-w-[var(--bui-drawer-width,400px)]"))}
+        className={cx(styles.modal, edge.modal, side && (size ? styles.size[size] : "max-w-[var(--fanoquench-ui-drawer-width,400px)]"))}
       >
         <ModalDialog aria-label={ariaLabel} className={cx(styles.dialog, className)}>
           {children}

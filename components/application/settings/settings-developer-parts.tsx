@@ -378,7 +378,7 @@ export function DeveloperTokensEmpty({ onGenerate }: { onGenerate: () => void })
       <div className="flex flex-col items-center gap-1 text-center">
         <p className="text-body-medium text-text-primary">No access tokens</p>
         <p className="max-w-[360px] text-body-2-regular text-text-secondary">
-          Generate a token to call the BoardUI API from scripts, editors and launchers.
+          Generate a token to call the FanoQuench UI API from scripts, editors and launchers.
         </p>
       </div>
       <Button variant="secondary" size="small" leadingIcon={RiAddLine} onClick={onGenerate}>

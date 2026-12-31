@@ -6,7 +6,7 @@ export type Ramp = Record<number, string>;
 // on <html> (e.g. scroll locks) which must survive a route change.
 export function captureAppearance(root: HTMLElement, shades: readonly number[]) {
   const dark = root.classList.contains("dark");
-  const attrs = ["data-boardui-preset", "data-accent", "dir", "lang", "data-density", "data-font-size", "data-motion"].map(name => [name, root.getAttribute(name)] as const);
+  const attrs = ["data-fanoquench-ui-preset", "data-accent", "dir", "lang", "data-density", "data-font-size", "data-motion"].map(name => [name, root.getAttribute(name)] as const);
   const props = ["color-scheme", ...shades.map(n => "--color-accent-" + n)]
     .map(name => [name, root.style.getPropertyValue(name)] as const);
   return () => {
@@ -24,7 +24,7 @@ export function applyAppearance(root: HTMLElement, value: Appearance, systemDark
   const dark = value.mode === "system" ? systemDark : value.mode === "dark";
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
-  root.dataset.boarduiPreset = value.preset;
+  root.dataset.fanoquenchUiPreset = value.preset;
   root.dataset.density = value.density;
   root.dataset.fontSize = value.fontSize;
   root.dataset.motion = systemReduced ? "reduced" : value.motion;

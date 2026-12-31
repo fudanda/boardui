@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * BoardUI typography
+ * FanoQuench UI typography
  *
  * Type ramp from Figma → text styles. Each style registers a Tailwind v4
  * text utility — `text-{name}` applies font-size + line-height + letter-spacing
@@ -20,20 +20,20 @@
 
 @layer base {
   :root {
-    --bui-font-default: var(--font-inter, ui-sans-serif), var(--font-noto-sans-sc, "Noto Sans SC"),
+    --fanoquench-ui-font-default: var(--font-inter, ui-sans-serif), var(--font-noto-sans-sc, "Noto Sans SC"),
       system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    --bui-font-zh-hans: var(--font-noto-sans-sc, "Noto Sans SC"), var(--font-inter, ui-sans-serif), sans-serif;
+    --fanoquench-ui-font-zh-hans: var(--font-noto-sans-sc, "Noto Sans SC"), var(--font-inter, ui-sans-serif), sans-serif;
   }
 
   /* Sync inherited text and explicit font-sans utilities at each locale
      boundary, including the document root used by React Aria portals. */
   :where(html, [data-slot="direction-provider"]) {
-    --font-sans: var(--bui-font-default);
+    --font-sans: var(--fanoquench-ui-font-default);
     font-family: var(--font-sans);
   }
 
   :where(html, [data-slot="direction-provider"]):is(:lang(zh-Hans), :lang(zh-CN), :lang(zh-SG), [lang="zh" i]) {
-    --font-sans: var(--bui-font-zh-hans);
+    --font-sans: var(--fanoquench-ui-font-zh-hans);
   }
 }
 
@@ -129,145 +129,145 @@
   --text-display-4-bold--font-weight: 700;
 
   /* ===== Title 1 — 24 / 34 ================================================= */
-  --text-title-1-regular: calc(1.5rem + var(--bui-type-step, 0rem));
+  --text-title-1-regular: calc(1.5rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-1-regular--line-height: 2.125rem;
   --text-title-1-regular--letter-spacing: 0;
   --text-title-1-regular--font-weight: 400;
-  --text-title-1-medium: calc(1.5rem + var(--bui-type-step, 0rem));
+  --text-title-1-medium: calc(1.5rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-1-medium--line-height: 2.125rem;
   --text-title-1-medium--letter-spacing: 0;
   --text-title-1-medium--font-weight: 500;
-  --text-title-1-semibold: calc(1.5rem + var(--bui-type-step, 0rem));
+  --text-title-1-semibold: calc(1.5rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-1-semibold--line-height: 2.125rem;
   --text-title-1-semibold--letter-spacing: 0;
   --text-title-1-semibold--font-weight: 600;
-  --text-title-1-bold: calc(1.5rem + var(--bui-type-step, 0rem));
+  --text-title-1-bold: calc(1.5rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-1-bold--line-height: 2.125rem;
   --text-title-1-bold--letter-spacing: 0;
   --text-title-1-bold--font-weight: 700;
 
   /* ===== Title 2 — 20 / 26 ================================================= */
-  --text-title-2-regular: calc(1.25rem + var(--bui-type-step, 0rem));
+  --text-title-2-regular: calc(1.25rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-2-regular--line-height: 1.625rem;
   --text-title-2-regular--letter-spacing: 0;
   --text-title-2-regular--font-weight: 400;
-  --text-title-2-medium: calc(1.25rem + var(--bui-type-step, 0rem));
+  --text-title-2-medium: calc(1.25rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-2-medium--line-height: 1.625rem;
   --text-title-2-medium--letter-spacing: 0;
   --text-title-2-medium--font-weight: 500;
-  --text-title-2-semibold: calc(1.25rem + var(--bui-type-step, 0rem));
+  --text-title-2-semibold: calc(1.25rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-2-semibold--line-height: 1.625rem;
   --text-title-2-semibold--letter-spacing: 0;
   --text-title-2-semibold--font-weight: 600;
-  --text-title-2-bold: calc(1.25rem + var(--bui-type-step, 0rem));
+  --text-title-2-bold: calc(1.25rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-2-bold--line-height: 1.625rem;
   --text-title-2-bold--letter-spacing: 0;
   --text-title-2-bold--font-weight: 700;
 
   /* ===== Title 3 — 18 / 24-26 ============================================== */
-  --text-title-3-regular: calc(1.125rem + var(--bui-type-step, 0rem));
+  --text-title-3-regular: calc(1.125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-3-regular--line-height: 1.5rem;     /* 24 per Figma */
   --text-title-3-regular--letter-spacing: 0;
   --text-title-3-regular--font-weight: 400;
-  --text-title-3-medium: calc(1.125rem + var(--bui-type-step, 0rem));
+  --text-title-3-medium: calc(1.125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-3-medium--line-height: 1.625rem;    /* 26 per Figma */
   --text-title-3-medium--letter-spacing: 0;
   --text-title-3-medium--font-weight: 500;
-  --text-title-3-semibold: calc(1.125rem + var(--bui-type-step, 0rem));
+  --text-title-3-semibold: calc(1.125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-3-semibold--line-height: 1.625rem;
   --text-title-3-semibold--letter-spacing: 0;
   --text-title-3-semibold--font-weight: 600;
-  --text-title-3-bold: calc(1.125rem + var(--bui-type-step, 0rem));
+  --text-title-3-bold: calc(1.125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-title-3-bold--line-height: 1.625rem;
   --text-title-3-bold--letter-spacing: 0;
   --text-title-3-bold--font-weight: 700;
 
   /* ===== Headline — 16 / 22 ================================================ */
-  --text-headline-regular: calc(1rem + var(--bui-type-step, 0rem));
+  --text-headline-regular: calc(1rem + var(--fanoquench-ui-type-step, 0rem));
   --text-headline-regular--line-height: 1.375rem;
   --text-headline-regular--letter-spacing: 0;
   --text-headline-regular--font-weight: 400;
-  --text-headline-medium: calc(1rem + var(--bui-type-step, 0rem));
+  --text-headline-medium: calc(1rem + var(--fanoquench-ui-type-step, 0rem));
   --text-headline-medium--line-height: 1.375rem;
   --text-headline-medium--letter-spacing: 0;
   --text-headline-medium--font-weight: 500;
-  --text-headline-semibold: calc(1rem + var(--bui-type-step, 0rem));
+  --text-headline-semibold: calc(1rem + var(--fanoquench-ui-type-step, 0rem));
   --text-headline-semibold--line-height: 1.375rem;
   --text-headline-semibold--letter-spacing: 0;
   --text-headline-semibold--font-weight: 600;
-  --text-headline-bold: calc(1rem + var(--bui-type-step, 0rem));
+  --text-headline-bold: calc(1rem + var(--fanoquench-ui-type-step, 0rem));
   --text-headline-bold--line-height: 1.375rem;
   --text-headline-bold--letter-spacing: 0;
   --text-headline-bold--font-weight: 700;
 
   /* ===== Body — 14 / 20 ==================================================== */
-  --text-body-regular: calc(0.875rem + var(--bui-type-step, 0rem));
+  --text-body-regular: calc(0.875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-regular--line-height: 1.25rem;
   --text-body-regular--letter-spacing: 0;
   --text-body-regular--font-weight: 400;
-  --text-body-medium: calc(0.875rem + var(--bui-type-step, 0rem));
+  --text-body-medium: calc(0.875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-medium--line-height: 1.25rem;
   --text-body-medium--letter-spacing: 0;
   --text-body-medium--font-weight: 500;
-  --text-body-semibold: calc(0.875rem + var(--bui-type-step, 0rem));
+  --text-body-semibold: calc(0.875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-semibold--line-height: 1.25rem;
   --text-body-semibold--letter-spacing: 0;
   --text-body-semibold--font-weight: 600;
-  --text-body-bold: calc(0.875rem + var(--bui-type-step, 0rem));
+  --text-body-bold: calc(0.875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-bold--line-height: 1.25rem;
   --text-body-bold--letter-spacing: 0;
   --text-body-bold--font-weight: 700;
 
   /* ===== Body 2 — 13 / 18 ================================================== */
-  --text-body-2-regular: calc(0.8125rem + var(--bui-type-step, 0rem));
+  --text-body-2-regular: calc(0.8125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-2-regular--line-height: 1.125rem;
   --text-body-2-regular--letter-spacing: 0;
   --text-body-2-regular--font-weight: 400;
-  --text-body-2-medium: calc(0.8125rem + var(--bui-type-step, 0rem));
+  --text-body-2-medium: calc(0.8125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-2-medium--line-height: 1.125rem;
   --text-body-2-medium--letter-spacing: 0;
   --text-body-2-medium--font-weight: 500;
-  --text-body-2-semibold: calc(0.8125rem + var(--bui-type-step, 0rem));
+  --text-body-2-semibold: calc(0.8125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-2-semibold--line-height: 1.125rem;
   --text-body-2-semibold--letter-spacing: 0;
   --text-body-2-semibold--font-weight: 600;
-  --text-body-2-bold: calc(0.8125rem + var(--bui-type-step, 0rem));
+  --text-body-2-bold: calc(0.8125rem + var(--fanoquench-ui-type-step, 0rem));
   --text-body-2-bold--line-height: 1.125rem;
   --text-body-2-bold--letter-spacing: 0;
   --text-body-2-bold--font-weight: 700;
 
   /* ===== Caption 1 — 12 / 16 (tracking 0.15) =============================== */
-  --text-caption-1-regular: calc(0.75rem + var(--bui-type-step, 0rem));
+  --text-caption-1-regular: calc(0.75rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-1-regular--line-height: 1rem;
   --text-caption-1-regular--letter-spacing: 0.15px;
   --text-caption-1-regular--font-weight: 400;
-  --text-caption-1-medium: calc(0.75rem + var(--bui-type-step, 0rem));
+  --text-caption-1-medium: calc(0.75rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-1-medium--line-height: 1rem;
   --text-caption-1-medium--letter-spacing: 0.15px;
   --text-caption-1-medium--font-weight: 500;
-  --text-caption-1-semibold: calc(0.75rem + var(--bui-type-step, 0rem));
+  --text-caption-1-semibold: calc(0.75rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-1-semibold--line-height: 1rem;
   --text-caption-1-semibold--letter-spacing: 0.15px;
   --text-caption-1-semibold--font-weight: 600;
-  --text-caption-1-bold: calc(0.75rem + var(--bui-type-step, 0rem));
+  --text-caption-1-bold: calc(0.75rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-1-bold--line-height: 1rem;
   --text-caption-1-bold--letter-spacing: 0.15px;
   --text-caption-1-bold--font-weight: 700;
 
   /* ===== Caption 2 — 11 / 15 (tracking 0.2) ================================ */
-  --text-caption-2-regular: calc(0.6875rem + var(--bui-type-step, 0rem));
+  --text-caption-2-regular: calc(0.6875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-2-regular--line-height: 0.9375rem;
   --text-caption-2-regular--letter-spacing: 0.2px;
   --text-caption-2-regular--font-weight: 400;
-  --text-caption-2-medium: calc(0.6875rem + var(--bui-type-step, 0rem));
+  --text-caption-2-medium: calc(0.6875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-2-medium--line-height: 0.9375rem;
   --text-caption-2-medium--letter-spacing: 0.2px;
   --text-caption-2-medium--font-weight: 500;
-  --text-caption-2-semibold: calc(0.6875rem + var(--bui-type-step, 0rem));
+  --text-caption-2-semibold: calc(0.6875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-2-semibold--line-height: 0.9375rem;
   --text-caption-2-semibold--letter-spacing: 0.2px;
   --text-caption-2-semibold--font-weight: 600;
-  --text-caption-2-bold: calc(0.6875rem + var(--bui-type-step, 0rem));
+  --text-caption-2-bold: calc(0.6875rem + var(--fanoquench-ui-type-step, 0rem));
   --text-caption-2-bold--line-height: 0.9375rem;
   --text-caption-2-bold--letter-spacing: 0.2px;
   --text-caption-2-bold--font-weight: 700;

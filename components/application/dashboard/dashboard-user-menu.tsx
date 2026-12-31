@@ -22,7 +22,7 @@ import { cx } from "@/utils/cx";
  * Dropdown opened from the sidebar's workspace switcher (avatar + name +
  * chevron) at the top. Floats to the right of the sidebar with the team
  * menu's surface and appear animation (white, 1px border, shadow/dropdown) in
- * BoardUI's compact dropdown: radius 14 at 4px padding. Lists the users with
+ * FanoQuench UI's compact dropdown: radius 14 at 4px padding. Lists the users with
  * access (20px tinted-initial avatars + name), a full-bleed divider, then
  * "Add user" / "Manage" actions. Rows and the divider keep the panel's 4px
  * rhythm, the buttons sit 6px in; rows (10px) and buttons (8px) both stay
@@ -67,7 +67,7 @@ function UserMenuItem({ initials, color, name, isSelected, onSelect }: UserRow &
       aria-current={isSelected ? "page" : undefined}
       onPress={onSelect}
       className={cx(
-        "flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-2 py-1.5 text-start outline-none transition-colors",
+        "flex w-full cursor-pointer items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) px-2 py-1.5 text-start outline-none transition-colors",
         isSelected
           ? "bg-background-primary-hover"
           : "hover:bg-background-primary-hover focus-visible:bg-background-primary-hover",
@@ -190,7 +190,7 @@ export function DashboardUserMenu({
         offset={8}
         className={cx(
           "w-[265px] max-w-[calc(100vw-32px)] origin-top-left overflow-y-auto",
-          "rounded-(--bui-menu-radius) border border-border-button-default bg-background-primary-default p-1 shadow-dropdown",
+          "rounded-(--fanoquench-ui-menu-radius) border border-border-button-default bg-background-primary-default p-1 shadow-dropdown",
           "transition duration-150 ease-out",
           "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
           "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",

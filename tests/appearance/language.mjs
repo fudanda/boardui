@@ -25,7 +25,7 @@ export async function verifyLanguage(page, origin) {
   };
   await go("/dashboard");
   const initial = await page.evaluate(() => document.documentElement.lang);
-  const title = async expected => assert.equal(await page.title(), expected + " · BoardUI");
+  const title = async expected => assert.equal(await page.title(), expected + " · FanoQuench UI");
   const period = () => page.evaluate(() => document.querySelector(
     '[data-slot=earnings-chart-card] [role=radio][aria-checked=true]')?.textContent.trim());
   try {
@@ -162,7 +162,7 @@ export async function verifyChineseLayouts(page, origin) {
   assert.ok(style && layout);
   let checked = 0;
   try {
-    for (const preset of ["BoardUI", "Ant", "Semi"]) {
+    for (const preset of ["FanoQuench UI", "Ant", "Semi"]) {
       await radio(preset);
       for (const [label, expected] of Object.entries({ 左侧: "vertical", 顶部: "horizontal", 混合: "mixed", 双列: "double", 分组: "grouped" })) {
         await radio(label);
@@ -171,13 +171,13 @@ export async function verifyChineseLayouts(page, origin) {
           const header = frame.querySelector("[data-slot=navigation-header]");
           const nav = frame.querySelector('nav[aria-label="主导航"]');
           return [
-            document.documentElement.dataset.boarduiPreset, frame.dataset.navigationMode,
+            document.documentElement.dataset.fanoquenchUiPreset, frame.dataset.navigationMode,
             [...header.querySelectorAll("[data-slot=breadcrumb] li")].map(item => item.textContent.trim()),
             !!header.querySelector('button[aria-label="切换语言"]'),
             header.scrollWidth <= header.clientWidth + 1 && (!nav || nav.scrollWidth <= nav.clientWidth + 1),
           ];
         });
-        assert.deepEqual(result, [preset.toLowerCase(), expected, ["仪表盘", "概览"], true, true]);
+        assert.deepEqual(result, [preset.toLowerCase().replace(" ", "-"), expected, ["仪表盘", "概览"], true, true]);
         checked++;
       }
       await close();

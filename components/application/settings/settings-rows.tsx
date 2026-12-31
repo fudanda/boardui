@@ -30,7 +30,7 @@ export function SettingsCard({ className, children }: { className?: string; chil
   return localize((
     <div data-slot="settings-card"
       className={cx(
-        "flex w-full flex-col rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default ps-3",
+        "flex w-full flex-col rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default ps-3",
         className,
       )}
     >
@@ -97,7 +97,7 @@ export function SettingsValueField({
   return localize((
     <div
       className={cx(
-        "flex h-8 w-[202px] shrink-0 items-center gap-0.5 rounded-(--bui-menu-item-radius) bg-background-tertiary-default px-1.5",
+        "flex h-8 w-[202px] shrink-0 items-center gap-0.5 rounded-(--fanoquench-ui-menu-item-radius) bg-background-tertiary-default px-1.5",
         className,
       )}
     >

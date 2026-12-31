@@ -14,7 +14,7 @@ const sources = new Set();
 let properties = 0;
 for (const entry of localEntries) {
   const slug = slugOf(entry);
-  const doc = JSON.parse(readFileSync(".boardui-docs/" + slug + ".json", "utf8"));
+  const doc = JSON.parse(readFileSync(".fanoquench-ui-docs/" + slug + ".json", "utf8"));
   assert.ok(Object.keys(doc.snippets).length, slug);
   assert.match(doc.path, /^(components\/(base|application)\/.+\.tsx|styles\/(theme|typography)\.css)$/);
   assert.equal(doc.source, readFileSync(doc.path, "utf8"), slug);

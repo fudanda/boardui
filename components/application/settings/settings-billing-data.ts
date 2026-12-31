@@ -76,7 +76,7 @@ export const CURRENT_SUBSCRIPTION: BillingSubscription = { plan: "pro", cycle: "
 
 /** Seats, renewal and the usage cycle. */
 export const BILLING_ACCOUNT = {
-  workspace: "Board team",
+  workspace: "FanoQuench team",
   seatsUsed: 24,
   seats: 30,
   renewsOn: "14 Jan 2027",
@@ -86,7 +86,7 @@ export const BILLING_ACCOUNT = {
   creditsResetOn: "14 Dec 2026",
   storageUsedGb: 142,
   storageGb: 250,
-  billingEmail: "hi@boardui.com",
+  billingEmail: "team@example.com",
 };
 
 /* ------------------------------------------------------------ AI credits */

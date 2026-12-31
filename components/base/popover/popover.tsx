@@ -53,7 +53,7 @@ export interface PopoverTriggerProps {
   defaultOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   /**
-   * The trigger, then the Popover. The trigger can be any BoardUI button:
+   * The trigger, then the Popover. The trigger can be any FanoQuench UI button:
    * anything that forwards its ref and spreads its props.
    */
   children: ReactNode;
@@ -126,7 +126,7 @@ export function Popover({
       offset={offset ?? (showArrow ? 10 : 8)}
       className={cx(
         "z-110 w-80 max-w-[calc(100vw-32px)]",
-        "rounded-[var(--bui-menu-surface-radius,20px)] border border-border-button-default bg-background-primary-default p-1.5 shadow-dropdown",
+        "rounded-[var(--fanoquench-ui-menu-surface-radius,20px)] border border-border-button-default bg-background-primary-default p-1.5 shadow-dropdown",
         "origin-(--trigger-anchor-point) transition-[opacity,scale,filter] duration-150 ease-out",
         "data-[entering]:opacity-0 data-[exiting]:opacity-0",
         "motion-safe:data-[entering]:scale-95 motion-safe:data-[entering]:blur-[2px]",

@@ -6,7 +6,7 @@ import { applyAppearance, captureAppearance } from "../../components/foundations
 import { presetIds, nextPreset } from "../../styles/presets/presets.ts";
 
 const read = data => readAppearance(k => data[k] ?? null, appearanceKey, ["blue", "yellow"], presetIds).value;
-const defaults = { preset: "boardui", navigationLayout: "vertical", navigationCollapsed: false,
+const defaults = { preset: "fanoquench-ui", navigationLayout: "vertical", navigationCollapsed: false,
   showBreadcrumbs: true, showThemeToggle: true, showNotifications: true, mode: "light", density: "comfortable", motion: "normal", fontSize: "default", accent: { kind: "default" } };
 
 test("all navigation layouts round-trip and invalid values preserve independent preferences", () => {
@@ -31,14 +31,10 @@ test("header preferences respect explicit false values, host overrides and legac
 
 test("missing, malformed and denied storage", () => {
   assert.deepEqual(read({}), defaults);
-  assert.deepEqual(read({ [appearanceKey]: "{", "boardui:theme": "dark" }), defaults);
+  assert.deepEqual(read({ [appearanceKey]: "{", "fanoquench-ui:theme": "dark" }), defaults);
   assert.deepEqual(readAppearance(() => { throw Error("blocked"); }, appearanceKey, [], presetIds).value, defaults);
 });
-test("legacy system preference wins over previously resolved mode", () => {
-  const prefs = read({ "boardui:theme": "light", "boardui:theme-preference": "system",
-    "boardui:accent": JSON.stringify({ selection: { kind: "custom", hex: "FEFEFE" } }) });
-  assert.deepEqual(prefs, { ...defaults, mode: "system", accent: { kind: "custom", hex: "#fefefe" } });
-});
+
 test("unknown presets and invalid colors fall back per field", () => {
   for (const accent of [{ kind: "custom", hex: "red" }, { kind: "preset", hue: "constructor" }, null]) {
     const prefs = read({ [appearanceKey]: JSON.stringify({ preset: "unknown", mode: "dark", accent }) });
@@ -47,7 +43,7 @@ test("unknown presets and invalid colors fall back per field", () => {
 });
 test("explicit blue survives migration and does not mean default", () => {
   const next = { ...defaults, preset: "ant", mode: "system", accent: { kind: "preset", hue: "blue" } };
-  assert.deepEqual(read({ [appearanceKey]: JSON.stringify(next), "boardui:theme": "dark" }), next);
+  assert.deepEqual(read({ [appearanceKey]: JSON.stringify(next), "fanoquench-ui:theme": "dark" }), next);
 });
 test("leaving the pilot restores host preferences without touching unrelated styles", () => {
   const attrs = new Map([["dir", "rtl"]]);
@@ -55,7 +51,7 @@ test("leaving the pilot restores host preferences without touching unrelated sty
   let dark = false;
   const root = {
     classList: { contains: () => dark, toggle: (_, on) => { dark = on; } },
-    dataset: { set boarduiPreset(v) { attrs.set("data-boardui-preset", v); } },
+    dataset: { set fanoquenchUiPreset(v) { attrs.set("data-fanoquench-ui-preset", v); } },
     getAttribute: k => attrs.get(k) ?? null,
     setAttribute: (k,v) => attrs.set(k,v),
     removeAttribute: k => attrs.delete(k),
@@ -70,7 +66,7 @@ test("leaving the pilot restores host preferences without touching unrelated sty
   applyAppearance(root, { ...defaults, mode: "system", preset: "ant" }, true, [500], { 500: "pilot" });
   assert.equal(dark, true);
   assert.equal(css.get("--color-accent-500"), "pilot");
-  assert.equal(attrs.get("data-boardui-preset"), "ant");
+  assert.equal(attrs.get("data-fanoquench-ui-preset"), "ant");
   css.set("overflow", "hidden");
   restore();
   assert.equal(dark, false);
@@ -80,18 +76,33 @@ test("leaving the pilot restores host preferences without touching unrelated sty
 
 test("controlled fields win, broken fields fall back independently", () => {
   const saved = JSON.stringify({ preset: "ant", density: "compact", fontSize: "giant", motion: "reduced" });
-  const { value } = readAppearance(() => saved, appearanceKey, [], presetIds, { fontSize: "large" }, { preset: "boardui" });
+  const { value } = readAppearance(() => saved, appearanceKey, [], presetIds, { fontSize: "large" }, { preset: "fanoquench-ui" });
   assert.deepEqual(value, { ...defaults, fontSize: "large", density: "compact", motion: "reduced" });
 });
-test("M1 migration is read only until the first write and reset wins", () => {
-  const old = { "boardui:style-pilot:v1": JSON.stringify({ preset: "ant" }) };
-  assert.equal(read(old).preset, "ant");
-  assert.deepEqual(read({ ...old, [appearanceKey]: JSON.stringify(defaults) }), defaults);
-  assert.deepEqual(read({ ...old, [appearanceKey]: "!" }), defaults);
+import { importSitePreferences } from "../../components/foundations/appearance/import-site-preferences.ts";
+
+test("site imports validated v1 preferences once, preserving the original", () => {
+  const old = "boardui:appearance:v1";
+  const previous = JSON.stringify({ preset: "boardui", mode: "dark", density: "invalid", ramp: { 500: "url(foo)" } });
+  const data = new Map([[old, previous]]);
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const migrate = () => importSitePreferences(storage, appearanceKey, readAppearance, ["blue"], presetIds);
+  assert.deepEqual(read(Object.fromEntries(data)), defaults);
+  migrate();
+  assert.equal(data.get(old), previous);
+  assert.deepEqual(JSON.parse(data.get(appearanceKey)), { ...defaults, mode: "dark" });
+  data.set(old, JSON.stringify({ preset: "semi" }));
+  migrate();
+  assert.equal(JSON.parse(data.get(appearanceKey)).mode, "dark");
+  data.delete(appearanceKey);
+  data.set(old, "{");
+  migrate();
+  assert.ok(!data.has(appearanceKey));
+  importSitePreferences({ getItem() { throw Error("blocked"); } }, appearanceKey, readAppearance, [], presetIds);
 });
 
 test("registered presets round-trip through storage, host control and the keyboard cycle", () => {
-  assert.deepEqual(presetIds, ["boardui", "ant", "semi"]);
+  assert.deepEqual(presetIds, ["fanoquench-ui", "ant", "semi"]);
   for (const [index, preset] of presetIds.entries()) {
     const stored = JSON.stringify({ ...defaults, preset, mode: "dark" });
     assert.equal(read({ [appearanceKey]: stored }).preset, preset);

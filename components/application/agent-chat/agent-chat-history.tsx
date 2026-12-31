@@ -84,7 +84,7 @@ export function AgentChatHistory({
         // way the Pro template seats its code panel: same surface and radius as
         // the chat card, separated by the workspace gap. Full height, and its
         // own padding, since it no longer borrows the chat card's.
-        "flex h-full w-[260px] shrink-0 flex-col gap-6 overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] bg-background-secondary-default p-3",
+        "flex h-full w-[260px] shrink-0 flex-col gap-6 overflow-hidden rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] bg-background-secondary-default p-3",
         className,
       )}
     >
@@ -92,7 +92,7 @@ export function AgentChatHistory({
         type="button"
         onClick={onNewChat}
         disabled={disabled}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-2 py-2 text-body-medium text-text-primary transition-colors hover:bg-background-secondary-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex w-full cursor-pointer items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) px-2 py-2 text-body-medium text-text-primary transition-colors hover:bg-background-secondary-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
         <RiAddLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
         New chat
@@ -211,7 +211,7 @@ function AccountMenu({ threads }: { threads: ChatThreadSummary[] }) {
       <DropdownTrigger
         aria-label="Mertcan Esmergul account menu"
         className={cx(
-          "flex min-w-0 flex-1 items-center gap-2 rounded-(--bui-menu-item-radius) px-1 py-1 text-start",
+          "flex min-w-0 flex-1 items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) px-1 py-1 text-start",
           "transition-colors hover:bg-background-secondary-hover",
           isOpen && "bg-background-secondary-hover",
         )}
@@ -233,7 +233,7 @@ function AccountMenu({ threads }: { threads: ChatThreadSummary[] }) {
             type="button"
             onClick={toggleUsage}
             aria-expanded={usageOpen}
-            className="flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) px-2 py-1.5 text-start transition-colors hover:bg-background-secondary-default"
+            className="flex w-full cursor-pointer items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) px-2 py-1.5 text-start transition-colors hover:bg-background-secondary-default"
           >
             <RiSpeedUpLine className="size-[18px] shrink-0 text-foreground-icon-secondary" aria-hidden />
             <span className="flex-1 truncate text-body-medium whitespace-nowrap text-text-primary">
@@ -255,7 +255,7 @@ function AccountMenu({ threads }: { threads: ChatThreadSummary[] }) {
               <button
                 type="button"
                 onClick={close}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) py-1 pe-2 ps-9 text-start transition-colors hover:bg-background-secondary-default"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) py-1 pe-2 ps-9 text-start transition-colors hover:bg-background-secondary-default"
               >
                 <span className="flex-1 truncate text-body-2-medium whitespace-nowrap text-text-primary">
                   Upgrade to Max
@@ -309,7 +309,7 @@ function UsageRow({ label, value, percent }: { label: string; value: string; per
 /** Bytes the stored chats occupy. UTF-16 in storage, so two bytes a character. */
 function measureStoredBytes() {
   try {
-    return (window.localStorage.getItem("boardui:agent-chat-threads")?.length ?? 0) * 2;
+    return (window.localStorage.getItem("fanoquench-ui:agent-chat-threads")?.length ?? 0) * 2;
   } catch {
     return 0;
   }
@@ -370,7 +370,7 @@ function ThreadRow({
 
   if (renaming) {
     return localize((
-      <div className="rounded-(--bui-menu-item-radius) bg-background-secondary-hover px-2 py-1.5">
+      <div className="rounded-(--fanoquench-ui-menu-item-radius) bg-background-secondary-hover px-2 py-1.5">
         <label className="sr-only" htmlFor={`rename-${thread.id}`}>
           Rename chat
         </label>
@@ -390,7 +390,7 @@ function ThreadRow({
   return localize((
     <div
       className={cx(
-        "group/row relative flex items-center rounded-(--bui-menu-item-radius) transition-colors",
+        "group/row relative flex items-center rounded-(--fanoquench-ui-menu-item-radius) transition-colors",
         // Stepped off the rail's own surface. The rail moved to `secondary`
         // when it became a card of its own, and `primary-hover` resolves to
         // exactly that colour in light — selection would have been invisible.

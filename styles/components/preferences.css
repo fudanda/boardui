@@ -1,5 +1,5 @@
 /* Browser scroll anchoring during a layout switch can dismiss open menus. */
-html[data-boardui-preset]:has([data-placement], [data-context-menu]) {
+html[data-fanoquench-ui-preset]:has([data-placement], [data-context-menu]) {
   overflow-anchor: none;
 }
 
@@ -13,39 +13,39 @@ html[data-boardui-preset]:has([data-placement], [data-context-menu]) {
    small size. Explicit sizes and Tailwind height utilities remain intact. */
 html[data-density="compact"] {
   & :is([data-slot="button"], [data-slot="input-control"])[data-auto-size] {
-    --bui-control-height-md: var(--bui-control-height-sm);
-    --bui-control-py: calc((var(--bui-control-height-sm) - 1.25rem) / 2);
+    --fanoquench-ui-control-height-md: var(--fanoquench-ui-control-height-sm);
+    --fanoquench-ui-control-py: calc((var(--fanoquench-ui-control-height-sm) - 1.25rem) / 2);
   }
   & [data-slot="select-trigger"][data-auto-size] {
-    --bui-select-height: var(--bui-control-height-sm);
+    --fanoquench-ui-select-height: var(--fanoquench-ui-control-height-sm);
   }
   & [data-slot="table"][data-auto-size] {
-    --bui-table-header-py: var(--bui-table-sm-py, 0.375rem);
-    --bui-table-row-py: var(--bui-table-sm-py, 0.375rem);
-    --bui-table-px: var(--bui-table-sm-px, 0.625rem);
+    --fanoquench-ui-table-header-py: var(--fanoquench-ui-table-sm-py, 0.375rem);
+    --fanoquench-ui-table-row-py: var(--fanoquench-ui-table-sm-py, 0.375rem);
+    --fanoquench-ui-table-px: var(--fanoquench-ui-table-sm-px, 0.625rem);
   }
   & [data-slot="tree-view"][data-auto-size] {
-    --bui-tree-height: var(--bui-tree-height-sm, var(--bui-control-height-sm));
+    --fanoquench-ui-tree-height: var(--fanoquench-ui-tree-height-sm, var(--fanoquench-ui-control-height-sm));
   }
-  --bui-card-py: 0.5rem;
-  --bui-menu-py: 0.25rem;
-  --bui-segment-py: 0.125rem;
+  --fanoquench-ui-card-py: 0.5rem;
+  --fanoquench-ui-menu-py: 0.25rem;
+  --fanoquench-ui-segment-py: 0.125rem;
 }
 
 @layer components {
   [data-slot="button-group"][data-size="small"],
   html[data-density="compact"] [data-slot="button-group"][data-auto-size] {
     & > [data-slot="button-group-item"][data-auto-size] {
-      --bui-control-height-md: var(--bui-control-height-sm);
-      --bui-group-px: 0.625rem;
-      --bui-group-icon: 1.125rem;
+      --fanoquench-ui-control-height-md: var(--fanoquench-ui-control-height-sm);
+      --fanoquench-ui-group-px: 0.625rem;
+      --fanoquench-ui-group-icon: 1.125rem;
     }
   }
 }
 
 /* Change type only, never the root rem or layout spacing. */
-html[data-font-size="small"] { --bui-type-step: -0.0625rem; }
-html[data-font-size="large"] { --bui-type-step: 0.125rem; }
+html[data-font-size="small"] { --fanoquench-ui-type-step: -0.0625rem; }
+html[data-font-size="large"] { --fanoquench-ui-type-step: 0.125rem; }
 
 @media (max-width: 639px) {
   html[data-font-size] :is(input, textarea, select) { font-size: max(16px, 1rem); }

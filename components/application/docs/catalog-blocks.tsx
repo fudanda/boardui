@@ -167,7 +167,7 @@ export const blockSamples = {
           {localize(<NavigationLayout label={t("Workspace navigation")} groups={workspaceGroups} layout={layout}
             brand={<span className="text-headline-medium">{t("Studio")}</span>}
             teamMenuLinks={{}} supportItemKey="inbox"
-            className="h-[32rem] overflow-hidden rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default">
+            className="h-[32rem] overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border border-border-button-default">
             {item => <WorkspacePage item={item} />}
           </NavigationLayout>)}
         </div>

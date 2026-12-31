@@ -125,13 +125,13 @@ export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false }: Ta
           source.current = null;
           hover(undefined);
         }} onDragEnd={() => { source.current = null; hover(undefined); }}
-          className={cx("flex shrink-0 items-center rounded-(--bui-control-radius-sm) pe-1",
+          className={cx("flex shrink-0 items-center rounded-(--fanoquench-ui-control-radius-sm) pe-1",
             selected ? "bg-background-secondary-default" : "hover:bg-background-secondary-hover",
             over === index && "ring-2 ring-inset ring-border-focus-ring")}>
           <Button variant="ghost" size="small" data-workspace-key={tab.key} aria-current={selected ? "page" : undefined}
             tabIndex={selected || !current && index === 0 ? 0 : -1} onClick={() => select(tab.key)}
             leadingIcon={tab.pinned ? RiPushpin2Line : undefined}
-            className={cx("max-w-48 bg-transparent text-text-secondary focus-visible:ring-inset", selected && "text-(--bui-emphasis)")}
+            className={cx("max-w-48 bg-transparent text-text-secondary focus-visible:ring-inset", selected && "text-(--fanoquench-ui-emphasis)")}
             onKeyDown={event => {
               if (event.key === "Delete" && !tab.pinned) { event.preventDefault(); onAction({ type: "close", key: tab.key }); return; }
               if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -143,7 +143,7 @@ export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false }: Ta
               } else { focus(to); select(tabs[to].key); }
             }}>
             <bdi className="truncate">{tab.label}</bdi>
-            {tab.dirty && <span aria-label={t("Unsaved")} className="ms-1 text-(--bui-emphasis)">●</span>}
+            {tab.dirty && <span aria-label={t("Unsaved")} className="ms-1 text-(--fanoquench-ui-emphasis)">●</span>}
           </Button>
           {!tab.pinned && <Button iconOnly variant="ghost" size="xs" aria-label={close} leadingIcon={RiCloseLine}
             className="bg-transparent text-foreground-icon-tertiary hover:bg-background-secondary-hover hover:text-text-primary"

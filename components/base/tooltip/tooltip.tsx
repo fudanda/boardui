@@ -31,7 +31,7 @@ import { useDirection } from "@/components/foundations/direction/direction";
  *
  * The trigger's single child must be focusable (react-aria `Button`, or any
  * component built on `useFocusable`).
- * BoardUI opens and begins closing immediately. The tooltip surface itself is
+ * FanoQuench UI opens and begins closing immediately. The tooltip surface itself is
  * non-interactive, so moving off the trigger never keeps it open and tooltip
  * copy cannot be selected accidentally.
  */
@@ -40,7 +40,7 @@ export type TooltipSize = "sm" | "md";
 
 const sizes = sortCx({
   sm: "px-2.5 py-1.5 text-caption-1-medium",
-  md: "px-3 py-2 text-body-medium rounded-(--bui-control-radius)",
+  md: "px-3 py-2 text-body-medium rounded-(--fanoquench-ui-control-radius)",
 });
 
 /**
@@ -85,7 +85,7 @@ export function Tooltip({ children, className, size = "sm", showArrow = true, of
       {...props}
       className={(state) =>
         cx(
-          "pointer-events-none z-120 max-w-[240px] select-none rounded-(--bui-control-radius-sm) border border-border-button-default bg-background-primary-default text-text-primary shadow-dropdown",
+          "pointer-events-none z-120 max-w-[240px] select-none rounded-(--fanoquench-ui-control-radius-sm) border border-border-button-default bg-background-primary-default text-text-primary shadow-dropdown",
           sizes[size],
           // Blur + scale in/out. react-aria stamps `data-entering` on mount then
           // removes it (transition to base), and holds the element mounted while

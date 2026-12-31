@@ -33,12 +33,12 @@ const isDesktop = () => matchMedia(desktopQuery).matches;
 const serverDesktop = () => true;
 
 function Brand({ base, compact = false }: { base: string; compact?: boolean }) {
-  return <Link href={base + "/dashboard"} aria-label="BoardUI" className={cx(
+  return <Link href={base + "/dashboard"} aria-label="FanoQuench UI" className={cx(
     "flex h-9 shrink-0 items-center gap-2 rounded-md text-headline-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
     compact ? "w-9 justify-center" : "px-1",
   )}>
-    <Avatar size="sm" src="/brand/boardui_logo_circle.webp" alt="" />
-    {!compact && <span className="@max-[66rem]/toolbar:hidden">BoardUI</span>}
+    <Avatar size="sm" src="/brand/fanoquench-ui.svg" alt="" />
+    {!compact && <span className="@max-[66rem]/toolbar:hidden">FanoQuench UI</span>}
   </Link>;
 }
 
@@ -136,13 +136,13 @@ export function StarterFrame({ chat = false, contained = false, className, child
         chat ? "lg:gap-x-4" : "lg:gap-x-5 lg:pe-5",
         side && (mode === "double" ? "lg:grid-cols-[auto_auto_minmax(0,1fr)]" : "lg:grid-cols-[auto_minmax(0,1fr)]"),
         className)}>
-      {!contained && pageTitle && <title>{pageTitle + " · BoardUI"}</title>}
+      {!contained && pageTitle && <title>{pageTitle + " · FanoQuench UI"}</title>}
       {mode === "double" && <div className="row-span-full flex min-h-0 flex-col items-center gap-2 border-e border-separator-border pt-2 [&>div]:border-0">
         <Brand base={base} compact />{primary}
       </div>}
       {side && panel}
       <header data-slot="navigation-header" className={cx(
-        "@container/toolbar flex min-h-12 min-w-0 items-center gap-x-2 rounded-[var(--bui-app-panel,var(--radius-2xl))] border border-border-button-default bg-background-primary-default px-2 py-1.5 sm:px-3",
+        "@container/toolbar flex min-h-12 min-w-0 items-center gap-x-2 rounded-[var(--fanoquench-ui-app-panel,var(--radius-2xl))] border border-border-button-default bg-background-primary-default px-2 py-1.5 sm:px-3",
         top && "col-span-full row-start-1 flex-wrap",
       )}>
         {!desktop && <Button variant="ghost" className={toolbarButton} iconOnly leadingIcon={RiMenuLine} aria-label={t("Open navigation")}

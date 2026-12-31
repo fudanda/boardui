@@ -247,7 +247,7 @@ export const enterpriseSamples = {
   }],
   "file-attachment": [FileAttachment, {
     "Default": function Example() {
-      const [files, set] = useState<FileEntry[]>([{ id: "1", kind: "image", name: "BoardUI.webp", url: "/brand/boardui_logo_circle.webp" }]);
+      const [files, set] = useState<FileEntry[]>([{ id: "1", kind: "image", name: "FanoQuench UI.svg", url: "/brand/fanoquench-ui.svg" }]);
       return <FileAttachment files={files} onRemove={() => set([])} onDownload={file => {
         const link = document.createElement("a");
         link.href = file.url!;
@@ -267,7 +267,7 @@ export const enterpriseSamples = {
   "file-name-cell": [FileNameCell, {
     "Default": function Example() {
       const [open, show] = useState(false);
-      const file: FileEntry = { id: "1", name: "BoardUI-file-library-example.txt", kind: "text", text: "BoardUI", size: 7 };
+      const file: FileEntry = { id: "1", name: "FanoQuench UI-file-library-example.txt", kind: "text", text: "FanoQuench UI", size: 13 };
       return <><FileNameCell file={file} onPreview={() => show(true)} />
         <FilePreview file={open ? file : undefined} onClose={() => show(false)} /></>;
     },
@@ -276,7 +276,7 @@ export const enterpriseSamples = {
     "Default": function Example() {
       const [selected, select] = useState(false);
       const [open, show] = useState(false);
-      const file: FileEntry = { id: "1", name: "BoardUI.webp", kind: "image", url: "/brand/boardui_logo_circle.webp" };
+      const file: FileEntry = { id: "1", name: "FanoQuench UI.svg", kind: "image", url: "/brand/fanoquench-ui.svg" };
       return <div className="max-w-64"><FileGridCard file={file} selected={selected} onSelect={select} onDetail={() => show(true)} />
         <FileDetail file={open ? file : undefined} onClose={() => show(false)} /></div>;
     },
@@ -287,8 +287,8 @@ export const enterpriseSamples = {
       const [file, set] = useState<FileEntry>();
       return <><FileBrowser files={[
         { id: "assets", name: t("Design assets"), kind: "folder" },
-        { id: "logo", name: "BoardUI.webp", kind: "image", parentId: "assets", url: "/brand/boardui_logo_circle.webp" },
-        { id: "brief", name: t("Project brief") + ".txt", kind: "text", text: "BoardUI", size: 7 },
+        { id: "logo", name: "FanoQuench UI.svg", kind: "image", parentId: "assets", url: "/brand/fanoquench-ui.svg" },
+        { id: "brief", name: t("Project brief") + ".txt", kind: "text", text: "FanoQuench UI", size: 13 },
       ]} onPreview={set} /><FilePreview file={file} onClose={() => set(undefined)} /></>;
     },
   }],
@@ -297,9 +297,9 @@ export const enterpriseSamples = {
       const t = useTranslate();
       const [file, set] = useState<FileEntry>();
       return <div className="flex flex-wrap gap-2">
-        <Button onClick={() => set({ id: "1", name: "BoardUI.txt", kind: "text", text: "BoardUI" })}>{t("Preview")}</Button>
-        <Button variant="secondary" onClick={() => set({ id: "2", name: "BoardUI.pdf", kind: "pdf", expired: true })}>{t("File access expired")}</Button>
-        <FilePreview file={file} watermark="BoardUI" onClose={() => set(undefined)} />
+        <Button onClick={() => set({ id: "1", name: "FanoQuench UI.txt", kind: "text", text: "FanoQuench UI" })}>{t("Preview")}</Button>
+        <Button variant="secondary" onClick={() => set({ id: "2", name: "FanoQuench UI.pdf", kind: "pdf", expired: true })}>{t("File access expired")}</Button>
+        <FilePreview file={file} watermark="FanoQuench UI" onClose={() => set(undefined)} />
       </div>;
     },
   }],
@@ -314,14 +314,14 @@ export const enterpriseSamples = {
       const t = useTranslate();
       const [open, show] = useState(false);
       return <><Button onClick={() => show(true)}>{t("File details")}</Button>
-        <FileDetail file={open ? { id: "1", name: "BoardUI.txt", kind: "text", owner: "BoardUI", size: 7 } : undefined}
+        <FileDetail file={open ? { id: "1", name: "FanoQuench UI.txt", kind: "text", owner: "FanoQuench UI", size: 7 } : undefined}
           relations={t("Design assets")} onClose={() => show(false)} /></>;
     },
   }],
   "watermark": [Watermark, {
     "Default": function Example() {
       const t = useTranslate();
-      return <Watermark text={t("Internal use")}><div className="grid min-h-48 place-items-center rounded-2xl bg-background-secondary-default text-title-2-medium text-text-primary">BoardUI</div></Watermark>;
+      return <Watermark text={t("Internal use")}><div className="grid min-h-48 place-items-center rounded-2xl bg-background-secondary-default text-title-2-medium text-text-primary">FanoQuench UI</div></Watermark>;
     },
   }],
   "avatar-cropper": [AvatarCropper, {
@@ -387,7 +387,7 @@ export const enterpriseSamples = {
       const t = useTranslate();
       const [saved, setSaved] = useState(false);
       return <div className="grid w-full max-w-xl grid-cols-1 gap-3">
-        <SchemaForm label={t("Workspace defaults")} initialValues={{ name: "BoardUI", size: 25, enabled: true }}
+        <SchemaForm label={t("Workspace defaults")} initialValues={{ name: "FanoQuench UI", size: 25, enabled: true }}
           fields={[
             { type: "string", name: "name", label: t("Workspace name"), required: true },
             { type: "number", name: "size", label: t("Rows per page"), min: 1, max: 100 },

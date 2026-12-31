@@ -20,7 +20,7 @@ const settingsLayout = "app/settings/layout.tsx";
 const program = ts.createProgram([...files, ...pages.values(), settingsLayout], options);
 const checker = program.getTypeChecker();
 const docs = new Map();
-const out = ".boardui-docs";
+const out = ".fanoquench-ui-docs";
 const native = new Set(["children", "className", "onClick", "onPress", "onAction", "onChange", "onSelectionChange",
   "onOpenChange", "isOpen", "isDisabled", "isReadOnly", "isRequired", "isInvalid", "disabled", "value", "defaultValue",
   "selectedKey", "selectedKeys", "defaultSelectedKeys", "defaultSelectedKey", "selectionMode", "aria-label", "name", "href"]);

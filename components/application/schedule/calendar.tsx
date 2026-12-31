@@ -94,7 +94,7 @@ export function Calendar() {
         <p>{t(stamp(detail.start))} – {t(stamp(detail.end))}</p>
         <div className="flex flex-wrap gap-1">{detail.guests.split(",").filter(Boolean).map((g,i) =>
           <Avatar key={i} initials={g.trim().slice(0,1)} color="blue" size="sm" />)}</div>
-        <p>{t("Attendees ·")} {meetingCopy(detail, t).guests || t("Just you")}</p><p>{t("Meeting code · BUI-")}{1000 + detail.id}</p>
+        <p>{t("Attendees ·")} {meetingCopy(detail, t).guests || t("Just you")}</p><p>{t("Meeting code · FanoQuench-")}{1000 + detail.id}</p>
         {joined && <p role="status">{t("Demo lobby open · No network connection")}</p>}
         {confirm && <p role="alert">{t("Remove this event from the calendar?")}</p>}
       </div>;

@@ -108,9 +108,9 @@ const styles = sortCx({
   // Fixed-height buttons are vertically centered by flex. Keep vertical
   // padding stable so popover anchors resize their observed content box.
   size: {
-    medium: "h-(--bui-control-height-md) rounded-[var(--bui-button-radius,var(--bui-control-radius))] px-2 py-1.5 text-body-medium",
-    small:  "h-(--bui-control-height-sm) rounded-(--bui-control-radius-sm) px-2 py-1 text-body-medium",
-    xs:     "h-(--bui-control-height-xs) rounded-sm px-2 text-caption-1-semibold",
+    medium: "h-(--fanoquench-ui-control-height-md) rounded-[var(--fanoquench-ui-button-radius,var(--fanoquench-ui-control-radius))] px-2 py-1.5 text-body-medium",
+    small:  "h-(--fanoquench-ui-control-height-sm) rounded-(--fanoquench-ui-control-radius-sm) px-2 py-1 text-body-medium",
+    xs:     "h-(--fanoquench-ui-control-height-xs) rounded-sm px-2 text-caption-1-semibold",
   },
 
   // Icon-only override:
@@ -123,9 +123,9 @@ const styles = sortCx({
   //   Every size also gets shrink-0: `overflow-hidden` drops the flex item's
   //   automatic min-width, so a crowded row would otherwise squash the square.
   iconOnlySize: {
-    medium: "size-(--bui-control-height-md) p-0 shrink-0",
-    small:  "size-(--bui-control-height-sm) p-0 shrink-0",
-    xs:     "size-(--bui-control-height-xs) p-0 shrink-0",
+    medium: "size-(--fanoquench-ui-control-height-md) p-0 shrink-0",
+    small:  "size-(--fanoquench-ui-control-height-sm) p-0 shrink-0",
+    xs:     "size-(--fanoquench-ui-control-height-xs) p-0 shrink-0",
   },
 
   icon: {
@@ -142,19 +142,19 @@ const styles = sortCx({
 
   variant: {
     primary: [
-      "bg-button-primary text-text-white shadow-(--bui-control-shadow)",
+      "bg-button-primary text-text-white shadow-(--fanoquench-ui-control-shadow)",
       "disabled:text-button-primary-disabled-foreground disabled:shadow-none",
       "aria-disabled:text-button-primary-disabled-foreground aria-disabled:shadow-none",
     ].join(" "),
     danger: [
-      "bg-button-danger text-text-white shadow-(--bui-control-shadow)",
+      "bg-button-danger text-text-white shadow-(--fanoquench-ui-control-shadow)",
       "disabled:text-foreground-disabled-danger disabled:shadow-none",
       "aria-disabled:text-foreground-disabled-danger aria-disabled:shadow-none",
     ].join(" "),
     // Shared with non-Button triggers (dropdowns, table actions).
     secondary: [
-      "bui-button-secondary bg-background-primary-default text-text-primary",
-      "border border-border-button-default shadow-(--bui-control-shadow)",
+      "fanoquench-ui-button-secondary bg-background-primary-default text-text-primary",
+      "border border-border-button-default shadow-(--fanoquench-ui-control-shadow)",
       "hover:bg-background-primary-hover  hover:border-border-button-hover",
       "active:bg-background-primary-active active:border-border-button-active",
       "disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:text-text-tertiary disabled:shadow-none",

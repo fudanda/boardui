@@ -23,7 +23,7 @@ export async function pointerActions(p, options) {
           const area = document.querySelector("[data-slot=catalog-stage]");
           const overflow = Math.max(...[root, area, document.querySelector("[data-slot=shell-content]")]
             .map(x => x.scrollWidth - x.clientWidth));
-          return { width: innerWidth, preset: root.dataset.boarduiPreset, lang: root.lang, overflow,
+          return { width: innerWidth, preset: root.dataset.fanoquenchUiPreset, lang: root.lang, overflow,
             mode: root.classList.contains("dark") ? "dark" : "light",
             title: area.querySelector("p")?.innerText };
         });

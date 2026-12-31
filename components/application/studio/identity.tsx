@@ -21,7 +21,7 @@ export const identity = z.object({
 export type Identity = z.infer<typeof identity>;
 const initial: Identity = { name: "Milo", role: "Product strategist", shape: "Arch", tone: "Iris", face: "Smile",
   voice: "Soft", language: "English", notices: "Mentions" };
-const key = "boardui:agent:v1";
+const key = "fanoquench-ui:agent:v1";
 
 export function Face({ agent }: { agent: Identity }) {
   const t = useTranslate();

@@ -11,9 +11,9 @@ type DemoAnswer = { match: RegExp; reply: string };
 
 const ANSWERS: DemoAnswer[] = [
   {
-    match: /starter|what (is|does) this|about this app|boardui/i,
+    match: /starter|what (is|does) this|about this app|fanoquench ui/i,
     reply:
-      "This is the BoardUI chat starter: a Next.js app with a streaming chat, a dashboard, an inbox and sign-in screens, all built from BoardUI's free components and installed as source you own. Right now I'm in demo mode, so this answer is canned. Add AI_API_KEY in your Vercel project settings, redeploy, and the same chat talks to a real model.",
+      "This is the FanoQuench UI chat starter: a Next.js app with a streaming chat, a dashboard, an inbox and sign-in screens, all built from BoardUI's free components and installed as source you own. Right now I'm in demo mode, so this answer is canned. Add AI_API_KEY in your Vercel project settings, redeploy, and the same chat talks to a real model.",
   },
   {
     match: /product update|announcement|release notes|changelog/i,
@@ -43,7 +43,7 @@ const FALLBACK =
 export function pickDemoAnswer(prompt: string): string {
   if (/\p{Script=Han}/u.test(prompt)) {
     const demo = "（演示模式，以下为预设回复。）";
-    if (/示例项目|项目用途|BoardUI/i.test(prompt)) return demo + "这个项目展示了如何用 BoardUI 搭建流式聊天、仪表盘、收件箱和登录页面。配置 AI_API_KEY 后即可连接真实模型。";
+    if (/示例项目|项目用途|FanoQuench UI/i.test(prompt)) return demo + "这个项目展示了如何用 FanoQuench UI 搭建流式聊天、仪表盘、收件箱和登录页面。配置 AI_API_KEY 后即可连接真实模型。";
     if (/产品更新|更新日志|版本公告/.test(prompt)) return demo + "本次更新增加了营收和订单图表。收件箱与登录注册页面也已上线。所有页面均提供源码，方便按需修改。";
     if (/取名|起名|名字/.test(prompt)) return demo + "日程安排应用可以叫拾刻、日笺、时序、约见或有空。";
     if (/密钥|模型|API/i.test(prompt)) return demo + "在本地的 .env.local 或部署环境中配置 AI_API_KEY，然后重新启动应用。";

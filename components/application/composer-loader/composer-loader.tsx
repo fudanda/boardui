@@ -107,7 +107,7 @@ export function ComposerLoader({
   className,
 }: ComposerLoaderProps) {
   const localize = useTemplateCopy();
-  const gradientId = `bui-cl-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const gradientId = `fanoquench-ui-cl-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const clipRef = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState({ w: 640, h: 52 });
 
@@ -172,14 +172,14 @@ export function ComposerLoader({
           strokeWidth={width}
           strokeLinecap="round"
           strokeDasharray={`${len} ${100 - len}`}
-          className="bui-composer-loader-rect"
+          className="fanoquench-ui-composer-loader-rect"
           // SVG-native blur, not CSS filter: WebKit (iOS Safari and every iPhone
           // browser) ignores CSS filters on individual SVG elements, which
           // rendered the whole light razor-sharp on phones.
           filter={blur > 0 ? `url(#${gradientId}-b${String(blur).replace(".", "_")})` : undefined}
           style={{
             opacity: opacity / copies,
-            animation: `bui-composer-loader-dash ${speed}s linear ${(phase * speed) / 100}s infinite ${direction}`,
+            animation: `fanoquench-ui-composer-loader-dash ${speed}s linear ${(phase * speed) / 100}s infinite ${direction}`,
           }}
         />
       );

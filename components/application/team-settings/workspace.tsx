@@ -10,7 +10,7 @@ function initialWorkspace() {
   return {
     people: sampleTeam,
     company: {
-      name: "Board team", slug: "board-team", logo: "", industry: "Software", size: "11–50",
+      name: "FanoQuench team", slug: "fanoquench-team", logo: "", industry: "Software", size: "11–50",
       street: "241 Keizersgracht", city: "Amsterdam", postal: "1016 EA", country: "Netherlands",
       tax: "NL000000000B01", language: "English", zone: "Europe/Amsterdam", week: "Monday",
       transfer: "", deletion: false,
@@ -26,7 +26,7 @@ function initialWorkspace() {
       quiet: true, start: "22:00", end: "08:00", sound: "Chime",
     },
     integrations: {
-      connections: { Slack: "Board team", GitHub: "boardui", Figma: "Design", "Google Drive": "Team files", Okta: "Board team" } as Record<string, string>,
+      connections: { Slack: "FanoQuench team", GitHub: "fanoquench-ui", Figma: "Design", "Google Drive": "Team files", Okta: "FanoQuench team" } as Record<string, string>,
       keys: [{ name: "Demo export", scope: "Read", suffix: "4f2a" }],
       hooks: [
         { url: "https://example.com/events", event: "All events", status: "Healthy" },

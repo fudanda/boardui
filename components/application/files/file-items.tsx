@@ -54,7 +54,7 @@ export function FileGridCard({ file, selected, onSelect, onDetail, onPreview, on
     <FileTypeIcon {...file} className={cx("size-12", file.kind === "folder" && "text-accent-500")} />;
   return <article data-slot="file-card" data-selected={!!selected}
     onContextMenu={event => { if (menu) { event.preventDefault(); show(true); } }}
-    className={cx("min-w-0 overflow-hidden bg-background-primary-default", !list && "rounded-[var(--bui-panel-radius,var(--radius-2xl))] border",
+    className={cx("min-w-0 overflow-hidden bg-background-primary-default", !list && "rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border",
       selected ? "border-accent-500 bg-background-secondary-default" : "border-border-button-default")}>
     {!list && (onPreview ? <Button variant="ghost" aria-label={t(file.kind === "folder" ? "Open folder" : "Preview") + " " + file.name}
       className="flex h-32 w-full overflow-hidden rounded-none bg-background-secondary-default p-0 focus-visible:ring-inset [&>[data-slot=button-label]]:grid [&>[data-slot=button-label]]:size-full [&>[data-slot=button-label]]:place-items-center [&>[data-slot=button-label]]:p-0"
@@ -66,7 +66,7 @@ export function FileGridCard({ file, selected, onSelect, onDetail, onPreview, on
       {list && <span className="hidden text-body-2-regular text-text-secondary @2xl:block">{file.modified}</span>}
       {menu && <Dropdown isOpen={open} onOpenChange={show}>
         <DropdownTrigger aria-label={t("File actions") + " " + file.name}
-          className="flex size-8 shrink-0 items-center justify-center rounded-(--bui-control-radius) text-foreground-icon-secondary hover:bg-background-secondary-hover">
+          className="flex size-8 shrink-0 items-center justify-center rounded-(--fanoquench-ui-control-radius) text-foreground-icon-secondary hover:bg-background-secondary-hover">
           <RiMore2Fill aria-hidden className="size-5" />
         </DropdownTrigger>
         <DropdownPopover aria-label={t("File actions")} placement="bottom end" variant="compact" className="w-44">

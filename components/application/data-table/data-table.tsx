@@ -120,7 +120,7 @@ export function CustomerFilterFields({ filters, onChange, stacked = false }: {
       ))}
       <InputBase aria-label={t("Search customers")} placeholder={t("Search customers")} leadingIcon={RiSearchLine}
         value={filters.query} onChange={event => onChange({ ...filters, query: event.target.value })}
-        fieldClassName={stacked ? "w-full" : "min-w-[153px] flex-1 rounded-[var(--bui-search-radius,9999px)] bg-background-secondary-default sm:w-48 sm:min-w-0 sm:flex-none"}
+        fieldClassName={stacked ? "w-full" : "min-w-[153px] flex-1 rounded-[var(--fanoquench-ui-search-radius,9999px)] bg-background-secondary-default sm:w-48 sm:min-w-0 sm:flex-none"}
         className="text-body-medium" />
     </>
   );
@@ -475,7 +475,7 @@ export function DataTableExample({
     <section data-slot="data-table"
       aria-busy={isLoading || undefined}
       className={cx(
-        "flex w-full flex-col rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-table pt-2",
+        "flex w-full flex-col rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border border-border-table pt-2",
         totalPages > 1 ? "pb-3" : "pb-0",
       )}
     >
@@ -563,7 +563,7 @@ export function DataTableExample({
                   </div>
                 </TableCell>
                 <TableCell className={colWidths.purchase}>
-                  <Skeleton className={cx("rounded-(--bui-control-radius)", size === "sm" ? "h-[var(--bui-select-height-sm,1.75rem)] w-[132px]" : "h-[var(--bui-select-height,2.375rem)] w-[142px]")} />
+                  <Skeleton className={cx("rounded-(--fanoquench-ui-control-radius)", size === "sm" ? "h-[var(--fanoquench-ui-select-height-sm,1.75rem)] w-[132px]" : "h-[var(--fanoquench-ui-select-height,2.375rem)] w-[142px]")} />
                 </TableCell>
                 <TableCell className={colWidths.status}>
                   <Skeleton className={cx("h-6 rounded-md", widths.statusWidth)} />
@@ -576,9 +576,9 @@ export function DataTableExample({
                 </TableCell>
                 <TableCell className={colWidths.actions}>
                   <div className="flex min-h-8 items-center justify-end gap-2.5">
-                    <Skeleton className="size-(--bui-control-height-sm) rounded-(--bui-control-radius-sm)" />
-                    <Skeleton className="size-(--bui-control-height-sm) rounded-(--bui-control-radius-sm)" />
-                    <Skeleton className="size-(--bui-control-height-sm) rounded-(--bui-control-radius-sm)" />
+                    <Skeleton className="size-(--fanoquench-ui-control-height-sm) rounded-(--fanoquench-ui-control-radius-sm)" />
+                    <Skeleton className="size-(--fanoquench-ui-control-height-sm) rounded-(--fanoquench-ui-control-radius-sm)" />
+                    <Skeleton className="size-(--fanoquench-ui-control-height-sm) rounded-(--fanoquench-ui-control-radius-sm)" />
                   </div>
                 </TableCell>
               </TableRow>
@@ -591,7 +591,7 @@ export function DataTableExample({
                   className={revealRows ? "transition-opacity duration-300 ease-out starting:opacity-0" : undefined}
                   style={
                     selected
-                      ? { backgroundColor: "var(--bui-selected-bg, var(--color-background-secondary-default))" }
+                      ? { backgroundColor: "var(--fanoquench-ui-selected-bg, var(--color-background-secondary-default))" }
                       : undefined
                   }
                 >

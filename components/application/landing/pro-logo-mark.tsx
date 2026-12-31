@@ -101,7 +101,7 @@ export function ProLogoMark({
             angle, and the parent's `overflow-hidden` trims the rest. Without
             the extra size the corners would sweep into view as it turns. */}
         <div
-          className={cx("absolute -inset-3 rounded-full", animated && "bui-metal-sweep")}
+          className={cx("absolute -inset-3 rounded-full", animated && "fanoquench-ui-metal-sweep")}
           style={{ backgroundImage: METAL_CONIC }}
         />
         {/* 2. shading */}
@@ -135,7 +135,7 @@ export function ProLogoMark({
           overflow="visible"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <g filter="url(#bui-pro-inner)">
+          <g filter="url(#fanoquench-ui-pro-inner)">
             <path
               fillRule="evenodd"
               clipRule="evenodd"
@@ -145,7 +145,7 @@ export function ProLogoMark({
           </g>
           <defs>
             <filter
-              id="bui-pro-inner"
+              id="fanoquench-ui-pro-inner"
               x="0"
               y="-0.112"
               width="50.8477"
@@ -194,7 +194,7 @@ export function ProLogoMark({
           overflow="visible"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <g filter="url(#bui-pro-drop)">
+          <g filter="url(#fanoquench-ui-pro-drop)">
             <path
               fillRule="evenodd"
               clipRule="evenodd"
@@ -206,7 +206,7 @@ export function ProLogoMark({
           </g>
           <defs>
             <filter
-              id="bui-pro-drop"
+              id="fanoquench-ui-pro-drop"
               x="0"
               y="0"
               width="57.6596"

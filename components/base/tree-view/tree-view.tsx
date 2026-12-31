@@ -111,7 +111,7 @@ function NativeTree<T extends object>({
           data-show-guides={showGuides}
           renderEmptyState={renderEmptyState}
           className={(state) => cx(
-            "group/tree-view flex w-full min-w-0 flex-col rounded-(--bui-modal-radius) border border-border-button-default bg-background-primary-default p-2 outline-none",
+            "group/tree-view flex w-full min-w-0 flex-col rounded-(--fanoquench-ui-modal-radius) border border-border-button-default bg-background-primary-default p-2 outline-none",
             renderer === TREE_VIEW_RENDERER ? "gap-0" : "gap-0.5",
             "data-[empty]:px-4 data-[empty]:py-8 data-[empty]:text-center data-[empty]:text-body-regular data-[empty]:text-text-tertiary",
             "data-[focus-visible]:ring-2 data-[focus-visible]:ring-border-focus-ring",
@@ -167,9 +167,9 @@ export function TreeViewItem<T extends object = object>({
         ...(typeof style === "function" ? style(state) : style),
       })}
       className={(state) => cx(
-        "relative flex min-h-[var(--bui-tree-height,2.25rem)] min-w-0 cursor-pointer items-center gap-2 rounded-[var(--bui-menu-row-radius,var(--radius-xl))] pe-2 text-body-regular text-text-primary outline-none",
+        "relative flex min-h-[var(--fanoquench-ui-tree-height,2.25rem)] min-w-0 cursor-pointer items-center gap-2 rounded-[var(--fanoquench-ui-menu-row-radius,var(--radius-xl))] pe-2 text-body-regular text-text-primary outline-none",
         "transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none",
-        "group-data-[size=sm]/tree-view:min-h-[var(--bui-tree-height-sm,2rem)] group-data-[size=sm]/tree-view:text-body-2-regular",
+        "group-data-[size=sm]/tree-view:min-h-[var(--fanoquench-ui-tree-height-sm,2rem)] group-data-[size=sm]/tree-view:text-body-2-regular",
         (state.isHovered || state.isPressed || state.isFocusVisible) && !state.isDisabled && MENU_ITEM_ACTIVE,
         state.isSelected && MENU_ITEM_ACTIVE,
         state.isFocusVisible && "ring-2 ring-inset ring-border-focus-ring",

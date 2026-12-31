@@ -1,4 +1,4 @@
-import type { DashboardNavItem, DashboardNavTab } from "./dashboard-sidebar";
+import type { DashboardNavItem, DashboardNavTab } from "./navigation-menu";
 
 export const layouts = ["vertical", "horizontal", "mixed", "double", "grouped"] as const;
 export type NavLayout = typeof layouts[number];

@@ -309,7 +309,7 @@ export function SettingsModal({
         tabIndex={-1}
         onClick={onClose}
         className={cx(
-          "absolute inset-0 cursor-default bg-(--bui-modal-backdrop) transition-opacity duration-300 ease-out",
+          "absolute inset-0 cursor-default bg-(--fanoquench-ui-modal-backdrop) transition-opacity duration-300 ease-out",
           visible ? "opacity-100" : "opacity-0",
         )}
       />
@@ -341,7 +341,7 @@ export function SettingsModal({
           // by the inner scroller made the browser scroll-reveal it through
           // the panel too — shifting the whole modal content up with no way
           // back. clip forbids scrolling outright.
-          "overflow-clip rounded-(--bui-modal-radius) bg-(--bui-modal-surface) shadow-(--bui-modal-shadow) outline-none",
+          "overflow-clip rounded-(--fanoquench-ui-modal-radius) bg-(--fanoquench-ui-modal-surface) shadow-(--fanoquench-ui-modal-shadow) outline-none",
         )}
       >
         {/* Nav rail — the board-team dropdown group/item recipe */}
@@ -365,7 +365,7 @@ export function SettingsModal({
                       aria-current={selected ? "page" : undefined}
                       onClick={() => selectPage(item.page)}
                       className={cx(
-                        "flex w-full cursor-pointer items-center gap-2 rounded-(--bui-menu-item-radius) p-2 text-start",
+                        "flex w-full cursor-pointer items-center gap-2 rounded-(--fanoquench-ui-menu-item-radius) p-2 text-start",
                         "outline-none transition-colors duration-150 ease focus-visible:ring-2 focus-visible:ring-border-focus-ring",
                         selected
                           ? "bg-background-secondary-hover"
@@ -424,7 +424,7 @@ export function SettingsModal({
             </div>
             {/* Progressive top fade: blur layers plus a wash of the panel's
                 own surface, easing in over the first 24px scrolled. */}
-            <ScrollFade progress={fade.progress} surfaceClassName="from-(--bui-modal-surface)" />
+            <ScrollFade progress={fade.progress} surfaceClassName="from-(--fanoquench-ui-modal-surface)" />
           </div>
           </>}
         </div>

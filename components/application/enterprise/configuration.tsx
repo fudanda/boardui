@@ -16,7 +16,7 @@ import { Banner } from "@/components/base/feedback/feedback";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 const initial: Record<string, ConfigValues> = {
-  system: { name: "BoardUI", locale: "zh", size: 20, notifications: true, domains: ["example.com"] },
+  system: { name: "FanoQuench UI", locale: "zh", size: 20, notifications: true, domains: ["example.com"] },
   mcp: { enabled: true, server: { address: "https://mcp.example.com", timeout: 30 }, token: { action: "keep" } },
   identity: { limit: 4, policies: { expiry: "30", access: "require" } },
 };

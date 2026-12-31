@@ -1,0 +1,62 @@
+{
+  "name": "@fanoquench/ui",
+  "version": "0.1.0-beta.1",
+  "description": "FanoQuench UI for React",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "dependencies": {
+    "@remixicon/react": "^4.9.0",
+    "@tanstack/react-table": "^8.21.3",
+    "motion": "^12.42.2",
+    "react-aria-components": "^1.17.0",
+    "tailwind-merge": "^3.6.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/packages/ui/index.d.ts",
+      "import": "./dist/packages/ui/index.js"
+    },
+    "./button": {
+      "types": "./dist/packages/ui/button.d.ts",
+      "import": "./dist/packages/ui/button.js"
+    },
+    "./pro-table": {
+      "types": "./dist/packages/ui/pro-table.d.ts",
+      "import": "./dist/packages/ui/pro-table.js"
+    },
+    "./pro-form": {
+      "types": "./dist/packages/ui/pro-form.d.ts",
+      "import": "./dist/packages/ui/pro-form.js"
+    },
+    "./app-shell": {
+      "types": "./dist/packages/ui/app-shell.d.ts",
+      "import": "./dist/packages/ui/app-shell.js"
+    },
+    "./appearance": {
+      "types": "./dist/packages/ui/appearance.d.ts",
+      "import": "./dist/packages/ui/appearance.js"
+    },
+    "./modal": {
+      "types": "./dist/packages/ui/modal.d.ts",
+      "import": "./dist/packages/ui/modal.js"
+    },
+    "./feedback": {
+      "types": "./dist/packages/ui/feedback.d.ts",
+      "import": "./dist/packages/ui/feedback.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "types": "./dist/packages/ui/index.d.ts"
+}

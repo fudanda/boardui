@@ -61,7 +61,7 @@ export function SettingsLayout({ label, modules, selectedKey, onSelectionChange,
   return <MasterDetailLayout selectedKey={current?.id ?? null} onSelectionChange={onSelectionChange}
     defaultWidth={280} minWidth={224} secondaryMinWidth={400} detailTitle={current?.title ?? label}
     actions={current && !current.unavailableReason ? actions : null}
-    master={open => <nav aria-label={label} className="flex h-full min-h-0 flex-col rounded-[var(--bui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
+    master={open => <nav aria-label={label} className="flex h-full min-h-0 flex-col rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
       <ScrollRegion label={label} className="p-2">
         <div className="grid grid-cols-1 gap-1">
           {modules.map(item => <SettingsCard key={item.id} item={item} selected={selectedKey === item.id}

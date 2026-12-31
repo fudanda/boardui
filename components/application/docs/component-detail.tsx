@@ -35,9 +35,9 @@ function StyleControls() {
   return <div className="flex flex-wrap gap-2">
     <SegmentedControl aria-label={t("Design style")} selectedKeys={[value.preset]} onSelectionChange={keys => {
       const [preset] = keys;
-      if (preset === "boardui" || preset === "ant" || preset === "semi") change({ preset });
+      if (preset === "fanoquench-ui" || preset === "ant" || preset === "semi") change({ preset });
     }}>
-      <SegmentedControlItem id="boardui">{t("BoardUI")}</SegmentedControlItem>
+      <SegmentedControlItem id="fanoquench-ui">{t("FanoQuench UI")}</SegmentedControlItem>
       <SegmentedControlItem id="ant">{t("Ant")}</SegmentedControlItem>
       <SegmentedControlItem id="semi">{t("Semi")}</SegmentedControlItem>
     </SegmentedControl>

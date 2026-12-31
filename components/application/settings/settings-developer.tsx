@@ -153,7 +153,7 @@ export function SettingsDeveloper() {
       </span>
     );
   } else {
-    serverStatus = "Let scripts and editors on this computer control BoardUI.";
+    serverStatus = "Let scripts and editors on this computer control FanoQuench UI.";
   }
 
   return localize((
@@ -162,7 +162,7 @@ export function SettingsDeveloper() {
       <SettingsCard>
         <DeveloperRow
           label="Developer mode"
-          description="Show extra detail for building on BoardUI."
+          description="Show extra detail for building on FanoQuench UI."
           stack={false}
           divider={false}
         >
@@ -247,7 +247,7 @@ export function SettingsDeveloper() {
       <div className="flex w-full flex-col gap-2">
         <DeveloperSectionHeader
           title="Access tokens"
-          description="Tokens act as you in the BoardUI API and the local server."
+          description="Tokens act as you in the FanoQuench UI API and the local server."
           action={
             tokens.length > 0 ? (
               <Button

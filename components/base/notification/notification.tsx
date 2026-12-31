@@ -77,7 +77,7 @@ export interface NotificationProps
   icon?: IconComponent;
   /** Avatar leading visual. When set, it takes precedence over `icon`. */
   avatar?: NotificationAvatar;
-  /** Optional small BoardUI action buttons rendered below the message. */
+  /** Optional small FanoQuench UI action buttons rendered below the message. */
   actions?: NotificationAction[];
   dismissible?: boolean;
   closeLabel?: string;
@@ -127,7 +127,7 @@ const STATUS_ICON: Record<NotificationStatus, IconComponent> = {
 const styles = sortCx({
   card: [
     "relative flex w-full items-start gap-3 overflow-hidden p-4 pe-11",
-    "rounded-[var(--bui-panel-radius,var(--radius-2xl))] border border-border-button-default",
+    "rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] border border-border-button-default",
     "bg-background-primary-default shadow-dropdown",
   ].join(" "),
   visual: "relative flex size-10 shrink-0 items-center justify-center rounded-full",

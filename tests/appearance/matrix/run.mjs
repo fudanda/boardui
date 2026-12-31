@@ -6,7 +6,7 @@ import { dirname } from "node:path";
 import assert from "node:assert/strict";
 
 export const widths = [1440, 1024, 768, 390, 320];
-export const themes = ["boardui", "ant", "semi"].flatMap(preset =>
+export const themes = ["fanoquench-ui", "ant", "semi"].flatMap(preset =>
   ["light", "dark"].flatMap(mode => ["en-US", "zh-CN"].map(lang => ({ preset, mode, lang }))));
 
 export async function run(task, { output, tests, configs = themes, sizes = widths, retry, shardWidth }) {
@@ -56,7 +56,7 @@ export async function run(task, { output, tests, configs = themes, sizes = width
         for (let start = 0; start < rest.length; start += 5) {
           const batch = rest.slice(start, start + 5);
           if (batch.some(i => manifest[i][0] === "chat-starter"))
-            await p.evaluate(() => sessionStorage.removeItem("boardui:agent-chat-demo"));
+            await p.evaluate(() => sessionStorage.removeItem("fanoquench-ui:agent-chat-demo"));
           const rows = await p.evaluate(exercise, { tests: batch, ...theme, width });
           assert.equal(rows.length, batch.length);
           rows.forEach((row, i) => {

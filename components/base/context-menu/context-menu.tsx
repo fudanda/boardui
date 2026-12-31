@@ -69,7 +69,7 @@ const LONG_PRESS_SLOP = 10;
 
 const PANEL = [
   "z-110 flex min-w-52 max-w-[calc(100vw-32px)] flex-col overflow-hidden outline-none",
-  "rounded-(--bui-menu-radius) border border-border-button-default bg-background-primary-default shadow-dropdown",
+  "rounded-(--fanoquench-ui-menu-radius) border border-border-button-default bg-background-primary-default shadow-dropdown",
   "origin-(--trigger-anchor-point) transition-[opacity,scale,filter] duration-150 ease-out",
   "data-[entering]:opacity-0 data-[exiting]:opacity-0",
   "motion-safe:data-[entering]:scale-95 motion-safe:data-[entering]:blur-[2px]",

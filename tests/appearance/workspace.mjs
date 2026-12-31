@@ -6,7 +6,7 @@ const paths = ["/charts", "/marketing", "/project-board", "/ai-workbench"];
 
 // Run on a local workspace page. Include only the paths needed for a focused rerun.
 export async function verifyWorkspace(p, routes = paths) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const origin = new URL(await p.url()).origin;
   const report = [];
@@ -22,7 +22,7 @@ export async function verifyWorkspace(p, routes = paths) {
           await p.goto(origin + path, { timeout: 45000 });
           await p.waitForFunction(data => {
             const root = document.documentElement;
-            return root.dataset.boarduiPreset === data.preset && root.dataset.density === data.density &&
+            return root.dataset.fanoquenchUiPreset === data.preset && root.dataset.density === data.density &&
               root.dataset.fontSize === data.fontSize && root.classList.contains("dark") === (data.mode === "dark") &&
               document.querySelector("main section");
           }, data);
@@ -44,7 +44,7 @@ export async function verifyWorkspace(p, routes = paths) {
               }, undefined, { timeout: 6000 });
             }
             const bad = await p.evaluate(() => {
-              const selectors = 'main, main header, [data-slot=shell-content], main section, main article, [data-slot=stat-card], .bui-table-scroller, main [role=radiogroup], main button, main a';
+              const selectors = 'main, main header, [data-slot=shell-content], main section, main article, [data-slot=stat-card], .fanoquench-ui-table-scroller, main [role=radiogroup], main button, main a';
               return [...document.querySelectorAll(selectors)].filter(el => el.clientWidth &&
                 (el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > innerWidth + 1 ||
                   el.getBoundingClientRect().left < -1)).map(el => [

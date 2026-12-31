@@ -21,7 +21,7 @@ export function LanguagePicker({ field = false }: { field?: boolean }) {
     </SelectItem>)}
   </Select>;
   return <Dropdown isOpen={open} onOpenChange={setOpen}>
-    <DropdownTrigger aria-label={label} className="flex size-9 shrink-0 items-center justify-center rounded-[var(--bui-control-radius,var(--radius-xl))] text-foreground-icon-secondary hover:bg-background-secondary-hover">
+    <DropdownTrigger aria-label={label} className="flex size-9 shrink-0 items-center justify-center rounded-[var(--fanoquench-ui-control-radius,var(--radius-xl))] text-foreground-icon-secondary hover:bg-background-secondary-hover">
       <span title={label}><RiTranslate2 aria-hidden className="size-5" /></span>
     </DropdownTrigger>
     <DropdownPopover aria-label={label} placement="bottom end" className="w-44">

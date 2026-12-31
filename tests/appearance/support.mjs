@@ -4,7 +4,7 @@ import { settle } from "./pilot.mjs";
 
 // Use a fresh local /settings/support tab. Restore the original preference on exit.
 export async function verifySupportLayouts(p) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const report = [];
   try {
@@ -17,7 +17,7 @@ export async function verifySupportLayouts(p) {
         await p.reload();
         await p.waitForFunction(value => {
           const root = document.documentElement;
-          return root.dataset.boarduiPreset === value.preset && root.dataset.density === value.density &&
+          return root.dataset.fanoquenchUiPreset === value.preset && root.dataset.density === value.density &&
             root.dataset.fontSize === value.fontSize && root.classList.contains("dark") === (value.mode === "dark")
             && document.querySelectorAll("tbody tr").length === 7;
         }, data);
@@ -26,7 +26,7 @@ export async function verifySupportLayouts(p) {
           await p.cdp("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
           await settle(p);
           const overflow = await p.evaluate(() => {
-            const selectors = "main, main header, main section, [data-slot=shell-content], .bui-table-scroller, tbody td, [role=search]";
+            const selectors = "main, main header, main section, [data-slot=shell-content], .fanoquench-ui-table-scroller, tbody td, [role=search]";
             return [...document.querySelectorAll(selectors)].filter(el =>
               el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth + 1
             ).map(el => [el.dataset.slot || el.tagName, el.clientWidth, el.scrollWidth]);

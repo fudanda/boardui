@@ -38,37 +38,37 @@ export type SwitchShape = "pill" | "rectangle";
 
 // Anchor the selected thumb by its far edge. The resulting travel is track
 // width minus both insets and the actual thumb width, in either direction.
-const travel = "start-[calc(100%-var(--bui-switch-inset))] -translate-x-full rtl:translate-x-full";
+const travel = "start-[calc(100%-var(--fanoquench-ui-switch-inset))] -translate-x-full rtl:translate-x-full";
 export const switchSizes = sortCx({
   sm: {
-    track: "h-4 w-7 [--bui-switch-inset:2px]",
+    track: "h-4 w-7 [--fanoquench-ui-switch-inset:2px]",
     trackRadius: { pill: "rounded-full", rectangle: "rounded-[3px]" },
     onShadow: "shadow-[inset_0_1px_0_0_rgb(255_255_255/0.25),inset_0_0_0_0.5px_var(--color-accent-500)]",
     thumb: "size-3",
     thumbRadius: { pill: "rounded-full", rectangle: "rounded-[1px]" },
-    offset: "start-(--bui-switch-inset) top-(--bui-switch-inset)",
+    offset: "start-(--fanoquench-ui-switch-inset) top-(--fanoquench-ui-switch-inset)",
     travel,
     chip: "size-[5px] border-[0.25px] shadow-[0_2px_2px_0_rgb(0_0_0/0.03)]",
     chipRadius: { pill: "rounded-full", rectangle: "rounded-[0.5px]" },
   },
   md: {
-    track: "h-[var(--bui-switch-height,24px)] w-[var(--bui-switch-width,42px)] [--bui-switch-inset:var(--bui-switch-inset-md,3px)]",
+    track: "h-[var(--fanoquench-ui-switch-height,24px)] w-[var(--fanoquench-ui-switch-width,42px)] [--fanoquench-ui-switch-inset:var(--fanoquench-ui-switch-inset-md,3px)]",
     trackRadius: { pill: "rounded-full", rectangle: "rounded-[4.5px]" },
     onShadow: "shadow-[inset_0_1.5px_0_0_rgb(255_255_255/0.25),inset_0_0_0_0.75px_var(--color-accent-500)]",
     thumb: "size-[18px]",
     thumbRadius: { pill: "rounded-full", rectangle: "rounded-[1.5px]" },
-    offset: "start-(--bui-switch-inset) top-(--bui-switch-inset)",
+    offset: "start-(--fanoquench-ui-switch-inset) top-(--fanoquench-ui-switch-inset)",
     travel,
     chip: "size-[7.5px] border-[0.375px] shadow-[0_3px_3px_0_rgb(0_0_0/0.03)]",
     chipRadius: { pill: "rounded-full", rectangle: "rounded-[0.75px]" },
   },
   lg: {
-    track: "h-8 w-14 [--bui-switch-inset:4px]",
+    track: "h-8 w-14 [--fanoquench-ui-switch-inset:4px]",
     trackRadius: { pill: "rounded-full", rectangle: "rounded-md" },
     onShadow: "shadow-checkbox-selected",
     thumb: "size-6",
     thumbRadius: { pill: "rounded-full", rectangle: "rounded-xs" },
-    offset: "start-(--bui-switch-inset) top-(--bui-switch-inset)",
+    offset: "start-(--fanoquench-ui-switch-inset) top-(--fanoquench-ui-switch-inset)",
     travel,
     chip: "size-[10px] border-[0.5px] shadow-[0_4px_4px_0_rgb(0_0_0/0.03)]",
     chipRadius: { pill: "rounded-full", rectangle: "rounded-[1px]" },

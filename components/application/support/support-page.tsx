@@ -146,7 +146,7 @@ export function SupportPage() {
         {t("Demo workspace · Requests, messages and preferences reset on refresh. No external notifications are sent.")}
       </p>
       <NewRequest open={creating} onClose={() => setCreating(false)} create={create}
-        diagnostics={diagnostics ? "Board team · " + value.preset : undefined} />
+        diagnostics={diagnostics ? "FanoQuench team · " + value.preset : undefined} />
       {active && (
         <Conversation ticket={active} open={open} chat={active.id === chat.id}
           close={() => {

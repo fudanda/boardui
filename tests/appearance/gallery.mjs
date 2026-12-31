@@ -39,7 +39,7 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
     const page = $("[data-slot=pagination-page][aria-current]");
     const weight = element => Number(getComputedStyle(element).fontWeight);
     return {
-      preset: root.dataset.boarduiPreset ?? "boardui",
+      preset: root.dataset.fanoquenchUiPreset ?? "fanoquench-ui",
       density: root.dataset.density ?? "comfortable",
       rtl: root.dir === "rtl", dark: root.classList.contains("dark"),
       rendered: cards.filter(e => e.lastElementChild.querySelector("[data-slot]") && e.offsetHeight).map(e => e.dataset.example).sort(),
@@ -74,31 +74,31 @@ export async function checkGallery(p, { preset, density, rtl, dark }) {
   assert.equal(sample.flow, "ltr");
   assert.deepEqual([sample.preset, sample.density, sample.rtl, sample.dark], [preset, density, rtl, dark]);
   const { md, sm, radius, rows } = {
-    boardui: { md: 36, sm: 32, radius: "10px", rows: [41, 33] },
+    "fanoquench-ui": { md: 36, sm: 32, radius: "10px", rows: [41, 33] },
     ant: { md: 32, sm: 28, radius: "6px", rows: [55, 29] },
     semi: { md: 32, sm: 24, radius: "3px", rows: [53, 33] },
   }[preset];
   const compact = density === "compact";
   const auto = compact ? sm : md;
-  const tree = preset === "boardui" ? auto : preset === "semi" && !compact ? 28 : 24;
-  assert.deepEqual(sample.sizes, [auto, md, sm, auto, auto, auto, preset === "boardui" && !compact ? 38 : auto, tree, auto]);
+  const tree = preset === "fanoquench-ui" ? auto : preset === "semi" && !compact ? 28 : 24;
+  assert.deepEqual(sample.sizes, [auto, md, sm, auto, auto, auto, preset === "fanoquench-ui" && !compact ? 38 : auto, tree, auto]);
   assert.deepEqual(sample.details, {
-    boardui: [6, 6, 20, 8, 50, compact ? 32 : 36, 48, 28, 24],
+    "fanoquench-ui": [6, 6, 20, 8, 50, compact ? 32 : 36, 48, 28, 24],
     ant: [4, 4, 24, 10, 46, compact ? 28 : 32, 32, 24, 22],
     semi: [4, 4, 24, 8, 36, compact ? 28 : 32, 32, 24, 20],
   }[preset]);
-  assert.equal(sample.progress, { boardui: 6, ant: 8, semi: 4 }[preset]);
+  assert.equal(sample.progress, { "fanoquench-ui": 6, ant: 8, semi: 4 }[preset]);
   assert.equal(sample.otpWidth, sample.details[6]);
   assert.equal(sample.radius, radius);
-  assert.equal(sample.treeRadius, { boardui: "12px", ant: "4px", semi: "3px" }[preset]);
-  assert.equal(sample.gradient, preset === "boardui");
+  assert.equal(sample.treeRadius, { "fanoquench-ui": "12px", ant: "4px", semi: "3px" }[preset]);
+  assert.equal(sample.gradient, preset === "fanoquench-ui");
   assert.equal(sample.rows, rows[Number(compact)]);
   assert.deepEqual(sample.weights, {
-    boardui: [500, 500, 500, 500, 500], ant: [400, 400, 600, 400, 600], semi: [600, 400, 600, 400, 600],
+    "fanoquench-ui": [500, 500, 500, 500, 500], ant: [400, 400, 600, 400, 600], semi: [600, 400, 600, 400, 600],
   }[preset]);
-  assert.deepEqual(sample.switchSize, { boardui: [42, 24, 18], ant: [44, 22, 18], semi: [40, 24, 18] }[preset]);
+  assert.deepEqual(sample.switchSize, { "fanoquench-ui": [42, 24, 18], ant: [44, 22, 18], semi: [40, 24, 18] }[preset]);
   assert.deepEqual(sample.pager, Array(3).fill(compact ? sm : 32));
-  assert.equal(sample.tabHeight, compact ? 36 : { boardui: 36, ant: 46, semi: 52 }[preset]);
+  assert.equal(sample.tabHeight, compact ? 36 : { "fanoquench-ui": 36, ant: 46, semi: 52 }[preset]);
   return sample;
 }
 
@@ -135,13 +135,13 @@ export async function verifyControlFeedback(p) {
       };
     });
     const base = await feedback();
-    assert.equal(base.motion, { boardui: "0.15s", ant: "0.2s", semi: "0s" }[id]);
+    assert.equal(base.motion, { "fanoquench-ui": "0.15s", ant: "0.2s", semi: "0s" }[id]);
     assert.notEqual(base.normal, base.secondary);
     await p.hover("[data-example=buttons] button >> nth=0");
     await settle(p);
     const hover = await feedback();
     assert.equal(hover.opacity, "1");
-    if (id !== "boardui") assert.notEqual(hover.hover, base.normal);
+    if (id !== "fanoquench-ui") assert.notEqual(hover.hover, base.normal);
     await click(p, "text=减少动效");
     assert.equal((await feedback()).motion, "0s");
     await click(p, "text=减少动效");
@@ -198,7 +198,7 @@ export async function verifyFieldStates(p) {
       await p.focus(field);
       await settle(p);
       const focus = await read();
-      if (id === "boardui") {
+      if (id === "fanoquench-ui") {
         assert.match(idle.shadow, /1px/);
         assert.match(hover.shadow, /2px/);
         assert.notEqual(focus.ring, hover.ring);
@@ -219,7 +219,7 @@ export async function verifyFieldStates(p) {
         return [style.fontSize, style.fontWeight, style.lineHeight];
       });
       assert.deepEqual(title, {
-        boardui: ["14px", "500", "20px"], ant: ["16px", "600", "24px"], semi: ["18px", "600", "24px"],
+        "fanoquench-ui": ["14px", "500", "20px"], ant: ["16px", "600", "24px"], semi: ["18px", "600", "24px"],
       }[id]);
       await p.keyboard.press("Escape");
       await settle(p);

@@ -1,6 +1,8 @@
-# BoardUI 企业级 React 组件库完善计划
+# FanoQuench UI 企业级 React 组件库完善计划
 
-> **状态**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)，最终结论见[综合验收](#acceptance-record)。M8 页面迁移尚未启动。
+> **现行入口**　[M8 清单与 UI 交接](#m8-tasks) · [本地开发与使用](README.md)。平台已冻结 M8.0-R，暂停在 M8.1-A 之前。原 M8.1 与 M8.2-A 的结果仅供对照。
+
+**历史基线**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)，最终结论见[综合验收](#acceptance-record)。
 
 **首批已交付在线会话管理示例。** M7.1 和 M7.2 的原估算为 11～17 人天。可在 `/enterprise/sessions` 用模拟数据体验搜索、分页、列设置、权限差异和异步确认。
 
@@ -11,13 +13,13 @@
 | 领取组件任务 | [138 项能力清单](#inventory) · [13 个里程碑](#roadmap) |
 | 复查首批实现 | [M7.1～M7.2 实施顺序和在线会话用例](#pilot) |
 | 组织示例与验收 | [演示站](#examples) · [验收矩阵](#qa) |
-| 评估工期与后续迁移 | [工作量与 M8](#budget) · [风险和暂缓项](#risks) |
+| 评估工期与后续迁移 | [原预算](#budget) · [风险和暂缓项](#risks) · [现行 M8 顺序与验收来源](#m8-tasks) |
 
 <a id="progress"></a>
 
 ## 开发进度
 
-**M7 已验收 138/138 项，已完成 13/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。[数据展示与分析](#analytics-record)已完成 17 项能力验收。[M7.13 综合验收](#acceptance-record) 5/5 项通过。M8 尚未启动。
+**M7 已验收 138/138 项，已完成 13/13 个里程碑。** [首批试点](#records) 10/10 条用例通过。字典和用户示例已完成[布局](#layout-record)与[企业表单](#form-record)验收。部门、菜单和角色示例已完成[树表与树选择](#tree-record)和[组织与权限](#organization-record)验收。[全局工作区](#workspace-record)已完成 10 项能力验收。[认证与安全交互](#security-record)已完成 12 项能力验收。[配置与关联详情](#configuration-record)已完成 10 项能力验收。[导入与导出](#transfer-record)已完成 2 项能力验收。[文件管理](#files-record)已完成 12 项能力验收。[数据展示与分析](#analytics-record)已完成 17 项能力验收。[M7.13 综合验收](#acceptance-record) 5/5 项通过。M8 进度单列于[现行清单](#m8-tasks)。
 
 - [x] [M7.1 通用基础](#tasks-m7-1)　15 项
 - [x] [M7.2 管理表格与查询](#tasks-m7-2)　24 项，另有 10 条试点用例
@@ -1004,6 +1006,8 @@ M7.1～M7.12 从 `69d0541` 到 `82e5414` 共 11 次实现提交，涉及 175 个
 
 ### 10.2 M8 ArcBase 页面接入预算
 
+> 下表保留 M7 交接时的阶段编号与原估算。现行跨仓 M8 估算为 47～81 人天，已含表内 33～56 人天，不能重复相加。执行顺序见[现行清单](#m8-tasks)。
+
 M8 独立安排。进入迁移时重新核对注册页面、外部插件范围与业务测试。保留 ArcBase 的数据请求、鉴权、会话、权限判定、审计、偏好隔离和插件生命周期。
 
 | 阶段 | 交付范围 | 人天 |
@@ -1031,7 +1035,7 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 **本期暂缓**　Cascader、StepsForm、可视化表单与页面设计器、审批流程设计器、BPMN 编辑器、富文本编辑器、完整 Excel 编辑器、专业文档解析引擎、Generative UI、主题编辑器、多框架适配工程和多 npm 包拆分。后续出现明确使用场景再单独排期。
 
-**下一步**　按[综合验收交接事项](#acceptance-record)复核迁移范围和验收环境，再单独启动 [M8](#m8-tasks)。
+**下一步**　以 [M8 现行清单](#m8-tasks)为准，保留[旧交接候选](#m8-handoff)作为历史对照。
 
 <a id="tasks"></a>
 
@@ -1273,13 +1277,43 @@ M8 预算不包含后端重构、第三方插件独立页面重写、业务新�
 
 <a id="m8-tasks"></a>
 
-### M8 后续迁移清单
+### M8 现行清单 · FanoQuench UI 与 FanoQuench
 
-独立于 M7 计数。进入 [M8](#budget) 后，以 ArcBase 实际接入和业务验收为准。
+M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-rename.md` 和 `docs/plan/arcbase-boardui-tanstack-m8.md` 的实施顺序为准。
 
-- [ ] M8.1 接入全局布局、导航、主题和登录。
-- [ ] M8.2 完成 16 个基础业务页面的替换和逐页验证。
-- [ ] M8.3 接入平台管理、插件管理和动态业务页面容器。
-- [ ] M8.4 完成真实接口、权限和原有业务路径的回归验收。
+- [x] **M8.0-R 旧版基线已冻结。** 见平台仓 `docs/plan/fanoquench-m8-baseline.md`。本地 `@fanoquench/ui@0.1.0-beta.1` 归档 `2639315b` 已核对 9 项公开导出。旧结果不计入新工程验收。
+- [ ] 平台另行启动 M8.1-A 后从空工程搭建管理台。交接后，UI 组可与路由、插件契约和验收组并行补验分页、标签、树选择和文件能力。只按公开归档交付，禁止引用私有展示站。
+- [ ] 新 M8.2-A 先在线会话再字典。两页验收通过后，B～E 可并行。
+
+**以下为旧混合路线记录，勾选与待办均不延续。**
+
+- [x] R0 冻结名称、起点和分工后，R1 平台四包、R2 独立 UI 包、M8.0-A/C/D/E 隔离预研并行交接。预研覆盖旧版基线、路由、表单与虚拟化、隔离数据与回退条件。
+- [x] R3 与 M8.0-B 最后汇合，仓外生成工程验收通过。M8.0 五项已完成。
+- [x] **M8.1 应用框架本地验收通过。** 平台内嵌应用与仓外工程已交接，沿用 UI 候选 `f6f2f2ae`、React Router 7.18.4、UI API 2 和固定插件入口。详见[交接记录](#m8-handoff)。
+- [ ] 原 M8.2-A 试点已停止，保留会话和字典对照数据。
+- [ ] M8.5 验收插件契约与工具，确定唯一契约版本，再由 M8.3 接入平台管理、企业插件管理、动态资源和受信页面。
+- [ ] M8.6 清理旧 SDK 入口、实现与依赖。固定候选后执行 M8.4 双库、页面及插件综合回归，最后由 M8.7 与 R4 联合评审，发行另行决定。
+
+<a id="m8-handoff"></a>
+
+#### M8.1 交接与验收来源
+
+**平台本地交接**　见平台仓 `docs/plan/fanoquench-progress.md` 的「M8.1 应用框架本地交接」。平台工作树为 `D:/AI/arcbase-worktrees/fanoquench/`，本次内嵌宿主为该目录下的 `artifacts/m81/identity/platform/fanoquench.exe`，SHA-256 为 `d7cb4bb231f9fc26b9a5eaedd7e1cd05e6e450dd01b1e38f0fdf8ba586702f9b`。四包批次为 `3909103b2cd685b4c5144083feb2c4e58e9a8d96191353dad580df77db71278e`。这次通过仅覆盖 M8.1 本地范围，双库全量和正式切换仍待后续验收。
+
+**UI 仓**维护私有展示站 `@fanoquench/ui-site`、独立库 [`@fanoquench/ui`](packages/ui/README.md) 及通用交互、样式、声明和无障碍行为。组件接收状态、数据、文案与回调。宿主通过 `selectedKey`、`onSelect` 和 `collapsed` 控制 [AppShell](components/application/workspace/app-shell.tsx)。已接管带链接的导航时同步返回 `true`，包括等待离开确认的情形。标签由宿主传入 `tabs` 插槽，取消关闭应保留草稿并恢复焦点。
+
+**平台仓**通过 `@fanoquench/admin` 接入登录、路由、业务页和插件容器。React Core 管理会话、权限、查询及用户与企业偏好隔离，Client 和 Go 处理请求与服务端裁决。平台四包为 `@fanoquench/client`、`@fanoquench/admin`、`@fanoquench/go-sdk`、`@fanoquench/create`。单独安装核验过的 UI 归档，保持 React 单实例、基础 CSS 只加载一次。不得将 UI 加进平台四包索引或复制作者源。
+
+以下为本机验收目录。平台计划根目录为 `D:/AI/arcbase-worktrees/fanoquench/docs/plan/`，下表路径相对于 `D:/AI/arcbase-candidates/`。
+
+| 用途 | 目录与证据 |
+|---|---|
+| UI 当前候选 | `fanoquench-r2-20261231/m8-1-focus/` 下的 `fanoquench-ui-0.1.0-beta.1.tgz`。见 `verified.json`、`diff.json` 和 `ego/2.log` 至 `ego/4.log`。599 ↔ 600 px 双向交接及输入框、确认框保持焦点均通过。平台工作树已核对 117 个文件，见平台仓 `artifacts/m81/verified2.log`。 |
+| R3 共用复验 | `fanoquench-coordination-20261231/r3-DrOmGq/` 下的 `inputs.json`、`receipt.json` 记录原 R1 四包与修订 UI。查 `controls.json`、`focus-widths.json`、`login.json` 核对 12 组外观与语言、5 档宽度、焦点及登录入口。此次仓外复验不计入 M8.1 正式应用验收。 |
+| 历史对照 | `fanoquench-r2-20261231/final/` 的原包摘要以 `493946dc` 开头。首次 R3 记录位于 `fanoquench-coordination-20261231/r3-50terv/`，断点复现位于 `fanoquench-r2-20261231/m8-1/`，均原样保留。 |
+
+**当前候选 SHA-256** 为 `f6f2f2ae1bcdc7bb17c93aea4255e5d1d52d2502fa11f4138aa890439629accf`。两个本地开发包同名同版本且未发布，须核对完整摘要及 `receipt.json` 中的 `uiIntegrity`。
+
+**访问范围**　上述目录仅供有权限的本机协作者只读查证，未随仓库分发。验收宿主已退出，日志中的地址只作历史记录。复验另用独立目录、临时端口、授权测试账号和隔离数据，不接入既有 8091 服务或正式数据，不覆盖原存档。
 
 [返回进度总览](#progress)

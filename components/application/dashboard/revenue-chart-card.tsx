@@ -117,7 +117,7 @@ export function RevenueChartCard({
   return (
     <section data-slot="revenue-chart-card"
       className={cx(
-        "flex h-[344px] min-w-0 flex-1 flex-col gap-6 rounded-[var(--bui-app-card,var(--radius-2xl))] bg-background-secondary-default px-4 pt-4 pb-3",
+        "flex h-[344px] min-w-0 flex-1 flex-col gap-6 rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default px-4 pt-4 pb-3",
         className,
       )}
     >

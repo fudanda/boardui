@@ -1,0 +1,108 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import ts from "typescript";
+import postcss from "postcss";
+
+const root = resolve(import.meta.dirname, "..");
+const library = join(root, "packages/ui");
+const dist = join(library, "dist");
+const read = file => readFileSync(file, "utf8");
+const manifest = JSON.parse(read(join(library, "package.json")));
+const local = path => relative(root, path).split(sep).join("/");
+const dependencies = { ...manifest.peerDependencies, ...manifest.dependencies };
+const sources = new Set();
+const options = {
+  strict: true, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
+  module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+  declaration: true, removeComments: true, skipLibCheck: true, types: ["react", "react-dom"],
+  rootDir: root, outDir: dist, paths: { "@/*": [join(root, "*")] },
+};
+const program = ts.createProgram([join(library, "index.ts")], options);
+const diagnostics = ts.getPreEmitDiagnostics(program);
+if (diagnostics.length) throw Error(ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+  getCanonicalFileName: file => file, getCurrentDirectory: () => root, getNewLine: () => "\n",
+}));
+
+for (const source of program.getSourceFiles()) {
+  if (source.isDeclarationFile) continue;
+  const path = local(source.fileName);
+  if (!/^(packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|workspace\/(app-shell|model)\.)))/.test(path)
+      || /(?:messages|bootstrap|import-site-preferences)\.ts$|\/brand\/|\/docs\/|\/examples\//.test(path)) {
+    throw Error("Unexpected library source " + path);
+  }
+  sources.add(path);
+}
+
+// Keep one emitted module per source so all subpaths share contexts and React peers.
+const files = new Map();
+const result = program.emit(undefined, (file, code) => {
+  const path = resolve(file);
+  if (!path.startsWith(dist + sep)) throw Error("Unexpected output " + file);
+  const output = code.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"']+)\2/g, (_, prefix, quote, specifier) => {
+    let name = specifier;
+    if (name.startsWith("@/")) {
+      name = relative(dirname(path), join(dist, name.slice(2))).split(sep).join("/");
+      if (!name.startsWith(".")) name = "./" + name;
+    }
+    if (name.startsWith(".")) name += ".js";
+    else if (!Object.keys(dependencies).some(dep => name === dep || name.startsWith(dep + "/"))) {
+      throw Error("Undeclared dependency " + name + " in " + file);
+    }
+    return prefix + quote + name + quote;
+  });
+  if (/@\/|boardui|\bbui-|\/templates\/|\/brand\/|node_modules|[A-Z]:[\\/]/i.test(output)) throw Error("Private reference in " + path);
+  files.set(path, output);
+});
+if (result.emitSkipped) throw Error("Library emit skipped");
+
+// Only scan the dependency graph. No consumer paths, catalogue examples or app CSS.
+const css = [
+  '@import "./styles/core.css" source(none);',
+  '@import "./styles/components/navigation.css";',
+  '@import "./styles/presets/ant/index.css";',
+  '@import "./styles/presets/semi/index.css";',
+  ...Array.from(sources).sort().map(path => '@source "./' + path + '";'),
+].join("\n");
+const compiled = execFileSync(process.execPath, [join(root, "node_modules/@tailwindcss/cli/dist/index.mjs"), "-i", "-", "--minify"], {
+  cwd: root, input: css, encoding: "utf8", maxBuffer: 4 * 1024 * 1024,
+  env: { ...process.env, RAYON_NUM_THREADS: "1" },
+});
+// theme.css also registers the site's template palettes in light, dark and
+// @theme inline scopes. Remove those declarations only. A new reference from
+// a public control must fail the build instead of silently losing its color.
+const siteToken = /--(?:shadow-(?:map-composer|waitlist)|color-(?:agent-|ai-chat-|chart-agents-|composer-|questionnaire-|docs-|ticket-detail-|calendar-event-|project-board-|map-|team-menu-|stat-card-|theme-toggle-|background-recent-hire-|border-(?:ai-profile-|component-detail-|sidebar-profile-)))/;
+const rules = postcss.parse(compiled);
+rules.walkDecls(declaration => {
+  if (siteToken.test(declaration.prop)) declaration.remove();
+});
+rules.walkRules(rule => {
+  if (!rule.nodes.length) rule.remove();
+});
+const styles = rules.toString();
+const remaining = styles.match(siteToken);
+if (remaining) throw Error("Site-only theme reference: " + remaining[0]);
+for (const token of [".fanoquench-ui-table", "--fanoquench-ui-ant-ready", "--fanoquench-ui-semi-ready", ".text-body-medium", ".bg-background-full"]) {
+  if (!styles.includes(token)) throw Error("Missing compiled rule " + token);
+}
+if (/url\(|@import|@font-face|@source|boardui|\bbui-|agent-progress|ai-chat|\.landing-glass|\.recharts-|\.theme-logo|\.agent-thinking/i.test(styles)) {
+  throw Error("Unexpected CSS resource or site rule");
+}
+files.set(join(dist, "styles.css"), styles);
+for (const target of Object.values(manifest.exports)) {
+  for (const file of typeof target === "string" ? [target] : Object.values(target)) {
+    if (!files.has(resolve(library, file))) throw Error("Missing export " + file);
+  }
+}
+if (!read(join(library, "LICENSE")).replaceAll("\r", "").includes(read(join(root, "LICENSE")).replaceAll("\r", "").trim())) {
+  throw Error("Missing upstream license");
+}
+if (existsSync(dist) && readdirSync(dist).length && !existsSync(join(dist, "packages/ui/index.js"))) {
+  throw Error("Refusing to replace unrecognized output directory");
+}
+rmSync(dist, { recursive: true, force: true });
+for (const [file, data] of files) {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, data);
+}
+console.log(manifest.name, manifest.version, sources.size, "source modules,", files.size, "files,", styles.length, "CSS characters");

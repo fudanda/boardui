@@ -23,7 +23,7 @@ import { DirectionProvider } from "@/components/foundations/direction/direction"
 
 const roles = ["管理员", "设计师", "开发者", "访客", "项目负责人", "内容编辑", "数据分析师", "产品经理",
   "运营负责人", "测试工程师", "只读成员", "外部协作成员（仅限当前项目，有效期为七天）"];
-const initial = { name: "BoardUI Design System", role: roles[1], access: "team", invite: true,
+const initial = { name: "FanoQuench UI Design System", role: roles[1], access: "team", invite: true,
   email: true, mentions: false, summary: true };
 
 function ProjectSettings() {
@@ -68,7 +68,7 @@ function ProjectSettings() {
             onChange={selected => change({ email: selected, mentions: selected })}>全部通知</Checkbox>
           <Switch size="sm" isSelected={draft.email} onChange={email => change({ email })}>邮件提醒</Switch>
           <Switch shape="rectangle" size="lg" isSelected={draft.mentions} onChange={mentions => change({ mentions })}>有人提到我</Switch>
-          <Input label="工作区" value="BoardUI" isReadOnly />
+          <Input label="工作区" value="FanoQuench UI" isReadOnly />
         </TabPanel>
       </Tabs>
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-separator-border pt-4">
@@ -150,8 +150,8 @@ function StateSamples() {
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <Input label="带前缀" leadingAddon={<span className="text-body-regular">ID</span>} defaultValue="123" />
-            <Input label="错误" isInvalid errorMessage="此名称已存在" defaultValue="BoardUI" />
-            <Input label="禁用" isDisabled defaultValue="BoardUI" />
+            <Input label="错误" isInvalid errorMessage="此名称已存在" defaultValue="FanoQuench UI" />
+            <Input label="禁用" isDisabled defaultValue="FanoQuench UI" />
           </div>
           <div className="flex flex-wrap gap-4">
             <Checkbox isIndeterminate isDisabled>部分选中</Checkbox>
@@ -187,7 +187,7 @@ export function StylePilot({ children, gallery }: { children?: React.ReactNode; 
         <div className={cx("mx-auto flex flex-col gap-6", children ? "max-w-6xl" : "max-w-4xl")}>
           <header className="flex flex-wrap items-center gap-2 text-headline-medium">
             <RiStackLine className="size-6 text-foreground-icon-primary" aria-hidden />
-            BoardUI <span className="text-body-regular text-text-secondary">/ 设计风格试点</span>
+            FanoQuench UI <span className="text-body-regular text-text-secondary">/ 设计风格试点</span>
             <div className="ms-auto flex flex-wrap items-center gap-2">
               <ButtonLink variant="secondary" size="small" href="/style-pilot/grid">数据表格</ButtonLink>
               {children && <ButtonLink variant="secondary" size="small" href="/style-pilot">项目设置</ButtonLink>}
@@ -205,7 +205,7 @@ export function StylePilot({ children, gallery }: { children?: React.ReactNode; 
                 {gallery && <ButtonLink className="lg:hidden" href="#settings" size="small" variant="secondary">返回顶部</ButtonLink>}
               </div>
               <PilotAppearance rtl={rtl} setRtl={setRtl} />
-              {!children && <Input label="临时备注" defaultValue="BoardUI" hint="仅用于测试切换时的输入状态。" />}
+              {!children && <Input label="临时备注" defaultValue="FanoQuench UI" hint="仅用于测试切换时的输入状态。" />}
             </aside>
           </div>
           {!children && <StateSamples />}

@@ -36,7 +36,7 @@ const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const styles = sortCx({
   track: {
     sm: "h-1",
-    md: "h-[var(--bui-progress-height,0.375rem)]",
+    md: "h-[var(--fanoquench-ui-progress-height,0.375rem)]",
     lg: "h-2",
   },
   ring: {
@@ -68,14 +68,14 @@ function Sweep() {
       <span
         className={cx(
           "absolute inset-y-0 left-0 w-2/5",
-          "animate-[bui-progress-sweep_1.6s_cubic-bezier(0.65,0,0.35,1)_infinite]",
+          "animate-[fanoquench-ui-progress-sweep_1.6s_cubic-bezier(0.65,0,0.35,1)_infinite]",
           "rtl:[animation-direction:reverse] motion-reduce:[animation-duration:4s]",
         )}
       >
         <span className="absolute inset-0 rtl:-scale-x-100">
-          <span className="absolute -inset-y-[5px] right-[10px] left-0 rounded-[var(--bui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current opacity-30 blur-[5px]" />
-          <span className="absolute -inset-y-[1.5px] right-[4px] left-[25%] rounded-[var(--bui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current opacity-60 blur-[2px]" />
-          <span className="absolute inset-y-0 right-0 left-[35%] rounded-[var(--bui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current" />
+          <span className="absolute -inset-y-[5px] right-[10px] left-0 rounded-[var(--fanoquench-ui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current opacity-30 blur-[5px]" />
+          <span className="absolute -inset-y-[1.5px] right-[4px] left-[25%] rounded-[var(--fanoquench-ui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current opacity-60 blur-[2px]" />
+          <span className="absolute inset-y-0 right-0 left-[35%] rounded-[var(--fanoquench-ui-progress-radius,9999px)] bg-linear-to-r from-transparent to-current" />
         </span>
       </span>
     </span>
@@ -98,13 +98,13 @@ export function ProgressTrack({ percentage, size = "md", isIndeterminate = false
   return (
     // The rail is File Upload's ring track colour, which keeps an edge on
     // every surface in both themes (chart-track matches dark cards).
-    <div data-slot="progress-track" className={cx("relative w-full rounded-[var(--bui-progress-radius,9999px)] bg-border-button-default text-accent-500", styles.track[size], className)}>
+    <div data-slot="progress-track" className={cx("relative w-full rounded-[var(--fanoquench-ui-progress-radius,9999px)] bg-border-button-default text-accent-500", styles.track[size], className)}>
       {isIndeterminate ? (
         <Sweep />
       ) : (
-        <span className="absolute inset-0 overflow-hidden rounded-[var(--bui-progress-radius,9999px)]">
+        <span className="absolute inset-0 overflow-hidden rounded-[var(--fanoquench-ui-progress-radius,9999px)]">
           <span
-            className={cx("absolute inset-0 rounded-[var(--bui-progress-radius,9999px)] bg-current transition-[translate] duration-500 motion-reduce:transition-none", EASE)}
+            className={cx("absolute inset-0 rounded-[var(--fanoquench-ui-progress-radius,9999px)] bg-current transition-[translate] duration-500 motion-reduce:transition-none", EASE)}
             style={{ translate: `${(direction === "rtl" ? 1 : -1) * (100 - Math.min(100, Math.max(0, percentage)))}% 0` }}
           />
         </span>

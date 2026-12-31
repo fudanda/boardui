@@ -6,7 +6,7 @@ test("the demo defaults to Simplified Chinese and accepts only supported prefere
   assert.equal(defaultLocale, "zh-CN");
   for (const raw of [null, "", "zh", "auto", "toString", "en-GB"]) assert.equal(readLocale(raw), "zh-CN");
   for (const { id } of languages) assert.equal(readLocale(id), id);
-  assert.equal(localeKey, "boardui:language:v1");
+  assert.equal(localeKey, "fanoquench-ui:language:v1");
 });
 
 test("navigation and chart copy use localized dates, units and captions", () => {

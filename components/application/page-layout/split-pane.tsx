@@ -89,7 +89,7 @@ export function SplitPane({
         if (start?.pointer === event.pointerId) resize(start.width + (event.clientX - start.start) * sign);
       }}
       onLostPointerCapture={() => drag.current = null}>
-      <span className="h-10 w-1 rounded-full bg-border-button-default group-hover:bg-(--bui-emphasis) group-focus-visible:bg-(--bui-emphasis) group-active:bg-(--bui-emphasis)" />
+      <span className="h-10 w-1 rounded-full bg-border-button-default group-hover:bg-(--fanoquench-ui-emphasis) group-focus-visible:bg-(--fanoquench-ui-emphasis) group-active:bg-(--fanoquench-ui-emphasis)" />
     </div>}
     <div data-slot="secondary-pane" hidden={!showSecondary} className="min-w-0 flex-1">
       {typeof secondary === "function" ? secondary(compact) : secondary}

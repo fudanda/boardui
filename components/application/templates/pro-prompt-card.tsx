@@ -47,7 +47,7 @@ export function ProPromptCard({
       transition={{ duration: 0.3, delay: 1.2, ease: "easeOut" }}
       aria-label={ariaLabel}
       className={cx(
-        "fixed inset-x-3 bottom-3 z-60 flex w-auto flex-col items-start gap-3 overflow-hidden rounded-[var(--bui-app-card,var(--radius-2xl))] border border-border-button-white bg-background-secondary-default p-4 shadow-waitlist sm:inset-x-auto sm:start-3 sm:w-[280px]",
+        "fixed inset-x-3 bottom-3 z-60 flex w-auto flex-col items-start gap-3 overflow-hidden rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] border border-border-button-white bg-background-secondary-default p-4 shadow-waitlist sm:inset-x-auto sm:start-3 sm:w-[280px]",
         className,
       )}
     >
@@ -76,7 +76,7 @@ export function ProPromptCard({
           aria-hidden
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-2lg"
         >
-          <span className="bui-badge-shimmer absolute inset-y-0 -left-[55%] w-[45%] bg-linear-to-r from-transparent via-white/40 to-transparent" />
+          <span className="fanoquench-ui-badge-shimmer absolute inset-y-0 -left-[55%] w-[45%] bg-linear-to-r from-transparent via-white/40 to-transparent" />
         </span>
       </div>
       <CloseButton

@@ -15,7 +15,7 @@ export type Appearance<Hue extends string = string> = {
   accent: { kind: "default" } | { kind: "preset"; hue: Hue } | { kind: "custom"; hex: string };
 };
 
-export const appearanceKey = "boardui:appearance:v1";
+export const appearanceKey = "fanoquench-ui:appearance:v1";
 
 // Also serialized into the pilot's pre-paint script. Keep this function closed
 // over its arguments only. Never copy arbitrary stored CSS into the document.
@@ -30,19 +30,14 @@ export function readAppearance<Hue extends string>(
   const safeGet = (name: string) => {
     try { return get(name); } catch { return null; }
   };
-  const raw = safeGet(key) ?? safeGet("boardui:style-pilot:v1");
-  const legacy = raw === null;
-  let stored;
-  try { stored = JSON.parse(raw ?? safeGet("boardui:accent") ?? "null"); } catch { stored = null; }
-  const oldMode = legacy && safeGet("boardui:theme-preference") === "system" ? "system" :
-    legacy ? safeGet("boardui:theme") : stored?.mode;
-  const source = legacy ? { mode: oldMode, accent: stored?.selection } : stored;
+  let source;
+  try { source = JSON.parse(safeGet(key) ?? "null"); } catch { source = null; }
   const pick = <K extends keyof Appearance<Hue>>(k: K, allowed: readonly Appearance<Hue>[K][], fallback: Appearance<Hue>[K]) => {
     for (const v of [controlled[k], source?.[k], defaults[k]]) if (allowed.includes(v)) return v as Appearance<Hue>[K];
     return fallback;
   };
   const value: Appearance<Hue> = {
-    preset: pick("preset", presetIds, "boardui"),
+    preset: pick("preset", presetIds, "fanoquench-ui"),
     navigationLayout: pick("navigationLayout", ["vertical", "horizontal", "mixed", "double", "grouped"], "vertical"),
     navigationCollapsed: pick("navigationCollapsed", [true, false], false),
     showBreadcrumbs: pick("showBreadcrumbs", [true, false], true),
@@ -65,5 +60,5 @@ export function readAppearance<Hue extends string>(
       break;
     }
   }
-  return { value, cachedRamp: stored?.ramp };
+  return { value, cachedRamp: source?.ramp };
 }

@@ -39,7 +39,7 @@ export function NavigationLayoutPicker({ value, onChange, label = "Navigation la
     }}>
     {layouts.map(layout => <SegmentedControlItem key={layout} id={layout}
       className={cx("min-w-0 flex-col gap-1 px-1 py-2 @min-[22rem]:col-span-1",
-        layout === "grouped" || layout === "double" ? "col-span-3" : "col-span-2", layout === value && "text-(--bui-emphasis)")}>
+        layout === "grouped" || layout === "double" ? "col-span-3" : "col-span-2", layout === value && "text-(--fanoquench-ui-emphasis)")}>
       <Diagram layout={layout} />
       <span className="max-w-full text-caption-2-medium sm:text-caption-1-semibold">{t(labels[layout])}</span>
     </SegmentedControlItem>)}

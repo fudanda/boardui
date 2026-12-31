@@ -43,7 +43,7 @@ export function ImageViewer({ images, index, onIndexChange, onClose }: ImageView
   };
   if (!file) return null;
   return <div tabIndex={0} role="group" aria-label={t("Image viewer")} data-slot="image-viewer"
-    className="grid min-w-0 grid-cols-1 gap-3 rounded-(--bui-panel-radius) outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+    className="grid min-w-0 grid-cols-1 gap-3 rounded-(--fanoquench-ui-panel-radius) outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
     onKeyDown={event => {
       if (event.key === "Escape") onClose?.();
       if (images.length > 1 && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
@@ -71,7 +71,7 @@ function Picture({ file }: { file: FileEntry }) {
   if (!file.url || status === "error") return <ErrorState message={t("Preview failed")} onRetry={file.url ?
     () => { retry(n => n + 1); set("loading"); } : undefined} />;
   return <>
-    <div className="relative grid h-72 max-h-[48dvh] place-items-center overflow-hidden rounded-(--bui-panel-radius) bg-background-secondary-default"
+    <div className="relative grid h-72 max-h-[48dvh] place-items-center overflow-hidden rounded-(--fanoquench-ui-panel-radius) bg-background-secondary-default"
       style={{ touchAction: zoom > 100 ? "none" : "auto" }}
       onPointerDown={e => {
         if (zoom <= 100) return;

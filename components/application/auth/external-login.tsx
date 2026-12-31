@@ -29,7 +29,7 @@ export function ExternalLogin({ providers, onStart, onCancel, onSuccess, isDisab
   }
   return <div data-slot="external-login" className="grid min-w-0 grid-cols-1 gap-2">
     {providers.map(provider => <Button key={provider.id} type="button" leadingIcon={provider.icon} variant="secondary"
-      className="h-auto min-h-(--bui-control-height-md) min-w-0 whitespace-normal [&>[data-slot=button-label]]:min-w-0 [&>[data-slot=button-label]]:shrink [&>[data-slot=button-label]]:wrap-anywhere"
+      className="h-auto min-h-(--fanoquench-ui-control-height-md) min-w-0 whitespace-normal [&>[data-slot=button-label]]:min-w-0 [&>[data-slot=button-label]]:shrink [&>[data-slot=button-label]]:wrap-anywhere"
       disabled={isDisabled || provider.disabled || (pending && active !== provider.id)}
       pending={pending && active === provider.id} onClick={() => start(provider.id)}>
       {error && provider.id === active ? t("Retry") + " · " : ""}{provider.label}

@@ -94,7 +94,7 @@ export interface AuthCardProps {
   /**
    * Mark above the title — a wordmark, an app icon, anything. Deliberately a
    * node rather than a src, so the card stays brand-agnostic and an installed
-   * copy pulls none of BoardUI's own artwork with it.
+   * copy pulls none of FanoQuench UI's own artwork with it.
    */
   logo?: ReactNode;
   /** Centre the heading, as the split layout usually wants. */
@@ -179,7 +179,7 @@ const COPY = {
   },
   signup: {
     title: "Create your account",
-    description: "Start building with BoardUI in a couple of minutes.",
+    description: "Start building with FanoQuench UI in a couple of minutes.",
     cta: "Create account",
     switchLead: "Already have an account?",
     switchAction: "Sign in",
@@ -454,7 +454,7 @@ export function AuthCard({
   const card = media ? (
     <div data-slot="auth-card"
       className={cx(
-        "grid w-full max-w-[880px] overflow-hidden rounded-[var(--bui-app-panel,var(--radius-3xl))] border border-border-button-default bg-background-primary-default shadow-xs md:grid-cols-2 dark:bg-background-secondary-default",
+        "grid w-full max-w-[880px] overflow-hidden rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] border border-border-button-default bg-background-primary-default shadow-xs md:grid-cols-2 dark:bg-background-secondary-default",
         className,
       )}
     >
@@ -466,7 +466,7 @@ export function AuthCard({
   ) : (
     <div data-slot="auth-card"
       className={cx(
-        "flex w-full max-w-[400px] flex-col rounded-[var(--bui-app-panel,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-6 shadow-xs sm:p-8 dark:bg-background-secondary-default",
+        "flex w-full max-w-[400px] flex-col rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-6 shadow-xs sm:p-8 dark:bg-background-secondary-default",
         className,
       )}
     >

@@ -1,6 +1,6 @@
 # 本地变体交互检查
 
-清单来自本地目录和生成的文档。对每个变体依次应用 BoardUI、Ant、Semi，明暗模式、中英文和 1440、1024、768、390、320 像素视口。高度 844，缩放系数 1，减少动效。视口模拟不覆盖真机触控。
+清单来自本地目录和生成的文档。对每个变体依次应用 FanoQuench UI、Ant、Semi，明暗模式、中英文和 1440、1024、768、390、320 像素视口。高度 844，缩放系数 1，减少动效。视口模拟不覆盖真机触控。
 
 在空闲的本地工作副本根目录运行。测试构建会暂时添加 `app/variant-matrix/page.jsx`，构建结束后删除源文件。**不要发布测试构建。**
 
@@ -12,7 +12,7 @@ node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 32691
 按 ego-browser 技能在同一个任务空间里执行以下脚本。下例从新任务开始。已有任务时复用任务空间和专用标签页。使用空闲的本地端口、绝对路径和新的输出文件名。
 
 ```js
-const task = await createTaskSpace("BoardUI variant matrix");
+const task = await createTaskSpace("FanoQuench UI variant matrix");
 const { run, widths } = await import("file:///D:/boardui/tests/appearance/matrix/run.mjs");
 for (let i = 0; i < widths.length; i++) {
   const page = i ? await task.newPage() : task.page("p1");
@@ -34,7 +34,7 @@ node tests/appearance/matrix/report.mjs out/run1.jsonl
 浏览器工作结束后，在新的 ego-browser 回合运行以下代码。
 
 ```js
-const task = await useTaskSpace("BoardUI variant matrix");
+const task = await useTaskSpace("FanoQuench UI variant matrix");
 await task.finish({ keep: [] });
 ```
 

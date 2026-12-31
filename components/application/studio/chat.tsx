@@ -21,7 +21,7 @@ import { Composer } from "./composer";
 import type { Prompt } from "./prompts";
 import styles from "./studio.module.css";
 
-const storage = "boardui:group-chat:v1";
+const storage = "fanoquench-ui:group-chat:v1";
 const files = {
   store: ["Build better together", "Explore collections", "floral"],
   pricing: ["Annual billing", "Compare plans", "sunrise"],

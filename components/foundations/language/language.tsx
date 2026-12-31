@@ -7,7 +7,7 @@ import { TemplateCopyProvider } from "@/components/foundations/template-copy/tem
 import { defaultLocale, localeKey, readLocale, translateChinese, type SiteLocale } from "./messages";
 
 const Language = createContext<SiteLocale>(defaultLocale);
-const changeEvent = "boardui:language-change";
+const changeEvent = "fanoquench-ui:language-change";
 let temporary: SiteLocale | undefined;
 
 function currentLocale() {
@@ -57,7 +57,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <Language.Provider value={locale}>
     <DirectionProvider locale={locale}>
       <TemplateCopyProvider translate={chinese ? translateChinese : unchanged} render={chinese ? undefined : unchanged}>
-        {authPage && <title>{(chinese ? translateChinese(authPage) : authPage) + " · BoardUI"}</title>}
+        {authPage && <title>{(chinese ? translateChinese(authPage) : authPage) + " · FanoQuench UI"}</title>}
         {children}
       </TemplateCopyProvider>
     </DirectionProvider>

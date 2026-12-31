@@ -3,7 +3,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: var(--bui-app-card, var(--radius-2xl));
+  border-radius: var(--fanoquench-ui-app-card, var(--radius-2xl));
   background: var(--color-background-secondary-default);
 }
 .nav a { transition:background-color .16s ease,box-shadow .16s ease; }
@@ -12,7 +12,7 @@
 }
 @keyframes appear { from { opacity:.55; transform:translateY(.25rem); } }
 .nav a[aria-current] {
-  box-shadow: var(--bui-control-shadow);
+  box-shadow: var(--fanoquench-ui-control-shadow);
 }
 .apps {
   display: grid;

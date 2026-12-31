@@ -58,7 +58,7 @@
 /* Progress (components/base/progress): the indeterminate bar's band of
  * light, 40% of the track wide, sweeping from fully off the start edge to
  * fully off the end. RTL runs it in reverse. */
-@keyframes bui-progress-sweep {
+@keyframes fanoquench-ui-progress-sweep {
   from {
     translate: -100% 0;
   }
@@ -79,18 +79,18 @@
  * it stays on the compositor. RTL mirrors it. Position comes from the component's
  * classes (relative or absolute): an unlayered position here would beat
  * Tailwind's layered utilities. */
-.bui-skeleton {
-  --bui-skeleton-sheen: rgb(255 255 255 / 0.75);
+.fanoquench-ui-skeleton {
+  --fanoquench-ui-skeleton-sheen: rgb(255 255 255 / 0.75);
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
 }
 
-.dark .bui-skeleton {
-  --bui-skeleton-sheen: rgb(255 255 255 / 0.075);
+.dark .fanoquench-ui-skeleton {
+  --fanoquench-ui-skeleton-sheen: rgb(255 255 255 / 0.075);
 }
 
-.bui-skeleton::after {
+.fanoquench-ui-skeleton::after {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -99,29 +99,29 @@
   background: linear-gradient(
     90deg in oklab,
     transparent 0%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 3%, transparent) 10%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 12%, transparent) 20%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 30%, transparent) 29%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 55%, transparent) 37%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 80%, transparent) 44%,
-    var(--bui-skeleton-sheen) 50%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 80%, transparent) 56%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 55%, transparent) 63%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 30%, transparent) 71%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 12%, transparent) 80%,
-    color-mix(in oklab, var(--bui-skeleton-sheen) 3%, transparent) 90%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 3%, transparent) 10%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 12%, transparent) 20%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 30%, transparent) 29%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 55%, transparent) 37%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 80%, transparent) 44%,
+    var(--fanoquench-ui-skeleton-sheen) 50%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 80%, transparent) 56%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 55%, transparent) 63%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 30%, transparent) 71%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 12%, transparent) 80%,
+    color-mix(in oklab, var(--fanoquench-ui-skeleton-sheen) 3%, transparent) 90%,
     transparent 100%
   );
   translate: -600px 0;
-  animation: bui-skeleton-sheen 1.9s linear infinite;
+  animation: fanoquench-ui-skeleton-sheen 1.9s linear infinite;
   will-change: translate;
 }
 
-.bui-skeleton:dir(rtl)::after {
-  animation-name: bui-skeleton-sheen-rtl;
+.fanoquench-ui-skeleton:dir(rtl)::after {
+  animation-name: fanoquench-ui-skeleton-sheen-rtl;
 }
 
-@keyframes bui-skeleton-sheen {
+@keyframes fanoquench-ui-skeleton-sheen {
   from {
     translate: -600px 0;
   }
@@ -131,7 +131,7 @@
   }
 }
 
-@keyframes bui-skeleton-sheen-rtl {
+@keyframes fanoquench-ui-skeleton-sheen-rtl {
   from {
     translate: 600px 0;
   }
@@ -141,7 +141,7 @@
   }
 }
 
-@keyframes bui-skeleton-pulse {
+@keyframes fanoquench-ui-skeleton-pulse {
   50% {
     opacity: 0.55;
   }
@@ -149,13 +149,13 @@
 
 /* No sweep under reduced motion; the block breathes instead. */
 @media (prefers-reduced-motion: reduce) {
-  .bui-skeleton::after {
+  .fanoquench-ui-skeleton::after {
     display: none;
   }
 
-  .bui-skeleton {
-    animation: bui-skeleton-pulse 2s ease-in-out infinite;
+  .fanoquench-ui-skeleton {
+    animation: fanoquench-ui-skeleton-pulse 2s ease-in-out infinite;
   }
 }
 
-html[data-motion="reduced"] .bui-skeleton::after { display: none; }
+html[data-motion="reduced"] .fanoquench-ui-skeleton::after { display: none; }

@@ -1,12 +1,12 @@
 import type { Appearance } from "./preferences";
 import type { AccentHue } from "@/components/application/theme/accent";
 
-export type BoardUIAppearance = Appearance<AccentHue>;
+export type FanoQuenchUIAppearance = Appearance<AccentHue>;
 
 // The legacy theme helpers are usable without React or a mounted provider.
 type Owner = {
-  read: () => BoardUIAppearance;
-  change: (patch: Partial<BoardUIAppearance>) => void;
+  read: () => FanoQuenchUIAppearance;
+  change: (patch: Partial<FanoQuenchUIAppearance>) => void;
 };
 export let appearanceOwner: Owner | undefined;
 export function registerAppearance(owner: Owner) {

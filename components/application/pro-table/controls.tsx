@@ -23,7 +23,7 @@ export function TableToolbar({ title, actions, children, refresh, busy }: {
     <div className="flex min-w-0 flex-wrap items-center gap-2 text-headline-medium text-text-primary">{title}</div>
     <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
       {actions}
-      {refresh && <Button size="small" variant="secondary" pending={busy} leadingIcon={RiRefreshLine}
+      {refresh && <Button data-table-action="refresh" size="small" variant="secondary" pending={busy} leadingIcon={RiRefreshLine}
         iconOnly aria-label={t("Refresh")} onClick={refresh} />}
       {children}
     </div>
@@ -73,7 +73,7 @@ export function ColumnSettings({ columns, value, change, reset }: {
     change({ ...value, [key]: prev.includes(id) ? prev.filter(k => k !== id) : [...prev, id] });
   }
   return <>
-    <Button size="small" iconOnly leadingIcon={RiSettings4Line} variant="secondary" aria-label={t("Table settings")}
+    <Button data-table-action="settings" size="small" iconOnly leadingIcon={RiSettings4Line} variant="secondary" aria-label={t("Table settings")}
       onClick={() => setOpen(true)} />
     <Modal size="sm" isOpen={open} onOpenChange={setOpen}>
       <ModalHeader title={t("Table settings")} />
@@ -144,7 +144,7 @@ export function TablePagination({ total, page, pageSize, sizes = [10, 20, 50], c
   const t = useTranslate();
   const [jump, setJump] = useState(NaN);
   const { pages } = pageBounds(page, pageSize, total);
-  return <div className="flex flex-wrap items-center justify-between gap-2 border-t border-separator-border px-4 py-3 text-body-2-regular text-text-secondary">
+  return <div data-slot="table-pagination" className="flex flex-wrap items-center justify-between gap-2 border-t border-separator-border px-4 py-3 text-body-2-regular text-text-secondary">
     <div className="flex items-center gap-2">
       <span>{t("Total")} {total}</span>
       <Select aria-label={t("Rows per page")} size="sm" selectedKey={pageSize}

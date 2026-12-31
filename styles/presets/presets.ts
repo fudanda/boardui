@@ -1,5 +1,5 @@
 export const presets = [
-  { id: "boardui", name: "BoardUI", entry: "styles/core.css", version: 1 },
+  { id: "fanoquench-ui", name: "FanoQuench UI", entry: "styles/core.css", version: 1 },
   { id: "ant", name: "Ant", entry: "styles/presets/ant/index.css", version: 1 },
   { id: "semi", name: "Semi", entry: "styles/presets/semi/index.css", version: 1 },
 ] as const;

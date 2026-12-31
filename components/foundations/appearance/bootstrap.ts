@@ -1,10 +1,11 @@
 import { presetIds } from "@/styles/presets/presets";
 import { applyAppearance, captureAppearance, type Ramp } from "./apply";
 import { readAppearance, type Appearance } from "./preferences";
+import { importSitePreferences } from "./import-site-preferences";
 
 declare global {
   interface Window {
-    restoreBoardUIAppearance?: () => void;
+    restoreFanoQuenchUIAppearance?: () => void;
   }
 }
 
@@ -12,13 +13,14 @@ declare global {
 // comes from the application's built-in palette, never from a request.
 export function appearanceBootstrap(key: string, shades: readonly number[], palettes: Record<string, Ramp>,
   defaults: Partial<Appearance> = {}, controlled: Partial<Appearance> = {}) {
-  function start(read: typeof readAppearance, capture: typeof captureAppearance, apply: typeof applyAppearance,
+  function start(migrate: typeof importSitePreferences, read: typeof readAppearance, capture: typeof captureAppearance, apply: typeof applyAppearance,
     storageKey: string, stops: number[], colors: Record<string, Ramp>, initial: Partial<Appearance>, host: Partial<Appearance>,
     ids: typeof presetIds) {
     const root = document.documentElement;
+    try { migrate(localStorage, storageKey, read, Object.keys(colors), ids); } catch { /* Storage unavailable. */ }
     // This inline script may run before the host's deferred theme initializer.
     // Capture the same legacy mode the host would have selected on cold entry.
-    window.restoreBoardUIAppearance = capture(root, stops);
+    window.restoreFanoQuenchUIAppearance = capture(root, stops);
     const { value, cachedRamp } = read(k => localStorage.getItem(k), storageKey, Object.keys(colors), ids, initial, host);
     const accent = value.accent;
     let ramp: Ramp | null = null;
@@ -35,5 +37,5 @@ export function appearanceBootstrap(key: string, shades: readonly number[], pale
   }
 
   const args = JSON.stringify([key, shades, palettes, defaults, controlled, presetIds]).replaceAll("<", "\\u003c");
-  return `(${start})(${readAppearance},${captureAppearance},${applyAppearance},...${args});`;
+  return `(${start})(${importSitePreferences},${readAppearance},${captureAppearance},${applyAppearance},...${args});`;
 }

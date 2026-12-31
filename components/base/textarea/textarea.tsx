@@ -73,7 +73,7 @@ export interface TextareaBaseProps
 const textareaStyles = sortCx({
   field: [
     "relative flex w-full flex-col",
-    "rounded-[var(--bui-input-radius,var(--bui-control-radius))]",
+    "rounded-[var(--fanoquench-ui-input-radius,var(--fanoquench-ui-control-radius))]",
     "bg-background-tertiary-default text-foreground-icon-tertiary",
     "ring-2 ring-inset ring-transparent",
     "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
@@ -82,7 +82,7 @@ const textareaStyles = sortCx({
   // Matches Input's insets, so a stacked input and textarea share one edge:
   // 8px shell + 4px on the control = 12px to the text (10px at `small`).
   fieldSize: {
-    medium: "px-2 py-(--bui-control-py)",
+    medium: "px-2 py-(--fanoquench-ui-control-py)",
     small: "px-1.5 py-2",
   },
 
@@ -169,7 +169,7 @@ export function TextareaBase({
     sizeObserver.observe(field);
     const preferences = new MutationObserver(fit);
     preferences.observe(document.documentElement, {
-      attributes: true, attributeFilter: ["data-boardui-preset", "data-font-size", "data-density"],
+      attributes: true, attributeFilter: ["data-fanoquench-ui-preset", "data-font-size", "data-density"],
     });
     document.fonts?.addEventListener("loadingdone", fit);
     return () => {

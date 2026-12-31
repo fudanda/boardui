@@ -4,7 +4,7 @@ import { settle } from "./pilot.mjs";
 
 // Use a fresh local /dashboard tab. Restore the original preference on exit.
 export async function verifyHomeDashboard(p) {
-  const key = "boardui:appearance:v1";
+  const key = "fanoquench-ui:appearance:v1";
   const original = await p.evaluate(k => localStorage.getItem(k), key);
   const report = [];
   try {
@@ -17,7 +17,7 @@ export async function verifyHomeDashboard(p) {
         await p.reload();
         await p.waitForFunction(value => {
           const root = document.documentElement;
-          return root.dataset.boarduiPreset === value.preset && root.dataset.density === value.density &&
+          return root.dataset.fanoquenchUiPreset === value.preset && root.dataset.density === value.density &&
             root.dataset.fontSize === value.fontSize && root.classList.contains("dark") === (value.mode === "dark")
             && document.querySelectorAll("[data-earnings-bar]").length === 12 &&
             document.querySelectorAll("tbody tr").length === 8;
@@ -32,7 +32,7 @@ export async function verifyHomeDashboard(p) {
             return svg && Math.abs(svg.getBoundingClientRect().width - chart.clientWidth) < 2;
           }, undefined, { timeout: 5000 });
           const errors = await p.evaluate(() => {
-            const selectors = "main, main header, [data-slot=shell-content], main section, [role=slider], [role=radiogroup], .bui-table-scroller, [data-slot=customer-filters]";
+            const selectors = "main, main header, [data-slot=shell-content], main section, [role=slider], [role=radiogroup], .fanoquench-ui-table-scroller, [data-slot=customer-filters]";
             const bad = [...document.querySelectorAll(selectors)].filter(el =>
               el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth + 1
             ).map(el => [el.dataset.slot || el.tagName, el.clientWidth, el.scrollWidth]);

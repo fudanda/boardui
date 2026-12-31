@@ -1,9 +1,5 @@
-# Contributing
+# Contributing to FanoQuench UI
 
-This repository is generated. Every file in it is exported from BoardUI's
-source by `npm run export:starter`, and the next export overwrites whatever
-is here. Pull requests therefore cannot be merged, and a workflow closes them
-automatically with this explanation.
+This fork maintains local changes to the free [BoardUI source](https://github.com/BoardUI/boardui). The repository workflow currently closes pull requests automatically. Keep local changes scoped to the shared source and follow [the validation steps](README.md) before handing them off.
 
-Found a bug, or want something changed? Email hi@boardui.com and it will be fixed at the source, where it reaches the
-starter, the CLI and the docs together.
+The upstream CLI, plugin and agent skills belong to BoardUI. Refer to the upstream project's own contribution instructions for issues in those tools.

@@ -17,7 +17,7 @@
   gap: .5rem;
   min-width: 0;
   padding: .5rem;
-  border-radius: var(--bui-app-card, var(--radius-2xl));
+  border-radius: var(--fanoquench-ui-app-card, var(--radius-2xl));
   background: var(--color-background-secondary-default);
 }
 .notice {
@@ -35,7 +35,7 @@
 }
 .ticket {
   min-width: 0;
-  border-radius: var(--bui-menu-item-radius, var(--radius-xl));
+  border-radius: var(--fanoquench-ui-menu-item-radius, var(--radius-xl));
   border: 1px solid var(--color-separator-border);
   background: var(--color-background-primary-default);
   padding: .75rem;

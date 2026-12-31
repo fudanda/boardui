@@ -8,7 +8,7 @@ const key = r => JSON.stringify([r.slug, r.variant, r.width, r.preset, r.mode, r
 const expected = new Map();
 for (const entry of localEntries) {
   const slug = slugOf(entry);
-  const doc = JSON.parse(await readFile(".boardui-docs/" + slug + ".json", "utf8"));
+  const doc = JSON.parse(await readFile(".fanoquench-ui-docs/" + slug + ".json", "utf8"));
   for (const variant of Object.keys(doc.snippets)) {
     for (const width of widths) for (const theme of themes) {
       const row = { slug, variant, width, ...theme };

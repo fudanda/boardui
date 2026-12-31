@@ -264,7 +264,7 @@ export function MonthPanel({
       className={cx(
         bare
           ? "w-[296px] shrink-0"
-          : "w-[326px] max-w-full shrink-0 rounded-[var(--bui-panel-radius,var(--radius-2xl))] bg-background-primary-default p-[15px] shadow-xs",
+          : "w-[326px] max-w-full shrink-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] bg-background-primary-default p-[15px] shadow-xs",
         fullWidth && "w-auto min-w-0 basis-70 grow shrink",
         compact && "min-w-0 p-2",
       )}
@@ -365,7 +365,7 @@ export function DateChipInput({
         if (event.key === "Escape") setText(formatted);
       }}
       aria-label={label}
-      className="w-[104px] rounded-(--bui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-2 text-body-medium text-text-primary shadow-xs outline-none transition-colors duration-100 ease-out focus-visible:border-border-button-active"
+      className="w-[104px] rounded-(--fanoquench-ui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-2 text-body-medium text-text-primary shadow-xs outline-none transition-colors duration-100 ease-out focus-visible:border-border-button-active"
     />
   );
 }
@@ -373,7 +373,7 @@ export function DateChipInput({
 const monthNavigationClassName = "flex size-4 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring";
 
 export const triggerButtonClassName = cx(
-  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-(--bui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-[var(--bui-date-py,0.5rem)] shadow-xs outline-none",
+  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-(--fanoquench-ui-control-radius) border border-border-button-default bg-background-primary-default px-2 py-[var(--fanoquench-ui-date-py,0.5rem)] shadow-xs outline-none",
   "transition-[background-color,border-color,box-shadow] duration-150 ease",
   "hover:bg-background-primary-hover hover:border-border-button-hover",
   "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
@@ -384,7 +384,7 @@ export const triggerButtonClassName = cx(
  *  "Calendar component" surface) for both pickers. */
 export const popoverClassName = cx(
   // Above the modal layer (z-100), like the menu surfaces.
-  "z-110 origin-top rounded-(--bui-modal-radius) bg-background-secondary-default shadow-dropdown",
+  "z-110 origin-top rounded-(--fanoquench-ui-modal-radius) bg-background-secondary-default shadow-dropdown",
   "transition duration-150 ease-out",
   "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",
   "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
@@ -398,7 +398,7 @@ export function pickerPopoverClassName(compact: boolean) {
     "max-w-[calc(100%_-_24px)]",
     compact && [
       "fixed! inset-x-0! top-1/2! bottom-auto! mx-auto -translate-y-1/2 origin-center",
-      "w-[342px] max-h-[calc(100dvh_-_24px)]! shadow-[0_0_0_100vmax_var(--bui-modal-backdrop)]",
+      "w-[342px] max-h-[calc(100dvh_-_24px)]! shadow-[0_0_0_100vmax_var(--fanoquench-ui-modal-backdrop)]",
     ],
   );
 }

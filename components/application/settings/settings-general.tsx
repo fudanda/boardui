@@ -125,7 +125,7 @@ export function SettingsGeneral({ planArtSrc }: { planArtSrc?: string }) {
               defaultSelectedKey="inside"
               triggerClassName={SELECT_TRIGGER}
             >
-              <SelectItem id="inside">Inside BoardUI</SelectItem>
+              <SelectItem id="inside">Inside FanoQuench UI</SelectItem>
               <SelectItem id="browser">In the browser</SelectItem>
             </Select>
           </SettingsRow>
@@ -168,7 +168,7 @@ export function SettingsGeneral({ planArtSrc }: { planArtSrc?: string }) {
           </SettingsRow>
           <SettingsRow
             label="Dispatch alerts"
-            description="Push notification on your phone when BoardUI messages you"
+            description="Push notification on your phone when FanoQuench UI messages you"
           >
             <Switch
               aria-label="Dispatch alerts"
