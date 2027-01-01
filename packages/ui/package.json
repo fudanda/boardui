@@ -14,7 +14,16 @@
   ],
   "peerDependencies": {
     "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react-dom": "^19.2.4",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "react-markdown": "^10.1.0"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.1",
@@ -81,7 +90,40 @@
     "./styles.css": {
       "types": "./dist/styles.d.ts",
       "default": "./dist/styles.css"
+    },
+    "./editors": {
+      "types": "./dist/packages/ui/editors.d.ts",
+      "import": "./dist/packages/ui/editors.js"
     }
   },
-  "types": "./dist/packages/ui/index.d.ts"
+  "types": "./dist/packages/ui/index.d.ts",
+  "peerDependenciesMeta": {
+    "@codemirror/lang-javascript": {
+      "optional": true
+    },
+    "@codemirror/lang-json": {
+      "optional": true
+    },
+    "@codemirror/lang-sql": {
+      "optional": true
+    },
+    "@codemirror/language": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    },
+    "@lezer/highlight": {
+      "optional": true
+    },
+    "codemirror": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    }
+  }
 }

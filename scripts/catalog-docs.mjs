@@ -10,7 +10,7 @@ import { localEntries, slugOf } from "../components/application/docs/components-
 const root = process.cwd();
 const config = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
 const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
-const files = ["base", "blocks", "charts", "enterprise"].map(group => "components/application/docs/catalog-" + group + ".tsx");
+const files = ["base", "blocks", "charts", "enterprise", "forms", "data", "interactions", "tools"].map(group => "components/application/docs/catalog-" + group + ".tsx");
 const pages = new Map(localEntries.flatMap(entry => {
   const slug = slugOf(entry);
   const path = slug === "chat-starter" ? "/" : examples[slug]?.[0];
@@ -72,7 +72,7 @@ function propsOf(symbol) {
       : explicit ?? checker.typeToString(field, param.valueDeclaration);
     const typeText = displayed.replace(/import\("[^"]+"\)\./g, "").replace(/ \| undefined$/, "");
     const description = ts.displayPartsToString(prop.getDocumentationComment(checker));
-    const fallback = !description && symbol.getSourceFile().fileName.endsWith("catalog-enterprise.tsx")
+    const fallback = !description && /catalog-(enterprise|forms|data|interactions|tools)\.tsx$/.test(symbol.getSourceFile().fileName)
       ? describeEnterpriseProp(symbol.text, name) : undefined;
     props.push({ name, required, type: typeText, defaultValue: defaults.get(name),
       description: fallback?.[0] ?? description, descriptionZh: description ? describeProp(description) : fallback?.[1] });

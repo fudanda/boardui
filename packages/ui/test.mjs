@@ -17,10 +17,17 @@ assert.equal(site.private, true);
 assert.equal(pkg.name, "@fanoquench/ui");
 assert.equal(pkg.type, "module");
 assert.equal(read(join(library, "LICENSE")), read(join(root, "LICENSE")));
-assert.deepEqual(pkg.peerDependencies, { react: "^19.2.4", "react-dom": "^19.2.4" });
+const optional = Object.keys(pkg.peerDependenciesMeta);
+assert.deepEqual(Object.fromEntries(Object.entries(pkg.peerDependencies).filter(([key]) => !optional.includes(key))),
+  { react: "^19.2.4", "react-dom": "^19.2.4" });
+for (const key of optional) {
+  assert.match(key, /^(?:codemirror|@codemirror\/[a-z-]+|@lezer\/highlight|react-markdown)$/);
+  assert.equal(pkg.peerDependenciesMeta[key].optional, true);
+  assert.equal(pkg.peerDependencies[key], site.dependencies[key]);
+}
 assert.deepEqual(Object.keys(pkg.dependencies).sort(),
   ["@internationalized/date", "@remixicon/react", "@tanstack/react-table", "motion", "react-aria-components", "recharts", "tailwind-merge"]);
-for (const peer of Object.keys(pkg.peerDependencies)) {
+for (const peer of ["react", "react-dom"]) {
   assert.equal(createRequire(join(root, "package.json")).resolve(peer), createRequire(import.meta.url).resolve(peer));
 }
 
@@ -29,12 +36,18 @@ const paths = { button: "Button", "pro-table": "ProTable", "pro-form": "ProForm"
   input: "Input", select: "Select", dropdown: "Dropdown", pagination: "Pagination",
   "app-shell": "AppShell", appearance: "FanoQuenchUIProvider", modal: "Modal", feedback: "Banner" };
 const ui = await import(pkg.name);
-assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./styles.css", ...Object.keys(paths).map(key => "./" + key)].sort());
+assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./editors", "./styles.css", ...Object.keys(paths).map(key => "./" + key)].sort());
 for (const [key, name] of Object.entries(paths)) {
   const child = await import(pkg.name + "/" + key);
   assert.equal(typeof child[name], "function");
   for (const [symbol, item] of Object.entries(child)) assert.equal(ui[symbol], item, symbol);
 }
+const editors = await import(pkg.name + "/editors");
+for (const name of ["MarkdownEditor", "CodeEditor"]) {
+  assert.equal(typeof editors[name], "function");
+  assert.equal(ui[name], undefined, "editors must stay out of the default entry");
+}
+for (const name of ["Cascader","InlineEdit","PopConfirm","HoverCard","Steps","StepsForm","ModalStepsForm","DrawerStepsForm","FilterBuilder","SavedViews","DiffViewer","FieldDiff","JsonDiff","TextDiff","PermissionDiff","SortableList","SortableTree","Tour","FloatButton","BackTop","OverflowList","CronEditor","Tracker","Sparkline"]) assert.equal(typeof ui[name], "function", name);
 const shell = await import(pkg.name + "/app-shell");
 assert.deepEqual(shell.layouts, ["vertical", "horizontal", "mixed", "double", "grouped"]);
 const noop = () => {};
@@ -203,7 +216,8 @@ const modal = await import(pkg.name + "/modal");
 const feedback = await import(pkg.name + "/feedback");
 assert.deepEqual(Object.keys(modal).sort(), ["AlertDialog", "Modal", "ModalBody", "ModalFooter", "ModalHeader"]);
 assert.deepEqual(Object.keys(feedback).sort(), ["Avatar", "Banner", "CopyButton", "DateTimeText", "Descriptions", "DictTag",
-  "EllipsisText", "Empty", "ErrorState", "LoadingState", "OverflowTagList", "Result", "SessionClientTag", "StatusTag", "Toaster", "toast"]);
+  "EllipsisText", "Empty", "ErrorState", "LoadingState", "OverflowTagList", "Result", "SessionClientTag", "StatusTag", "Toaster", "toast",
+  "SortableList", "SortableTree", "moveItem", "Tour", "FloatButton", "BackTop", "OverflowList"].sort());
 for (const [device, expected] of [["web", "网页"], ["mobile", "手机"], ["desktop", "桌面端"], ["other", "未知"]]) {
   const html = render(createElement(ui.SessionClientTag, { device, os: "OS", browser: "Browser" }));
   assert.ok(html.includes(expected));

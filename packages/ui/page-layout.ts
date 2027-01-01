@@ -14,3 +14,5 @@ export * from "@/components/application/analytics/series";
 export { PieChart, HeatmapChart } from "@/components/application/analytics/breakdown";
 export type { Amount } from "@/components/application/analytics/model";
 export * from "@/components/application/enterprise/plugin-catalog";
+export * from "@/components/application/metrics/tracker";
+export * from "@/components/application/metrics/sparkline";

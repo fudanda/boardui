@@ -19,18 +19,51 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | --- | --- |
 | `@fanoquench/ui/button` | Button, ButtonLink, buttonStyles |
 | `@fanoquench/ui/input` | Input, PasswordInput, PasswordStrength, SearchField, Checkbox, Textarea |
-| `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode, CheckCard, CheckCardGroup |
+| `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode, CheckCard, CheckCardGroup, Cascader |
 | `@fanoquench/ui/dropdown` | Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownItem, DropdownDivider, ActionMenu, SplitButton |
 | `@fanoquench/ui/pagination` | Pagination |
-| `@fanoquench/ui/pro-table` | ProTable, EnterpriseTable, HierarchyTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination, QueryFilter, KeywordInput, FilterSelect, StatusSelect, ActiveFilters, SearchToolbar, FilterChip |
-| `@fanoquench/ui/page-layout` | PageContainer, ExtensionLayout, PluginCatalog, UserDirectory, ChartPanel, MasterDetailLayout, SplitPane, PaneLayout, NavListPanel, NavListItem, SectionNavigation, ScrollRegion |
-| `@fanoquench/ui/pro-form` | ProForm, FormField, EnterpriseForm, EntityReference, SchemaForm, ModalForm, DrawerForm, FormState, ControlledProFormProps, FormHandler, FieldErrors |
+| `@fanoquench/ui/pro-table` | ProTable, EnterpriseTable, HierarchyTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination, QueryFilter, KeywordInput, FilterSelect, StatusSelect, ActiveFilters, SearchToolbar, FilterChip, FilterBuilder, SavedViews, DiffViewer, FieldDiff, JsonDiff, TextDiff, PermissionDiff |
+| `@fanoquench/ui/page-layout` | PageContainer, ExtensionLayout, PluginCatalog, UserDirectory, ChartPanel, MasterDetailLayout, SplitPane, PaneLayout, NavListPanel, NavListItem, SectionNavigation, ScrollRegion, Tracker, Sparkline |
+| `@fanoquench/ui/pro-form` | ProForm, FormField, EnterpriseForm, EntityReference, SchemaForm, ModalForm, DrawerForm, FormState, ControlledProFormProps, FormHandler, FieldErrors, Cascader, InlineEdit, PopConfirm, HoverCard, Steps, StepsForm, ModalStepsForm, DrawerStepsForm, CronEditor |
 | `@fanoquench/ui/app-shell` | AppShell, DashboardShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
 | `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds, PreferencesDrawer, PreferencePanel, useAdaptiveLayout, defaultAdaptiveSettings, resolveAdaptiveLayout |
 | `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
-| `@fanoquench/ui/feedback` | Avatar, Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster |
+| `@fanoquench/ui/feedback` | Avatar, Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster, SortableList, SortableTree, Tour, FloatButton, BackTop, OverflowList |
+| `@fanoquench/ui/editors` | CodeEditor, MarkdownEditor |
 
-All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+All entries except the optional editors are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+
+### Enterprise tools
+
+`Cascader` requires unique node IDs. Search covers loaded paths. Provide `loadChildren` to fetch another level and honor its abort signal. `StepsForm` and its modal and drawer variants keep drafts while switching steps. Validate again on the server before saving.
+
+`FilterBuilder` returns a typed condition tree. Use `matchesFilter` for complete local datasets. For paginated APIs send the supported conditions to the host before pagination. `SavedViews` accepts controlled views containing filters, sort, columns and page size. The host owns persistence and access by user and organization. Supply serializable filters and use stable column IDs. Diff components compare supplied snapshots. Mask sensitive fields at the source, and use `maskKeys` for display.
+
+`CronEditor` previews five numeric UTC fields with lists, ranges and steps. It schedules no jobs. `Tracker` needs unique interval IDs. Set missing sparkline samples to `null` to break the line.
+
+### Optional editors
+
+Import editors only from `@fanoquench/ui/editors`. To use this entry install its optional peers in the consuming app.
+
+```sh
+bun add codemirror@6 @codemirror/view@6 @codemirror/state@6 @codemirror/language@6 @codemirror/lang-json@6 @codemirror/lang-sql@6 @codemirror/lang-javascript@6 @lezer/highlight@1 react-markdown@10
+```
+
+```tsx
+import { useState } from "react";
+import { CodeEditor, MarkdownEditor } from "@fanoquench/ui/editors";
+
+export function Notes() {
+  const [code, setCode] = useState("{}");
+  const [notes, setNotes] = useState("");
+  return <>
+    <CodeEditor label="Settings" value={code} onChange={setCode} language="json" />
+    <MarkdownEditor label="Notes" value={notes} onChange={setNotes} />
+  </>;
+}
+```
+
+The code editor supports JSON, SQL and JavaScript without executing source text. The Markdown preview skips raw HTML and shows image descriptions without requesting remote images.
 
 ### CheckCard
 

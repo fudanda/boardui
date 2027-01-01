@@ -15,6 +15,10 @@ import { cx } from "@/utils/cx";
 import { baseSamples } from "./catalog-base";
 import { blockSamples } from "./catalog-blocks";
 import { chartSamples } from "./catalog-charts";
+import { formsSamples } from "./catalog-forms";
+import { dataSamples } from "./catalog-data";
+import { interactionsSamples } from "./catalog-interactions";
+import { toolsSamples } from "./catalog-tools";
 import { enterpriseSamples } from "./catalog-enterprise";
 import { COMPONENT_SECTIONS, TEAM_SETTINGS_PAGE_ENTRIES, slugOf } from "./components-index";
 
@@ -27,6 +31,7 @@ export type ComponentDoc = Reference & {
 
 const samples: Record<string, readonly [unknown, Record<string, ComponentType>, Record<string, unknown>?]> = {
   ...baseSamples, ...blockSamples, ...chartSamples, ...enterpriseSamples,
+  ...formsSamples, ...dataSamples, ...interactionsSamples, ...toolsSamples,
 };
 
 function StyleControls() {
@@ -120,21 +125,22 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
   const Sample = samples[slug]?.[1][variant];
   const reference = doc.alternatives?.find(item => item.variants.includes(variant)) ?? doc;
   const enterprise = section.title === "Enterprise components" || path?.startsWith("/enterprise/");
-  const analytics = ["json-viewer", "log-detail", "timeline", "stat-card", "stat-grid", "chart-panel", "line-chart",
+  const advanced = [toolsSamples, formsSamples, dataSamples, interactionsSamples].some(group => Object.hasOwn(group, slug));
+  const analytics = ["tracker", "sparkline", "json-viewer", "log-detail", "timeline", "stat-card", "stat-grid", "chart-panel", "line-chart",
     "area-chart", "bar-chart", "pie-chart", "heatmap-chart", "scatter-chart", "sankey-chart", "treemap-chart", "mixed-chart", "data-bar", "chart-state"].includes(slug);
   const files = ["file-upload", "upload-queue", "file-attachment", "file-type-icon", "file-name-cell", "file-grid-card",
     "file-browser", "file-preview", "image-viewer", "file-detail", "watermark", "avatar-cropper"].includes(slug);
-  const configuration = ["schema-form", "detail-panel", "entity-reference", "relation-panel", "settings-layout",
+  const configuration = ["cron-editor", "code-editor", "markdown-editor", "field-diff", "json-diff", "text-diff", "diff-viewer", "schema-form", "detail-panel", "entity-reference", "relation-panel", "settings-layout",
     "settings-section", "setting-row", "settings-card", "policy-editor", "version-info"].includes(slug);
   const security = ["password-input", "password-strength", "sensitive-text", "sensitive-input", "secret-display",
     "session-client-tag", "login-form", "captcha-input", "external-login", "session-conflict-dialog",
     "session-list", "change-password-form"].includes(slug);
-  const workspace = ["app-shell", "workspace-tabs", "tab-switcher", "favorite-menus", "organization-switcher",
+  const workspace = ["tour", "float-button", "back-top", "overflow-list", "hover-card", "app-shell", "workspace-tabs", "tab-switcher", "favorite-menus", "organization-switcher",
     "navigation-progress", "preference-drawer", "lock-screen"].includes(slug);
-  const hierarchy = ["tree-table", "tree-select", "multi-tree-select", "icon-picker", "async-select", "dict-tag"].includes(slug);
-  const organization = ["transfer", "tree-transfer", "entity-picker", "user-picker", "department-picker", "role-picker",
+  const hierarchy = ["sortable-tree", "sortable-list", "cascader", "tree-table", "tree-select", "multi-tree-select", "icon-picker", "async-select", "dict-tag"].includes(slug);
+  const organization = ["permission-diff", "transfer", "tree-transfer", "entity-picker", "user-picker", "department-picker", "role-picker",
     "permission-tree", "permission-picker", "data-scope-picker", "user-display", "user-preview-card"].includes(slug);
-  const layout = hierarchy || [
+  const layout = hierarchy || (advanced && !["filter-builder", "saved-views"].includes(slug)) || [
     "page-container", "master-detail-layout", "split-pane", "nav-list-panel", "section-navigation",
     "editable-table", "form", "pro-form", "modal-form", "drawer-form", "form-field", "form-grid", "form-section",
     "form-list", "tag-input", "check-card", "date-time-picker", "form-actions",
@@ -185,8 +191,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
           <StyleControls />
           <span className="text-caption-1-medium text-text-tertiary">{t("Style and appearance apply across this workspace.")}</span>
         </div>
-        <div className="flex min-w-0 items-center gap-2">
-          {(!Sample || layout) && <Choice label={t("Preview width")} options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {(!Sample || layout || advanced) && <Choice label={t("Preview width")} options={["Fit", "Tablet", "Mobile"]} value={width} change={resize} />}
           {variants.length > 1 && <Choice label={t("Variant")} options={variants} value={variant} change={select} />}
           <Button variant="secondary" size="small" leadingIcon={RiRefreshLine} iconOnly aria-label={t("Reset preview")}
             onClick={() => reset(n => n + 1)} />
@@ -194,8 +200,8 @@ export function ComponentDetail({ slug, doc }: { slug: string; doc: ComponentDoc
       </div>
       <div data-slot="catalog-stage" className={cx("flex min-h-64 min-w-0 items-center justify-center rounded-b-3xl p-3 sm:p-6",
         !Sample && "bg-background-secondary-default")}>
-        {Sample ? <div className={cx("min-w-0 max-w-full", layout && width === "Mobile" && "max-w-96",
-          layout && width === "Tablet" && "max-w-3xl", wide ? "w-full" :
+        {Sample ? <div className={cx("min-w-0 max-w-full", (layout || advanced) && width === "Mobile" && "max-w-96",
+          (layout || advanced) && width === "Tablet" && "max-w-3xl", wide ? "w-full" :
           section.title === "Base" || section.title === "Foundations" ? "flex w-full max-w-sm flex-col items-center gap-3" : "w-full max-w-xl")}>
           <Sample key={variant + revision} />
         </div> : <iframe key={revision} title={t(entry.name) + " · " + t("Local preview")} src={url}

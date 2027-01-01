@@ -1290,6 +1290,24 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 - [x] **M8.7-B/C** 完成展示站旧名清理与[独立 UI 归档验证](tests/archive/README.md)。本轮只验证组件库消费，平台交付和发行分开安排。
 - [x] **M8.8-F** 完善 [CheckCard](components/base/check-card/check-card.tsx) 与 [CheckCard.Group](packages/ui/README.md#checkcard)，保留旧版 `id/label` 选项。展示站 `/components/check-card` 提供图文与封面、操作栏、独立卡片、成员多选、底部操作、尺寸与边框、禁用与加载、表单提交八组演示。通过鼠标、键盘、表单重置和三种风格的窄屏检查。
 
+#### M8.8-G 至 M8.8-O · 企业组件扩展
+
+组件展示站按名称搜索，详情提供可运行示例、双语参数和源码。入口与可选依赖见[组件包说明](packages/ui/README.md#enterprise-tools)。
+
+| 阶段 | 组件与演示 | 验收内容 |
+| --- | --- | --- |
+| M8.8-G | [级联选择、行内编辑、气泡确认、悬浮信息卡](components/application/docs/catalog-forms.tsx) | 多选、已加载路径搜索、异步子节点、输入校验与取消 |
+| M8.8-H | [步骤条及页面、弹窗、抽屉分步表单](components/base/advanced-forms/steps.tsx) | 步骤校验、返回保留草稿、提交前确认 |
+| M8.8-I | [高级条件筛选器](components/application/data-tools/filter-builder.tsx) | 嵌套全部或任一条件，按字段类型限制运算符与值 |
+| M8.8-J | [自定义视图](components/application/data-tools/saved-views.tsx) | 保存与切换筛选、排序、列偏好和分页大小。演示刷新后重置，持久化由宿主负责 |
+| M8.8-K | [通用差异与字段、JSON、文本、权限对比](components/application/data-tools/diff-viewer.tsx) | 增删改、仅看变更及脱敏。比较调用方传入的两份数据 |
+| M8.8-L | [拖拽列表与拖拽树](components/base/interactions/sortable.tsx) | 指针与键盘排序、跨层移动、锁定与禁止循环 |
+| M8.8-M | [新手引导、悬浮按钮、返回顶部、自适应操作列表](components/application/docs/catalog-interactions.tsx) | 跳过与焦点恢复、滚动联动、操作自动收纳 |
+| M8.8-N | [定时表达式、代码与 Markdown 编辑器](components/application/editors) | 五段数字 UTC 预览、三种语言高亮、JSON 格式化和 Markdown 实时预览。独立编辑器入口按需加载 |
+| M8.8-O | [状态时间条与迷你趋势图](components/application/metrics) | 悬停、选择、方向键、阈值和缺失数据 |
+
+本轮范围为组件库和演示站。未对接宿主的服务端筛选、审计快照或视图存储，未发布 npm 包。宽度按浏览器模拟验证，未覆盖真机触控。
+
 <a id="m82a-handoff"></a>
 
 #### M8.2-A 独立 UI 包交接

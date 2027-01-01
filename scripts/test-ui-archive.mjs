@@ -35,6 +35,9 @@ try {
     "./" + tarball, "react@19.3.1", "react-dom@19.3.1", "@types/react@19.3.0", "@types/react-dom@19.3.0");
 
   const dependencies = Object.keys(JSON.parse(read(join(project, "package-lock.json"))).packages);
+  for (const name of Object.keys(manifest.peerDependenciesMeta)) {
+    assert.ok(!dependencies.includes("node_modules/" + name), "Unexpected editor dependency " + name);
+  }
   for (const peer of ["react", "react-dom"]) {
     const path = "node_modules/" + peer;
     assert.deepEqual(dependencies.filter(name => name.endsWith(path)), [path]);

@@ -7,3 +7,4 @@ export { CheckCard, CheckCardGroup, type CheckCardProps, type CheckCardGroupProp
 export { UserDisplay, UserPreviewCard, type UserIdentity } from "@/components/application/organization/user-display";
 export { ImportDialog, type ImportDialogProps, type ImportRow, type ImportPreview, type ImportSource } from "@/components/application/data-transfer/import-dialog";
 export { ExportButton, type DownloadFile } from "@/components/application/data-transfer/export-button";
+export * from "@/components/base/advanced-forms/cascader";
