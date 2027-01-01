@@ -48,6 +48,10 @@
       "types": "./dist/packages/ui/pagination.d.ts",
       "import": "./dist/packages/ui/pagination.js"
     },
+    "./page-layout": {
+      "types": "./dist/packages/ui/page-layout.d.ts",
+      "import": "./dist/packages/ui/page-layout.js"
+    },
     "./pro-table": {
       "types": "./dist/packages/ui/pro-table.d.ts",
       "import": "./dist/packages/ui/pro-table.js"

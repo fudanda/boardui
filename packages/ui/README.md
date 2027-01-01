@@ -18,18 +18,45 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | Entry | Main API |
 | --- | --- |
 | `@fanoquench/ui/button` | Button, ButtonLink, buttonStyles |
-| `@fanoquench/ui/input` | Input, PasswordInput, PasswordStrength, SearchField, Checkbox |
+| `@fanoquench/ui/input` | Input, PasswordInput, PasswordStrength, SearchField, Checkbox, Textarea |
 | `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode |
 | `@fanoquench/ui/dropdown` | Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownItem, DropdownDivider, ActionMenu, SplitButton |
 | `@fanoquench/ui/pagination` | Pagination |
-| `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference |
+| `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination |
+| `@fanoquench/ui/page-layout` | MasterDetailLayout, SplitPane, PaneLayout |
 | `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState |
 | `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
 | `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds |
 | `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
-| `@fanoquench/ui/feedback` | Banner, toast, Toaster |
+| `@fanoquench/ui/feedback` | Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster |
 
 All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+
+### Server pages and details
+
+Pass the requested page as `data` with the server's full `total` to skip local sorting and pagination. Reset the one-based page when changing filters. The host supplies the query, refresh action and column preferences.
+
+```tsx
+import { useState } from "react";
+import { ProTable, tablePreference, type ProColumn, type ProTableProps } from "@fanoquench/ui/pro-table";
+import { SessionClientTag } from "@fanoquench/ui/feedback";
+
+type Session = { id: string; device: string };
+const columns: ProColumn<Session>[] = [
+  { id: "client", label: "终端", render: row => <SessionClientTag device={row.device} /> },
+  { id: "id", label: "编号", value: row => row.id },
+];
+type PageProps = Pick<ProTableProps<Session>, "data" | "query" | "onQueryChange" |
+  "loading" | "error" | "onRefresh" | "filtered" | "onReset"> & { total: number };
+
+export function Sessions(props: PageProps) {
+  const [preference, setPreference] = useState(() => tablePreference(columns));
+  return <ProTable {...props} label="会话" columns={columns} getRowId={row => row.id}
+    preference={preference} onPreferenceChange={setPreference} />;
+}
+```
+
+For a master/detail editor, supply `selectedKey`, `onSelectionChange` and `master={select => …}` to MasterDetailLayout. After confirming any pending edits, call `select(key)` to open the detail pane on compact screens. Use stable record IDs, including when filters change. Use the form guard before closing a draft. Supply a visible label for Textarea, and pass an optional `label` to SessionClientTag to override the localized device name.
 
 ### Controlled workspace
 

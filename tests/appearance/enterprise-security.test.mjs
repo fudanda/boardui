@@ -3,7 +3,8 @@ import test from "node:test";
 import { dependencies } from "./inventory.mjs";
 import { localEntries, slugOf } from "../../components/application/docs/components-index.ts";
 import { translateChinese } from "../../components/foundations/language/messages.ts";
-import { clientName, expired, passwordProblem, sensitiveChange } from "../../components/application/auth/security-model.ts";
+import { clientName } from "../../components/base/feedback/session-client.ts";
+import { expired, passwordProblem, sensitiveChange } from "../../components/application/auth/security-model.ts";
 import { samplePasswordRules } from "../../components/application/team-settings/password-rules.ts";
 
 test("M7.8 reusable controls have no router, page or sample account dependency", () => {
@@ -33,7 +34,7 @@ test("C103 mask and blank replacement cannot be submitted as a new value", () =>
 });
 
 test("C106 known clients are mapped and missing or unrecognized devices use a fallback", () => {
-  for (const name of ["Desktop", "Mobile", "Tablet"]) assert.equal(clientName(" " + name.toLowerCase()), name);
+  for (const name of ["Web", "Desktop", "Mobile", "Tablet"]) assert.equal(clientName(" " + name.toLowerCase()), name);
   for (const value of ["", "unregistered", "constructor", undefined]) assert.equal(clientName(value), "Unknown");
 });
 

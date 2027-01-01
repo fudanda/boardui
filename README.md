@@ -30,7 +30,7 @@ bun run dev
 
 ## 在 React 工程中使用
 
-当前开发包未发布。在仓外工程按[交接记录](BoardUI企业级React组件库完善计划.md#m8-handoff)核对归档路径、SHA-256 和完整性后，使用 `npm install /path/to/fanoquench-ui-0.1.0-beta.1.tgz` 安装，将示例路径替换为本地路径。宿主提供版本匹配且满足 `^19.2.4` 的 React 和 React DOM，各保留一个实例。入口只加载一次编译后的 CSS，其中含 Tailwind 基础重置，字体由宿主提供。
+当前开发包未发布。在仓外工程按[交接记录](BoardUI企业级React组件库完善计划.md#m82a-handoff)核对归档路径、SHA-256 和完整性后，使用 `npm install /path/to/fanoquench-ui-0.1.0-beta.1.tgz` 安装，将示例路径替换为本地路径。宿主提供版本匹配且满足 `^19.2.4` 的 React 和 React DOM，各保留一个实例。入口只加载一次编译后的 CSS，其中含 Tailwind 基础重置，字体由宿主提供。
 
 ```tsx
 import { Button, FanoQuenchUIProvider } from "@fanoquench/ui";

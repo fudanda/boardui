@@ -37,5 +37,8 @@ export function resizeSign(position: PaneLayout["position"], direction: "ltr" | 
 }
 
 export function currentSection(tops: number[], scrollTop: number) {
-  return Math.max(0, tops.findLastIndex(top => top <= scrollTop + 1));
+  for (let index = tops.length - 1; index > 0; index--) {
+    if (tops[index] <= scrollTop + 1) return index;
+  }
+  return 0;
 }

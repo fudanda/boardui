@@ -16,13 +16,3 @@ export function passwordProblem(current: string, next: string, repeat: string, r
 export function expired(expiresAt: number | undefined, now: number) {
   return expiresAt !== undefined && now >= expiresAt;
 }
-
-export type Client = { device?: string; os?: string; browser?: string };
-export function clientName(device?: string) {
-  switch (device?.trim().toLowerCase()) {
-    case "desktop": return "Desktop";
-    case "tablet": return "Tablet";
-    case "mobile": return "Mobile";
-    default: return "Unknown";
-  }
-}

@@ -1,6 +1,6 @@
 # FanoQuench UI 企业级 React 组件库完善计划
 
-> **现行入口**　[M8 清单与 UI 交接](#m8-tasks) · [本地开发与使用](README.md)。新管理台已完成 M8.1-A。M8.1-B/C 使用[独立 UI 包](#m8-handoff)联调路由、会话和工作区。原混合版 M8.1 与 M8.2-A 的结果仅供对照。
+> **现行入口**　[M8 清单与 UI 交接](#m8-tasks) · [本地开发与使用](README.md)。新管理台已在本机验证 M8.1-A/B/C。[M8.2-A 独立 UI 包](#m82a-handoff)供在线会话与字典联调。原混合版 M8.1 与 M8.2-A 的结果仅供对照。
 
 **历史基线**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)，最终结论见[综合验收](#acceptance-record)。
 
@@ -737,7 +737,7 @@ npm run build
 | C102 [SensitiveText](components/application/auth/sensitive.tsx) | 宿主只传 `masked`、稳定的 `resourceKey`、查看权限和受控显隐。允许且显示时才调用 `onReveal(signal)`，返回 `null` 或抛错均显示拒绝。隐藏、换记录或卸载时中止请求并移除临时明文。 |
 | C103 [SensitiveInput](components/application/auth/sensitive.tsx) | `value` 与 `onChange` 使用 `keep`、`replace`、`clear` 三种操作。仅替换操作携带新值，切到替换时输入为空。提交前调用 `sensitiveChange(edit, masked)`，空替换或与掩码相等时返回 `null`，宿主需阻止提交。 |
 | C104 [SecretDisplay](components/application/auth/sensitive.tsx) | 在受控查看基础上增加 `isOpen`、`onClose` 和默认关闭的 `canCopy`。只在本次查看成功且允许复制时挂载 CopyButton。关闭会请求隐藏并卸载内容，不改动系统剪贴板已有数据。 |
-| C106 [SessionClientTag](components/application/auth/sessions.tsx) | 传入 `device`、`os`、`browser`。支持桌面、手机、平板和未知设备回退，已替换[在线会话](components/application/enterprise/online-sessions.tsx)的局部实现。 |
+| C106 [SessionClientTag](components/base/feedback/session-client-tag.tsx) | 传入 `device`、`os`、`browser`，可用 `label` 自定义名称。支持网页、桌面、手机、平板和未知设备回退，已用于[在线会话](components/application/enterprise/online-sessions.tsx)。 |
 | C113 [LoginForm](components/application/auth/security-forms.tsx) | `defaultAccount` 初始化账号，`methods` 承载其他登录方式。`onSubmit(values, signal)` 成功返回空，失败返回 `{ error }`，遇到冲突返回 `{ conflict }`。拒绝或取消保留输入，成功清空密码和验证码。 |
 | C114 [CaptchaInput](components/application/auth/captcha.tsx) | 宿主提供挑战编号、内容、替代说明、过期时间、刷新和加载状态。刷新清空输入，更换挑战时使用新编号。登录提交时再次核对过期时间。 |
 | C115 [ExternalLogin](components/application/auth/external-login.tsx) | `providers` 提供入口。`onStart(id, signal)` 返回异步结果，取消或卸载时中止等待，忽略迟到结果。宿主处理真实跳转、回调和取消操作。 |
@@ -1284,8 +1284,19 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 - [x] **M8.0-R 旧版基线已冻结。** 见平台仓 `docs/plan/fanoquench-m8-baseline.md`。本地 `@fanoquench/ui@0.1.0-beta.1` 归档 `2639315b` 已核对 9 项公开导出。旧结果不计入新工程验收。
 - [x] **M8.1-A 新工程已完成。** 见平台仓 `docs/plan/fanoquench-m81a.md`。新工程采用 TanStack Router，首个阶段仅交付站点状态页。
 - [x] **M8.1-B/C 的 UI 包已完成本地验收。** [独立归档](#m8-handoff)开放工作区、五种导航布局、账号与密码输入、下拉选择、分页、树选择。平台从公开入口消费，持有会话、菜单权限和路由。
-- [ ] 平台另验登录回调、切换企业、草稿保护、浏览器键盘与焦点、双库和真实授权拒绝。文件组件的受控远程模式留给文件管理阶段，接入页面前须补验。
-- [ ] 新 M8.2-A 先在线会话再字典。两页验收通过后，B～E 可并行。
+- [x] 平台本机已验登录、切换企业、草稿保护与工作区。见平台仓 `docs/plan/fanoquench-m81bc.md`。真实托管双入口、第三方身份回调须另验。文件组件的受控远程模式留给文件管理阶段，接入页面前须补验。
+- [x] **M8.2-A 组件交接已完成。** [独立归档](#m82a-handoff)补齐会话和字典所需的终端标记、主从布局、文本域与反馈控件。
+- [ ] 平台验收 M8.2-A1 在线会话、A2 字典。两页验收通过后，B～E 可并行。
+
+<a id="m82a-handoff"></a>
+
+#### M8.2-A 独立 UI 包交接
+
+2027-01-01 · `@fanoquench/ui@0.1.0-beta.1` · 仅本地打包。新增 `/page-layout`，扩充 `/feedback`、`/input` 和 `/pro-table`。[公开入口与用法](packages/ui/README.md)包含服务端分页示例。组件库沿用现有依赖，未引入登录页、会话操作或示例账号。
+
+1. 使用 Node 24.21.0 执行 `node scripts/build-ui.mjs` 和 `node packages/ui/test.mjs`。在空目录 `out/m82a` 用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m82a`。归档 `out/m82a/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `e68b3caa90d8db4b652f337f689515cbe85588c7431c595338d44a849984cb48`。
+2. 类型检查、文档生成及 181 项单元测试通过。独立临时工程按锁文件离线安装归档，核验 14 个公开入口、197 个构建文件与 React、React DOM 19.3.1 各一个实例。服务端渲染覆盖第 3 页不重复排序或分页、列显隐偏好、空态重试、终端与字典值、文本域和主从布局。
+3. 平台按权限和企业范围管理查询、变更与偏好。ProTable 的 `total` 指服务端总数，`data` 只含本页记录。MasterDetailLayout 的 `select` 在窄屏会切换到详情，切换字典前由宿主确认未保存更改。页面交互、授权及双库验收以平台记录为准。
 
 <a id="m8-handoff"></a>
 

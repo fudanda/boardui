@@ -1,31 +1,17 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { RiDeviceLine, RiMacbookLine, RiSmartphoneLine, RiTabletLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { CheckCard, type CheckCardOption } from "@/components/base/check-card/check-card";
 import { StatusTag } from "@/components/base/feedback/details";
+import { clientName, type Client } from "@/components/base/feedback/session-client";
+import { SessionClientTag } from "@/components/base/feedback/session-client-tag";
 import { Banner, Empty } from "@/components/base/feedback/feedback";
 import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
-import { clientName, type Client } from "./security-model";
 import { useAttempt, type Submit } from "./use-attempt";
 
-const icons = { Desktop: RiMacbookLine, Mobile: RiSmartphoneLine, Tablet: RiTabletLine, Unknown: RiDeviceLine };
-
-export function SessionClientTag({ device, os, browser }: Client) {
-  const t = useTranslate();
-  const name = clientName(device);
-  const Icon = icons[name];
-  const detail = [os, browser].filter(value => value && value !== "—").join(" · ");
-  return <span data-slot="session-client-tag" className="flex min-w-0 items-center gap-2">
-    <Icon className="size-4 shrink-0 text-foreground-icon-secondary" aria-hidden />
-    <span className="grid min-w-0 gap-0.5 text-body-2-medium wrap-anywhere">
-      {t(name)}
-      {detail && <bdi dir="auto" className="text-caption-1-medium text-text-secondary">{detail}</bdi>}
-    </span>
-  </span>;
-}
+export { SessionClientTag };
 
 export type DeviceSession = Client & { id: string; current?: boolean; detail?: ReactNode; disabled?: boolean };
 

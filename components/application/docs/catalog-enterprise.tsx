@@ -23,7 +23,8 @@ import { CaptchaInput } from "@/components/application/auth/captcha";
 import { ExternalLogin } from "@/components/application/auth/external-login";
 import { ChangePasswordForm, LoginForm } from "@/components/application/auth/security-forms";
 import { SecretDisplay, SensitiveInput, SensitiveText, type SensitiveEdit } from "@/components/application/auth/sensitive";
-import { SessionClientTag, SessionConflictDialog, SessionList } from "@/components/application/auth/sessions";
+import { SessionClientTag } from "@/components/base/feedback/session-client-tag";
+import { SessionConflictDialog, SessionList } from "@/components/application/auth/sessions";
 import { AppShell } from "@/components/application/workspace/app-shell";
 import { WorkspaceTabs, TabSwitcher } from "@/components/application/workspace/workspace-tabs";
 import { FavoriteMenus, OrganizationSwitcher, NavigationProgress } from "@/components/application/workspace/workspace-actions";
@@ -550,6 +551,7 @@ export const enterpriseSamples = {
     "Default": function Example() {
       const t = useTranslate();
       return <div aria-label={t("Devices")} className="flex flex-wrap gap-4">
+        <SessionClientTag device="web" os="Linux" browser="Firefox" />
         <SessionClientTag device="Desktop" os="Windows" browser="Edge" />
         <SessionClientTag device="Mobile" os="iOS" browser="Safari" />
         <SessionClientTag />

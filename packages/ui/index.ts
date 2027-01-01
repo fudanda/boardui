@@ -5,6 +5,7 @@ export * from "./dropdown";
 export * from "./pagination";
 export * from "./pro-form";
 export * from "./pro-table";
+export * from "./page-layout";
 export * from "./app-shell";
 export * from "./appearance";
 export * from "./modal";

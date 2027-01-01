@@ -25,6 +25,7 @@ for (const peer of Object.keys(pkg.peerDependencies)) {
 }
 
 const paths = { button: "Button", "pro-table": "ProTable", "pro-form": "ProForm",
+  "page-layout": "MasterDetailLayout",
   input: "Input", select: "Select", dropdown: "Dropdown", pagination: "Pagination",
   "app-shell": "AppShell", appearance: "FanoQuenchUIProvider", modal: "Modal", feedback: "Banner" };
 const ui = await import(pkg.name);
@@ -97,7 +98,45 @@ for (const showTabSwitcher of [true, false]) {
 const modal = await import(pkg.name + "/modal");
 const feedback = await import(pkg.name + "/feedback");
 assert.deepEqual(Object.keys(modal).sort(), ["AlertDialog", "Modal", "ModalBody", "ModalFooter", "ModalHeader"]);
-assert.deepEqual(Object.keys(feedback).sort(), ["Banner", "Toaster", "toast"]);
+assert.deepEqual(Object.keys(feedback).sort(), ["Banner", "CopyButton", "DateTimeText", "Descriptions", "DictTag",
+  "EllipsisText", "Empty", "ErrorState", "LoadingState", "OverflowTagList", "Result", "SessionClientTag", "StatusTag", "Toaster", "toast"]);
+for (const [device, expected] of [["web", "网页"], ["mobile", "手机"], ["desktop", "桌面端"], ["other", "未知"]]) {
+  const html = render(createElement(ui.SessionClientTag, { device, os: "OS", browser: "Browser" }));
+  assert.ok(html.includes(expected));
+  assert.match(html, /OS · Browser/);
+}
+assert.match(render(createElement(ui.SessionClientTag, { device: "web", label: "浏览器" })), /浏览器/);
+assert.match(render(createElement(ui.DictTag, { value: 0, entries: [{ value: 0, label: "停用" }] })), /停用/);
+assert.match(render(createElement(ui.DictTag, { value: "0", entries: [{ value: 0, label: "停用" }] })), /未知 · 0/);
+assert.match(render(createElement(ui.LoadingState)), /加载中/);
+const columns = [
+  { id: "name", label: "名称", sortable: true, value: row => row.name },
+  { id: "hidden", label: "内部字段", value: row => row.id },
+];
+const preference = ui.tablePreference(columns, { hidden: ["name", "hidden", "unknown"] });
+assert.deepEqual(preference.hidden, ["hidden"]);
+const remote = {
+  label: "终端", columns, preference, onPreferenceChange: noop, onQueryChange: noop, onRefresh: noop,
+  query: { page: 3, pageSize: 10, sort: { id: "name", descending: false } },
+  getRowId: row => row.id, total: 22, data: [{ id: "21", name: "Zulu" }, { id: "22", name: "Alpha" }],
+};
+const page = render(createElement(ui.ProTable, remote));
+assert.match(page, /Zulu[\s\S]*Alpha/);
+assert.ok(!page.includes("内部字段"));
+const blank = { ...remote, data: [], total: 0 };
+assert.match(render(createElement(ui.ProTable, blank)), /暂无数据/);
+assert.match(render(createElement(ui.ProTable, { ...blank, filtered: true, onReset: noop })), /没有匹配的结果[\s\S]*清空筛选/);
+assert.match(render(createElement(ui.ProTable, { ...blank, error: "服务不可用" })), /服务不可用[\s\S]*重试/);
+const editor = render(createElement(ui.ProForm, {
+  label: "编辑字典", initialValues: { meta: "{}" }, onSubmit: noop,
+}, form => createElement(ui.Textarea, {
+  label: "元数据", value: form.values.meta, onChange: meta => form.patch({ meta }),
+})));
+assert.match(editor, /元数据[\s\S]*<textarea[^>]*>{}<\/textarea>[\s\S]*保存/);
+const panes = render(createElement(ui.MasterDetailLayout, {
+  master: () => "字典列表", selectedKey: "entry", detailTitle: "字典项", onSelectionChange: noop,
+}, "详情"));
+assert.match(panes, /字典列表/);
 for (const method of ["success", "error", "info", "update", "dismiss"]) {
   assert.equal(typeof feedback.toast[method], "function", method);
 }
@@ -126,6 +165,6 @@ for (const item of files) {
   const path = join(item.parentPath, item.name);
   assert.match(item.name, /^(styles\.css|[\w-]+\.(js|d\.ts))$/);
   const text = read(path);
-  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|organization)\//i, path);
+  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|organization|auth|enterprise)\//i, path);
 }
 console.log("Verified", pkg.name, pkg.version, files.length, "files and", Object.keys(pkg.exports).length, "entry points");
