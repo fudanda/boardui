@@ -25,9 +25,9 @@ if (diagnostics.length) throw Error(ts.formatDiagnosticsWithColorAndContext(diag
 }));
 
 for (const source of program.getSourceFiles()) {
-  if (source.isDeclarationFile) continue;
+  if (source.isDeclarationFile || program.isSourceFileFromExternalLibrary(source)) continue;
   const path = local(source.fileName);
-  if (!/^(packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(page-layout\/(master-detail-layout|split-pane|model|nav-list-panel|page-container|section-navigation)\.|query-filter\/query-filter\.|dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|workspace\/(app-shell|model|workspace-tabs|workspace-actions|preferences)\.)))/.test(path)
+  if (!/^(hooks\/use-count-up\.ts$|packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(page-layout\/(master-detail-layout|split-pane|model|nav-list-panel|page-container|section-navigation)\.|query-filter\/query-filter\.|analytics\/(presentation|model)\.|dashboard\/(stat-cards|overview|trend-card)\.|dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|app-shell\/preferences-drawer\.|settings\/(settings-appearance(-data|-preview)?|settings-rows)\.|theme\/(theme-toggle|use-accent-selection)\.|workspace\/(dashboard-shell|account-menu|navigation-search|lock-screen|preference-panel|app-shell|model|workspace-tabs|workspace-actions|preferences)\.)))/.test(path)
       || /(?:messages|bootstrap|import-site-preferences)\.ts$|\/brand\/|\/docs\/|\/examples\//.test(path)) {
     throw Error("Unexpected library source " + path);
   }
@@ -51,7 +51,7 @@ const result = program.emit(undefined, (file, code) => {
     }
     return prefix + quote + name + quote;
   });
-  if (/@\/|boardui|\bbui-|\/templates\/|\/brand\/|node_modules|[A-Z]:[\\/]/i.test(output)) throw Error("Private reference in " + path);
+  if (/@\/|boardui|\bbui-|\/templates\/|\/brand\/|node_modules|\b[A-Z]:[\\/]/i.test(output)) throw Error("Private reference in " + path);
   files.set(path, output);
 });
 if (result.emitSkipped) throw Error("Library emit skipped");
@@ -60,6 +60,7 @@ if (result.emitSkipped) throw Error("Library emit skipped");
 const css = [
   '@import "./styles/core.css" source(none);',
   '@import "./styles/components/navigation.css";',
+  '@import "./styles/components/appearance-preview.css";',
   '@import "./styles/presets/ant/index.css";',
   '@import "./styles/presets/semi/index.css";',
   ...Array.from(sources).sort().map(path => '@source "./' + path + '";'),
@@ -71,7 +72,7 @@ const compiled = execFileSync(process.execPath, [join(root, "node_modules/@tailw
 // theme.css also registers the site's template palettes in light, dark and
 // @theme inline scopes. Remove those declarations only. A new reference from
 // a public control must fail the build instead of silently losing its color.
-const siteToken = /--(?:shadow-(?:map-composer|waitlist)|color-(?:agent-|ai-chat-|chart-agents-|composer-|questionnaire-|docs-|ticket-detail-|calendar-event-|project-board-|map-|team-menu-|stat-card-|theme-toggle-|background-recent-hire-|border-(?:ai-profile-|component-detail-|sidebar-profile-)))/;
+const siteToken = /--(?:shadow-(?:map-composer|waitlist)|color-(?:agent-|ai-chat-|chart-agents-|composer-|questionnaire-|docs-|ticket-detail-|calendar-event-|project-board-|map-|team-menu-|stat-card-|background-recent-hire-|border-(?:ai-profile-|component-detail-|sidebar-profile-)))/;
 const rules = postcss.parse(compiled);
 rules.walkDecls(declaration => {
   if (siteToken.test(declaration.prop)) declaration.remove();

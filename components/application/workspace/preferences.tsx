@@ -13,6 +13,18 @@ import { defaultWorkspacePreferences, type WorkspacePreferences } from "./model"
 export type { WorkspacePreferences } from "./model";
 export { defaultWorkspacePreferences } from "./model";
 
+export function WorkspaceDensity({ value, onChange, label, comfortable, compact, isDisabled }: {
+  value: WorkspacePreferences["density"];
+  onChange: (value: WorkspacePreferences["density"]) => void;
+  label: string;
+  comfortable: string;
+  compact: string;
+  isDisabled?: boolean;
+}) {
+  return <CheckCard isDisabled={isDisabled} label={label} value={value} onChange={key => onChange(key === "compact" ? key : "comfortable")}
+    options={[{ id: "comfortable", label: comfortable }, { id: "compact", label: compact }]} />;
+}
+
 export function PreferenceDrawer({ isOpen, ...props }: {
   isOpen: boolean; onOpenChange: (open: boolean) => void; value: WorkspacePreferences;
   defaults?: WorkspacePreferences; onPreview: (next: WorkspacePreferences) => void; onSave: (next: WorkspacePreferences) => void;
@@ -42,8 +54,8 @@ function PreferenceEditor({ value, defaults = defaultWorkspacePreferences, onPre
           <h3 className="text-body-medium text-text-primary">{t("Navigation layout")}</h3>
           <NavigationLayoutPicker value={draft.layout} onChange={layout => edit({ layout })} />
         </section>
-        <CheckCard label={t("Interface density")} value={draft.density} onChange={key => edit({ density: key === "compact" ? key : "comfortable" })}
-          options={[{ id: "comfortable", label: t("Comfortable") }, { id: "compact", label: t("Compact") }]} />
+        <WorkspaceDensity label={t("Interface density")} value={draft.density} onChange={density => edit({ density })}
+          comfortable={t("Comfortable")} compact={t("Compact")} />
         <Checkbox isSelected={draft.showTabs} onChange={showTabs => edit({ showTabs })}>{t("Workspace tabs")}</Checkbox>
         <Checkbox isSelected={draft.showBreadcrumbs} onChange={showBreadcrumbs => edit({ showBreadcrumbs })}>{t("Breadcrumb")}</Checkbox>
         <Checkbox isSelected={draft.showFavorites} onChange={showFavorites => edit({ showFavorites })}>{t("Favorites")}</Checkbox>

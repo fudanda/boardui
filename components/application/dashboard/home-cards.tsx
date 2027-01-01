@@ -8,7 +8,8 @@ import { Button } from "@/components/base/buttons/button";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { PHOTO_PEOPLE } from "@/components/application/data-table/customer-data";
 import { cx } from "@/utils/cx";
-import { StatGrid, type Metric } from "@/components/application/analytics/presentation";
+import { DashboardActivity, DashboardMetrics } from "./overview";
+import { type Metric } from "@/components/application/analytics/presentation";
 import { change, ranges, type DashboardReport, type Period } from "./dashboard-data";
 import { PeriodPicker, type PeriodControl } from "./earnings-chart-card";
 import styles from "./home.module.css";
@@ -73,7 +74,7 @@ export function CustomerMetrics({ totals, period, onSelect }: {
       delta: delta.label, deltaColor: delta.color, caption: ranges[period].comparison };
   }
   return (
-    <StatGrid className={cx(styles.metrics, "grid-cols-1 gap-4")} items={[
+    <DashboardMetrics items={[
       metric("customers", "Customers", RiGroupLine, "blue"),
       metric("completed", "Completed", RiCheckboxCircleLine, "emerald"),
       metric("processing", "Processing", RiLoader4Line, "purple"),
@@ -84,46 +85,9 @@ export function CustomerMetrics({ totals, period, onSelect }: {
 
 export function ActivityCard({ activity, period, onPeriod }: PeriodControl & { activity: DashboardReport["activity"] }) {
   const t = useTranslate();
-  const [hover, setHover] = useState<{ activity: DashboardReport["activity"]; text: string }>();
-  const values = activity.flatMap(day => day.hours);
-  const peak = Math.max(...values);
-  const total = values.reduce((sum, n) => sum + n, 0);
-  const busiest = values.indexOf(peak);
-  const peakHour = activity[Math.floor(busiest / 24)].label + " " + (busiest % 24) + ":00";
-  return (
-    <section data-slot="activity-card" aria-label={t("Customer activity")} className={cx(styles.card, "gap-4")}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-body-medium text-text-secondary">{t("Customer activity")}</h2>
-          <p className="text-title-1-medium text-text-primary tabular-nums">{total.toLocaleString("en-US")}</p>
-        </div>
-        <PeriodPicker label={t("Activity period")} period={period} onPeriod={onPeriod} />
-      </div>
-      <figure className="flex min-h-44 flex-1 flex-col gap-1" onMouseLeave={() => setHover(undefined)}>
-        {activity.map(day => (
-          <div key={day.label} className={styles.hours}>
-            <span className="text-caption-1-medium text-text-secondary">{t(day.label)}</span>
-            {day.hours.map((count, hour) => {
-              const text = day.label + " " + hour + ":00 UTC · " + count + (count === 1 ? " customer" : " customers");
-              return (
-                <span key={hour} aria-hidden title={t(text)} onPointerEnter={() => setHover({ activity, text })}
-                  className={cx("h-full rounded-sm", count ? "bg-chart-5-active" : "bg-chart-track")}
-                  style={{ opacity: count ? 0.3 + 0.7 * count / peak : 0.6 }} />
-              );
-            })}
-          </div>
-        ))}
-        <div className={styles.hours} aria-hidden>
-          {[0, 6, 12, 18].map(hour => (
-            <span key={hour} style={{ gridColumn: (hour + 2) + " / span 6" }} className="text-caption-1-medium text-text-secondary">
-              {String(hour).padStart(2, "0")}:00
-            </span>
-          ))}
-        </div>
-        <figcaption className="mt-2 text-caption-1-medium text-text-secondary">
-          {t(hover?.activity === activity ? hover.text : (peak ? "Peak · " + peakHour + " UTC · " + peak + (peak === 1 ? " customer" : " customers") : "No matching activity"))}
-        </figcaption>
-      </figure>
-    </section>
-  );
+  return <DashboardActivity activity={activity} title={t("Customer activity")}
+    toolbar={<PeriodPicker label={t("Activity period")} period={period} onPeriod={onPeriod} />}
+    describe={(day, hour, count) => day + " " + hour + ":00 UTC · " + count + (count === 1 ? " customer" : " customers")}
+    peakLabel={(hour, count) => t("Peak · " + hour + " UTC · " + count + (count === 1 ? " customer" : " customers"))}
+    emptyText={t("No matching activity")} />;
 }

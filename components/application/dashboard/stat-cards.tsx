@@ -241,7 +241,7 @@ function PlainStatCard({ stat }: { stat: Stat }) {
   const localize = useTemplateCopy();
   return localize((
     <section data-slot="stat-card" className="flex h-[132px] min-w-0 flex-col items-start justify-between rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default p-4">
-      <span className="flex items-center rounded-md bg-stat-card-icon-background p-1.5">
+      <span className="flex items-center rounded-md bg-background-inner-default p-1.5">
         <stat.icon className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
       </span>
       <div className="flex w-full flex-col gap-0.5">
@@ -287,7 +287,7 @@ function FooterStatCard({ stat }: { stat: Stat }) {
         <p className="truncate text-body-regular text-text-secondary">
           {stat.caption ?? "From last month"}
         </p>
-        <DeltaPill delta={stat.delta} deltaColor={stat.deltaColor} trend={stat.trend} />
+        {stat.delta && <DeltaPill delta={stat.delta} deltaColor={stat.deltaColor} trend={stat.trend} />}
       </div>
     </section>
   ));

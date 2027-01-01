@@ -11,10 +11,12 @@ export type { PaneLayout };
 
 const iconClass = "bg-transparent text-foreground-icon-secondary hover:bg-background-secondary-hover";
 
-export interface MasterDetailLayoutProps extends Pick<SplitPaneProps, "defaultWidth" | "minWidth" | "maxWidth" | "secondaryMinWidth"> {
+export interface MasterDetailLayoutProps extends Pick<SplitPaneProps, "defaultWidth" | "minWidth" | "maxWidth" | "secondaryMinWidth" | "onCompactChange"> {
   /** Stable selection owned by the host, even when the list is filtered. */
   selectedKey: string | null;
   onSelectionChange: (key: string) => void;
+  compactDetailOpen?: boolean;
+  onBackToList?: () => void;
   /** Call select to open a record, including when reselecting it on mobile. */
   master: (select: (key: string) => void) => ReactNode;
   detailTitle: ReactNode;
@@ -29,7 +31,7 @@ export interface MasterDetailLayoutProps extends Pick<SplitPaneProps, "defaultWi
 
 export function MasterDetailLayout({
   selectedKey, onSelectionChange, master, detailTitle, children, actions, preferenceKey, layout, onLayoutChange,
-  defaultWidth = 304, ...rest
+  compactDetailOpen, onBackToList, defaultWidth = 304, ...rest
 }: MasterDetailLayoutProps) {
   const t = useTranslate();
   const controlled = layout !== undefined;
@@ -57,7 +59,7 @@ export function MasterDetailLayout({
   const [opened, setOpened] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const mobileDetail = opened && selectedKey !== null;
+  const mobileDetail = (compactDetailOpen ?? opened) && selectedKey !== null;
   const pendingFocus = useRef<"detail" | "list" | null>(null);
   useLayoutEffect(() => {
     if (pendingFocus.current === "detail") back.current?.focus();
@@ -70,7 +72,7 @@ export function MasterDetailLayout({
   }, [mobileDetail, selectedKey]);
   const select = (id: string) => {
     pendingFocus.current = "detail";
-    setOpened(true);
+    if (compactDetailOpen === undefined) setOpened(true);
     onSelectionChange(id);
   };
   const reversed = value.position === "end";
@@ -82,7 +84,11 @@ export function MasterDetailLayout({
       <section data-slot="detail-panel" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
         <header className="flex flex-wrap items-center gap-2 border-b border-separator-border px-3 py-2.5">
           {compact ? <Button size="small" variant="ghost" ref={back} leadingIcon={RiArrowLeftLine}
-            onClick={() => { pendingFocus.current = "list"; setOpened(false); }}>{t("Back to list")}</Button> :
+            onClick={() => {
+              pendingFocus.current = "list";
+              if (onBackToList) onBackToList();
+              else setOpened(false);
+            }}>{t("Back to list")}</Button> :
             <Button size="small" variant="ghost" className={iconClass} iconOnly title={toggleLabel} aria-label={toggleLabel}
               leadingIcon={value.collapsed !== reversed ? RiSidebarUnfoldLine : RiSidebarFoldLine}
               aria-expanded={!value.collapsed} onClick={() => update({ ...value, collapsed: !value.collapsed })} />}

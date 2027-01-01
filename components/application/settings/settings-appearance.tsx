@@ -119,14 +119,14 @@ function AccentGloss() {
   );
 }
 
-function ThemeTile({
+export function ThemeTile({
   choice,
   label,
   tileRef,
 }: {
   choice: ThemeChoice;
   label: string;
-  tileRef: (node: HTMLLabelElement | null) => void;
+  tileRef?: (node: HTMLLabelElement | null) => void;
 }) {
   const localize = useTemplateCopy();
   return localize((
@@ -160,6 +160,81 @@ function ThemeTile({
       )}
     </AriaRadio>
   ));
+}
+
+type DesignPreset = (typeof presets)[number]["id"];
+
+export function DesignStylePicker({ value, label, onChange, isDisabled }: {
+  value: DesignPreset; label: string; onChange: (value: DesignPreset) => void; isDisabled?: boolean;
+}) {
+  return <SegmentedControl variant="plain" className="grid w-full grid-cols-3 gap-2.5"
+    aria-label={label} isDisabled={isDisabled} selectedKeys={[value]}
+    onSelectionChange={keys => {
+      const preset = presets.find(item => keys.has(item.id));
+      if (preset) onChange(preset.id);
+    }}>
+    {presets.map(({ id, name }) => (
+      <SegmentedControlItem key={id} id={id} className="group min-w-0 flex-col items-start gap-2 p-0">
+        <span className={cx(
+          "block w-full overflow-hidden rounded-xl ring-1 ring-border-button-default",
+          "group-hover:ring-border-button-hover group-data-[selected]:ring-2 group-data-[selected]:ring-border-focus-ring",
+        )}>
+          <DesignStylePreview preset={id} />
+        </span>
+        <span className="flex w-full min-w-0 items-center justify-center gap-2 text-body-medium @md:justify-start @md:px-0.5">
+          <span className="hidden @md:flex"><RadioDot size="sm" selected={value === id} /></span>
+          {name}
+        </span>
+      </SegmentedControlItem>
+    ))}
+  </SegmentedControl>;
+}
+
+export function AppearanceSwatches({ value, label, preset, labels, onChange, isDisabled }: {
+  value: AccentHue | null; label: string; preset?: DesignPreset; labels?: Partial<Record<AccentHue, string>>;
+  onChange: (value: AccentHue) => void; isDisabled?: boolean;
+}) {
+  return <RadioGroup
+    aria-label={label} isDisabled={isDisabled}
+    orientation="horizontal"
+    value={value}
+    onChange={(hue) => onChange(hue as AccentHue)}
+    // On a phone the row is ~250px: 28px cells with no gap keep
+    // all eight on one line (down to a 375px screen).
+    className="flex-row flex-wrap gap-0 @md:gap-1"
+  >
+    {ACCENT_OPTIONS.map((option) => (
+      <AriaRadio
+        key={option.id}
+        value={option.id}
+        aria-label={labels?.[option.id] ?? option.label}
+        className="flex size-7 cursor-pointer items-center justify-center rounded-full outline-none @md:size-8"
+      >
+        {({ isSelected, isFocusVisible, isHovered }) => (
+          <span
+            className={cx(
+              "relative block size-[22px] overflow-hidden rounded-full @md:size-[26px]",
+              "transition-[box-shadow,scale] duration-150 ease-out",
+              isFocusVisible &&
+                "ring-2 ring-border-focus-ring ring-offset-2 ring-offset-background-secondary-default",
+              isHovered && "scale-110",
+            )}
+            style={{
+              background: preset && preset !== "fanoquench-ui" ? TAILWIND_RAMPS[option.id][500] : `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
+            }}
+          >
+            {(!preset || preset === "fanoquench-ui") && <AccentGloss />}
+            {isSelected && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-text-primary"
+              />
+            )}
+          </span>
+        )}
+      </AriaRadio>
+    ))}
+  </RadioGroup>;
 }
 
 /* --------------------------------------------------------------- page */
@@ -230,27 +305,7 @@ export function SettingsAppearance({ preferences = false }: { preferences?: bool
       {appearance && (
         <div className="flex flex-col gap-2">
           <SettingsSectionLabel>Design style</SettingsSectionLabel>
-          <SegmentedControl variant="plain" className="grid w-full grid-cols-3 gap-2.5"
-            aria-label="Design style" selectedKeys={[appearance.value.preset]}
-            onSelectionChange={keys => {
-              const preset = presets.find(item => keys.has(item.id));
-              if (preset) appearance.change({ preset: preset.id });
-            }}>
-            {presets.map(({ id, name }) => (
-              <SegmentedControlItem key={id} id={id} className="group min-w-0 flex-col items-start gap-2 p-0">
-                <span className={cx(
-                  "block w-full overflow-hidden rounded-xl ring-1 ring-border-button-default",
-                  "group-hover:ring-border-button-hover group-data-[selected]:ring-2 group-data-[selected]:ring-border-focus-ring",
-                )}>
-                  <DesignStylePreview preset={id} />
-                </span>
-                <span className="flex w-full min-w-0 items-center justify-center gap-2 text-body-medium @md:justify-start @md:px-0.5">
-                  <span className="hidden @md:flex"><RadioDot size="sm" selected={appearance.value.preset === id} /></span>
-                  {name}
-                </span>
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
+          <DesignStylePicker label="Design style" value={appearance.value.preset} onChange={preset => appearance.change({ preset })} />
         </div>
       )}
       {appearance && (
@@ -321,47 +376,8 @@ export function SettingsAppearance({ preferences = false }: { preferences?: bool
           <div className="flex flex-wrap items-center gap-1">
             {appearance && <Button size="small" variant="secondary" aria-pressed={color?.kind === "default"}
               onClick={() => appearance.change({ accent: { kind: "default" } })}>Default</Button>}
-            <RadioGroup
-              aria-label="Accent color"
-              orientation="horizontal"
-              value={accent}
-              onChange={(hue) => applyAccent({ kind: "preset", hue: hue as AccentHue }, "settings_modal")}
-              // On a phone the row is ~250px: 28px cells with no gap keep
-              // all eight on one line (down to a 375px screen).
-              className="flex-row flex-wrap gap-0 @md:gap-1"
-            >
-              {ACCENT_OPTIONS.map((option) => (
-                <AriaRadio
-                  key={option.id}
-                  value={option.id}
-                  aria-label={option.label}
-                  className="flex size-7 cursor-pointer items-center justify-center rounded-full outline-none @md:size-8"
-                >
-                  {({ isSelected, isFocusVisible, isHovered }) => (
-                    <span
-                      className={cx(
-                        "relative block size-[22px] overflow-hidden rounded-full @md:size-[26px]",
-                        "transition-[box-shadow,scale] duration-150 ease-out",
-                        isFocusVisible &&
-                          "ring-2 ring-border-focus-ring ring-offset-2 ring-offset-background-secondary-default",
-                        isHovered && "scale-110",
-                      )}
-                      style={{
-                        background: appearance && appearance.value.preset !== "fanoquench-ui" ? TAILWIND_RAMPS[option.id][500] : `radial-gradient(closest-side circle at 50% 50%, ${option.gloss[0]} 0%, ${option.gloss[1]} 100%)`,
-                      }}
-                    >
-                      {(!appearance || appearance.value.preset === "fanoquench-ui") && <AccentGloss />}
-                      {isSelected && (
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-text-primary"
-                        />
-                      )}
-                    </span>
-                  )}
-                </AriaRadio>
-              ))}
-            </RadioGroup>
+            <AppearanceSwatches label="Accent color" value={accent} preset={appearance?.value.preset}
+              onChange={hue => applyAccent({ kind: "preset", hue }, "settings_modal")} />
           </div>
         </AppearanceRow>
       </SettingsCard>

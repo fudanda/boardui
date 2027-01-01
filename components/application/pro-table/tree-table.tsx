@@ -10,7 +10,7 @@ import { useTree, type ExpansionProps } from "@/components/base/tree-view/use-tr
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
-import { ProTable, type ProColumn } from "./pro-table";
+import { ProTable, type ProColumn, type TablePreference } from "./pro-table";
 
 export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
   label: string;
@@ -22,10 +22,14 @@ export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
   toolbar?: ReactNode;
   query?: string;
   onQueryChange?: (query: string) => void;
+  searchLabel?: string;
+  onSearchSubmit?: (query: string) => void;
   filter?: (node: T) => boolean;
   filterKey?: string;
   onReset?: () => void;
   preferenceKey?: string;
+  preference?: TablePreference;
+  onPreferenceChange?: (next: TablePreference) => void;
   loading?: boolean;
   error?: string;
   onRefresh?: () => void;
@@ -33,6 +37,7 @@ export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
 
 export function TreeTable<T extends TreeNode>({ label, nodes, columns, nameLabel, nameWidth = 300, renderName,
   toolbar, query, onQueryChange, filter, filterKey, onReset, preferenceKey, loading, error, onRefresh,
+  preference, onPreferenceChange, searchLabel, onSearchSubmit,
   ...expansion }: TreeTableProps<T>) {
   const t = useTranslate();
   const direction = useDirection();
@@ -85,9 +90,11 @@ export function TreeTable<T extends TreeNode>({ label, nodes, columns, nameLabel
       hierarchy={row => ({ level: levels.get(row.id)!, expanded: parents.has(row.id) ? expanded.has(row.id) : undefined })}
       scrollKey={JSON.stringify([text, filterKey])} loading={loading} error={error} onRefresh={onRefresh}
       filtered={!!text || !!filter} onReset={() => { change(""); onReset?.(); }} preferenceKey={preferenceKey}
+      preference={preference} onPreferenceChange={onPreferenceChange}
       toolbar={<>
         <SearchField shape="rounded" size="small" className="w-56 max-w-full" value={text} onChange={change}
-          placeholder={t("Search") + " · " + label} clearLabel={t("Clear search")} />
+          placeholder={searchLabel ?? t("Search") + " · " + label} clearLabel={t("Clear search")}
+          onSubmit={onSearchSubmit} onClear={() => onSearchSubmit?.("")} />
         {toolbar}
         <Button variant="secondary" size="small" leadingIcon={RiExpandUpDownLine} iconOnly
           title={t("Expand all")} aria-label={t("Expand all")} disabled={branches.every(id => expanded.has(id))}

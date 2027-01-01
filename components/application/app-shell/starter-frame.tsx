@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } fr
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RiMenuFoldLine, RiMenuLine, RiMenuUnfoldLine, RiMoonLine, RiSettings4Line, RiSunLine } from "@remixicon/react";
-import { Avatar } from "@/components/base/avatar/avatar";
+
 import { Breadcrumb, BreadcrumbItem } from "@/components/base/breadcrumb/breadcrumb";
 import { Button } from "@/components/base/buttons/button";
 import { CloseButton } from "@/components/base/buttons/close-button";
@@ -18,6 +18,7 @@ import { navigationMode, resolveNavigation, workspaceSidebar } from "@/component
 import { applyThemeWithTransition, useThemeMode } from "@/components/application/theme/theme-toggle";
 import { cx } from "@/utils/cx";
 import { AccountMenu } from "./account-menu";
+import { DashboardBrand } from "../workspace/dashboard-shell";
 import { NavigationSearch } from "./navigation-search";
 import { NotificationBell } from "./notification-bell";
 import { PreferencesDrawer } from "./preferences-drawer";
@@ -33,12 +34,9 @@ const isDesktop = () => matchMedia(desktopQuery).matches;
 const serverDesktop = () => true;
 
 function Brand({ base, compact = false }: { base: string; compact?: boolean }) {
-  return <Link href={base + "/dashboard"} aria-label="FanoQuench UI" className={cx(
-    "flex h-9 shrink-0 items-center gap-2 rounded-md text-headline-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-    compact ? "w-9 justify-center" : "px-1",
-  )}>
-    <Avatar size="sm" src="/brand/fanoquench-ui.svg" alt="" />
-    {!compact && <span className="@max-[66rem]/toolbar:hidden">FanoQuench UI</span>}
+  return <Link href={base + "/dashboard"} aria-label="FanoQuench UI"
+    className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+    <DashboardBrand name="FanoQuench UI" src="/brand/fanoquench-ui.svg" compact={compact} />
   </Link>;
 }
 

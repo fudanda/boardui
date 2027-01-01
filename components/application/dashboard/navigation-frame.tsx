@@ -114,11 +114,12 @@ export function PrimaryNav({ state, mode, label }: { state: MenuState; mode: Nav
 }
 
 export function NavigationFrame({
-  Sidebar = WorkspaceSidebar, horizontalActions,
+  Sidebar = WorkspaceSidebar, horizontalActions, dashboard, compactBrand,
   groups, layout = "vertical", selectedKey, defaultSelectedKey, onSelect,
   collapsed, defaultCollapsed = false, onCollapsedChange, label = "Workspace navigation",
   brand, sidebarBrand, headerActions, className, children, teamMenuLinks, supportItemKey, workspace, toolbar, contentHeader, fullscreen,
-}: NavigationLayoutProps & { Sidebar?: typeof WorkspaceSidebar; horizontalActions?: ReactNode }) {
+}: NavigationLayoutProps & { Sidebar?: typeof WorkspaceSidebar; horizontalActions?: ReactNode;
+  dashboard?: boolean; compactBrand?: ReactNode }) {
   const t = useTranslate();
   const frame = useRef<HTMLDivElement>(null);
   const drawerId = useId();
@@ -134,7 +135,9 @@ export function NavigationFrame({
   useEffect(() => {
     const root = frame.current!;
     const observer = new ResizeObserver(([entry]) => {
-      const small = entry.contentRect.width < 600;
+      const small = dashboard
+        ? (entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width) < 1024
+        : entry.contentRect.width < 600;
       pendingFocus.current = small !== (root.dataset.mode === "drawer")
         ? navigationFocusSource(root, drawerId, small) : null;
       setNarrow(small);
@@ -142,7 +145,7 @@ export function NavigationFrame({
     });
     observer.observe(root);
     return () => observer.disconnect();
-  }, [drawerId]);
+  }, [drawerId, dashboard]);
   useLayoutEffect(() => {
     const previous = pendingFocus.current;
     pendingFocus.current = null;
@@ -167,7 +170,7 @@ export function NavigationFrame({
   const sidebar = <Sidebar
     key={mode}
     {...(workspace ? workspaceSidebar(available, active, mode) : sidebarContent(available, active, mode))}
-    menuHeader={workspace ? sidebarBrand ?? null : undefined}
+    menuHeader={workspace ? (!narrow && compact ? (mode === "double" ? null : compactBrand) : sidebarBrand) ?? null : undefined}
     label={label}
     selected={selected?.key ?? ""}
     teamMenuLinks={teamMenuLinks}
@@ -182,9 +185,38 @@ export function NavigationFrame({
     searchShortcut={false}
     mobile={narrow}
     flat={narrow}
-    className={narrow ? "min-h-0 w-full flex-1" : undefined}
+    className={narrow ? "min-h-0 w-full flex-1" : dashboard && !top ? "row-span-full" : undefined}
     onClose={() => showDrawer(false)}
   />;
+
+  const mobile = narrow && <Button data-navigation-toggle="mobile" iconOnly size={dashboard ? "medium" : "small"}
+    variant="ghost" leadingIcon={RiMenuLine} className="bg-transparent text-foreground-icon-secondary hover:bg-background-secondary-hover"
+    aria-expanded={drawer} aria-haspopup="dialog" aria-label={workspace ? t("Open navigation") : "Open " + label}
+    onClick={() => showDrawer(true)} />;
+  const drawerPanel = narrow && <Drawer data-navigation-owner={drawerId} placement="start" size="sm" aria-label={label}
+    isOpen={drawer} onOpenChange={showDrawer}>
+    <DrawerHeader title={label} closeLabel={workspace ? t("Close navigation") : "Close sidebar"} />
+    {sidebar}
+  </Drawer>;
+  const content = typeof children === "function" ? children(selected) : children;
+  if (dashboard) return <div ref={frame} data-slot="navigation-layout" data-layout={layout} data-mode={narrow ? "drawer" : mode}
+    className={cx("relative grid w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden bg-background-full p-3 text-text-primary lg:gap-x-5 lg:pe-5",
+      side && !fullscreen && (mode === "double" ? "grid-cols-[auto_auto_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]"),
+      fullscreen && "grid-rows-[minmax(0,1fr)]", className)}>
+    {!fullscreen && mode === "double" && <div className="row-span-full flex min-h-0 flex-col items-center gap-2 border-e border-separator-border pt-2 [&>div]:border-0">
+      {compactBrand}{primary}
+    </div>}
+    {!fullscreen && side && <div data-navigation-desktop="" className={cx("min-h-0", !top && "row-span-full")}>{sidebar}</div>}
+    {!fullscreen && <header data-slot="navigation-toolbar" className={cx(
+      "@container/toolbar flex min-h-12 min-w-0 flex-wrap items-center gap-x-2 rounded-[var(--fanoquench-ui-app-panel,var(--radius-2xl))] border border-border-button-default bg-background-primary-default px-2 py-1.5 sm:px-3",
+      top && "col-span-full row-start-1")}>
+      {mobile}
+      {top && <>{brand}{primary}</>}
+      {toolbar}
+    </header>}
+    <div className="flex min-h-0 min-w-0 flex-col gap-2.5">{contentHeader}{content}</div>
+    {drawerPanel}
+  </div>;
 
   return <div ref={frame} data-slot="navigation-layout" data-layout={layout} data-mode={narrow ? "drawer" : mode}
     className={cx("flex min-h-0 min-w-0 flex-col bg-background-primary-default text-text-primary", className)}>
@@ -200,8 +232,7 @@ export function NavigationFrame({
       {!fullscreen && side && <div data-navigation-desktop="" className="flex min-h-0 shrink-0 p-3 pe-0">{sidebar}</div>}
       <div className="flex min-w-0 flex-1 flex-col">
         {!fullscreen && <div data-slot="navigation-toolbar" className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-separator-border px-3 py-2">
-          {narrow && <Button data-navigation-toggle="mobile" iconOnly size="small" variant="ghost" leadingIcon={RiMenuLine} className="bg-transparent text-foreground-icon-secondary hover:bg-background-secondary-hover"
-            aria-expanded={drawer} aria-label={workspace ? t("Open navigation") : "Open " + label} onClick={() => showDrawer(true)} />}
+          {mobile}
           {toolbar ?? <>
           {active && <span className="shrink truncate text-body-regular text-text-tertiary">{active.label}</span>}
           {active && <RiArrowRightSLine aria-hidden className="size-4 shrink-0 text-foreground-icon-tertiary rtl:-scale-x-100" />}
@@ -210,12 +241,9 @@ export function NavigationFrame({
           </>}
         </div>}
         {contentHeader}
-        <ScrollArea>{typeof children === "function" ? children(selected) : children}</ScrollArea>
+        <ScrollArea>{content}</ScrollArea>
       </div>
     </div>
-    {narrow && <Drawer data-navigation-owner={drawerId} placement="start" size="sm" aria-label={label} isOpen={drawer} onOpenChange={showDrawer}>
-      <DrawerHeader title={label} closeLabel={workspace ? t("Close navigation") : "Close sidebar"} />
-      {sidebar}
-    </Drawer>}
+    {drawerPanel}
   </div>;
 }

@@ -1,4 +1,8 @@
 export { AppShell, type AppShellProps } from "@/components/application/workspace/app-shell";
+export { DashboardBrand, DashboardShell, type DashboardShellProps } from "@/components/application/workspace/dashboard-shell";
+export { AccountMenu, type AccountMenuProps } from "@/components/application/workspace/account-menu";
+export { NavigationSearch, type NavigationSearchProps } from "@/components/application/workspace/navigation-search";
+export { LockScreen, type LockScreenProps } from "@/components/application/workspace/lock-screen";
 export type { NavLayout, NavigationGroup, NavigationItem } from "@/components/application/dashboard/navigation-frame";
 export { NavigationHost, type NavigationLinkProps } from "@/components/foundations/navigation/navigation-host";
 export { layouts } from "@/components/application/dashboard/navigation-model";

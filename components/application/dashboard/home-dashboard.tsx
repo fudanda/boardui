@@ -15,6 +15,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader, ModalTrigger } from "@/comp
 import { dashboardCustomers, dashboardReport, ranges, type Period } from "./dashboard-data";
 import { EarningsChartCard, PeriodPicker, type PeriodControl } from "./earnings-chart-card";
 import { ActivityCard, CustomerMetrics, RecentHires } from "./home-cards";
+import { DashboardTrends } from "./overview";
 import styles from "./home.module.css";
 
 const customers = dashboardCustomers(createCustomers(1100));
@@ -95,10 +96,10 @@ export function HomeDashboard() {
         <RecentHires />
         <EarningsChartCard {...periods} data={report.earnings} />
       </div>
-      <div className={styles.trends}>
+      <DashboardTrends>
         <EarningsChartCard {...periods} data={report.revenue} metric="revenue" />
         <ActivityCard {...periods} activity={report.activity} />
-      </div>
+      </DashboardTrends>
       <ContributionsCard />
       <CustomerMetrics totals={report.totals} period={period} onSelect={key => {
         selectPurchase(key === "customers" ? undefined : key);

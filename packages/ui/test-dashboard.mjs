@@ -1,0 +1,61 @@
+// Run after build:ui. Only exercise the same public subpaths as a consuming app.
+import assert from "node:assert/strict";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AccountMenu, DashboardShell, LockScreen, NavigationSearch, layouts } from "@fanoquench/ui/app-shell";
+import { FanoQuenchUIProvider } from "@fanoquench/ui/appearance";
+import { MasterDetailLayout } from "@fanoquench/ui/page-layout";
+import { Switch } from "@fanoquench/ui/input";
+import { TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
+
+const noop = () => {};
+const render = (element, locale = "zh-CN") => renderToStaticMarkup(h(FanoQuenchUIProvider, { locale }, element));
+const icon = () => null;
+const items = [{ key: "overview", label: "Overview", icon }, { key: "issues", label: "Issues", icon }];
+const groups = [{ key: "home", label: "Home", icon, items }];
+const props = {
+  groups, selectedKey: "issues", onSelect: noop, onCollapsedChange: noop, brand: "Product",
+  compactBrand: "P", heading: "Welcome", filterAction: "Filter", organization: "Team",
+  account: { name: "Example", email: "sample@example.invalid", items: [items[0]], onSignOut: noop },
+  favorites: { value: ["issues"], onChange: noop }, searchStorageKey: "scope",
+  theme: { dark: true, onToggle: noop }, onPreferences: noop, onLock: noop,
+  tabs: { tabs: items, active: "issues", onAction: noop },
+};
+for (const layout of layouts) {
+  const html = render(h(DashboardShell, { ...props, layout }, "Page body"));
+  for (const slot of ["dashboard-shell", "navigation-layout", "navigation-toolbar", "workspace-tabs", "workspace-content", "shell-content"]) {
+    assert.ok(html.includes('data-slot="' + slot + '"'), slot + " in " + layout);
+  }
+  for (const text of ["面包屑", "快捷搜索", "收藏", "切换到浅色模式", "偏好设置", "账号菜单", "锁定工作区"]) {
+    assert.ok(html.includes('aria-label="' + text + '"'), text + " in " + layout);
+  }
+  assert.match(html, /Welcome[\s\S]*Filter[\s\S]*Page body/);
+  assert.doesNotMatch(html, /Mertcan|\/templates\/|sample@example.invalid/);
+}
+const minimal = render(h(DashboardShell, { groups, selectedKey: "issues", showBreadcrumb: false, showMenuSearch: false }, "Body"));
+assert.doesNotMatch(minimal, /快捷搜索|工作区标签|面包屑|账号菜单|<h1/);
+const favorites = { value: ["stale"], eligible: ["overview"], onChange: noop };
+assert.doesNotMatch(render(h(DashboardShell, { ...props, favorites })), /aria-label="收藏"/);
+assert.match(render(h(DashboardShell, { ...props, favorites: { ...favorites, value: ["overview"] } })), /aria-label="收藏"/);
+assert.match(minimal, /max-w-\[1300px\]/);
+assert.doesNotMatch(render(h(DashboardShell, { groups, contentWidth: "fluid" }, "Body")), /max-w-\[1300px\]/);
+const full = render(h(DashboardShell, { ...props, fullscreen: true }, "Body"));
+assert.doesNotMatch(full, /data-slot="navigation-toolbar"|data-slot="sidebar"/);
+assert.match(full, /退出全屏/);
+assert.match(render(h(NavigationSearch, { groups, shortcut: false }), "en-US"), /Quick Search/);
+assert.match(render(h(AccountMenu, { name: "Example" }), "en-US"), /Account menu/);
+assert.equal(renderToStaticMarkup(h(LockScreen, { locked: false })), "");
+const master = { selectedKey: "a", onSelectionChange: noop, onBackToList: noop, master: () => "List", detailTitle: "Details" };
+assert.match(render(h(MasterDetailLayout, { ...master, compactDetailOpen: true }, "Record")), /返回列表/);
+const preference = tablePreference([{ id: "__tree", label: "名称" }, { id: "value", label: "Hidden" }], { hidden: ["value"] });
+const tree = render(h(TreeTable, { label: "选项", searchLabel: "搜索记录", preference, onPreferenceChange: noop,
+  columns: [{ id: "value", label: "Hidden", value: item => item.id }], nodes: [
+    { id: "a", label: "Alpha" }, { id: "b", parentId: "a", label: "Beta" },
+  ],
+}));
+assert.match(tree, /搜索记录/);
+assert.match(tree, /全部展开/);
+assert.match(tree, /Alpha/);
+assert.doesNotMatch(tree, /Hidden/);
+assert.match(render(h(Switch, { "aria-label": "启用", isSelected: true, onChange: noop })), /role="switch"/);
+console.log("Verified public DashboardShell layouts, account, search, compact detail, tree preferences and switch.");

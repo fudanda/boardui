@@ -21,12 +21,13 @@ export interface SplitPaneProps {
   position?: PaneLayout["position"];
   collapsed?: boolean;
   compactPane?: "primary" | "secondary";
+  onCompactChange?: (compact: boolean) => void;
   className?: string;
 }
 
 export function SplitPane({
   primary, secondary, label, width, defaultWidth = 304, onWidthChange, minWidth = 240, maxWidth = 480,
-  secondaryMinWidth = 360, position = "start", collapsed = false, compactPane = "primary", className,
+  secondaryMinWidth = 360, position = "start", collapsed = false, compactPane = "primary", onCompactChange, className,
 }: SplitPaneProps) {
   const t = useTranslate();
   const root = useRef<HTMLDivElement>(null);
@@ -45,6 +46,12 @@ export function SplitPane({
   }, []);
   const bounds = paneBounds(size, width ?? local, minWidth, maxWidth, secondaryMinWidth);
   const { compact } = bounds;
+  const reported = useRef<boolean | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!size || !onCompactChange || reported.current === compact) return;
+    reported.current = compact;
+    onCompactChange(compact);
+  }, [size, compact, onCompactChange]);
   const showPrimary = compact ? compactPane === "primary" : !collapsed;
   const showSecondary = !compact || compactPane === "secondary";
   const both = showPrimary && showSecondary;

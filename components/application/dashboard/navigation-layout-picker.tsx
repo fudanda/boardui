@@ -30,12 +30,12 @@ function Diagram({ layout }: { layout: NavLayout }) {
   </span>;
 }
 
-export function NavigationLayoutPicker({ value, onChange, label = "Navigation layout" }: { label?: string; value: NavLayout; onChange: (layout: NavLayout) => void }) {
+export function NavigationLayoutPicker({ value, onChange, label = "Navigation layout", isDisabled }: { label?: string; value: NavLayout; onChange: (layout: NavLayout) => void; isDisabled?: boolean }) {
   const t = useTranslate();
   // Moving between rows also changes the cell width. Paint the selection on
   // its own button so a translated indicator never extends past the grid.
   return <div data-slot="navigation-layout-picker" className="@container w-full min-w-0">
-    <SegmentedControl variant="plain" aria-label={t(label)} selectedKeys={[value]}
+    <SegmentedControl variant="plain" aria-label={t(label)} selectedKeys={[value]} isDisabled={isDisabled}
       className="grid w-full min-w-0 grid-cols-6 bg-segmented-control-background p-[var(--fanoquench-ui-segment-inset,0.25rem)] @min-[22rem]:grid-cols-5"
       onSelectionChange={keys => {
         const selected = layouts.find(layout => keys.has(layout));

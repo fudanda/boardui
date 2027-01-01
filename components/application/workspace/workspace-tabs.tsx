@@ -55,10 +55,11 @@ export interface WorkspaceTabsProps extends Tabs {
   fullscreen?: boolean;
   showTabSwitcher?: boolean;
   showFullscreen?: boolean;
+  compact?: boolean;
 }
 
 export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false,
-  showTabSwitcher = true, showFullscreen = true }: WorkspaceTabsProps) {
+  showTabSwitcher = true, showFullscreen = true, compact = false }: WorkspaceTabsProps) {
   const t = useTranslate();
   const direction = useDirection();
   const first = tabs.findIndex(tab => tab.key === active);
@@ -110,7 +111,8 @@ export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false,
   }
   const expand = t(fullscreen ? "Exit full screen" : "Full screen");
   return <nav aria-label={t("Workspace tabs")} data-slot="workspace-tabs"
-    className="flex min-w-0 shrink-0 items-center gap-1 border-b border-separator-border px-2 py-1.5">
+    className={cx("flex min-w-0 shrink-0 items-center gap-1 border-b border-separator-border px-2 py-1.5",
+      compact && "px-1 py-0.5")}>
     <div ref={rail} className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:thin]">
       {tabs.map((tab, index) => {
         const selected = tab.key === active;

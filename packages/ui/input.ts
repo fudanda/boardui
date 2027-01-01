@@ -3,3 +3,4 @@ export { PasswordInput, PasswordStrength, type PasswordInputProps, type Password
 export { SearchField, type SearchFieldProps } from "@/components/base/search-field/search-field";
 export { Checkbox, type CheckboxProps } from "@/components/base/checkbox/checkbox";
 export { Textarea, type TextareaProps, type TextareaResize } from "@/components/base/textarea/textarea";
+export { Switch, type SwitchProps, type SwitchSize, type SwitchShape } from "@/components/base/switch/switch";

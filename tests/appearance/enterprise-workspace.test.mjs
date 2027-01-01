@@ -7,7 +7,8 @@ import { layouts, navigationMode, resolveNavigation, workspaceSidebar } from "..
 import { closeTargets, navigationState, updateWorkspace } from "../../components/application/workspace/model.ts";
 
 test("M7.7 reusable shell and controls have no starter site or router dependency", () => {
-  const graph = dependencies(["app-shell", "workspace-actions", "workspace-tabs", "preferences", "lock-screen"]
+  const graph = dependencies(["app-shell", "workspace-actions", "workspace-tabs", "preferences", "lock-screen",
+    "dashboard-shell", "account-menu", "navigation-search"]
     .map(name => "components/application/workspace/" + name + ".tsx").concat("components/base/breadcrumb/breadcrumb.tsx"));
   assert.deepEqual(graph.files.filter(f => /application\/(app-shell|enterprise|docs)\/|^app\//.test(f)), []);
   assert.deepEqual(graph.packages.filter(name => ["next", "react-router", "react-router-dom"].includes(name)), []);

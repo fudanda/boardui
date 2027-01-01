@@ -19,7 +19,7 @@ assert.equal(pkg.type, "module");
 assert.equal(read(join(library, "LICENSE")), read(join(root, "LICENSE")));
 assert.deepEqual(pkg.peerDependencies, { react: "^19.2.4", "react-dom": "^19.2.4" });
 assert.deepEqual(Object.keys(pkg.dependencies).sort(),
-  ["@remixicon/react", "@tanstack/react-table", "motion", "react-aria-components", "tailwind-merge"]);
+  ["@remixicon/react", "@tanstack/react-table", "motion", "react-aria-components", "recharts", "tailwind-merge"]);
 for (const peer of Object.keys(pkg.peerDependencies)) {
   assert.equal(createRequire(join(root, "package.json")).resolve(peer), createRequire(import.meta.url).resolve(peer));
 }
@@ -235,7 +235,7 @@ assert.deepEqual(ui.presetIds, ["fanoquench-ui", "ant", "semi"]);
 const css = read(fileURLToPath(import.meta.resolve(pkg.name + "/styles.css")));
 assert.ok(!/@import|@source|url\(|@font-face|agent-progress|\.landing-glass|ai-chat/.test(css));
 for (const marker of ["--color-docs-", "--color-ticket-detail-", "--color-chart-agents-", "--color-composer-",
-  "--color-map-", "--shadow-waitlist", "settings-modal", "theme-logo", "chat-send", "stat-card", ".recharts-"]) {
+  "--color-map-", "--shadow-waitlist", "settings-modal", "theme-logo", "chat-send", "--color-stat-card-", ".recharts-"]) {
   assert.ok(!css.includes(marker), "Site-only CSS marker " + marker);
 }
 for (const token of ["--color-text-primary", "--color-background-full", "--color-accent-500",
