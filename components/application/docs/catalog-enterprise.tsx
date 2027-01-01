@@ -1182,6 +1182,20 @@ export const enterpriseSamples = {
         </CheckCard.Group>
       </div>;
     },
+    "Action bar": function Example() {
+      const t = useTranslate();
+      const [section, show] = useState("");
+      return <div className="mx-auto grid w-full max-w-md gap-3">
+        <CheckCard title={t("Page template")} avatar={<RiHomeLine aria-hidden />}
+          description={t("Select this template or use the menu to preview a section.")}
+          extra={<ActionMenu actions={["Menu", "List", "Form"].map(id => ({
+            id, label: t(id), run: () => show(id),
+          }))} />} />
+        <output className="text-body-2-regular text-text-secondary">
+          {section ? t("Current section") + " · " + t(section) : t("Using the menu keeps the card selection unchanged.")}
+        </output>
+      </div>;
+    },
     "Standalone card": function Example() {
       const t = useTranslate();
       const [enabled, set] = useState(true);
@@ -1197,14 +1211,14 @@ export const enterpriseSamples = {
         { value: "maria", avatar: "/avatars/maria-lubin.webp", title: "Maria Lubin", description: t("Support team") },
       ]} />;
     },
-    "Card actions": function Example() {
+    "Footer actions": function Example() {
       const t = useTranslate();
       const [details, show] = useState("");
       return <div className="grid gap-4">
         <CheckCard.Group label={t("Sign-in method")} defaultValue="password">
           <CheckCard value="password" title={t("Password")} avatar={<RiLockPasswordLine aria-hidden />}
             description={t("Sign in with your account password.")}
-            extra={<Button size="small" variant="ghost" onClick={() => show(t("Use at least 12 characters."))}>{t("Details")}</Button>} />
+            actions={<Button size="small" variant="ghost" onClick={() => show(t("Use at least 12 characters."))}>{t("Details")}</Button>} />
           <CheckCard value="email" title={t("Email code")} avatar={<RiMailLine aria-hidden />}
             description={t("Receive a one-time code by email.")}
             actions={<Button size="small" variant="ghost" onClick={() => show(t("The code expires in 5 minutes."))}>{t("Details")}</Button>} />

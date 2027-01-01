@@ -1288,7 +1288,7 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 - [x] **M8.2-A 组件交接已完成。** [独立归档](#m82a-handoff)补齐会话和字典所需的终端标记、主从布局、文本域与反馈控件。
 - [x] 在线会话、字典及后续页面已接入，平台侧独立模式结果见平台仓 `docs/plan/fanoquench-m84-r1.md`。
 - [x] **M8.7-B/C** 完成展示站旧名清理与[独立 UI 归档验证](tests/archive/README.md)。本轮只验证组件库消费，平台交付和发行分开安排。
-- [x] **M8.8-F** 完善 [CheckCard](components/base/check-card/check-card.tsx) 与 [CheckCard.Group](packages/ui/README.md#checkcard)，保留旧版 `id/label` 选项。展示站 `/components/check-card` 提供图文与封面、独立卡片、成员多选、卡片操作、尺寸与边框、禁用与加载、表单提交七组演示。通过鼠标、键盘、表单重置和三种风格的窄屏检查。
+- [x] **M8.8-F** 完善 [CheckCard](components/base/check-card/check-card.tsx) 与 [CheckCard.Group](packages/ui/README.md#checkcard)，保留旧版 `id/label` 选项。展示站 `/components/check-card` 提供图文与封面、操作栏、独立卡片、成员多选、底部操作、尺寸与边框、禁用与加载、表单提交八组演示。通过鼠标、键盘、表单重置和三种风格的窄屏检查。
 
 <a id="m82a-handoff"></a>
 
