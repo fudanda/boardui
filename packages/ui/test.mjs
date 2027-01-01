@@ -74,6 +74,27 @@ const tabs = [
 const workspace = { tabs, active: "edit" };
 assert.match(render(createElement(ui.VersionInfo, { version: "1.0", status: "SDK" })), /版本信息[\s\S]*1\.0/);
 assert.match(render(createElement(ui.AccessTokenList, { empty: { title: "No keys", description: "Create one" } })), /No keys/);
+for (const name of ["FileBrowser", "FileGridCard", "FilePreview", "FileAttachment", "FileDetail", "AvatarCropper",
+  "ProfileCard", "ProfileRow", "ProfileValueField"]) assert.equal(typeof ui[name], "function", name);
+const hostUpload = render(createElement(ui.FileUpload, { maxBytes: 1024, allowedExtensions: [], upload: noop }));
+assert.doesNotMatch(hostUpload, /accept=| · 文件大小上限/);
+assert.match(hostUpload, /文件大小上限 1 KB/);
+assert.match(render(createElement(ui.FileUpload, { upload: noop })), /accept="\.pdf,\.jpg,\.jpeg,\.png,\.xlsx"/);
+const browserProps = {
+  value: { ...ui.initialBrowser, page: 2, query: "opaque", folder: "dir" },
+  files: [{ id: "one", name: "report.txt", kind: "text", size: 10 }],
+  pageSize: 10, remote: { total: 11, path: [{ id: "dir", name: "January" }] },
+};
+const remoteFiles = render(createElement(ui.FileBrowser, browserProps));
+assert.match(remoteFiles, /January[\s\S]*report\.txt[\s\S]*11[\s\S]*2 \/ 2/);
+assert.match(remoteFiles, /搜索文件/);
+assert.match(remoteFiles, /网格视图/);
+const lockedFiles = render(createElement(ui.FileBrowser, {
+  ...browserProps, hideSearch: true, lockView: true, selectable: false, onDownload: noop, actionsFor: () => ({}),
+}));
+assert.doesNotMatch(lockedFiles, /搜索文件|列表视图|网格视图|文件操作|type="checkbox"/);
+assert.match(lockedFiles, /report\.txt/);
+assert.doesNotMatch(render(createElement(ui.FileBrowser, { ...browserProps, error: "Denied" })), /report\.txt/);
 const proposed = shell.updateWorkspace(workspace, { type: "close", key: "edit" });
 assert.equal(proposed.active, "view");
 assert.equal(workspace.active, "edit");

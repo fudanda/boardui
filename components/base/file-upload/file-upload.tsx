@@ -33,9 +33,13 @@ export interface FileUploadProps {
   multiple?: boolean;
   /** Receive the saved record once per successful upload. */
   onUploaded?: (entry: FileEntry, file: File) => void;
+  /** Observe queue snapshots, including cancelled, failed and discarded tasks. */
+  onTasksChange?: (tasks: readonly UploadTask[]) => void;
+  /** Discard a cancelled or failed transfer. Rejection retains the task for retry. */
+  onDiscard?: (file: File) => Promise<void>;
   /** Called after the progress and success states finish. */
   onUploadComplete?: (file: File) => void;
-  /** Accepted filename extensions without dots. */
+  /** Accepted extensions without dots. Pass [] to leave format validation to the host. */
   allowedExtensions?: readonly string[];
   /** Maximum accepted file size in bytes. */
   maxBytes?: number;
@@ -98,13 +102,17 @@ function ringPath(width: number, height: number, inset: number, radius: number) 
 }
 
 export function FileUpload(props: FileUploadProps) {
-  return props.upload || props.multiple || props.onUploaded ? <ManagedUpload {...props} /> : <UploadArea {...props} />;
+  return props.upload || props.multiple || props.onUploaded || props.onTasksChange || props.onDiscard ? <ManagedUpload {...props} /> : <UploadArea {...props} />;
 }
 
-function ManagedUpload({ upload, onUploaded, onUploadComplete, allowedExtensions = DEFAULT_EXTENSIONS,
+function ManagedUpload({ upload, onUploaded, onUploadComplete, onTasksChange, onDiscard, allowedExtensions = DEFAULT_EXTENSIONS,
   maxBytes = DEFAULT_MAX_BYTES, ...props }: FileUploadProps) {
   const [tasks, setTasks] = useState<UploadTask[]>([]);
   const active = useRef(new Map<string, AbortController>());
+  const discarding = useRef(new Set<string>());
+  const observe = useRef(onTasksChange);
+  useEffect(() => { observe.current = onTasksChange; }, [onTasksChange]);
+  useEffect(() => { observe.current?.(tasks); }, [tasks]);
   useEffect(() => {
     const requests = active.current;
     return () => { requests.forEach(controller => controller.abort()); requests.clear(); };
@@ -113,7 +121,7 @@ function ManagedUpload({ upload, onUploaded, onUploadComplete, allowedExtensions
     setTasks(rows => rows.map(row => row.id === task.id ? task : row));
   }
   async function start({ id, file }: UploadTask) {
-    if (active.current.has(id)) return;
+    if (active.current.has(id) || discarding.current.has(id)) return;
     const controller = new AbortController();
     active.current.set(id, controller);
     const task: UploadTask = { id, file, progress: 0, status: "uploading" };
@@ -126,9 +134,26 @@ function ManagedUpload({ upload, onUploaded, onUploadComplete, allowedExtensions
       onUploadComplete?.(file);
     }
   }
+  async function remove(id: string) {
+    const task = tasks.find(row => row.id === id);
+    if (!task || active.current.has(id) || discarding.current.has(id)) return;
+    if (onDiscard && (task.status === "cancelled" || task.status === "failed")) {
+      discarding.current.add(id);
+      update({ ...task, discarding: true, error: undefined });
+      try {
+        await onDiscard(task.file);
+      } catch {
+        update({ ...task, discarding: false, error: "Could not discard upload" });
+        return;
+      } finally {
+        discarding.current.delete(id);
+      }
+    }
+    setTasks(rows => rows.filter(row => row.id !== id));
+  }
   function enqueue(files: File[]) {
     const batch = files.map((file): UploadTask => {
-      const error = fileProblem(file, allowedExtensions, maxBytes);
+      const error = fileProblem(file, allowedExtensions.length ? allowedExtensions : undefined, maxBytes);
       return { id: crypto.randomUUID(), file, error, progress: 0, status: error ? "rejected" : "uploading" };
     });
     setTasks(rows => [...rows, ...batch]);
@@ -136,14 +161,14 @@ function ManagedUpload({ upload, onUploaded, onUploadComplete, allowedExtensions
   }
   return <div className="grid min-w-0 grid-cols-1 gap-1">
     <UploadArea {...props} allowedExtensions={allowedExtensions} maxBytes={maxBytes} onFiles={enqueue} />
-    <UploadQueue tasks={tasks} onCancel={id => {
+    <UploadQueue tasks={tasks} resumable={!!onDiscard} onCancel={id => {
       active.current.get(id)?.abort();
       active.current.delete(id);
       setTasks(rows => rows.map(row => row.id === id ? { ...row, status: "cancelled" } : row));
     }} onRetry={id => {
       const task = tasks.find(row => row.id === id);
       if (task) void start(task);
-    }} onRemove={id => setTasks(rows => rows.filter(row => row.id !== id))} />
+    }} onRemove={id => void remove(id)} />
   </div>;
 }
 
@@ -201,7 +226,7 @@ function UploadArea({
     if (!nextFile || phase !== "idle") return;
     if (onFiles) return onFiles(multiple ? files : [nextFile]);
     clearTimeout(rejectionTimer.current);
-    const problem = fileProblem(nextFile, allowedExtensions, maxBytes);
+    const problem = fileProblem(nextFile, allowedExtensions.length ? allowedExtensions : undefined, maxBytes);
     if (problem) {
       setRejection(problem === "Unsupported file format" ? "Only listed file types are supported" : problem);
       rejectionTimer.current = setTimeout(() => setRejection(null), 2600);
@@ -241,7 +266,7 @@ function UploadArea({
   const uploadingLine = useStaggerState(phase === "uploading");
   const completeLine = useStaggerState(phase === "complete");
   const allowedLabel = allowedExtensions
-    .filter((extension) => extension.toLowerCase() !== "jpeg")
+    .filter((extension) => extension.toLowerCase() !== "jpeg" || !allowedExtensions.some(ext => ext.toLowerCase() === "jpg"))
     .map((extension) => extension.toUpperCase())
     .join(", ");
 
@@ -284,7 +309,7 @@ function UploadArea({
         type="file"
         multiple={multiple}
         aria-label={t("Choose a file to upload")}
-        accept={allowedExtensions.map((extension) => `.${extension}`).join(",")}
+        accept={allowedExtensions.map((extension) => `.${extension}`).join(",") || undefined}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
@@ -377,7 +402,7 @@ function UploadArea({
             )}
           </p>
           <p className="t-stagger-line t-stagger-line--3 text-body-2-regular text-text-tertiary">
-            {allowedLabel} · {t("File size limit")} {formatFileSize(maxBytes)}
+            {[allowedLabel, Number.isFinite(maxBytes) && t("File size limit") + " " + formatFileSize(maxBytes)].filter(Boolean).join(" · ")}
           </p>
         </div>
       </div>

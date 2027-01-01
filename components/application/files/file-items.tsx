@@ -17,6 +17,7 @@ export interface FileActions {
   onPreview?: (file: FileEntry) => void;
   onDetail?: (file: FileEntry) => void;
   onDownload?: (file: FileEntry) => void;
+  onRemove?: (file: FileEntry) => void;
 }
 
 export function FileNameCell({ file, onPreview, hideIcon }: {
@@ -42,13 +43,14 @@ export interface FileGridCardProps extends FileActions {
   list?: boolean;
 }
 
-export function FileGridCard({ file, selected, onSelect, onDetail, onPreview, onDownload, list }: FileGridCardProps) {
+export function FileGridCard({ file, selected, onSelect, onDetail, onPreview, onDownload, onRemove, list }: FileGridCardProps) {
   const t = useTranslate();
   const [failed, fail] = useState<string>();
   const [open, show] = useState(false);
   const src = !file.expired && (file.thumbnail || (file.kind === "image" ? file.url : undefined));
   const canDownload = onDownload && !file.expired && file.kind !== "folder";
-  const menu = !!(onDetail || canDownload || onPreview);
+  const canRemove = onRemove && file.kind !== "folder";
+  const menu = !!(onDetail || canDownload || onPreview || canRemove);
   const thumbnail = src && src !== failed ?
     <img src={src} alt="" className="size-full object-cover" onError={() => fail(src)} /> :
     <FileTypeIcon {...file} className={cx("size-12", file.kind === "folder" && "text-accent-500")} />;
@@ -73,6 +75,7 @@ export function FileGridCard({ file, selected, onSelect, onDetail, onPreview, on
           {onPreview && <DropdownItem onSelect={() => { show(false); onPreview(file); }}>{t(file.kind === "folder" ? "Open folder" : "Preview")}</DropdownItem>}
           {onDetail && <DropdownItem onSelect={() => { show(false); onDetail(file); }}>{t("File details")}</DropdownItem>}
           {canDownload && <DropdownItem onSelect={() => { show(false); onDownload(file); }}>{t("Download")}</DropdownItem>}
+          {canRemove && <DropdownItem onSelect={() => { show(false); onRemove(file); }}>{t("Delete file")}</DropdownItem>}
         </DropdownPopover>
       </Dropdown>}
     </div>
@@ -103,7 +106,7 @@ export function FileAttachment({ files, onPreview, onDownload, onRemove, readOnl
   </div>;
 }
 
-export function FileDetail({ file, onClose, relations, onDownload, onPreview, children }: FileActions & {
+export function FileDetail({ file, onClose, relations, onDownload, onPreview, onRemove, children }: FileActions & {
   file?: FileEntry; onClose: () => void; relations?: ReactNode; children?: ReactNode;
 }) {
   const t = useTranslate();
@@ -122,6 +125,7 @@ export function FileDetail({ file, onClose, relations, onDownload, onPreview, ch
       {onPreview && <Button onClick={() => onPreview(file)}>{t(file.kind === "folder" ? "Open folder" : "Preview")}</Button>}
       {!file.expired && onDownload && file.kind !== "folder" && <Button variant="secondary" leadingIcon={RiDownloadLine}
         onClick={() => onDownload(file)}>{t("Download")}</Button>}
+      {onRemove && file.kind !== "folder" && <Button variant="secondary" leadingIcon={RiDeleteBinLine} onClick={() => onRemove(file)}>{t("Delete file")}</Button>}
       {children}
     </div>
   </DetailPanel>;

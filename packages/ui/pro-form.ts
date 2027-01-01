@@ -9,3 +9,4 @@ export * from "@/components/application/configuration/settings";
 export * from "@/components/application/configuration/details";
 export * from "@/components/application/configuration/policy-editor";
 export * from "@/components/application/configuration/schema-form";
+export { SettingsCard as ProfileCard, SettingsRow as ProfileRow, SettingsValueField as ProfileValueField } from "@/components/application/settings/settings-rows";

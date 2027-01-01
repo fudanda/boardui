@@ -83,8 +83,8 @@ export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
 
   return localize((
     <div className="flex w-full flex-col gap-6">
-      <SettingsCard>
-        <SettingsRow label="Email">
+      <SettingsCard responsive>
+        <SettingsRow field label="Email">
           <SavableInput
             aria-label="Email"
             type="email"
@@ -93,10 +93,10 @@ export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
             onSaved={onSaved}
           />
         </SettingsRow>
-        <SettingsRow label="First name">
+        <SettingsRow field label="First name">
           <SavableInput aria-label="First name" initialValue="Mertcan" onSaved={onSaved} />
         </SettingsRow>
-        <SettingsRow label="Last name">
+        <SettingsRow field label="Last name">
           <SavableInput aria-label="Last name" initialValue="Esmergül" onSaved={onSaved} />
         </SettingsRow>
         <SettingsRow label="Date of birth">
@@ -105,7 +105,7 @@ export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
             type="button"
             onClick={() => setBirthOpen((o) => !o)}
             className={[
-              "flex h-8 w-[202px] shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-2",
+              "flex h-8 w-[202px] max-w-full shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-2",
               "border border-border-button-default bg-background-primary-default shadow-xs",
               "transition-colors duration-150 ease hover:bg-background-primary-hover",
               "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
@@ -127,7 +127,7 @@ export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
         </SettingsRow>
       </SettingsCard>
 
-      <SettingsCard>
+      <SettingsCard responsive>
         <SettingsRow label="FanoQuench UI account">
           <Button variant="secondary" size="small" leadingIcon={RiExternalLinkLine}>
             Manage

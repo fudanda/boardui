@@ -25,12 +25,13 @@ type IconComponent = ComponentType<{
 }>;
 
 /** Grouped card — rows divide themselves with borders that respect pl-12. */
-export function SettingsCard({ className, children }: { className?: string; children: ReactNode }) {
+export function SettingsCard({ className, children, responsive }: { className?: string; children: ReactNode; responsive?: boolean }) {
   const localize = useTemplateCopy();
   return localize((
     <div data-slot="settings-card"
       className={cx(
         "flex w-full flex-col rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default ps-3",
+        responsive && "@container/profile min-w-0",
         className,
       )}
     >
@@ -51,10 +52,13 @@ export function SettingsSectionLabel({ className, children }: { className?: stri
 export function SettingsRow({
   label,
   description,
+  field,
   children,
 }: {
   label: string;
   description?: string;
+  /** Give data-entry controls the profile design width and stack in narrow cards. */
+  field?: boolean;
   children?: ReactNode;
 }) {
   const localize = useTemplateCopy();
@@ -63,15 +67,16 @@ export function SettingsRow({
       className={cx(
         "flex min-h-[52px] w-full items-center justify-between gap-4 py-2.5 pe-2.5",
         "border-b border-separator-border last:border-b-0",
+        "@max-sm/profile:flex-col @max-sm/profile:items-start @max-sm/profile:gap-2",
       )}
     >
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col wrap-anywhere">
         <p className="text-body-regular text-text-primary">{label}</p>
         {description && (
           <p className="text-body-2-regular text-text-secondary">{description}</p>
         )}
       </div>
-      {children}
+      {field ? <div className="w-[202px] max-w-full shrink-0 @max-sm/profile:w-full">{children}</div> : children}
     </div>
   ));
 }
@@ -97,7 +102,7 @@ export function SettingsValueField({
   return localize((
     <div
       className={cx(
-        "flex h-8 w-[202px] shrink-0 items-center gap-0.5 rounded-(--fanoquench-ui-menu-item-radius) bg-background-tertiary-default px-1.5",
+        "flex h-8 w-[202px] max-w-full shrink-0 items-center gap-0.5 rounded-(--fanoquench-ui-menu-item-radius) bg-background-tertiary-default px-1.5",
         className,
       )}
     >

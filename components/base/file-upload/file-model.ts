@@ -33,9 +33,9 @@ export function formatFileSize(bytes: number) {
   return (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10) + " " + unit;
 }
 
-export function fileProblem(file: Pick<File, "name" | "size">, extensions: readonly string[], maxBytes: number) {
+export function fileProblem(file: Pick<File, "name" | "size">, extensions: readonly string[] | undefined, maxBytes: number) {
   const dot = file.name.lastIndexOf(".");
-  if (dot < 1 || !extensions.some(ext => ext.toLowerCase() === file.name.slice(dot + 1).toLowerCase()))
+  if (extensions && (dot < 1 || !extensions.some(ext => ext.toLowerCase() === file.name.slice(dot + 1).toLowerCase())))
     return "Unsupported file format";
   if (file.size === 0) return "The selected file is empty";
   if (file.size > maxBytes) return "The file exceeds the size limit";
@@ -49,6 +49,8 @@ export type UploadTask = {
   status: "uploading" | "complete" | "cancelled" | "failed" | "rejected";
   error?: string;
   result?: FileEntry;
+  /** Host-side discard is still in flight. */
+  discarding?: boolean;
 };
 
 // Each attempt owns its signal. Aborted attempts cannot publish late progress or results.

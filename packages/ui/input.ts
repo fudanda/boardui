@@ -18,3 +18,8 @@ export * from "@/components/application/auth/sensitive";
 export { FileUpload, type FileUploadProps, type FileEntry, type Upload, type UploadTask } from "@/components/base/file-upload/file-upload";
 export * from "@/components/application/auth/access-tokens";
 export { NumberField, type NumberFieldProps } from "@/components/base/number-field/number-field";
+export { fileKind, formatFileSize, type FileKind } from "@/components/base/file-upload/file-model";
+export { FileBrowser, initialBrowser, type BrowserState, type FileBrowserProps } from "@/components/application/files/file-browser";
+export * from "@/components/application/files/file-items";
+export * from "@/components/application/files/preview";
+export * from "@/components/application/files/avatar-cropper";

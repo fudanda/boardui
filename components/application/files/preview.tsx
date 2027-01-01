@@ -7,7 +7,7 @@ import { ErrorState, LoadingState, Result } from "@/components/base/feedback/fee
 import { Modal, ModalBody, ModalHeader } from "@/components/base/modal/modal";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
-import type { FileEntry } from "./model";
+import { resolvePreview, type FileEntry } from "./model";
 
 export function Watermark({ text, children }: { text?: string; children: ReactNode }) {
   const id = useId();
@@ -108,7 +108,7 @@ export interface FilePreviewProps {
   images?: readonly FileEntry[];
   onImageChange?: (file: FileEntry) => void;
   /** Resolve a preview or signal expired access without exposing private data. */
-  load?: (file: FileEntry, signal: AbortSignal) => Promise<FileEntry>;
+  load?: (file: FileEntry, signal: AbortSignal) => Promise<FileEntry & { blob?: Blob }>;
   renderers?: Partial<Record<FileEntry["kind"], (file: FileEntry) => ReactNode>>;
 }
 
@@ -139,9 +139,10 @@ function PreviewContent({ file, load, renderers, images, onImageChange }: FilePr
     const { signal } = controller;
     resolve(undefined);
     const run = loader.current;
-    void Promise.resolve().then(() => run(request.current, signal)).then(
-      data => { if (!signal.aborted) resolve(data); },
-      () => { if (!signal.aborted) resolve("failed"); });
+    void Promise.resolve().then(() => run(request.current, signal))
+      .then(data => resolvePreview(data, signal))
+      .then(data => { if (!signal.aborted) resolve(data); },
+        () => { if (!signal.aborted) resolve("failed"); });
     return () => controller.abort();
   }, [attempt, needsLoad]);
   const item = needsLoad ? result : file;
@@ -152,6 +153,14 @@ function PreviewContent({ file, load, renderers, images, onImageChange }: FilePr
   if (render) return <>{render(item)}</>;
   if (item.kind === "text" && item.text != null)
     return <pre dir="auto" className="min-h-40 whitespace-pre-wrap wrap-anywhere text-body-regular text-text-primary">{item.text}</pre>;
+  if (item.kind === "video" && item.url)
+    return <video controls preload="metadata" aria-label={item.name} className="max-h-[65dvh] w-full" src={item.url} />;
+  if (item.kind === "audio" && item.url)
+    return <audio controls preload="metadata" aria-label={item.name} className="w-full min-w-0" src={item.url} />;
+  if (item.kind === "pdf" && item.url?.startsWith("blob:"))
+    return <object type="application/pdf" data={item.url} aria-label={item.name} className="h-[65dvh] w-full">
+      <Result status="empty" title={t("Preview unavailable for this format")} />
+    </object>;
   if (item.kind === "image") {
     const gallery = onImageChange && images?.some(image => image.id === item.id) ?
       images.map(image => image.id === item.id ? item : image) : [item];

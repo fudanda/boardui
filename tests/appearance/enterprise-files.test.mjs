@@ -4,7 +4,7 @@ import { dependencies } from "./inventory.mjs";
 import { localEntries, slugOf } from "../../components/application/docs/components-index.ts";
 import { translateChinese } from "../../components/foundations/language/messages.ts";
 import { fileKind, fileProblem, formatFileSize, runUpload } from "../../components/base/file-upload/file-model.ts";
-import { browse, toggleSelection, cropBounds } from "../../components/application/files/model.ts";
+import { browse, remotePage, resolvePreview, toggleSelection, cropBounds } from "../../components/application/files/model.ts";
 
 test("M7.11 controls are documented in Chinese and independent of routes, fixtures and frameworks", () => {
   const slugs = ["file-upload", "upload-queue", "file-attachment", "file-type-icon", "file-name-cell", "file-grid-card",
@@ -22,11 +22,16 @@ test("M7.11 controls are documented in Chinese and independent of routes, fixtur
 const task = { id: "1", file: new File(["ok"], "tiny.txt"), status: "uploading", progress: 0 };
 const entry = { id: "saved", name: "tiny.txt", kind: "text" };
 test("C85 rejects invalid files before a transfer and accepts the exact size limit", () => {
+  assert.equal(fileProblem(task.file, undefined, Infinity), undefined);
   assert.equal(fileProblem(task.file, ["TXT"], 2), undefined);
   assert.equal(fileProblem(task.file, ["txt"], 1), "The file exceeds the size limit");
   assert.equal(fileProblem(task.file, ["png"], 2), "Unsupported file format");
   assert.equal(fileProblem(new File([], "empty.txt"), ["txt"], 2), "The selected file is empty");
   assert.equal(formatFileSize(0), "0 B");
+  assert.equal(fileProblem(new File(["ok"], "README"), undefined, 2), undefined);
+  assert.equal(fileProblem(new File([], "README"), undefined, 2), "The selected file is empty");
+  assert.equal(fileProblem(task.file, undefined, 1), "The file exceeds the size limit");
+  assert.equal(fileProblem(task.file, [], 2), "Unsupported file format");
 });
 
 test("C86 only publishes bounded monotonic progress and one final record", async () => {
@@ -100,4 +105,45 @@ test("C96 square crop keeps both edges inside wide and tall sources at every zoo
     const { left, top, side } = cropBounds(w, 200, zoom, p, 1 - p);
     assert.ok(left >= 0 && top >= 0 && left + side <= w && top + side <= 200);
   }
+});
+
+test("A remote page preserves server order, opaque identifiers and breadcrumb labels", () => {
+  const files = [{ id: "b", name: "Z", kind: "image" }, { id: "a", name: "A", kind: "text" }];
+  const state = { query: "keyword not in file names", page: 3, folder: "2027/01" };
+  const remote = { total: 6, path: [{ id: "2027", name: "2027" }, { id: "2027/01", name: "Jan" }] };
+  const page = remotePage(files, state, 2, remote);
+  assert.deepEqual(page, { path: remote.path, rows: files, page: 3, pages: 3, total: 6 });
+  assert.equal(remotePage([], state, 2, { total: 0 }).page, 1);
+});
+
+test("A preview revokes only its own object URL and ignores a late result", async () => {
+  const request = new AbortController();
+  const blob = new Blob(["内容"], { type: "text/plain" });
+  const shared = URL.createObjectURL(blob);
+  try {
+    const entry = { kind: "image", id: "one", name: "A", url: shared };
+    const local = await resolvePreview({ ...entry, blob }, request.signal);
+    assert.notEqual(local.url, shared);
+    assert.equal((await fetch(local.url)).status, 200);
+    request.abort();
+    await assert.rejects(fetch(local.url));
+    assert.equal((await fetch(shared)).status, 200);
+    await assert.rejects(resolvePreview({ ...entry, blob }, request.signal), { name: "AbortError" });
+  } finally {
+    URL.revokeObjectURL(shared);
+  }
+});
+
+test("A PDF preview requires PDF content and text is decoded without creating an active URL", async () => {
+  const request = new AbortController();
+  const blob = new Blob(["<script>sample</script>"], { type: "text/html" });
+  const file = { id: "one", name: "notes.pdf", kind: "pdf" };
+  await assert.rejects(resolvePreview({ ...file, blob }, request.signal), /Invalid PDF/);
+  const text = await resolvePreview({ ...file, kind: "text", blob }, request.signal);
+  assert.equal(text.text, await blob.text());
+  assert.equal(text.url, undefined);
+  const pdf = await resolvePreview({ ...file, blob: new Blob(["%PDF-1.7"]) }, request.signal);
+  try {
+    assert.equal((await fetch(pdf.url)).headers.get("content-type"), "application/pdf");
+  } finally { request.abort(); }
 });
