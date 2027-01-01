@@ -1,33 +1,18 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { SearchField } from "@/components/base/search-field/search-field";
-import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { changeSelection, type Option } from "./model";
+
+export { SelectionList } from "@/components/base/selection-list/selection-list";
 
 export function SelectionSearch({ label, value, onChange }: { label: string; value: string; onChange: (text: string) => void }) {
   const t = useTranslate();
   return <SearchField value={value} onChange={onChange} size="small" shape="rounded"
     placeholder={t("Search") + " · " + label} clearLabel={t("Clear search")}
     onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />;
-}
-
-export function SelectionList({ label, query, children }: { label: string; query: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { progress, onScroll, reset } = useScrollFade();
-  useLayoutEffect(() => {
-    if (ref.current) ref.current.scrollTop = 0;
-    reset();
-  }, [query, reset]);
-  return <div className="relative min-w-0">
-    <div data-slot="selection-list" ref={ref} tabIndex={0} role="group" aria-label={label} onScroll={onScroll}
-      className="max-h-72 min-w-0 overflow-y-auto overscroll-contain rounded-xl p-1 outline-none [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-border-focus-ring">
-      {children}
-    </div>
-    <ScrollFade progress={progress} />
-  </div>;
 }
 
 export function SelectVisible({ rows, value, onChange, label, isReadOnly }: {

@@ -32,6 +32,22 @@
       "types": "./dist/packages/ui/button.d.ts",
       "import": "./dist/packages/ui/button.js"
     },
+    "./input": {
+      "types": "./dist/packages/ui/input.d.ts",
+      "import": "./dist/packages/ui/input.js"
+    },
+    "./select": {
+      "types": "./dist/packages/ui/select.d.ts",
+      "import": "./dist/packages/ui/select.js"
+    },
+    "./dropdown": {
+      "types": "./dist/packages/ui/dropdown.d.ts",
+      "import": "./dist/packages/ui/dropdown.js"
+    },
+    "./pagination": {
+      "types": "./dist/packages/ui/pagination.d.ts",
+      "import": "./dist/packages/ui/pagination.js"
+    },
     "./pro-table": {
       "types": "./dist/packages/ui/pro-table.d.ts",
       "import": "./dist/packages/ui/pro-table.js"

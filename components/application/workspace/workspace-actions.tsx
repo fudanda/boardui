@@ -6,7 +6,7 @@ import { Button, buttonStyles } from "@/components/base/buttons/button";
 import { Dropdown, DropdownPopover, DropdownTrigger } from "@/components/base/dropdown/dropdown";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { ProgressBar } from "@/components/base/progress/progress";
-import { SelectionList } from "@/components/application/organization/selection-list";
+import { SelectionList } from "@/components/base/selection-list/selection-list";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { cx } from "@/utils/cx";
 import type { NavigationState } from "./model";

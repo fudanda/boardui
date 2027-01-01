@@ -18,14 +18,28 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | Entry | Main API |
 | --- | --- |
 | `@fanoquench/ui/button` | Button, ButtonLink, buttonStyles |
+| `@fanoquench/ui/input` | Input, PasswordInput, PasswordStrength, SearchField, Checkbox |
+| `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode |
+| `@fanoquench/ui/dropdown` | Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownItem, DropdownDivider, ActionMenu, SplitButton |
+| `@fanoquench/ui/pagination` | Pagination |
 | `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference |
 | `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState |
-| `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationGroup |
+| `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
 | `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds |
 | `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
 | `@fanoquench/ui/feedback` | Banner, toast, Toaster |
 
 All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+
+### Controlled workspace
+
+Use `layouts` for the five supported navigation modes. Supply `selectedKey`, `layout` and `collapsed` to AppShell. Return `true` from `onSelect` when the router handles the request, including while a leave prompt is pending. The host owns the URL and permission checks. Remove inaccessible destinations from both the groups and the open tabs when authorization changes.
+
+Pass `<WorkspaceTabs {...workspace} onAction={handleAction} />` to the `tabs` slot. This includes the searchable TabSwitcher. The host should handle `fullscreen` and `refresh` itself. For other actions, `updateWorkspace(workspace, action)` computes a new `WorkspaceState` without mutating the original. Inspect `closeTargets(workspace.tabs, key, mode)` for dirty tabs before applying a close. Keep the current state and restore focus if the user cancels.
+
+Use `NavigationLayoutPicker` inside a CSS container for responsive choices. `OrganizationSwitcher` and `FavoriteMenus` take string keys. Keep the last confirmed selection until the host accepts a change. Set `pending` and `error` on the switcher while the request runs and if it fails.
+
+For a remote ProTable, pass the server page in `data` and the full count in `total`. This prevents a second round of sorting and paging. The separate Pagination control uses one-based `page` and `totalPages`. Use PasswordInput with `autoComplete="new-password"` for new credentials and its default `current-password` for sign-in.
 
 ### Controlled confirmation
 

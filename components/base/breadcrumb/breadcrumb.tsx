@@ -44,7 +44,7 @@ export interface BreadcrumbProps {
 export function Breadcrumb({
   children,
   path, maxItems = 4, renderLink,
-  "aria-label": ariaLabel = "Breadcrumb",
+  "aria-label": ariaLabel,
   className,
   ref,
 }: BreadcrumbProps) {
@@ -70,7 +70,7 @@ export function Breadcrumb({
   return (
     <nav data-slot="breadcrumb"
       ref={ref}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t("Breadcrumb")}
       className={cx(
         "flex w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,

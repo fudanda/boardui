@@ -25,6 +25,7 @@ for (const peer of Object.keys(pkg.peerDependencies)) {
 }
 
 const paths = { button: "Button", "pro-table": "ProTable", "pro-form": "ProForm",
+  input: "Input", select: "Select", dropdown: "Dropdown", pagination: "Pagination",
   "app-shell": "AppShell", appearance: "FanoQuenchUIProvider", modal: "Modal", feedback: "Banner" };
 const ui = await import(pkg.name);
 assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./styles.css", ...Object.keys(paths).map(key => "./" + key)].sort());
@@ -33,6 +34,50 @@ for (const [key, name] of Object.entries(paths)) {
   assert.equal(typeof child[name], "function");
   for (const [symbol, item] of Object.entries(child)) assert.equal(ui[symbol], item, symbol);
 }
+const shell = await import(pkg.name + "/app-shell");
+assert.deepEqual(shell.layouts, ["vertical", "horizontal", "mixed", "double", "grouped"]);
+const noop = () => {};
+const render = (element, locale = "zh-CN") => renderToStaticMarkup(
+  createElement(ui.FanoQuenchUIProvider, { locale }, element),
+);
+const tabs = [
+  { key: "home", label: "Home", pinned: true },
+  { key: "edit", label: "Edit", dirty: true },
+  { key: "view", label: "View" },
+];
+const workspace = { tabs, active: "edit" };
+const proposed = shell.updateWorkspace(workspace, { type: "close", key: "edit" });
+assert.equal(proposed.active, "view");
+assert.equal(workspace.active, "edit");
+assert.deepEqual(workspace.tabs.map(tab => tab.key), ["home", "edit", "view"]);
+assert.deepEqual(shell.closeTargets(tabs, "edit", "closeAll").map(tab => tab.key), ["edit", "view"]);
+const icon = () => null;
+const groups = [{ label: "Group", key: "group", icon, items: tabs.map(tab => ({ ...tab, icon })) }];
+for (const layout of shell.layouts) {
+  const html = render(createElement(shell.AppShell, { groups, layout, selectedKey: "edit",
+    breadcrumb: createElement(shell.Breadcrumb, { path: [tabs[0], tabs[1]] }),
+    headerActions: createElement(shell.FavoriteMenus, { items: tabs, value: [], onChange: noop, onSelect: noop }),
+    tabs: createElement(shell.WorkspaceTabs, { ...workspace, onAction: noop }),
+  }, "Page body"));
+  assert.ok(html.includes('data-layout="' + layout + '"'));
+  assert.match(html, /Page body/);
+  for (const label of ["工作区标签", "已打开的页面", "未保存", "关闭标签 · Edit", "标签操作", "面包屑", "收藏"]) {
+    assert.ok(html.includes('aria-label="' + label + '"'), label + " in " + layout);
+  }
+  assert.ok(!html.includes("关闭标签 · Home"));
+}
+const login = render(createElement(ui.PasswordInput, { label: "登录密码", name: "password" }));
+assert.match(login, /type="password"/);
+assert.match(login, /autoComplete="current-password"/i);
+assert.match(login, /aria-label="显示密码"/);
+assert.match(render(createElement(ui.PasswordInput, { label: "Password", visible: true }), "en-US"), /aria-label="Hide password"/);
+assert.match(render(createElement(ui.Pagination, { page: 2, totalPages: 5, onChange: noop })), /转到第 2 页/);
+assert.match(render(createElement(ui.TreeSelect, { label: "部门", nodes: [], value: null, onChange: noop })), /请选择/);
+assert.match(render(createElement(shell.OrganizationSwitcher, {
+  organizations: [{ key: "a", label: "A" }], value: "a", pending: true, onChange: noop,
+})), /正在切换组织…/);
+const picker = render(createElement(shell.NavigationLayoutPicker, { value: "vertical", onChange: noop }));
+for (const label of ["左侧", "顶部", "混合", "双列", "分组"]) assert.ok(picker.includes(label), label);
 const modal = await import(pkg.name + "/modal");
 const feedback = await import(pkg.name + "/feedback");
 assert.deepEqual(Object.keys(modal).sort(), ["AlertDialog", "Modal", "ModalBody", "ModalFooter", "ModalHeader"]);
@@ -65,6 +110,6 @@ for (const item of files) {
   const path = join(item.parentPath, item.name);
   assert.match(item.name, /^(styles\.css|[\w-]+\.(js|d\.ts))$/);
   const text = read(path);
-  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|\bnext\/|boardui|\bbui-|node_modules|\/templates\/|\/brand\//i, path);
+  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|organization)\//i, path);
 }
 console.log("Verified", pkg.name, pkg.version, files.length, "files and", Object.keys(pkg.exports).length, "entry points");

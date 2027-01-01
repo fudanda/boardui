@@ -8,7 +8,7 @@ import { Dropdown, DropdownItem, DropdownPopover, DropdownTrigger } from "@/comp
 import { SearchField } from "@/components/base/search-field/search-field";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
-import { SelectionList } from "@/components/application/organization/selection-list";
+import { SelectionList } from "@/components/base/selection-list/selection-list";
 import { cx } from "@/utils/cx";
 import { closeTargets, type CloseMode, type TabAction, type WorkspaceTab } from "./model";
 
@@ -33,7 +33,7 @@ export function TabSwitcher({ tabs, active, onSelect }: Tabs & { onSelect: (key:
     </DropdownTrigger>
     <DropdownPopover aria-label={title} placement="bottom end" className="max-w-[calc(100vw-2rem)]">
       <SearchField autoFocus value={query} onChange={search} onSubmit={() => { if (shown[0]) select(shown[0].key); }}
-        placeholder={title} size="small" shape="rounded" clearLabel={t("Clear search")} />
+        placeholder={title} aria-label={title} size="small" shape="rounded" clearLabel={t("Clear search")} />
       <SelectionList label={title} query={query}>
         {shown.map(tab => <DropdownItem key={tab.key} selected={tab.key === active} onSelect={() => select(tab.key)}>
           {tab.pinned && <RiPushpin2Line aria-hidden className="size-4 shrink-0" />}
