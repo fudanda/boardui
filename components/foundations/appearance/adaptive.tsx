@@ -15,7 +15,7 @@ const initial = { width: 1536, height: 900 };
 const Layout = createContext(resolveAdaptiveLayout(defaultAdaptiveSettings, initial.width, initial.height));
 
 export function useAdaptiveSettings() { return useContext(Settings); }
-export function useAdaptiveLayout() { return useContext(Layout); }
+export function useAdaptiveLayout(): AdaptiveLayout { return useContext(Layout); }
 
 // React Aria overlays can mount under body. Own only our variables and restore
 // the previous values (including host inline overrides) on unmount.

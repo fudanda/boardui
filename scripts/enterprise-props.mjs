@@ -1,5 +1,11 @@
 // Use only when the enterprise component has no source comment. Qualify ambiguous names.
 const descriptions = new Map([
+  ["UploadQueue.resumable", ["Use pause, resume and discard actions for resumable transfers.", "为可续传的任务显示暂停、继续和放弃上传操作。"]],
+  ["FileBrowser.hideSearch", ["Hide the built-in file search field.", "隐藏内置文件搜索框。"]],
+  ["FileBrowser.lockView", ["Hide the view switcher and keep the supplied view.", "隐藏视图切换控件，使用指定视图。"]],
+  ["FileBrowser.selectable", ["Allow file selection and bulk actions. Folders remain navigable.", "允许选择文件并进行批量操作，文件夹仍可进入。"]],
+  ["PolicyEditor.matches", ["Only show rules that match the host filter.", "只显示符合宿主筛选条件的规则。"]],
+  ["FormField.maxLength", ["Maximum number of characters allowed in the field.", "字段允许输入的最大字符数。"]],
   ["ImportDialog.allowPartial", ["Allow a file with errors to be submitted when the host can import valid rows independently.", "宿主支持逐行导入时，允许提交包含部分错误的文件。"]],
   ["ImportDialog.combinedResults", ["Combine created and updated records into a single success count.", "合并统计新增与更新成功的记录。"]],
   ["ImportDialog.onRetryFailed", ["Build a replacement file from failed rows only. A fresh preflight is required before confirmation.", "仅用失败行生成重试文件，重新预检后再确认导入。"]],

@@ -70,6 +70,8 @@ bun run build
 
 需要生成新候选时，在仓外准备新的空目录，执行 `npm pack ./packages/ui --ignore-scripts --json --pack-destination <目录>`。核对版本、归档名、完整性和文件清单，保留已有归档。更多验证入口见[外观测试说明](tests/appearance/README.md)。
 
+`bun run test:ui` 默认验证当前构建的公开包。复核归档时，在独立 npm 工程中安装该归档、版本匹配的 React 和 React DOM 以及对应的 `@types/react`、`@types/react-dom`。在本仓根目录执行 `node scripts/test-ui-consumer.mjs <独立工程目录>`，检查 NodeNext 与 Bundler 两种解析方式、全部公开入口的声明、样式导入和自适应布局。脚本使用本仓 TypeScript，在目标工程内创建临时测试目录，完成后自动清理，不改动其依赖。
+
 ## 上游和历史
 
 组件基于 Mertcan Dundar Esmergul 的 [BoardUI 免费源码](https://github.com/BoardUI/boardui)，保留 [MIT 许可](LICENSE)。上游 [Pro 条款](https://www.boardui.com/license) 与免费源码分开。真实的上游 CLI `npx boardui`、插件、技能和来源链接沿用原名。历史计划和验收记录描述原提交，按当时的版本阅读。

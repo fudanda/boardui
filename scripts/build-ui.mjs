@@ -106,6 +106,8 @@ if (/url\(|@import|@font-face|@source|boardui|\bbui-|agent-progress|ai-chat|\.la
   throw Error("Unexpected CSS resource or site rule");
 }
 files.set(join(dist, "styles.css"), styles);
+// Strict consumers can import the stylesheet for side effects without a global *.css shim.
+files.set(join(dist, "styles.d.ts"), "export {};\n");
 for (const target of Object.values(manifest.exports)) {
   for (const file of typeof target === "string" ? [target] : Object.values(target)) {
     if (!files.has(resolve(library, file))) throw Error("Missing export " + file);

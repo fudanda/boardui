@@ -78,7 +78,10 @@
       "types": "./dist/packages/ui/feedback.d.ts",
       "import": "./dist/packages/ui/feedback.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles.css"
+    }
   },
   "types": "./dist/packages/ui/index.d.ts"
 }

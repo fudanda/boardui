@@ -1,15 +1,30 @@
 // Run after build:ui. Only exercise the same public subpaths as a consuming app.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AccountMenu, DashboardShell, LockScreen, NavigationSearch, layouts } from "@fanoquench/ui/app-shell";
-import { FanoQuenchUIProvider, PreferencePanel, defaultAdaptiveSettings } from "@fanoquench/ui/appearance";
-import { MasterDetailLayout } from "@fanoquench/ui/page-layout";
+import { FanoQuenchUIProvider, PreferencePanel, defaultAdaptiveSettings, resolveAdaptiveLayout } from "@fanoquench/ui/appearance";
+import { ExtensionLayout, MasterDetailLayout, PluginCatalog } from "@fanoquench/ui/page-layout";
 import { Switch } from "@fanoquench/ui/input";
 import { HierarchyTable, menuIcons, TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
 
 const noop = () => {};
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(h(FanoQuenchUIProvider, { locale }, element));
+const css = readFileSync(new URL(import.meta.resolve("@fanoquench/ui/styles.css")), "utf8");
+for (const marker of [".h-dvh", "data-fq-layout", "--fq-page-gap", "--fq-sidebar-width", "--fq-row-height"]) {
+  assert.ok(css.includes(marker), "Missing adaptive styles: " + marker);
+}
+const laptop = resolveAdaptiveLayout(defaultAdaptiveSettings, 1366, 768);
+const short = resolveAdaptiveLayout(defaultAdaptiveSettings, 1366, 700);
+assert.equal(laptop.tier, "laptop");
+assert.equal(short.tier, laptop.tier);
+assert.ok(short.rowHeight < laptop.rowHeight);
+assert.ok(resolveAdaptiveLayout(defaultAdaptiveSettings, 390, 844).autoCollapse);
+const standalone = render(h(ExtensionLayout, { title: "Plugins", standalone: true, onBack: noop },
+  h(PluginCatalog, { label: "Extensions", items: [{ id: "notes", name: "Notes" }] })));
+assert.match(standalone, /extension-standalone[\s\S]*返回列表[\s\S]*Notes/);
+
 const icon = () => null;
 const items = [{ key: "overview", label: "Overview", icon }, { key: "issues", label: "Issues", icon }];
 const groups = [{ key: "home", label: "Home", icon, items }];

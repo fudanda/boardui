@@ -1,5 +1,16 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["If provided, this replaces every file action. Folder navigation remains available.", "提供此项后将替换所有文件操作，仍可进入文件夹。"],
+  ["Omit for the bundled in-memory browser. The host controls ordering and fetches the page.", "省略时使用内置的内存文件浏览器。提供后由宿主控制排序并加载当前页。"],
+  ["Accepted extensions without dots. Pass [] to leave format validation to the host.", "允许的扩展名，不含点号。传入 [] 时由宿主校验格式。"],
+  ["Discard a cancelled or failed transfer. Rejection retains the task for retry.", "移除已取消或失败的传输。操作失败时保留任务以便重试。"],
+  ["Observe queue snapshots, including cancelled, failed and discarded tasks.", "监听队列快照，包括已取消、失败和已移除的任务。"],
+  ["Summary fields followed by any caller-supplied sections.", "先显示摘要字段，再显示调用方提供的分区。"],
+  ["Edit the organization default alongside the per-user override policy.", "同时编辑组织默认值和用户个人覆盖策略。"],
+  ["Additional filters affect visibility only. Reset continues to include hidden rows.", "附加筛选仅影响显示范围，重置仍包含隐藏行。"],
+  ["Hide the filter for short rule sets, keeping every rule visible.", "规则较少时隐藏筛选器，显示全部规则。"],
+  ["Persistent actions outside the detail scroll region.", "固定在详情滚动区域外的操作。"],
+  ["Optional search or scope controls above the list.", "可选的列表顶部搜索或范围筛选控件。"],
   ["Redact matching property names recursively before display and copy.", "展示与复制前，递归脱敏匹配的属性名。"],
   ["Extra sensitive keys in addition to the standard log fields.", "标准日志字段之外，还需脱敏的属性名。"],
   ["Upload one file with progress and an abort signal.", "上传单个文件，接收进度回调和取消信号。"],

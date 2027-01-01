@@ -46,6 +46,7 @@ import { RadioGroup, Radio } from "@/components/base/radio/radio";
 import { RadioCard } from "@/components/base/radio/radio-card";
 import { SearchField } from "@/components/base/search-field/search-field";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+import { SelectionList } from "@/components/base/selection-list/selection-list";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Skeleton, SkeletonText } from "@/components/base/skeleton/skeleton";
 import { Slider, RangeSlider } from "@/components/base/slider/slider";
@@ -146,6 +147,11 @@ export function BaseGallery() {
           <Sample name="checkbox" title="复选">
             <Checkbox defaultSelected>共享给团队</Checkbox>
             <CheckboxCard title="更新通知" description="通过邮件接收" defaultSelected />
+          </Sample>
+          <Sample name="selection-list" title="成员选择">
+            <SelectionList label="项目成员" query="">
+              {people.map(person => <Checkbox key={person}>{person}</Checkbox>)}
+            </SelectionList>
           </Sample>
           <Sample name="radio" title="单选">
             <RadioGroup aria-label="可见范围" defaultValue="team">

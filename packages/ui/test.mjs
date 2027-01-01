@@ -184,6 +184,11 @@ const remote = {
   getRowId: row => row.id, total: 22, data: [{ id: "21", name: "Zulu" }, { id: "22", name: "Alpha" }],
 };
 const page = render(createElement(ui.ProTable, remote));
+// The implicit compact Table and adaptive ProTable use distinct CSS scopes.
+const tableTag = page.match(/<table\b[^>]*>/)?.[0] ?? "";
+assert.match(tableTag, /fanoquench-ui-pro-table/);
+assert.match(tableTag, /data-size="(?:sm|md)"/);
+assert.doesNotMatch(tableTag, /data-auto-size/);
 assert.match(page, /Zulu[\s\S]*Alpha/);
 assert.ok(!page.includes("内部字段"));
 assert.deepEqual(ui.enterpriseColumns.map(c => c.id), ["name", "source", "status", "actions"]);

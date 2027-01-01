@@ -1,5 +1,6 @@
 import { presets } from "../../styles/presets/presets.ts";
 import assert from "node:assert/strict";
+import postcss from "postcss";
 import { dependencies, directories, inventory, read } from "./inventory.mjs";
 
 const groups = {};
@@ -24,10 +25,11 @@ for (const name of directories) {
     .map(line => line.trim()).filter(line => line.endsWith(";"));
   manifest[name] = { group: groups[name], slots: parts(own), variants, files, packages };
 }
-// Shared table styles also target ProTable, which hosts the editable form cells.
+// Shared styles also target editable cells in ProTable and adaptive settings in the preferences drawer.
 for (const file of dependencies([
   "components/application/pro-table/editable-table.tsx",
   "components/application/pro-form/fields.tsx",
+  "components/application/settings/settings-appearance.tsx",
 ]).files) all.add(file);
 const source = [...all].map(read).join("\n");
 const slots = new Set(parts(source));
@@ -52,17 +54,24 @@ for (const { id, entry } of presets) {
   const css = shared + "\n" + extra;
   for (const slot of parts(css)) assert.ok(slots.has(slot), id + " missing slot " + slot);
   const defined = definitions(css);
-  const graph = new Map();
-  for (const [, name, value] of css.matchAll(/(--fanoquench-ui-[\w-]+):\s*([^;}]+)/g)) {
-    if (/^-?[\d.]+$/.test(value)) assert.ok(["0", "1"].includes(value), "unexpected unitless " + name);
-    graph.set(name, new Set([...(graph.get(name) ?? []), ...tokens(value)]));
-  }
-  function check(name, path = []) {
+  // A compact Table with implicit size and a ProTable with explicit size cannot
+  // share a declaration scope. Check both graphs, including every shared token.
+  const implicit = new Map();
+  const explicit = new Map();
+  postcss.parse(css).walkDecls(/^--fanoquench-ui-/, ({ prop, value, parent }) => {
+    if (/^-?[\d.]+$/.test(value)) assert.ok(["0", "1"].includes(value), "unexpected unitless " + prop);
+    const selector = parent.selector ?? "";
+    const targets = selector.includes('[data-slot="table"][data-auto-size]') ? [implicit] :
+      selector.endsWith(" .fanoquench-ui-pro-table") ? [explicit] : [implicit, explicit];
+    for (const graph of targets) graph.set(prop, new Set([...(graph.get(prop) ?? []), ...tokens(value)]));
+  });
+  function check(graph, name, path = []) {
     assert.ok(!path.includes(name), id + " cyclic reference " + [...path, name].join(" -> "));
-    for (const ref of graph.get(name) ?? []) check(ref, [...path, name]);
+    for (const ref of graph.get(name) ?? []) check(graph, ref, [...path, name]);
   }
   for (const name of tokens(css + source)) {
-    check(name);
+    check(implicit, name);
+    check(explicit, name);
     const fallback = (css + source).includes("var(" + name + ",");
     const runtime = source.includes('"' + name + '"') || source.includes(name + ":");
     assert.ok(defined.has(name) || fallback || runtime, id + " unknown token " + name);

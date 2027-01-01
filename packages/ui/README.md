@@ -22,15 +22,23 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode |
 | `@fanoquench/ui/dropdown` | Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownItem, DropdownDivider, ActionMenu, SplitButton |
 | `@fanoquench/ui/pagination` | Pagination |
-| `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination, QueryFilter, KeywordInput, FilterSelect, StatusSelect, ActiveFilters, SearchToolbar, FilterChip |
-| `@fanoquench/ui/page-layout` | PageContainer, MasterDetailLayout, SplitPane, PaneLayout, NavListPanel, NavListItem, SectionNavigation, ScrollRegion |
-| `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState, ControlledProFormProps, FormHandler, FieldErrors |
-| `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
-| `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds |
+| `@fanoquench/ui/pro-table` | ProTable, EnterpriseTable, HierarchyTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination, QueryFilter, KeywordInput, FilterSelect, StatusSelect, ActiveFilters, SearchToolbar, FilterChip |
+| `@fanoquench/ui/page-layout` | PageContainer, ExtensionLayout, PluginCatalog, UserDirectory, ChartPanel, MasterDetailLayout, SplitPane, PaneLayout, NavListPanel, NavListItem, SectionNavigation, ScrollRegion |
+| `@fanoquench/ui/pro-form` | ProForm, FormField, EnterpriseForm, EntityReference, SchemaForm, ModalForm, DrawerForm, FormState, ControlledProFormProps, FormHandler, FieldErrors |
+| `@fanoquench/ui/app-shell` | AppShell, DashboardShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
+| `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds, PreferencesDrawer, PreferencePanel, useAdaptiveLayout, defaultAdaptiveSettings, resolveAdaptiveLayout |
 | `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
 | `@fanoquench/ui/feedback` | Avatar, Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster |
 
 All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+
+### Adaptive layout and extensions
+
+Import `@fanoquench/ui/styles.css` once as shown above. The stylesheet has a side-effect-only declaration for strict TypeScript consumers. The package exposes ESM and declarations for both Bundler and NodeNext resolution.
+
+`FanoQuenchUIProvider` already supplies the adaptive context. Pass its `adaptive` prop to control settings. Use `useAdaptiveLayout()` inside the provider for the measured layout. Auto mode uses viewport CSS pixels, with separate density adjustments for short screens. Avoid scaling the document or adding a second provider.
+
+Use `ExtensionLayout` inside a height-bounded workspace or set `standalone` for a viewport-sized page. A detail route can pass `onBack` to show the localized return action. The host owns navigation, data, permissions and actions. Compose `PluginCatalog` with host-provided items or combine `ProTable`, `EntityReference`, `ChartPanel`, `Descriptions` and `DrawerForm` for record details. Demo routes and sample data stay outside the package.
 
 ### Server pages and details
 
