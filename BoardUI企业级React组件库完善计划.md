@@ -1294,9 +1294,11 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 
 2027-01-01 · `@fanoquench/ui@0.1.0-beta.1` · 仅本地打包。新增 `/page-layout`，扩充 `/feedback`、`/input` 和 `/pro-table`。[公开入口与用法](packages/ui/README.md)包含服务端分页示例。组件库沿用现有依赖，未引入登录页、会话操作或示例账号。
 
-1. 使用 Node 24.21.0 执行 `node scripts/build-ui.mjs` 和 `node packages/ui/test.mjs`。在空目录 `out/m82a` 用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m82a`。归档 `out/m82a/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `e68b3caa90d8db4b652f337f689515cbe85588c7431c595338d44a849984cb48`。
+1. 使用 Node 24.21.0 执行 `node scripts/build-ui.mjs` 和 `node packages/ui/test.mjs`。在空目录 `out/m82a-controlled` 用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m82a-controlled`。受控表单归档 `out/m82a-controlled/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `ce3e3a69f78e8a6ea0de83c0fed42b799ed3c847c7dbff55db20a5116c8d5167`。首轮归档 `e68b3caa` 未包含双草稿支持。
 2. 类型检查、文档生成及 181 项单元测试通过。独立临时工程按锁文件离线安装归档，核验 14 个公开入口、197 个构建文件与 React、React DOM 19.3.1 各一个实例。服务端渲染覆盖第 3 页不重复排序或分页、列显隐偏好、空态重试、终端与字典值、文本域和主从布局。
 3. 平台按权限和企业范围管理查询、变更与偏好。ProTable 的 `total` 指服务端总数，`data` 只含本页记录。MasterDetailLayout 的 `select` 在窄屏会切换到详情，切换字典前由宿主确认未保存更改。页面交互、授权及双库验收以平台记录为准。
+
+**A2 双草稿**　ProForm 通过 `values` 和 `onValuesChange` 接受外部草稿。宿主维护 `initialValues`、`dirty` 和 `saving`，按 `recordKey` 切换当前编辑记录。支持独立页脚按钮、异步校验、字段错误聚焦和自定义操作。受控模式由宿主处理离开确认。原有自管表单保留加载、重置、保存和离开确认。展示站的“保存草稿”示例可在两份记录间切换。已用独立安装的归档在 jsdom 验证外部提交、字段聚焦、切换时中止校验和保存基线，浏览器联验另记。
 
 <a id="m8-handoff"></a>
 

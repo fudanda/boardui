@@ -7,7 +7,7 @@ import { Drawer } from "@/components/base/drawer/drawer";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { cx } from "@/utils/cx";
-import { Form, useFormControls, type FormProps, type FormGuard } from "./form";
+import { Form, useFormControls, type ControlledFormProps, type FormProps, type FormGuard, type FormState } from "./form";
 
 export function FormActions({ saveLabel, showReset = true, compact = false }: {
   saveLabel?: string; showReset?: boolean; compact?: boolean;
@@ -30,13 +30,33 @@ export function FormActions({ saveLabel, showReset = true, compact = false }: {
   </div>;
 }
 
-export type ProFormProps<T extends object> = FormProps<T> & {
+type ManagedProFormProps<T extends object> = FormProps<T> & {
   saveLabel?: string;
   showReset?: boolean;
   inOverlay?: boolean;
 };
 
-export function ProForm<T extends object>({ saveLabel, showReset, children, inOverlay, className, ...props }: ProFormProps<T>) {
+export type ControlledProFormProps<T extends object> = ControlledFormProps<T> & {
+  fieldsClassName?: string;
+  /** Leave empty to submit from a button outside the form via form={id}. */
+  actions?: (form: FormState<T>) => React.ReactNode;
+};
+
+export type ProFormProps<T extends object> = ManagedProFormProps<T> | ControlledProFormProps<T>;
+
+export function ProForm<T extends object>(options: ProFormProps<T>) {
+  if ("values" in options) {
+    const { children, actions, className, fieldsClassName, ...controlled } = options;
+    return <Form {...controlled} className={cx("flex min-h-0 flex-col gap-5", className)}>
+      {form => <>
+        <div key={form.revision} inert={form.busy} className={cx("grid min-w-0 grid-cols-1 gap-5", fieldsClassName)}>
+          {children(form)}
+        </div>
+        {actions?.(form)}
+      </>}
+    </Form>;
+  }
+  const { saveLabel, showReset, children, inOverlay, className, ...props } = options;
   return <Form {...props} className={cx("flex min-h-0 flex-col", inOverlay ? "flex-1 gap-2" : "gap-5", className)}>
     {form => {
       const fields = <div key={form.revision} inert={form.busy} className="grid min-w-0 grid-cols-1 gap-5">
@@ -51,7 +71,7 @@ export function ProForm<T extends object>({ saveLabel, showReset, children, inOv
   </Form>;
 }
 
-export type OverlayFormProps<T extends object> = Omit<ProFormProps<T>, "inOverlay" | "guardRef" | "label"> & {
+export type OverlayFormProps<T extends object> = Omit<ManagedProFormProps<T>, "inOverlay" | "guardRef" | "label"> & {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;

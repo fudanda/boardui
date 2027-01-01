@@ -37,6 +37,17 @@ for (const entry of localEntries) {
     }
   }
   assert.ok(!JSON.stringify(doc.props).includes(process.cwd().replaceAll("\\", "/")), slug);
+  if (slug === "form" || slug === "pro-form") {
+    const props = new Map(doc.props.map(prop => [prop.name, prop]));
+    assert.equal(props.get("onSubmit")?.required, true);
+    for (const name of ["values", "onValuesChange", "onRequestLeave", "submitDisabled", "load", "guardRef", "onSaved"]) {
+      assert.equal(props.get(name)?.required, false, slug + "." + name);
+    }
+    if (slug === "pro-form") {
+      assert.equal(props.get("actions")?.required, false);
+      assert.match(doc.snippets["Save draft"], /onValuesChange=/);
+    }
+  }
   if (slug === "sidebar") {
     assert.equal(doc.name, "NavigationLayout");
     assert.equal(doc.alternatives[0].name, "DashboardSidebar");

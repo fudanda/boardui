@@ -336,6 +336,7 @@ const descriptions = new Map([
   ["Show connected trunks and curved branches beside nested rows.", "在嵌套行旁显示连接主干和弧形分支。"],
   ["Medium rows are 36px tall; small rows are 32px.", "中号行高 36px，小号行高 32px。"],
   ["Change the key to start a new record and cancel outstanding work.", "切换记录键会重建表单并停止旧记录的未完成请求。"],
+  ["Leave empty to submit from a button outside the form via form={id}.", "省略时可通过表单外部带有 form={id} 的按钮提交。"],
   ["UTC ISO timestamp or null. Input and display use the specified IANA zone.", "值为 UTC 时间戳（ISO 格式）或空值，输入与显示均采用指定的 IANA 时区。"],
 ]);
 

@@ -24,7 +24,7 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | `@fanoquench/ui/pagination` | Pagination |
 | `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination |
 | `@fanoquench/ui/page-layout` | MasterDetailLayout, SplitPane, PaneLayout |
-| `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState |
+| `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState, ControlledProFormProps, FormHandler, FieldErrors |
 | `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
 | `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds |
 | `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
@@ -57,6 +57,34 @@ export function Sessions(props: PageProps) {
 ```
 
 For a master/detail editor, supply `selectedKey`, `onSelectionChange` and `master={select => …}` to MasterDetailLayout. After confirming any pending edits, call `select(key)` to open the detail pane on compact screens. Use stable record IDs, including when filters change. Use the form guard before closing a draft. Supply a visible label for Textarea, and pass an optional `label` to SessionClientTag to override the localized device name.
+
+### Controlled drafts
+
+Supply `values` and `onValuesChange` to keep drafts in the host. Use a unique `recordKey` for each editor session. Switching records aborts outstanding validation and signals the submit handler. The host keeps the current record and its saved baseline, including on failed submissions. Only the host installs navigation and unload guards.
+
+```tsx
+import { useId } from "react";
+import { Button } from "@fanoquench/ui/button";
+import { ProForm, FormField, type ControlledProFormProps } from "@fanoquench/ui/pro-form";
+
+type Draft = { name: string };
+type EditorProps = Omit<ControlledProFormProps<Draft>, "id" | "children" | "actions">;
+
+export function Editor(props: EditorProps) {
+  const id = useId();
+  return <>
+    <ProForm {...props} id={id}>
+      {form => <FormField name="name" label="名称" required value={form.values.name}
+        onChange={name => form.patch({ name })} />}
+    </ProForm>
+    <Button form={id} type="submit" pending={props.saving} disabled={props.submitDisabled}>保存</Button>
+  </>;
+}
+```
+
+Use an external footer as above, or provide `actions={form => …}` to render custom controls. No default buttons are inserted in controlled mode. The host can override `dirty`, set `saving`, supply `errors` and `message`, and handle `onRequestLeave` and `onReset`. Without an override, reset requests `initialValues` through `onValuesChange`. Set `submitDisabled` to block implicit submission too.
+
+`validate` and `onSubmit` receive the current values and an AbortSignal. Return nothing for success or `{ fields, message }` for errors, synchronously or via a promise. Use field names matching the error keys. FormField reads the form state automatically. For a custom input, bind its value, invalid state and error text from the render callback. Use `formRef` and `onFocusCapture` to restore focus after a host-owned prompt.
 
 ### Controlled workspace
 

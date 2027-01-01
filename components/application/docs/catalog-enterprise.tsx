@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { JsonViewer, LogDetail, Timeline } from "@/components/application/analytics/records";
 import { ChartPanel, ChartState, DataBar, StatCard, StatGrid } from "@/components/application/analytics/presentation";
 import { AreaChart, BarChart, LineChart, MixedChart } from "@/components/application/analytics/series";
@@ -1060,6 +1060,27 @@ export const enterpriseSamples = {
           <output className="text-body-2-regular text-text-secondary">{t("Save attempts")} · {attempts} {saved && t("Saved") + " · " + saved}</output>
         </>}
       </ProForm>;
+    },
+    "Save draft": function Example() {
+      const t = useTranslate();
+      const id = useId();
+      const [record, switchTo] = useState<"A" | "B">("A");
+      const [saved, save] = useState({ A: { name: "" }, B: { name: "" } });
+      const [drafts, edit] = useState(saved);
+      return <div className="grid gap-4">
+        <ProForm id={id} recordKey={record} label={t("Draft") + " · " + record}
+          initialValues={saved[record]} values={drafts[record]}
+          onValuesChange={next => edit(all => ({ ...all, [record]: next }))}
+          onSubmit={next => save(all => ({ ...all, [record]: next }))}>
+          {form => <FormField name="name" label={t("Name") + " · " + record} required
+            value={form.values.name} onChange={name => form.patch({ name })} />}
+        </ProForm>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => switchTo(record === "A" ? "B" : "A")}>{t("Switch record")}</Button>
+          <Button type="submit" form={id}>{t("Save draft")}</Button>
+        </div>
+        <output>{t("Saved")} · {saved[record].name || "—"}</output>
+      </div>;
     },
     "Loading details": function Example() {
       const t = useTranslate();

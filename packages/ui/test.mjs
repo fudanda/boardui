@@ -133,6 +133,58 @@ const editor = render(createElement(ui.ProForm, {
   label: "元数据", value: form.values.meta, onChange: meta => form.patch({ meta }),
 })));
 assert.match(editor, /元数据[\s\S]*<textarea[^>]*>{}<\/textarea>[\s\S]*保存/);
+const draft = { name: "A", count: 0 };
+const baseline = { name: "Original", count: 0 };
+const changes = [];
+const submitted = [];
+let proceed;
+const host = {
+  id: "draft-form", label: "编辑", recordKey: "a", values: draft, initialValues: baseline,
+  onValuesChange: next => changes.push(next), onRequestLeave: leave => { proceed = leave; },
+  onSubmit: async (row, signal) => { assert.equal(signal.aborted, false); submitted.push(row); },
+};
+function controlledEditor(options = {}) {
+  let state;
+  const html = render(createElement(ui.ProForm, { ...host, ...options }, form => {
+    state = form;
+    return createElement(ui.FormField, {
+      label: "名称", name: "name", value: form.values.name, onChange: name => form.patch({ name }),
+    });
+  }));
+  return { html, state };
+}
+const first = controlledEditor({ errors: { name: "名称重复" }, message: "请检查" });
+assert.match(first.html, /<form[^>]*id="draft-form"/);
+assert.match(first.html, /请检查[\s\S]*名称重复/);
+assert.doesNotMatch(first.html, /form-actions|type="submit"|alertdialog/);
+assert.equal(first.state.dirty, true);
+first.state.patch({ name: "edited" });
+assert.deepEqual(changes, [{ name: "edited", count: 0 }]);
+assert.equal(first.state.values, draft);
+let left = false;
+first.state.requestLeave(() => { left = true; });
+assert.equal(left, false);
+proceed();
+assert.equal(left, true);
+const second = controlledEditor({ recordKey: "b", values: { name: "B", count: 1 }, dirty: false,
+  actions: () => createElement(ui.Button, { type: "submit" }, "提交草稿") });
+assert.equal(second.state.dirty, false);
+assert.match(second.html, /value="B"[\s\S]*提交草稿/);
+await Promise.all([second.state.submit(), second.state.submit()]);
+assert.deepEqual(submitted, [{ name: "B", count: 1 }]);
+assert.equal(changes.length, 1);
+assert.equal(second.state.initialValues, baseline);
+for (const blocked of [{ saving: true }, { mode: "read" }]) {
+  const { state } = controlledEditor(blocked);
+  state.patch({ name: "ignored" });
+  state.reset();
+  await state.submit();
+}
+await controlledEditor({ submitDisabled: true }).state.submit();
+assert.equal(changes.length, 1);
+assert.equal(submitted.length, 1);
+first.state.reset();
+assert.deepEqual(changes.at(-1), baseline);
 const panes = render(createElement(ui.MasterDetailLayout, {
   master: () => "字典列表", selectedKey: "entry", detailTitle: "字典项", onSelectionChange: noop,
 }, "详情"));

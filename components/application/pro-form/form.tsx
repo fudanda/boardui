@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect,
-  useRef, useState, type ReactNode, type Ref } from "react";
+  useRef, useState, type FocusEventHandler, type ReactNode, type Ref } from "react";
 import { Form as AriaForm } from "react-aria-components";
 import { Button } from "@/components/base/buttons/button";
 import { Banner } from "@/components/base/feedback/feedback";
@@ -10,7 +10,7 @@ import { useTranslate } from "@/components/foundations/template-copy/template-co
 import { cx } from "@/utils/cx";
 import { hasErrors, omitErrors, sameValues, submitValues, type FieldErrors, type FormHandler } from "./model";
 
-export type { FormErrors, FormHandler, FormResult } from "./model";
+export type { FieldErrors, FormErrors, FormHandler, FormResult } from "./model";
 export type FormGuard = { requestLeave: (leave: () => void) => void };
 type Registration = { node: HTMLElement; check: () => string | undefined; reveal: () => void };
 type FormControls = FormGuard & {
@@ -29,6 +29,8 @@ export function useFormControls() {
 
 export type FormState<T> = FormControls & {
   values: T;
+  initialValues: T;
+  submit: () => Promise<void>;
   revision: number;
   replace: (next: T) => void;
   patch: (changes: Partial<T>, clearKeys?: string[]) => void;
@@ -37,6 +39,9 @@ export type FormState<T> = FormControls & {
 
 export interface FormProps<T extends object> {
   label: string;
+  id?: string;
+  formRef?: Ref<HTMLFormElement>;
+  onFocusCapture?: FocusEventHandler<HTMLFormElement>;
   /** Change the key to start a new record and cancel outstanding work. */
   recordKey?: string;
   initialValues: T;
@@ -53,27 +58,51 @@ export interface FormProps<T extends object> {
   className?: string;
 }
 
-export function Form<T extends object>(props: FormProps<T>) {
+/** The host owns the record, saved baseline, submission result and leave policy. */
+export type ControlledFormProps<T extends object> = Omit<FormProps<T>, "load" | "toSavedValues" | "onSaved" | "guardRef"> & {
+  values: T;
+  onValuesChange: (values: T) => void;
+  saving?: boolean;
+  dirty?: boolean;
+  submitDisabled?: boolean;
+  errors?: FieldErrors;
+  message?: string;
+  onRequestLeave?: FormGuard["requestLeave"];
+  onReset?: () => void;
+};
+
+export function Form<T extends object>(props: FormProps<T> | ControlledFormProps<T>) {
   return <RecordForm key={props.recordKey} {...props} />;
 }
 
-function RecordForm<T extends object>({ label, initialValues, load, validate, onSubmit, toSavedValues, onSaved, onCancel,
-  guardRef, children, mode = "edit", className }: FormProps<T>) {
+function RecordForm<T extends object>(props: FormProps<T> | ControlledFormProps<T>) {
+  const { id, formRef, onFocusCapture, label, initialValues, validate, onSubmit, onCancel, children, mode = "edit", className } = props;
+  const controlled = "values" in props ? props : undefined;
+  const managed = "values" in props ? undefined : props;
+  const load = managed?.load;
   const t = useTranslate();
-  const [original, setOriginal] = useState(initialValues);
-  const [values, setValues] = useState(initialValues);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [baseline, setOriginal] = useState(initialValues);
+  const [draft, setValues] = useState(initialValues);
+  const [issues, setErrors] = useState<FieldErrors>({});
+  const [failure, setMessage] = useState("");
+  const [pending, setBusy] = useState(false);
+  const original = controlled ? initialValues : baseline;
+  const values = controlled?.values ?? draft;
+  const errors = controlled?.errors ? { ...issues, ...controlled.errors } : issues;
+  const message = controlled?.message || failure;
+  const busy = pending || !!controlled?.saving;
   const [revision, bump] = useState(0);
   const [loadState, setLoadState] = useState(load ? "loading" : "ready");
   const [attempt, retry] = useState(0);
   const [leave, setLeave] = useState<() => void>();
   const fields = useRef(new Map<string, Registration>());
   const submission = useRef<AbortController | null>(null);
+  const element = useRef<HTMLFormElement>(null);
+  useImperativeHandle(formRef, () => element.current!, []);
   const notice = useRef<HTMLDivElement>(null);
   const readOnly = mode === "read";
-  const dirty = !sameValues(values, original);
+  const dirty = controlled?.dirty ?? !sameValues(values, original);
+  const warnBeforeUnload = !controlled && dirty;
   const register = useCallback((name: string, field: Registration) => {
     fields.current.set(name, field);
     return () => { fields.current.delete(name); };
@@ -102,46 +131,60 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
   }, [attempt]);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!warnBeforeUnload) return;
     function warn(event: BeforeUnloadEvent) {
       event.preventDefault();
       event.returnValue = true;
     }
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [warnBeforeUnload]);
 
   function reset() {
-    if (submission.current) return;
+    if (submission.current || controlled?.saving || (controlled && readOnly)) return;
     bump(value => value + 1);
-    setValues(original);
+    if (!controlled) setValues(original);
+    else if (controlled.onReset) controlled.onReset();
+    else controlled.onValuesChange(original);
     setMessage("");
     setErrors({});
   }
   function requestLeave(action: () => void) {
-    if (submission.current) return;
+    if (submission.current || controlled?.saving) return;
+    if (controlled) {
+      if (controlled.onRequestLeave) controlled.onRequestLeave(action);
+      else action();
+      return;
+    }
     if (dirty) setLeave(() => action);
     else action();
   }
   function replace(next: T) {
-    if (submission.current) return;
+    if (submission.current || controlled?.saving || (controlled && readOnly)) return;
+    if (controlled) {
+      setMessage("");
+      setErrors({});
+      controlled.onValuesChange(next);
+      return;
+    }
     reset();
     setOriginal(next);
     setValues(next);
   }
-  useImperativeHandle(guardRef, () => ({ requestLeave }));
+  useImperativeHandle(managed?.guardRef, () => ({ requestLeave }));
 
   function clearNames(names: string[]) {
     setMessage("");
     setErrors(previous => omitErrors(previous, names));
   }
   function patch(changes: Partial<T>, clearKeys = Object.keys(changes)) {
-    if (submission.current || readOnly) return;
-    setValues(previous => ({ ...previous, ...changes }));
+    if (submission.current || controlled?.saving || readOnly) return;
+    if (controlled) controlled.onValuesChange({ ...values, ...changes });
+    else setValues(previous => ({ ...previous, ...changes }));
     clearNames(clearKeys);
   }
   async function submit() {
-    if (submission.current || readOnly || leave || loadState !== "ready") return;
+    if (submission.current || controlled?.saving || controlled?.submitDisabled || readOnly || leave || loadState !== "ready") return;
     const request = new AbortController();
     submission.current = request;
     let saved = values;
@@ -155,19 +198,20 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
       if (hasErrors(result)) {
         const issues = result.fields ?? {};
         setErrors(issues);
-        const target = Array.from(fields.current).filter(([key]) => Object.hasOwn(issues, key) && issues[key])
-          .map(([, field]) => field).sort((a, b) => a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1)[0];
+        const target = firstInvalidField(element.current, fields.current, issues);
         setMessage(result.message || (target ? "" : Object.values(issues).find(Boolean) || t("Save failed. Try again.")));
-        target?.reveal();
+        target?.reveal?.();
         requestAnimationFrame(() => {
           if (request.signal.aborted) return;
-          const node = target?.node.querySelector<HTMLElement>('input:not([type="hidden"],:disabled),textarea,button:not(:disabled),[tabindex="0"]') ?? notice.current;
+          const node = target?.node.matches("input,textarea,select") ? target.node :
+            target?.node.querySelector<HTMLElement>('input:not([type="hidden"],:disabled),textarea,button:not(:disabled),[tabindex="0"]') ?? notice.current;
           node?.focus({ preventScroll: true });
           node?.scrollIntoView({ block: "nearest" });
         });
         return;
       }
-      saved = toSavedValues?.(values) ?? values;
+      if (controlled) return;
+      saved = managed?.toSavedValues?.(values) ?? values;
       setOriginal(saved);
       setValues(saved);
     } catch {
@@ -182,13 +226,15 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
         setBusy(false);
       }
     }
-    onSaved?.(saved);
+    managed?.onSaved?.(saved);
   }
-  const form = { values, revision, replace, mode, readOnly, patch, errors, busy, dirty, register, reset, requestLeave,
+  const form = { values, initialValues: original, submit, revision, replace, mode, readOnly, patch, errors, busy, dirty, register, reset, requestLeave,
     clear: (name: string) => clearNames([name]), cancel: () => requestLeave(onCancel ?? reset) };
 
   return <FormContext.Provider value={form}>
-    <AriaForm aria-label={label} data-slot="enterprise-form" aria-busy={busy || loadState === "loading"}
+    <AriaForm id={id} ref={element} {...{ onFocusCapture }} aria-label={label} data-slot="enterprise-form"
+      aria-busy={busy || loadState === "loading"} validationErrors={controlled ? errors : undefined}
+      onReset={controlled ? event => { event.preventDefault(); reset(); } : undefined}
       className={cx("min-w-0", className)} validationBehavior="aria" onSubmit={event => {
         event.preventDefault();
         void submit();
@@ -200,9 +246,24 @@ function RecordForm<T extends object>({ label, initialValues, load, validate, on
           <Button variant="secondary" onClick={() => retry(value => value + 1)}>{t("Retry")}</Button>
         </div> : children(form)}
     </AriaForm>
-    <AlertDialog isOpen={!!leave} onOpenChange={open => { if (!open) setLeave(undefined); }}
+    {!controlled && <AlertDialog isOpen={!!leave} onOpenChange={open => { if (!open) setLeave(undefined); }}
       title={t("Discard unsaved changes?")} description={t("Your edits will be lost.")}
       cancelLabel={t("Keep editing")} confirmLabel={t("Discard changes")}
-      onConfirm={() => { reset(); leave?.(); }} />
+      onConfirm={() => { reset(); leave?.(); }} />}
   </FormContext.Provider>;
+}
+
+function firstInvalidField(root: HTMLFormElement | null, registered: Map<string, Registration>, errors: FieldErrors) {
+  const candidates: { node: HTMLElement; reveal?: () => void }[] = [];
+  for (const [name, field] of registered) {
+    if (Object.hasOwn(errors, name) && errors[name]) candidates.push(field);
+  }
+  // Include named inputs outside FormField without bypassing collapsed sections' reveal callbacks.
+  for (const node of root?.querySelectorAll<HTMLElement>(
+    'input[name]:not([type="hidden"],:disabled),textarea[name]:not(:disabled),select[name]:not(:disabled)',
+  ) ?? []) {
+    const name = node.getAttribute("name")!;
+    if (!registered.has(name) && Object.hasOwn(errors, name) && errors[name]) candidates.push({ node });
+  }
+  return candidates.sort((a, b) => a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1)[0];
 }

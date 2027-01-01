@@ -38,11 +38,21 @@ function propsOf(symbol) {
   }
   const type = checker.getTypeOfSymbolAtLocation(param, symbol).getNonNullableType();
   const props = [];
-  for (const prop of type.getProperties()) {
+  // TypeScript lists only common properties on a union. Keep the options specific to each mode too.
+  const properties = new Map(type.getProperties().map(prop => [prop.getName(), prop]));
+  if (type.isUnion()) {
+    for (const variant of type.types) {
+      for (const prop of variant.getProperties()) {
+        if (!properties.has(prop.getName())) properties.set(prop.getName(), prop);
+      }
+    }
+  }
+  for (const prop of properties.values()) {
     const name = prop.getName();
-    const required = !(prop.flags & ts.SymbolFlags.Optional);
+    const shared = !!type.getProperty(name);
+    const required = shared && !(prop.flags & ts.SymbolFlags.Optional);
     const local = prop.declarations?.some(d => !d.getSourceFile().fileName.includes("node_modules"));
-    if (!local && !required && !native.has(name)) continue;
+    if (!local && (!shared || (!required && !native.has(name)))) continue;
     const field = checker.getTypeOfSymbolAtLocation(prop, symbol);
     const annotation = prop.valueDeclaration?.type;
     const values = field.isUnion() ? field.types.filter(t => !(t.flags & ts.TypeFlags.Undefined)) : [];

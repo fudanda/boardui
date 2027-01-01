@@ -76,6 +76,12 @@ const descriptions = new Map([
   ["scope", ["Describe which records will be exported.", "说明将导出的记录范围。"]],
   ["fields", ["Schema defining field types and behavior.", "定义字段类型和行为的配置。"]],
   ["initialValues", ["Starting values for a new form session.", "本次表单初始化时使用的值。"]],
+  ["formRef", ["Access the form element for focus restoration.", "获取表单元素以恢复焦点。"]],
+  ["onFocusCapture", ["Track focus within the form.", "记录表单内的焦点。"]],
+  ["onValuesChange", ["Required with values. Store the proposed draft in the host.", "受控模式必填，由宿主保存更新后的草稿。"]],
+  ["submitDisabled", ["Block button and keyboard submission.", "同时阻止按钮和键盘提交。"]],
+  ["onRequestLeave", ["Let the host decide whether to proceed with leaving.", "由宿主判断是否允许离开。"]],
+  ["fieldsClassName", ["Style the controlled form's fields independently of its actions.", "独立设置受控表单的字段区域样式。"]],
   ["onSubmit", ["Process the submitted values and report any errors.", "处理提交的值并返回错误信息。"]],
   ["guardRef", ["Access the form guard before leaving unsaved changes.", "离开有未保存修改的表单前调用保护接口。"]],
   ["load", ["Load data asynchronously and respect the abort signal.", "异步加载数据并响应取消信号。"]],
@@ -143,6 +149,8 @@ const descriptions = new Map([
   ["collapsed", ["Control the collapsed state of the pane.", "控制面板的折叠状态。"]],
   ["density", ["Spacing density of workspace controls.", "工作区控件的间距密度。"]],
   ["fullscreen", ["Use the workspace fullscreen layout.", "启用工作区全屏布局。"]],
+  ["WorkspaceTabs.showFullscreen", ["Show the full screen toggle in the tab bar.", "在标签栏显示全屏切换按钮。"]],
+  ["WorkspaceTabs.showTabSwitcher", ["Show the list of open pages in the tab bar.", "在标签栏显示已打开页面的入口。"]],
   ["headerActions", ["Actions in the workspace header.", "工作区顶部的操作。"]],
   ["notifications", ["Notification entry in the workspace.", "工作区通知入口。"]],
   ["onCollapsedChange", ["Update the collapsed state of the navigation.", "更新导航的折叠状态。"]],
@@ -268,5 +276,16 @@ const descriptions = new Map([
 ]);
 
 export function describeEnterpriseProp(component, name) {
+  if (component === "Form" || component === "ProForm") {
+    const labels = {
+      id: ["Form ID for external submit buttons.", "供外部提交按钮关联的表单 ID。"],
+      values: ["Current host draft. Supply onValuesChange and handle unsaved edits in the host.", "宿主持有的当前草稿。需同时提供 onValuesChange 并处理离开确认。"],
+      dirty: ["Override the comparison with initialValues.", "由宿主判断是否有未保存的更改。"],
+      saving: ["Prevent edits and duplicate submissions while saving.", "保存时阻止编辑和重复提交。"],
+      errors: ["External error text keyed by field name.", "按字段名传入的外部错误提示。"],
+      onReset: ["Handle a controlled reset instead of restoring initialValues.", "由宿主接管重置，省略时请求恢复初始值。"],
+    };
+    if (Object.hasOwn(labels, name)) return labels[name];
+  }
   return descriptions.get(component + "." + name) ?? descriptions.get(name);
 }
