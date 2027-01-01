@@ -235,6 +235,7 @@ export interface TreeDataProps extends ExpansionProps {
   label: string;
   nodes: readonly TreeNode[];
   query?: string;
+  render?: TreeViewProps<object>["render"];
   checkedKeys?: readonly string[];
   onCheckedChange?: (ids: string[]) => void;
   mixedKeys?: ReadonlySet<string>;
@@ -248,7 +249,7 @@ export interface TreeDataProps extends ExpansionProps {
 }
 
 export function TreeData({ label, nodes, query = "", checkedKeys, onCheckedChange, selectedKey, mixedKeys, onCheck, groupKeys,
-  onSelectedChange, cascade = false, isReadOnly, className, ...expansion }: TreeDataProps) {
+  onSelectedChange, cascade = false, isReadOnly, className, render: renderRoot, ...expansion }: TreeDataProps) {
   const t = useTranslate();
   const { tree, included, expanded, expand } = useTree(nodes, query, expansion);
   const states = checkStates(tree, checkedKeys ?? [], cascade);
@@ -283,7 +284,7 @@ export function TreeData({ label, nodes, query = "", checkedKeys, onCheckedChang
       </TreeViewItem>;
     });
   }
-  return <NativeTree aria-label={label} selectionMode="none" className={className}
+  return <NativeTree aria-label={label} render={renderRoot} selectionMode="none" className={className}
     expandedKeys={expanded} onExpandedChange={keys => expand(Array.from(keys, String))}
     renderEmptyState={() => t("No results")} onAction={key => choose(String(key))}
     onKeyDownCapture={event => {

@@ -42,6 +42,24 @@ for (const name of ["SettingsLayout", "SettingsSection", "SchemaForm", "PolicyEd
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(
   createElement(ui.FanoQuenchUIProvider, { locale }, element),
 );
+// The virtualized tree exposes the full count to assistive technology before
+// the browser measures the viewport, without mounting all sixty checkboxes.
+const grants = Array.from({ length: 60 }, (_, i) => ({
+  id: "menu-" + i, label: "Menu " + i, parentId: i ? "menu-0" : null,
+}));
+const permissionTree = nodes => render(createElement(ui.PermissionTree, {
+  label: "Menus", nodes, value: ["menu-1"], onChange: noop,
+}));
+const smallTree = permissionTree(grants.slice(0, 5));
+assert.equal(smallTree.match(/role="row"/g)?.length, 5);
+assert.doesNotMatch(smallTree, /data-viewport="permissions"/);
+const largeTree = permissionTree(grants);
+assert.match(largeTree, /role="treegrid"/);
+assert.match(largeTree, /aria-label="Menus"/);
+assert.match(largeTree, /aria-rowcount="60"/);
+assert.match(largeTree, /data-viewport="permissions"/);
+assert.ok((largeTree.match(/role="row"/g) ?? []).length < 60);
+
 const analytics = await import(pkg.name + "/page-layout");
 for (const name of ["AnalyticsLayout", "ChartPair", "DataBar", "LineChart", "AreaChart", "BarChart", "MixedChart", "PieChart", "HeatmapChart", "LogDetail", "JsonViewer", "Timeline"]) {
   assert.equal(typeof analytics[name], "function", name);

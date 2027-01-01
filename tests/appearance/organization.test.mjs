@@ -5,7 +5,7 @@ import { localEntries, slugOf } from "../../components/application/docs/componen
 import { translateChinese } from "../../components/foundations/language/messages.ts";
 import { departments, menus } from "../../components/application/enterprise/hierarchy-model.ts";
 import { initialRoles, scopeValid, setUserRoles } from "../../components/application/enterprise/roles.ts";
-import { indexTree, projectTree } from "../../components/base/tree-view/model.ts";
+import { indexTree, projectTree, visibleRows } from "../../components/base/tree-view/model.ts";
 import { changeSelection, matches, partialGrants, scopedDepartments, toggleGrant } from "../../components/application/organization/model.ts";
 
 const tree = indexTree(menus.map(item => ({ ...item, disabled: !item.enabled })));
@@ -97,4 +97,21 @@ test("C69 null and inherited scopes stay distinct, a specific scope requires dep
   assert.ok(scopeValid(null) && scopeValid({ mode: "inherit" }));
   assert.ok(!scopeValid({ mode: "specific", departments: [] }));
   assert.ok(scopeValid({ mode: "specific", departments: ["support"] }));
+});
+
+test("virtual permission rows preserve offscreen grants, branch expansion and filtered ancestors", () => {
+  const nodes = [{ id: "root", label: "Root" }, ...Array.from({ length: 59 }, (_, i) => ({
+    id: "grant-" + i, parentId: "root", label: "Option " + i, disabled: i === 41,
+  }))];
+  const full = indexTree(nodes);
+  const all = projectTree(full, "");
+  const expanded = new Set(full.branches);
+  const filtered = projectTree(full, "Option 58");
+  assert.deepEqual(visibleRows(full, filtered.included, expanded).rows.map(n => n.id), ["root", "grant-58"]);
+  assert.equal(visibleRows(full, all.included, new Set()).rows.length, 1);
+  assert.equal(visibleRows(full, all.included, expanded).rows.length, 60);
+  const selected = toggleGrant(full, ["old", "grant-58"], "root", true, true);
+  assert.equal(selected.length, 60);
+  assert.ok(!selected.includes("grant-41"));
+  assert.deepEqual(toggleGrant(full, selected, "root", false, true), ["old"]);
 });
