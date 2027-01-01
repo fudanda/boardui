@@ -35,6 +35,7 @@ export interface NavigationLayoutProps {
   onCollapsedChange?: (collapsed: boolean) => void;
   /** Optional workspace identity shown beside the navigation. */
   brand?: ReactNode;
+  sidebarBrand?: ReactNode;
   /** Optional destination for Support within these groups. */
   supportItemKey?: string;
   /** Route map for the native team menu. Pass an empty map for an isolated preview. */
@@ -116,7 +117,7 @@ export function NavigationFrame({
   Sidebar = WorkspaceSidebar, horizontalActions,
   groups, layout = "vertical", selectedKey, defaultSelectedKey, onSelect,
   collapsed, defaultCollapsed = false, onCollapsedChange, label = "Workspace navigation",
-  brand, headerActions, className, children, teamMenuLinks, supportItemKey, workspace, toolbar, contentHeader, fullscreen,
+  brand, sidebarBrand, headerActions, className, children, teamMenuLinks, supportItemKey, workspace, toolbar, contentHeader, fullscreen,
 }: NavigationLayoutProps & { Sidebar?: typeof WorkspaceSidebar; horizontalActions?: ReactNode }) {
   const t = useTranslate();
   const frame = useRef<HTMLDivElement>(null);
@@ -166,7 +167,7 @@ export function NavigationFrame({
   const sidebar = <Sidebar
     key={mode}
     {...(workspace ? workspaceSidebar(available, active, mode) : sidebarContent(available, active, mode))}
-    menuHeader={workspace ? null : undefined}
+    menuHeader={workspace ? sidebarBrand ?? null : undefined}
     label={label}
     selected={selected?.key ?? ""}
     teamMenuLinks={teamMenuLinks}
@@ -198,7 +199,7 @@ export function NavigationFrame({
       {!fullscreen && mode === "double" && primary}
       {!fullscreen && side && <div data-navigation-desktop="" className="flex min-h-0 shrink-0 p-3 pe-0">{sidebar}</div>}
       <div className="flex min-w-0 flex-1 flex-col">
-        {!fullscreen && <div className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-separator-border px-3 py-2">
+        {!fullscreen && <div data-slot="navigation-toolbar" className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-separator-border px-3 py-2">
           {narrow && <Button data-navigation-toggle="mobile" iconOnly size="small" variant="ghost" leadingIcon={RiMenuLine} className="bg-transparent text-foreground-icon-secondary hover:bg-background-secondary-hover"
             aria-expanded={drawer} aria-label={workspace ? t("Open navigation") : "Open " + label} onClick={() => showDrawer(true)} />}
           {toolbar ?? <>

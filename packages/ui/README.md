@@ -22,13 +22,13 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode |
 | `@fanoquench/ui/dropdown` | Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownItem, DropdownDivider, ActionMenu, SplitButton |
 | `@fanoquench/ui/pagination` | Pagination |
-| `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination |
-| `@fanoquench/ui/page-layout` | MasterDetailLayout, SplitPane, PaneLayout |
+| `@fanoquench/ui/pro-table` | ProTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination, QueryFilter, KeywordInput, FilterSelect, StatusSelect, ActiveFilters, SearchToolbar, FilterChip |
+| `@fanoquench/ui/page-layout` | PageContainer, MasterDetailLayout, SplitPane, PaneLayout, NavListPanel, NavListItem, SectionNavigation, ScrollRegion |
 | `@fanoquench/ui/pro-form` | ProForm, FormField, ModalForm, DrawerForm, FormState, ControlledProFormProps, FormHandler, FieldErrors |
 | `@fanoquench/ui/app-shell` | AppShell, NavigationHost, NavigationLayoutPicker, WorkspaceTabs, TabSwitcher, FavoriteMenus, OrganizationSwitcher, Breadcrumb, NavigationProgress, PreferenceDrawer, Drawer |
 | `@fanoquench/ui/appearance` | FanoQuenchUIProvider, FanoQuenchUIAppearance, DirectionProvider, useAppearance, presetIds |
 | `@fanoquench/ui/modal` | Modal, ModalHeader, ModalBody, ModalFooter, AlertDialog |
-| `@fanoquench/ui/feedback` | Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster |
+| `@fanoquench/ui/feedback` | Avatar, Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster |
 
 All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
 
@@ -57,6 +57,10 @@ export function Sessions(props: PageProps) {
 ```
 
 For a master/detail editor, supply `selectedKey`, `onSelectionChange` and `master={select => …}` to MasterDetailLayout. After confirming any pending edits, call `select(key)` to open the detail pane on compact screens. Use stable record IDs, including when filters change. Use the form guard before closing a draft. Supply a visible label for Textarea, and pass an optional `label` to SessionClientTag to override the localized device name.
+
+For a filtered table use QueryFilter with a stable applied `value`, a reset snapshot in `empty` and a render callback. Bind KeywordInput to `draft` and forward its submit event to `submit`. Bind FilterSelect to `draft` and `update`. Use `describe` to list removable filters. Keep the draft in the host with `draft` and `onDraftChange` if it must survive navigation.
+
+Use `PageContainer scroll="panels"` with a bounded height and render NavListPanel in the master slot. Pass the current page in `items`, server count in `total`, and `query={{ search, page }}` with `onQueryChange`. Search edits request a draft query on page one. Use `onSearchSubmit` for explicit Enter or clear. The host decides when to fetch, clamp pages and select another record. Additional filter controls go into `filters`. Use a stable `selectedKey` and apply the selection only after the host's leave guard succeeds. Omit `total` for local filtering and pagination.
 
 ### Controlled drafts
 
@@ -93,6 +97,8 @@ Use `layouts` for the five supported navigation modes. Supply `selectedKey`, `la
 Pass `<WorkspaceTabs {...workspace} onAction={handleAction} />` to the `tabs` slot. This includes the searchable TabSwitcher. The host should handle `fullscreen` and `refresh` itself. For other actions, `updateWorkspace(workspace, action)` computes a new `WorkspaceState` without mutating the original. Inspect `closeTargets(workspace.tabs, key, mode)` for dirty tabs before applying a close. Keep the current state and restore focus if the user cancels.
 
 Set `showTabSwitcher={false}` or `showFullscreen={false}` on WorkspaceTabs when the host provides its own control. Each defaults to true. Give users another way to exit full screen when hiding that button.
+
+Use `sidebarBrand` for the expanded sidebar and drawer, and `brand` for the top toolbar. The collapsed rail hides the sidebar brand. The toolbar exposes `data-slot="navigation-toolbar"` for host-specific spacing.
 
 `NavigationLayoutPicker` measures its own container. It uses two rows of three and two buttons below 22rem and a single row at wider sizes. `OrganizationSwitcher` and `FavoriteMenus` take string keys. Keep the last confirmed selection until the host accepts a change. Set `pending` and `error` on the switcher while the request runs and if it fails.
 

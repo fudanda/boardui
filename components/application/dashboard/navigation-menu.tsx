@@ -539,7 +539,7 @@ export function SidebarScroll({ embedded, flat, selected, collapsed, searching, 
 }
 
 
-export function WorkspaceSidebar({ label, selected = "", items = [], sections, onItemSelect, onCollapsedChange,
+export function WorkspaceSidebar({ label, menuHeader, selected = "", items = [], sections, onItemSelect, onCollapsedChange,
   collapsed = false, fluid, flat = false, className }: DashboardSidebarProps) {
   return (
     <aside data-slot="sidebar" aria-label={label}
@@ -560,6 +560,7 @@ export function WorkspaceSidebar({ label, selected = "", items = [], sections, o
     >
       <NavPickContext value={{ onItemSelect, onSubItemSelect: onItemSelect, expand: () => onCollapsedChange?.(false) }}>
         <div className="flex min-h-0 flex-1 flex-col p-1.5">
+          {!collapsed && menuHeader && <div data-slot="sidebar-brand" className="min-w-0 shrink-0">{menuHeader}</div>}
           <SidebarScroll embedded flat={flat} selected={selected} collapsed={collapsed} searching={false}>
             <nav className="mt-3 flex w-full shrink-0 flex-col gap-1">
               <SectionRows items={items} sections={sections} query="" selected={selected} collapsed={collapsed} secondaryMatch />

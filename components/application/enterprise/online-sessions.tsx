@@ -15,7 +15,8 @@ import { useSiteLocale } from "@/components/foundations/language/language";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { ProTable, type ProColumn, type TableQuery } from "@/components/application/pro-table/pro-table";
 import { TableActions } from "@/components/application/pro-table/controls";
-import { DateRangeFilter, FilterSelect, KeywordInput, NumberRangeFilter, QueryFilter, StatusSelect, invalidRange, type FilterChip } from "@/components/application/query-filter/query-filter";
+import { DateRangeFilter, NumberRangeFilter, invalidRange } from "@/components/application/query-filter/range-filters";
+import { FilterSelect, KeywordInput, QueryFilter, StatusSelect, type FilterChip } from "@/components/application/query-filter/query-filter";
 import { createSessions, devices, endSessions, initialFilters, listSessions, type Session, type SessionFilters } from "./sessions";
 
 const initialQuery: TableQuery = { page: 1, pageSize: 10 };

@@ -2,35 +2,23 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RiArrowDownSLine, RiArrowUpSLine, RiCloseLine, RiSearchLine } from "@remixicon/react";
-import { DateRangePicker, type DateRangePickerProps } from "@/components/base/date-picker/date-range-picker";
 import { Button } from "@/components/base/buttons/button";
 import { SearchField } from "@/components/base/search-field/search-field";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { ComboBox, ComboBoxItem } from "@/components/base/combobox/combobox";
-import { NumberField } from "@/components/base/number-field/number-field";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
-export { type DateRangeValue } from "@/components/base/date-picker/date-range-picker";
-
-type DateFilterProps = Omit<DateRangePickerProps, "defaultValue"> & Required<Pick<DateRangePickerProps, "value" | "onChange">>;
-
-export function DateRangeFilter({ value, onChange, ...props }: DateFilterProps) {
-  const t = useTranslate();
-  return <div className="flex min-w-0 items-center gap-1">
-    <DateRangePicker {...props} value={value} onChange={onChange} />
-    {value && <Button size="xs" variant="ghost" iconOnly leadingIcon={RiCloseLine}
-      disabled={props.isDisabled} aria-label={t("Clear date range")} onClick={() => onChange(null)} />}
-  </div>;
+export interface KeywordInputProps {
+  label: string; value: string; onChange: (value: string) => void; onSubmit?: () => void;
+  maxLength?: number;
 }
 
-export function KeywordInput({ label, value, onChange, onSubmit }: {
-  label: string; value: string; onChange: (value: string) => void; onSubmit?: () => void;
-}) {
+export function KeywordInput({ label, value, onChange, onSubmit, maxLength }: KeywordInputProps) {
   const t = useTranslate();
   const composing = useRef(false);
   return <div className="min-w-0 flex-[2_1_14rem]" onCompositionStart={() => composing.current = true}
     onCompositionEnd={() => composing.current = false}>
-    <SearchField placeholder={label} clearLabel={t("Clear")} shape="rounded" value={value}
+    <SearchField placeholder={label} clearLabel={t("Clear")} shape="rounded" value={value} maxLength={maxLength}
       onChange={onChange} onSubmit={() => { if (!composing.current) onSubmit?.(); }} />
   </div>;
 }
@@ -39,12 +27,15 @@ type Option = { id: string; label: string; disabled?: boolean };
 type Options = { label: string; options: readonly Option[]; allLabel?: string };
 type Single = { multiple?: false; value: string; onChange: (id: string) => void };
 
-export function FilterSelect(props: Options & (Single | {
+export type FilterSelectProps = Options & (Single | {
   multiple: true; value: string[]; onChange: (ids: string[]) => void;
-})) {
+});
+
+export function FilterSelect(props: FilterSelectProps) {
   const t = useTranslate();
   const { label, options, allLabel = t("All") } = props;
   if (props.multiple) return <ComboBox aria-label={label} placeholder={allLabel}
+    emptyMessage={t("No results")} removeTagLabel={text => t("Remove filter") + " " + text}
     selectionMode="multiple" value={props.value} onChange={keys => props.onChange(keys.map(String))}>
     {options.map(o => <ComboBoxItem key={o.id} id={o.id} isDisabled={o.disabled} textValue={o.label}>{o.label}</ComboBoxItem>)}
   </ComboBox>;
@@ -57,27 +48,6 @@ export function FilterSelect(props: Options & (Single | {
 
 export function StatusSelect(props: Options & Single) {
   return <FilterSelect {...props} />;
-}
-
-export type NumberRange = { min?: number; max?: number };
-
-export function invalidRange({ min, max }: NumberRange) {
-  return min != null && max != null && min > max;
-}
-
-export function NumberRangeFilter({ label, value, onChange }: {
-  label: string; value: NumberRange; onChange: (value: NumberRange) => void;
-}) {
-  const t = useTranslate();
-  const invalid = invalidRange(value);
-  return <div role="group" aria-label={label} className="grid min-w-0 grid-cols-2 gap-2">
-    {(["min", "max"] as const).map(key => {
-      const hint = t(key === "min" ? "Minimum" : "Maximum");
-      return <NumberField key={key} aria-label={label + " " + hint} placeholder={hint} hideSteppers isInvalid={invalid}
-        value={value[key] ?? NaN} onChange={n => onChange({ ...value, [key]: Number.isFinite(n) ? n : undefined })} />;
-    })}
-    {invalid && <span role="alert" className="col-span-full text-caption-1-medium text-text-error-primary">{t("Minimum exceeds maximum")}</span>}
-  </div>;
 }
 
 export function SearchToolbar({ children }: { children: ReactNode }) {
@@ -96,9 +66,7 @@ export function ActiveFilters<T>({ items, remove }: { items: FilterChip<T>[]; re
   </div>;
 }
 
-/** Treat value as an immutable applied snapshot. The draft can also be owned by the host. */
-export function QueryFilter<T extends object>({ value, empty, onChange, children, advanced, describe, instant, delay = 300,
-  validate, draft: controlled, onDraftChange }: {
+export interface QueryFilterProps<T extends object> {
   value: T; empty: T; onChange: (next: T) => void;
   children: (fields: Fields<T>) => ReactNode;
   advanced?: (fields: Fields<T>) => ReactNode;
@@ -106,7 +74,11 @@ export function QueryFilter<T extends object>({ value, empty, onChange, children
   validate?: (draft: T) => boolean;
   instant?: boolean; delay?: number;
   draft?: T; onDraftChange?: (draft: T) => void;
-}) {
+}
+
+/** Treat value as an immutable applied snapshot. The draft can also be owned by the host. */
+export function QueryFilter<T extends object>({ value, empty, onChange, children, advanced, describe, instant, delay = 300,
+  validate, draft: controlled, onDraftChange }: QueryFilterProps<T>) {
   const t = useTranslate();
   const [expanded, expand] = useState(false);
   const [editing, setEditing] = useState({ base: value, next: value });

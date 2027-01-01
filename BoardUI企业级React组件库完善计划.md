@@ -578,7 +578,7 @@ npm run build
 | C05～C14、C105 | [反馈](components/base/feedback/feedback.tsx)、[详情与时间](components/base/feedback/details.tsx) | `Result` 页面演示空态、加载、重试和 403/404。`DateTimeText` 接受时区和相对时间基准。聚焦省略文本可读全文，标签按可用宽度收纳。 |
 | C15～C16、C20～C29 | [ProTable](components/application/pro-table/pro-table.tsx)、[工具栏与列设置](components/application/pro-table/controls.tsx)、[偏好模型](components/application/pro-table/model.ts) | 必传稳定 `getRowId`、受控 `query` 和 `onQueryChange`。传 `total` 时宿主提供当前页并负责排序，省略时对本地数据排序后分页。远程汇总只统计本页。`selection.scope` 明确选择本页或跨页，跨页 ID 的有效性由宿主校验。 |
 | C19、C30 | [VirtualTable](components/application/pro-table/virtual-table.tsx)、[DataGrid](components/application/data-grid/data-grid.tsx) | 前者复用固定行高虚拟窗口，只读。编辑、选区粘贴与撤销使用后者。未承诺树形行、可变高度与虚拟编辑的任意组合。 |
-| C31～C40 | [QueryFilter 与字段](components/application/query-filter/query-filter.tsx) | `value` 是已生效条件，可用 `draft` 和 `onDraftChange` 接管草稿。默认手动提交，`instant` 默认防抖 300 毫秒。日期按本地时区包含起止两天，单选全部为 `""`，多选全部为 `[]`。 |
+| C31～C40 | [QueryFilter 与字段](components/application/query-filter/query-filter.tsx)、[区间筛选](components/application/query-filter/range-filters.tsx) | `value` 是已生效条件，可用 `draft` 和 `onDraftChange` 接管草稿。默认手动提交，`instant` 默认防抖 300 毫秒。日期按本地时区包含起止两天，单选全部为 `""`，多选全部为 `[]`。 |
 
 `ProTable` 默认不持久化。设置 `preferenceKey` 时由宿主按租户、用户和表格区分，或通过 `preference` 和 `onPreferenceChange` 接入外部存储。焦点在列分隔条时左右键每次调节 8 像素，拖动可连续调宽。窄表优先保留横滚空间，放不下的固定列恢复普通滚动，多项行操作收进菜单。完整用法见[本地目录样例](components/application/docs/catalog-enterprise.tsx) 和 [ButtonGroup 分裂按钮](components/application/docs/catalog-base.tsx)。
 
@@ -1294,9 +1294,11 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 
 2027-01-01 · `@fanoquench/ui@0.1.0-beta.1` · 仅本地打包。新增 `/page-layout`，扩充 `/feedback`、`/input` 和 `/pro-table`。[公开入口与用法](packages/ui/README.md)包含服务端分页示例。组件库沿用现有依赖，未引入登录页、会话操作或示例账号。
 
-1. 使用 Node 24.21.0 执行 `node scripts/build-ui.mjs` 和 `node packages/ui/test.mjs`。在空目录 `out/m82a-controlled` 用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m82a-controlled`。受控表单归档 `out/m82a-controlled/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `ce3e3a69f78e8a6ea0de83c0fed42b799ed3c847c7dbff55db20a5116c8d5167`。首轮归档 `e68b3caa` 未包含双草稿支持。
-2. 类型检查、文档生成及 181 项单元测试通过。独立临时工程按锁文件离线安装归档，核验 14 个公开入口、197 个构建文件与 React、React DOM 19.3.1 各一个实例。服务端渲染覆盖第 3 页不重复排序或分页、列显隐偏好、空态重试、终端与字典值、文本域和主从布局。
+1. 使用 Node 24.21.0 执行 `node scripts/build-ui.mjs` 和 `node packages/ui/test.mjs`。创建空目录 `out/m82a-enterprise`，用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m82a-enterprise`。企业示例组件归档 `out/m82a-enterprise/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `67a3fc863524018366ac4c279342e0c4677b4e748a66310d22cd34fbbf7d2e9e`。此前的 `e68b3caa`、`ce3e3a69` 为分步联调包。
+2. 类型检查、331 个示例编译、814 项双语属性及 181 项单元测试通过。独立临时工程按锁文件离线安装归档，核验 14 个公开入口、207 个构建文件与 React、React DOM 19.3.1 各一个实例。服务端渲染覆盖第 3 页不重复排序或分页、列显隐偏好、空态重试、终端与字典值、文本域和主从布局。
 3. 平台按权限和企业范围管理查询、变更与偏好。ProTable 的 `total` 指服务端总数，`data` 只含本页记录。MasterDetailLayout 的 `select` 在窄屏会切换到详情，切换字典前由宿主确认未保存更改。页面交互、授权及双库验收以平台记录为准。
+
+**复用企业示例**　`/page-layout` 新增 PageContainer、NavListPanel、SectionNavigation、ScrollRegion，`/pro-table` 新增 QueryFilter、KeywordInput、FilterSelect 等通用筛选控件。Avatar 从包根和 `/feedback` 导出。AppShell 的 `sidebarBrand` 在展开侧栏和抽屉中展示。独立归档复用展示站作者源与主题样式，区间筛选模块保留在展示站。NavListPanel 收到 `total` 时直接显示远程页，宿主管理搜索提交、记录切换和离开守卫。隔离 jsdom 已验回车、清空、刷新、取消选择以及筛选提交和重置。
 
 **A2 双草稿**　ProForm 通过 `values` 和 `onValuesChange` 接受外部草稿。宿主维护 `initialValues`、`dirty` 和 `saving`，按 `recordKey` 切换当前编辑记录。支持独立页脚按钮、异步校验、字段错误聚焦和自定义操作。受控模式由宿主处理离开确认。原有自管表单保留加载、重置、保存和离开确认。展示站的“保存草稿”示例可在两份记录间切换。已用独立安装的归档在 jsdom 验证外部提交、字段聚焦、切换时中止校验和保存基线，浏览器联验另记。
 

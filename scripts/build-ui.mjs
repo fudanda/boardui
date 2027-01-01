@@ -27,7 +27,7 @@ if (diagnostics.length) throw Error(ts.formatDiagnosticsWithColorAndContext(diag
 for (const source of program.getSourceFiles()) {
   if (source.isDeclarationFile) continue;
   const path = local(source.fileName);
-  if (!/^(packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(page-layout\/(master-detail-layout|split-pane|model)\.|dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|workspace\/(app-shell|model|workspace-tabs|workspace-actions|preferences)\.)))/.test(path)
+  if (!/^(packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(page-layout\/(master-detail-layout|split-pane|model|nav-list-panel|page-container|section-navigation)\.|query-filter\/query-filter\.|dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|workspace\/(app-shell|model|workspace-tabs|workspace-actions|preferences)\.)))/.test(path)
       || /(?:messages|bootstrap|import-site-preferences)\.ts$|\/brand\/|\/docs\/|\/examples\//.test(path)) {
     throw Error("Unexpected library source " + path);
   }

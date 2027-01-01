@@ -66,6 +66,12 @@ for (const layout of shell.layouts) {
     assert.ok(html.includes('aria-label="' + label + '"'), label + " in " + layout);
   }
   assert.ok(!html.includes("关闭标签 · Home"));
+  assert.match(html, /data-slot="navigation-toolbar"/);
+  const branded = collapsed => render(createElement(shell.AppShell, {
+    groups, layout, selectedKey: "edit", sidebarBrand: "Brand sample", collapsed,
+  }, "Body"));
+  assert.equal(branded(false).includes("Brand sample"), layout !== "horizontal");
+  assert.ok(!branded(true).includes("Brand sample"));
 }
 const login = render(createElement(ui.PasswordInput, { label: "登录密码", name: "password" }));
 assert.match(login, /type="password"/);
@@ -98,7 +104,7 @@ for (const showTabSwitcher of [true, false]) {
 const modal = await import(pkg.name + "/modal");
 const feedback = await import(pkg.name + "/feedback");
 assert.deepEqual(Object.keys(modal).sort(), ["AlertDialog", "Modal", "ModalBody", "ModalFooter", "ModalHeader"]);
-assert.deepEqual(Object.keys(feedback).sort(), ["Banner", "CopyButton", "DateTimeText", "Descriptions", "DictTag",
+assert.deepEqual(Object.keys(feedback).sort(), ["Avatar", "Banner", "CopyButton", "DateTimeText", "Descriptions", "DictTag",
   "EllipsisText", "Empty", "ErrorState", "LoadingState", "OverflowTagList", "Result", "SessionClientTag", "StatusTag", "Toaster", "toast"]);
 for (const [device, expected] of [["web", "网页"], ["mobile", "手机"], ["desktop", "桌面端"], ["other", "未知"]]) {
   const html = render(createElement(ui.SessionClientTag, { device, os: "OS", browser: "Browser" }));
@@ -189,6 +195,33 @@ const panes = render(createElement(ui.MasterDetailLayout, {
   master: () => "字典列表", selectedKey: "entry", detailTitle: "字典项", onSelectionChange: noop,
 }, "详情"));
 assert.match(panes, /字典列表/);
+const list = {
+  title: "词典", items: [{ id: "a", label: "收款方式", description: "pay_method" }, { id: "b", label: "字段" }],
+  query: { search: "search-by-server-only", page: 3 }, pageSize: 10, searchMaxLength: 42,
+  selectedKey: "a", onSelectionChange: noop, onQueryChange: noop, total: 22, filters: "可见范围",
+};
+const panel = render(createElement(ui.NavListPanel, list));
+assert.match(panel, /aria-live="polite"[^>]*>22</);
+assert.match(panel, /maxLength="42"/i);
+assert.match(panel, /可见范围[\s\S]*收款方式[\s\S]*字段/);
+assert.match(panel, /aria-current="true"/);
+assert.match(panel, /aria-current="page"[^>]*>3</);
+assert.match(render(createElement(ui.NavListPanel, { ...list, total: undefined })), /没有匹配的结果/);
+assert.match(render(createElement(ui.NavListPanel, { ...list, items: [], loading: true, total: 0 })), /加载中/);
+assert.match(render(createElement(ui.NavListPanel, { ...list, error: "离线", onRetry: noop })), /离线[\s\S]*重试/);
+assert.match(render(createElement(ui.PageContainer, { title: "词典管理", scroll: "panels" },
+  createElement(ui.SectionNavigation, { sections: [{ id: "items", label: "词条", content: "记录" }] }))),
+  /词典管理[\s\S]*aria-label="分区"[\s\S]*词条[\s\S]*记录/);
+assert.match(render(createElement(ui.Avatar, { initials: "A", color: "blue" })), /bg-blue-300[\s\S]*>A</);
+const filter = render(createElement(ui.QueryFilter, {
+  value: { text: "alice" }, empty: { text: "" }, onChange: noop, advanced: () => null,
+  describe: value => [{ id: "keyword", label: value.text, clear: { text: "" } }],
+}, ({ draft, update, submit }) => [
+  createElement(ui.KeywordInput, { key: "search", label: "关键词", maxLength: 32, value: draft.text, onChange: text => update({ text }), onSubmit: submit }),
+  createElement(ui.FilterSelect, { key: "type", label: "终端", options: [{ id: "web", label: "网页" }], value: "", onChange: noop }),
+]));
+assert.match(filter, /maxLength="32"/i);
+assert.match(filter, /高级筛选[\s\S]*搜索[\s\S]*重置[\s\S]*移除筛选条件 alice/);
 for (const method of ["success", "error", "info", "update", "dismiss"]) {
   assert.equal(typeof feedback.toast[method], "function", method);
 }
@@ -210,6 +243,10 @@ for (const token of ["--color-text-primary", "--color-background-full", "--color
   assert.ok(css.includes(token), "Missing shared CSS " + token);
 }
 for (const id of ["ant", "semi"]) assert.ok(css.includes("--fanoquench-ui-" + id + "-ready:1"));
+for (const marker of ["container:sections/inline-size", "max-width:1300px", "flex:2 14rem", ".bg-avatar-neutral-background",
+  ".bg-blue-300", ".text-lime-700", ".text-pink-500", "--color-avatar-neutral-background:var(--color-background-primary-default)"]) {
+  assert.ok(css.includes(marker), "Missing enterprise layout or avatar style " + marker);
+}
 
 const dist = join(library, "dist");
 const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter(item => item.isFile());

@@ -9,7 +9,7 @@ import { cx } from "@/utils/cx";
 import type { WorkspacePreferences } from "./model";
 
 export type AppShellProps = Pick<NavigationLayoutProps, "groups" | "selectedKey" | "onSelect" | "layout" | "children" |
-  "brand" | "headerActions" | "label" | "className" | "collapsed" | "onCollapsedChange" | "fullscreen"> & {
+  "brand" | "sidebarBrand" | "headerActions" | "label" | "className" | "collapsed" | "onCollapsedChange" | "fullscreen"> & {
   account?: ReactNode;
   notifications?: ReactNode;
   breadcrumb?: ReactNode;
