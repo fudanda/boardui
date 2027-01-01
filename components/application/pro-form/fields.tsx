@@ -21,6 +21,7 @@ export interface FormFieldProps {
   type?: "email" | "text" | "url" | "tel" | "password";
   inputMode?: "numeric" | "decimal" | "email";
   placeholder?: string;
+  maxLength?: number;
   validate?: (value: string) => string | undefined;
   hideLabel?: boolean;
   className?: string;

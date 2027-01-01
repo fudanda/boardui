@@ -270,7 +270,7 @@ export function ModalHeader({
           {title}
         </AriaHeading>
         {hasDescription ? (
-          <p id={context?.descriptionId} className="text-body-regular text-text-secondary">
+          <p id={context?.descriptionId} className="text-body-regular wrap-anywhere text-text-secondary">
             {description}
           </p>
         ) : null}

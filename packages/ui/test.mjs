@@ -75,7 +75,16 @@ const workspace = { tabs, active: "edit" };
 assert.match(render(createElement(ui.VersionInfo, { version: "1.0", status: "SDK" })), /版本信息[\s\S]*1\.0/);
 assert.match(render(createElement(ui.AccessTokenList, { empty: { title: "No keys", description: "Create one" } })), /No keys/);
 for (const name of ["FileBrowser", "FileGridCard", "FilePreview", "FileAttachment", "FileDetail", "AvatarCropper",
-  "ProfileCard", "ProfileRow", "ProfileValueField"]) assert.equal(typeof ui[name], "function", name);
+  "EnterpriseForm", "EnterpriseSetupReceipt", "ProfileCard", "ProfileRow", "ProfileValueField"]) assert.equal(typeof ui[name], "function", name);
+const companyName = "X".repeat(128);
+const header = render(createElement(ui.ModalHeader, { title: "Assign enterprise administrator", description: companyName }));
+assert.match(header, /<p[^>]*wrap-anywhere[^>]*>X{128}<\/p>/);
+assert.equal(render(createElement(ui.EnterpriseSetupReceipt, { link: "", onClose: noop })), render(null));
+const account = render(createElement(ui.ProForm, {
+  label: "Administrator", initialValues: { administrator: "" }, onSubmit: noop,
+}, () => createElement(ui.FormField, { name: "administrator", label: "Account", required: true,
+  maxLength: 32, value: "", onChange: noop })));
+assert.match(account, /maxlength="32"/i);
 const hostUpload = render(createElement(ui.FileUpload, { maxBytes: 1024, allowedExtensions: [], upload: noop }));
 assert.doesNotMatch(hostUpload, /accept=| · 文件大小上限/);
 assert.match(hostUpload, /文件大小上限 1 KB/);
@@ -177,6 +186,23 @@ const remote = {
 const page = render(createElement(ui.ProTable, remote));
 assert.match(page, /Zulu[\s\S]*Alpha/);
 assert.ok(!page.includes("内部字段"));
+assert.deepEqual(ui.enterpriseColumns.map(c => c.id), ["name", "source", "status", "actions"]);
+const enterprises = {
+  query: remote.query, keyword: "not-a-local-match", onKeywordChange: noop, onQueryChange: noop,
+  rows: [{ id: "21", name: "Zulu", enabled: false, external: "paused" },
+    { id: "22", name: "Alpha", enabled: true, administrator: "example-admin" }],
+  externalLabel: "External Provider", total: 22,
+};
+const readonlyList = render(createElement(ui.EnterpriseTable, { ...enterprises, actions: () => [] }));
+assert.match(readonlyList, /Zulu[\s\S]*External Provider[\s\S]*已暂停[\s\S]*已停用[\s\S]*Alpha[\s\S]*example-admin[\s\S]*本地[\s\S]*已启用/);
+assert.match(readonlyList, /搜索企业名称/);
+assert.match(readonlyList, /maxlength="128"/i);
+assert.doesNotMatch(readonlyList, /更多操作|>操作</);
+const localList = render(createElement(ui.EnterpriseTable, { ...enterprises, total: undefined, keyword: " alpHa ",
+  actions: row => row.external ? [] : [{ id: "assign", label: "Assign administrator", run: noop }],
+}));
+assert.match(localList, /Alpha[\s\S]*Assign administrator/);
+assert.doesNotMatch(localList, /Zulu/);
 const blank = { ...remote, data: [], total: 0 };
 assert.match(render(createElement(ui.ProTable, blank)), /暂无数据/);
 assert.match(render(createElement(ui.ProTable, { ...blank, filtered: true, onReset: noop })), /没有匹配的结果[\s\S]*清空筛选/);
@@ -302,6 +328,6 @@ for (const item of files) {
   const path = join(item.parentPath, item.name);
   assert.match(item.name, /^(styles\.css|[\w-]+\.(js|d\.ts))$/);
   const text = read(path);
-  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls)\.js)|\/auth\/(?!(auth-frame|access-tokens|sensitive|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
+  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls|enterprise-form|enterprise-table)\.js)|\/auth\/(?!(auth-frame|access-tokens|sensitive|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
 }
 console.log("Verified", pkg.name, pkg.version, files.length, "files and", Object.keys(pkg.exports).length, "entry points");

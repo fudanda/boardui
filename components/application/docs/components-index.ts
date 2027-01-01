@@ -142,6 +142,7 @@ export const TEMPLATE_ENTRIES: Entry[] = [
   { name: "Department management", href: "/components/department-management", description: "Arrange departments and assign managers.", tier: "pro", status: "shipped", isNew: true },
   { name: "Menu management", href: "/components/menu-management", description: "Organize directories, pages and actions.", tier: "pro", status: "shipped", isNew: true },
   { name: "Role management", href: "/components/role-management", description: "Assign users, menu permissions and data scopes to roles.", tier: "pro", status: "shipped", isNew: true },
+  { name: "Platform enterprises", href: "/components/platform-enterprises", description: "Create enterprises, assign administrators and issue setup links.", tier: "pro", status: "shipped", isNew: true },
   { name: "Global workspace", href: "/components/global-workspace", description: "Explore five layouts, tabs, favorites and organization switching.", tier: "pro", status: "shipped", isNew: true },
   { name: "Configuration and records", href: "/components/configuration-records", description: "Explore system settings, MCP, identity policies and related records.", tier: "pro", status: "shipped", isNew: true },
   { name: "File management", href: "/components/file-management", description: "Upload, browse, preview and attach files in a local workspace.", tier: "pro", status: "shipped", isNew: true },
