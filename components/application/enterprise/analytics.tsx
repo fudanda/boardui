@@ -58,7 +58,7 @@ function LogTable({ rows, selectedDay, clear }: { rows: AuditRow[]; selectedDay?
   const status = (row: AuditRow) => t(row.failed ? "Failed" : "Successful");
   return <>
     {selectedDay && <Button size="small" variant="secondary" className="mb-2" onClick={clear}>{selectedDay} · {t("Clear filter")}</Button>}
-    <ProTable label={t("Event log")} title={t("Event log") + " · " + rows.length} data={rows}
+    <ProTable responsive label={t("Event log")} title={t("Event log") + " · " + rows.length} data={rows}
       getRowId={row => row.id} query={query} onQueryChange={change} pageSizes={[5, 10, 20]}
       toolbar={sorted => <ExportButton disabled={!sorted.length} title={t("Export events")}
         scope={t("Events") + " · " + sorted.length} notice={t("Request and response bodies are excluded.")}
@@ -74,9 +74,9 @@ function LogTable({ rows, selectedDay, clear }: { rows: AuditRow[]; selectedDay?
         { id: "actor", label: t("Operator"), value: row => row.actor, width: 116 },
         { id: "status", label: t("Status"), value: status, width: 153, sortable: true,
           render: row => <StatusTag color={row.failed ? "rose" : "blue"}>{status(row)}</StatusTag> },
-        { id: "duration", label: t("Duration"), value: row => row.duration, sortable: true, width: 180,
+        { id: "duration", hideBelow: 919, label: t("Duration"), value: row => row.duration, sortable: true, width: 180,
           render: row => <DataBar value={row.duration} max={1000} format={v => v + " ms"} /> },
-        { id: "detail", label: t("Details"), width: 108, render: row =>
+        { id: "detail", pinEnd: true, label: t("Details"), width: 108, render: row =>
           <Button size="small" variant="secondary" onClick={() => open(row)}>{t("Details")}</Button> },
       ]} />
     {detail && <LogDetail key={detail.id} title={t("Log details")} isOpen onOpenChange={v => { if (!v) open(undefined); }}

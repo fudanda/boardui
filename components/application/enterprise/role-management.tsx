@@ -138,9 +138,9 @@ export function RoleManagement() {
           id: "", label: "", members: [], menus: [], permissions: [], scope: null,
         } })}>{t("Add role")}</Button>
       </>}>
-        <ProTable label={title} title={t("Roles")} data={roles.filter(row => t(row.label).toLowerCase().includes(term.trim().toLowerCase()))}
+        <ProTable responsive label={title} title={t("Roles")} data={roles.filter(row => t(row.label).toLowerCase().includes(term.trim().toLowerCase()))}
           query={query} onQueryChange={change} preferenceKey="demo:admin:roles" getRowId={row => row.id}
-          filtered={!!term} onReset={() => search("")} toolbar={
+          filtered={!!term} onReset={() => search("")} search={
             <SearchField size="small" shape="rounded" placeholder={t("Search") + " · " + t("Roles")}
               value={term} onChange={value => { search(value); change({ ...query, page: 1 }); }} clearLabel={t("Clear search")} />}
           columns={[
@@ -148,12 +148,12 @@ export function RoleManagement() {
               render: row => <div className="flex flex-wrap items-center gap-2 text-body-medium"><bdi>{t(row.label)}</bdi>
                 {row.locked && <StatusTag>{t("Read only")}</StatusTag>}</div> },
             { id: "members", label: t("Members"), width: 110, sortable: true, value: row => row.members.length },
-            { id: "menus", label: t("Menu permissions"), width: 148, value: row => row.menus.length },
-            { id: "actions", label: t("Action permissions"), width: 150, value: row => row.permissions.length },
-            { id: "scope", label: t("Data scope"), width: 185, render: row => <StatusTag color={row.scope ? "blue" : "soft"}>
+            { id: "menus", label: t("Menu permissions"), width: 148, hideBelow: 1035, value: row => row.menus.length },
+            { id: "actions", label: t("Action permissions"), width: 150, hideBelow: 887, value: row => row.permissions.length },
+            { id: "scope", label: t("Data scope"), width: 185, hideBelow: 737, render: row => <StatusTag color={row.scope ? "blue" : "soft"}>
               {scopes(t).find(option => option.id === row.scope?.mode)?.label ?? t("Not configured")}
               {row.scope?.departments && " · " + row.scope.departments.length}</StatusTag> },
-            { id: "edit", label: t("Actions"), width: 252, required: true, render: role => <div className="flex flex-wrap gap-1">
+            { id: "edit", label: t("Actions"), width: 252, pinEnd: true, required: true, render: role => <div className="flex flex-wrap gap-1">
               <Button size="small" variant="secondary" data-grants={role.id}
                 onClick={() => edit({ kind: "grants", role })}>{t("Permissions")}</Button>
               <Button size="small" variant="ghost" data-members={role.id}

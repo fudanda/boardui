@@ -15,12 +15,13 @@ import { tableDensities } from "@/components/foundations/appearance/table-densit
 import { cx } from "@/utils/cx";
 import { clampWidth, columnOrder, pageBounds, type ColumnConfig, type TablePreference } from "./model";
 
-export function TableToolbar({ title, actions, children, refresh, busy }: {
-  title?: ReactNode; actions?: ReactNode; children?: ReactNode; refresh?: () => void; busy?: boolean;
+export function TableToolbar({ title, search, actions, children, refresh, busy }: {
+  title?: ReactNode; search?: ReactNode; actions?: ReactNode; children?: ReactNode; refresh?: () => void; busy?: boolean;
 }) {
   const t = useTranslate();
   return <div data-slot="table-toolbar" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-    <div className="flex min-w-0 flex-wrap items-center gap-2 text-headline-medium text-text-primary">{title}</div>
+    {title != null && <div className="flex min-w-0 flex-wrap items-center gap-2 text-headline-medium text-text-primary">{title}</div>}
+    {search != null && <div data-slot="table-search" className="min-w-0 flex-[1_1_12rem]">{search}</div>}
     <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
       {actions}
       {refresh && <Button data-table-action="refresh" size="small" variant="secondary" pending={busy} leadingIcon={RiRefreshLine}
@@ -54,8 +55,9 @@ export function BatchActionBar({ count, scope, clear, children, restricted }: {
   </div>;
 }
 
-export function ColumnSettings({ columns, value, change, reset }: {
+export function ColumnSettings({ columns, value, change, reset, collapsed = [], reveal }: {
   columns: readonly ColumnConfig[]; value: TablePreference;
+  collapsed?: readonly string[]; reveal?: (id: string) => void;
   change: (next: TablePreference) => void; reset: () => void;
 }) {
   const t = useTranslate();
@@ -69,7 +71,12 @@ export function ColumnSettings({ columns, value, change, reset }: {
     change({ ...value, order });
   }
   function toggle(key: "hidden" | "pinned", id: string) {
+    if (key === "hidden" && collapsed.includes(id)) {
+      reveal?.(id);
+      return;
+    }
     const prev = value[key];
+    if (key === "hidden" && prev.includes(id)) reveal?.(id);
     change({ ...value, [key]: prev.includes(id) ? prev.filter(k => k !== id) : [...prev, id] });
   }
   return <>
@@ -95,7 +102,7 @@ export function ColumnSettings({ columns, value, change, reset }: {
               const column = columns.find(c => c.id === id)!;
               const pinned = value.pinned.includes(id);
               return <div key={id} className="flex items-center gap-1 py-1">
-                <Checkbox className="me-auto" isSelected={!value.hidden.includes(id)} isDisabled={column === columns[0] || column.required}
+                <Checkbox className="me-auto" isSelected={!value.hidden.includes(id) && !collapsed.includes(id)} isDisabled={column === columns[0] || column.required}
                   onChange={() => toggle("hidden", id)}>{column.label}</Checkbox>
                 <Button size="xs" variant={pinned ? "primary" : "ghost"} iconOnly leadingIcon={RiPushpinLine}
                   aria-pressed={pinned} aria-label={t("Pin column") + " " + column.label} onClick={() => toggle("pinned", id)} />

@@ -26,7 +26,10 @@ async function session(page) {
     await page.click(selector, { timeout: 8500 });
     await frames(page);
   };
-  const button = name => click('role:button[name="' + name + '"]');
+  const button = async name => {
+    if (name === "导入" || name === "导出") await click('role:button[name="更多操作"]');
+    await click('role:button[name="' + name + '"]');
+  };
   const toggle = text => click('text="' + text + '"');
   const attach = async (name, text) => {
     const path = join(dir, name);
@@ -88,7 +91,10 @@ export async function verifyTransferActions(page) {
     await close();
     await search("transfer@example.com");
     assert.equal(await page.evaluate(() => document.querySelector("[data-slot=detail-panel]").innerText.includes("转入, 用户")), false);
-    assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll("button")).find(b => b.innerText === "导出")?.disabled), true);
+    await button("更多操作");
+    assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll("[role=dialog] button"))
+      .find(b => b.innerText.startsWith("导出"))?.disabled), true);
+    await close();
     await search("");
     await button("导入");
     await attach("valid.csv", valid);

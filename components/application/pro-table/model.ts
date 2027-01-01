@@ -11,6 +11,8 @@ export type ColumnConfig = {
   minWidth?: number;
   required?: boolean;
   hidden?: boolean;
+  /** Temporarily omit secondary columns below this many table viewport pixels. */
+  hideBelow?: number;
   pinned?: boolean;
 };
 
@@ -62,7 +64,21 @@ export function columnOrder({ order, pinned }: TablePreference) {
   return [...order.filter(id => fixed.has(id)), ...order.filter(id => !fixed.has(id))];
 }
 
+/** Keep adaptive omissions separate from saved choices. A checked column is
+ * revealed for this table instance without changing wider layouts. */
+export function collapsedColumns(
+  columns: readonly (ColumnConfig & { pinEnd?: boolean })[], prefs: TablePreference,
+  width: number, revealed: readonly string[], sortId?: string,
+) {
+  return columns.filter((col, index) =>
+    width > 0 && width < (col.hideBelow ?? 0) && index > 0 && !col.required && !col.pinEnd &&
+    !prefs.pinned.includes(col.id) && !prefs.hidden.includes(col.id) &&
+    col.id !== sortId && !revealed.includes(col.id)
+  ).map(col => col.id);
+}
+
 export function tableWidths(columns: readonly ColumnConfig[], prefs: TablePreference, available: number) {
+  available = Math.floor(available);
   const widths = { ...prefs.widths };
   let spare = available - columns.reduce((sum, col) => sum + widths[col.id], 0);
   // Keep pinned columns stable. Honour explicit widths even when every column is sized.

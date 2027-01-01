@@ -17,6 +17,11 @@ export interface MasterDetailLayoutProps extends Pick<SplitPaneProps, "defaultWi
   selectedKey: string | null;
   onSelectionChange: (key: string) => void;
   compactDetailOpen?: boolean;
+  /** Start a preselected directory on the detail panel, preserving the way back to the list. */
+  defaultCompactDetailOpen?: boolean;
+  compactBackLabel?: string;
+  /** Temporarily omit an empty filter pane without overwriting the persisted split layout. */
+  hideMaster?: boolean;
   onBackToList?: () => void;
   /** Call select to open a record, including when reselecting it on mobile. */
   master: (select: (key: string) => void) => ReactNode;
@@ -32,6 +37,7 @@ export interface MasterDetailLayoutProps extends Pick<SplitPaneProps, "defaultWi
 
 export function MasterDetailLayout({
   selectedKey, onSelectionChange, master, detailTitle, children, actions, preferenceKey, layout, onLayoutChange,
+  defaultCompactDetailOpen = false, compactBackLabel, hideMaster = false,
   compactDetailOpen, onBackToList, defaultWidth: preferredWidth, secondaryMinWidth = 480, ...rest
 }: MasterDetailLayoutProps) {
   const { panelWidth } = useAdaptiveLayout();
@@ -62,10 +68,10 @@ export function MasterDetailLayout({
     }
   }
 
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(defaultCompactDetailOpen);
   const list = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const mobileDetail = (compactDetailOpen ?? opened) && selectedKey !== null;
+  const mobileDetail = hideMaster || ((compactDetailOpen ?? opened) && selectedKey !== null);
   const pendingFocus = useRef<"detail" | "list" | null>(null);
   useLayoutEffect(() => {
     if (pendingFocus.current === "detail") back.current?.focus();
@@ -83,25 +89,25 @@ export function MasterDetailLayout({
   };
   const reversed = value.position === "end";
   const toggleLabel = t(value.collapsed ? "Show list" : "Hide list");
-  return <SplitPane {...rest} {...value} defaultWidth={defaultWidth} secondaryMinWidth={secondaryMinWidth} compactPane={mobileDetail ? "secondary" : "primary"}
+  return <SplitPane {...rest} {...value} collapsed={hideMaster || value.collapsed} defaultWidth={defaultWidth} secondaryMinWidth={secondaryMinWidth} compactPane={mobileDetail ? "secondary" : "primary"}
     onWidthChange={width => update({ ...value, width }, width)}
     primary={<div ref={list} tabIndex={-1} className="h-full outline-none">{master(select)}</div>}
     secondary={compact => (
       <section data-slot="detail-panel" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
-        <header className="flex flex-wrap items-center gap-2 border-b border-separator-border px-3 py-2.5">
-          {compact ? <Button size="small" variant="ghost" ref={back} leadingIcon={RiArrowLeftLine}
+        {(!hideMaster || actions) && <header className="flex flex-wrap items-center gap-2 border-b border-separator-border px-3 py-1.5">
+          {hideMaster ? null : compact ? <Button size="small" variant="ghost" ref={back} leadingIcon={RiArrowLeftLine}
             onClick={() => {
               pendingFocus.current = "list";
               if (onBackToList) onBackToList();
               else setOpened(false);
-            }}>{t("Back to list")}</Button> :
+            }}>{compactBackLabel ?? t("Back to list")}</Button> :
             <Button size="small" variant="ghost" className={iconClass} iconOnly title={toggleLabel} aria-label={toggleLabel}
               leadingIcon={value.collapsed !== reversed ? RiSidebarUnfoldLine : RiSidebarFoldLine}
               aria-expanded={!value.collapsed} onClick={() => update({ ...value, collapsed: !value.collapsed })} />}
           <h2 className="min-w-0 flex-1 wrap-anywhere text-headline-medium text-text-primary">{detailTitle}</h2>
           <div className="ms-auto flex max-w-full flex-wrap items-center gap-1">
             {actions}
-            {!compact && <>
+            {!compact && !hideMaster && <>
               <Button size="small" variant="ghost" className={iconClass} iconOnly leadingIcon={RiArrowLeftRightLine} title={t("Swap panels")}
                 aria-label={t("Swap panels")} aria-pressed={reversed} disabled={value.collapsed}
                 onClick={() => update({ ...value, position: reversed ? "start" : "end" })} />
@@ -109,7 +115,7 @@ export function MasterDetailLayout({
                 aria-label={t("Reset layout")} onClick={() => update(defaults, null)} />
             </>}
           </div>
-        </header>
+        </header>}
         {/* Keep the opener visible if the viewport narrows while a detail dialog is active. */}
         <div className="min-h-0 flex-1" onFocusCapture={() => setOpened(true)}>{children}</div>
       </section>

@@ -14,7 +14,7 @@ import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
 import { BatchActionBar, ColumnSettings, NarrowTable, ResizableColumn, TablePagination, TableToolbar } from "./controls";
 import { recoverPagerFocus } from "./pagination-focus";
-import { columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection, type ColumnConfig, type TablePreference, type TableQuery } from "./model";
+import { collapsedColumns, columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection, type ColumnConfig, type TablePreference, type TableQuery } from "./model";
 
 export type { TablePreference, TableQuery };
 
@@ -39,6 +39,7 @@ export type RowSelection<T> = {
 export interface ProTableProps<T extends object> {
   label: string;
   data: T[];
+  /** Set hideBelow to a pixel width on secondary columns to collapse them in smaller containers. */
   columns: ProColumn<T>[];
   getRowId: (row: T) => string;
   query: TableQuery;
@@ -54,6 +55,11 @@ export interface ProTableProps<T extends object> {
   selection?: RowSelection<T>;
   /** Render actions with the sorted rows before local pagination. Remote tables expose only the supplied page. */
   toolbar?: ReactNode | ((rows: readonly T[]) => ReactNode);
+  /** A flexible search slot beside the toolbar and table controls. */
+  search?: ReactNode;
+  /** Reflow rows as a compact list below 640px of usable table width. */
+  responsive?: boolean;
+  /** Pass null when a parent already shows the same title. */
   title?: ReactNode;
   preferenceKey?: string;
   preference?: TablePreference;
@@ -70,7 +76,7 @@ export function ProTable<T extends object>(props: ProTableProps<T>) {
 }
 
 function ManagedTable<T extends object>({
-  label, title, data, columns, getRowId, query, onQueryChange, total, pageSizes, loading, error,
+  label, title = label, search, responsive, data, columns, getRowId, query, onQueryChange, total, pageSizes, loading, error,
   onRefresh, filtered, onReset, selection, toolbar, preferenceKey, preference, onPreferenceChange,
   summaryScope = "page", emptyAction, scrollKey, hierarchy,
 }: ProTableProps<T>) {
@@ -102,7 +108,8 @@ function ManagedTable<T extends object>({
   useLayoutEffect(() => {
     const viewport = table?.parentElement;
     if (!viewport) return;
-    const observer = new ResizeObserver(() => setWidth(viewport.clientWidth));
+    // clientWidth rounds up fractional panel sizes, which can create a phantom scrollbar.
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(viewport);
     return () => observer.disconnect();
   }, [table]);
@@ -135,7 +142,10 @@ function ManagedTable<T extends object>({
     if (!loading && !error && (page !== query.page || pageSize !== query.pageSize)) onQueryChange({ ...query, page, pageSize });
   }, [page, pageSize, query, onQueryChange, loading, error]);
 
-  const visible = columnOrder(prefs).filter(id => !prefs.hidden.includes(id))
+  const [revealed, setRevealed] = useState<string[]>([]);
+  const collapsed = collapsedColumns(columns, prefs, width, revealed, sort?.id);
+  const list = responsive && width > 0 && width < 640;
+  const visible = columnOrder(prefs).filter(id => !prefs.hidden.includes(id) && !collapsed.includes(id))
     .map(id => columns.find(c => c.id === id)!);
   const checkboxWidth = selection ? 44 : 0;
   const widths = tableWidths(visible, prefs, width - checkboxWidth);
@@ -222,26 +232,28 @@ function ManagedTable<T extends object>({
       resize(id, widths[id] + step);
     }}
     className="min-w-0 overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default">
-    <TableToolbar title={title ?? label} actions={typeof toolbar === "function" ? toolbar(sorted.map(row => row.original)) : toolbar}
+    <TableToolbar title={title} search={search} actions={typeof toolbar === "function" ? toolbar(sorted.map(row => row.original)) : toolbar}
       busy={loading} refresh={onRefresh}>
       {loading && populated && <LoadingState inline />}
-      <ColumnSettings columns={columns} value={prefs} change={change} reset={() => change(tablePreference(columns))} />
+      <ColumnSettings columns={columns} value={prefs} change={change} collapsed={collapsed}
+        reveal={id => setRevealed(ids => ids.includes(id) ? ids : [...ids, id])}
+        reset={() => { setRevealed([]); change(tablePreference(columns)); }} />
     </TableToolbar>
     {error && <ErrorState message={error} inline={populated} onRetry={onRefresh && (() => runAction(onRefresh))} />}
     {selection && selected.length > 0 && <BatchActionBar count={selected.length} scope={selection.scope}
       restricted={!!disabled.length} clear={() => selection.onChange([])}>{selection.actions?.(selected)}</BatchActionBar>}
     {!populated ? loading ? <LoadingState /> : !error && <Empty filtered={filtered} action={reset} /> :
-      <NarrowTable.Provider value={width > 0 && width < 480}>
-      <Table ref={setTable} aria-label={label} size={density ? "sm" : "md"} stickyHeader
+      <NarrowTable.Provider value={!!list || (width > 0 && width < 480)}>
+      <Table ref={setTable} data-layout={list ? "list" : undefined} aria-label={label} size={density ? "sm" : "md"} stickyHeader
         render={hierarchy ? props => <table {...props as ComponentProps<"table">} role="treegrid" /> : undefined}
         scrollKey={hierarchy ? scrollKey : JSON.stringify([scrollKey, page, pageSize, sort])}
         className={cx("fanoquench-ui-pro-table", prefs.striped && "fanoquench-ui-striped", prefs.bordered && "fanoquench-ui-bordered")}
         containerClassName="max-h-[min(60dvh,42rem)] overflow-y-auto"
-        style={{ width: offset }}
+        style={list ? undefined : { width: offset }}
         sortDescriptor={sort ? { column: sort.id, direction: sort.descending ? "descending" : "ascending" } : undefined}
         onSortChange={({ column, direction }) => request({ ...query, page: 1, sort: { id: String(column), descending: direction === "descending" } })}>
         <TableHeader>
-          {selection && <TableColumn data-pinned style={{ width: checkboxWidth, position: "sticky", insetInlineStart: 0 }}
+          {selection && <TableColumn data-pinned style={list ? undefined : { width: checkboxWidth, position: "sticky", insetInlineStart: 0 }}
             textValue={t("Select current page")}>
             <Checkbox slot={null} size="sm" aria-label={t("Select current page")} isDisabled={!available.length}
               isSelected={!!available.length && onPage === available.length} isIndeterminate={onPage > 0 && onPage < available.length}
@@ -250,12 +262,13 @@ function ManagedTable<T extends object>({
           {visible.map(col => {
             const Icon = sort?.id !== col.id ? RiArrowUpDownLine : sort.descending ? RiArrowDownLine : RiArrowUpLine;
             return <TableColumn key={col.id} id={col.id} isRowHeader={col === columns[0]}
-              textValue={col.label} allowsSorting={col.sortable} style={offsets.get(col.id)} data-pinned={offsets.get(col.id)?.position}>
+              textValue={col.label} allowsSorting={col.sortable} style={list ? undefined : offsets.get(col.id)}
+              data-pinned={list ? undefined : offsets.get(col.id)?.position}>
               <span className="flex items-center gap-1 pe-1">
                 <span className="truncate">{col.label}</span>
                 {col.sortable && <Icon className={cx("size-3.5 shrink-0", sort?.id === col.id && "text-text-primary")} aria-hidden />}
               </span>
-              <ResizableColumn column={col} width={widths[col.id]} change={n => resize(col.id, n)} />
+              {!list && <ResizableColumn column={col} width={widths[col.id]} change={n => resize(col.id, n)} />}
             </TableColumn>;
           })}
         </TableHeader>
@@ -265,11 +278,15 @@ function ManagedTable<T extends object>({
               const state = hierarchy(original);
               return <tr {...props as ComponentProps<"tr">} aria-level={state.level} aria-expanded={state.expanded} />;
             } : undefined}>
-            {selection && <TableCell data-pinned style={{ position: "sticky", insetInlineStart: 0 }}>
+            {selection && <TableCell data-pinned style={list ? undefined : { position: "sticky", insetInlineStart: 0 }}>
               <Checkbox slot={null} size="sm" aria-label={selection.label(original)} isSelected={selected.includes(id)}
                 isDisabled={disabled.includes(id)} onChange={v => select([id], v)} />
             </TableCell>}
-            {visible.map(col => <TableCell key={col.id} style={offsets.get(col.id)} data-pinned={offsets.get(col.id)?.position}>
+            {visible.map(col => <TableCell key={col.id} style={list ? undefined : offsets.get(col.id)}
+              data-pinned={list ? undefined : offsets.get(col.id)?.position}
+              data-field={list ? col === columns[0] ? "primary" : col.pinEnd ? "action" : "detail" : undefined}>
+              {list && col !== columns[0] && !col.pinEnd &&
+                <span aria-hidden className="shrink-0 text-caption-1-medium text-text-tertiary">{col.label}</span>}
               <div className="min-w-0 wrap-anywhere">{col.render ? col.render(original) : col.value?.(original) ?? "—"}</div>
             </TableCell>)}
           </TableRow>)}

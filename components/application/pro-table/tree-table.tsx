@@ -15,11 +15,14 @@ import { ProTable, type ProColumn, type TablePreference } from "./pro-table";
 export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
   label: string;
   nodes: readonly T[];
+  /** Set hideBelow to a pixel width on secondary columns to collapse them in smaller containers. */
   columns: Omit<ProColumn<T>, "sortable">[];
   nameLabel?: string;
   nameWidth?: number;
   renderName?: (node: T) => ReactNode;
   toolbar?: ReactNode;
+  /** Reflow rows as a compact list below 640px of usable table width. */
+  responsive?: boolean;
   query?: string;
   // Apply only a submitted term. Pass an empty string for server-filtered nodes.
   appliedQuery?: string;
@@ -38,7 +41,7 @@ export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
 }
 
 export function TreeTable<T extends TreeNode>({ label, nodes, columns, nameLabel, nameWidth = 300, renderName,
-  toolbar, query, onQueryChange, filter, filterKey, onReset, preferenceKey, loading, error, onRefresh,
+  toolbar, responsive, query, onQueryChange, filter, filterKey, onReset, preferenceKey, loading, error, onRefresh,
   preference, onPreferenceChange, searchLabel, onSearchSubmit, appliedQuery,
   ...expansion }: TreeTableProps<T>) {
   const t = useTranslate();
@@ -87,17 +90,17 @@ export function TreeTable<T extends TreeNode>({ label, nodes, columns, nameLabel
     event.stopPropagation();
     toggle(id);
   }}>
-    <ProTable label={label} title={<>{label}<StatusTag>{matches.size}</StatusTag></>}
+    <ProTable responsive={responsive} label={label} title={<>{label}<StatusTag>{matches.size}</StatusTag></>}
       data={rows} getRowId={row => row.id} columns={[branch, ...columns]}
       query={{ page: 1, pageSize: Math.max(1, rows.length) }} onQueryChange={() => {}}
       hierarchy={row => ({ level: levels.get(row.id)!, expanded: parents.has(row.id) ? expanded.has(row.id) : undefined })}
       scrollKey={JSON.stringify([term, filterKey])} loading={loading} error={error} onRefresh={onRefresh}
       filtered={!!term || !!filter} onReset={() => { change(""); onReset?.(); }} preferenceKey={preferenceKey}
       preference={preference} onPreferenceChange={onPreferenceChange}
-      toolbar={<>
-        <SearchField shape="rounded" size="small" className="w-56 max-w-full" value={text} onChange={change}
+      search={<SearchField shape="rounded" size="small" className="w-full" value={text} onChange={change}
           placeholder={searchLabel ?? t("Search") + " · " + label} clearLabel={t("Clear search")}
-          onSubmit={onSearchSubmit} onClear={() => onSearchSubmit?.("")} />
+          onSubmit={onSearchSubmit} onClear={() => onSearchSubmit?.("")} />}
+      toolbar={<>
         {toolbar}
         <Button variant="secondary" size="small" leadingIcon={RiExpandUpDownLine} iconOnly
           title={t("Expand all")} aria-label={t("Expand all")} disabled={branches.every(id => expanded.has(id))}

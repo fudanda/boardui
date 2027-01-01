@@ -116,7 +116,7 @@ function HierarchyManagement({ department }: { department: boolean }) {
   const rootKind = department ? "Department" : "Directory";
   return <StarterFrame title={title} icon={department ? RiTeamLine : RiMenuLine}>
     <main className="min-h-0 min-w-0 bg-background-full">
-      <HierarchyTable title={title} pageActions={<StatusTag color="blue">{t("Demo")}</StatusTag>}
+      <HierarchyTable responsive title={title} pageActions={<StatusTag color="blue">{t("Demo")}</StatusTag>}
           create={{ label: t(department ? "Add department" : "Add menu item"), onClick: () => edit(newItem(rootKind, null)) }}
           label={t(department ? "Departments" : "Menu items")} nodes={records} expandedKeys={expanded}
           onExpandedChange={expand} query={query} onQueryChange={search}
@@ -127,19 +127,19 @@ function HierarchyManagement({ department }: { department: boolean }) {
           ] }}
           icon={row => department ? RiNodeTree : row.icon ? icons.find(icon => icon.id === row.icon)?.icon ?? RiQuestionLine : null}
           columns={[
-            { id: "code", label: t(department ? "Department code" : "Menu code"), width: department ? 160 : 194,
+            { id: "code", hideBelow: department ? 936 : 1000, label: t(department ? "Department code" : "Menu code"), width: department ? 160 : 194,
               render: row => <bdi dir="ltr" className="font-mono">{row.code}</bdi> },
-            ...(department ? [{ id: "manager", label: t("Department manager"), width: 168,
+            ...(department ? [{ id: "manager", hideBelow: 776, label: t("Department manager"), width: 168,
               value: (row: HierarchyItem) => people.find(person => person.id === row.manager)?.label ?? "—" }] :
-              [{ id: "type", label: t("Menu type"), width: 112,
+              [{ id: "type", hideBelow: 720, label: t("Menu type"), width: 112,
                 render: (row: HierarchyItem) => <DictTag value={row.kind} entries={[
                   { value: "Directory", label: t("Directory"), color: "blue" },
                   { value: "Menu page", label: t("Menu page"), color: "purple" },
                   { value: "Action", label: t("Action") }]} /> },
-              { id: "path", label: t("Route path"), width: 178,
+              { id: "path", hideBelow: 1100, label: t("Route path"), width: 178,
                 render: (row: HierarchyItem) => <bdi dir="ltr">{row.path || "—"}</bdi> }]),
             { id: "enabled", label: t("Status"), width: 116, render: row => <DictTag value={row.enabled} entries={statusMap} /> },
-            { id: "actions", label: t("Actions"), width: 192, required: true, render: row => {
+            { id: "actions", label: t("Actions"), width: 192, pinEnd: true, required: true, render: row => {
               const kind = childKind(row);
               return <div className="flex flex-wrap gap-1">
                 <Button size="small" variant="secondary" data-edit-node={row.id}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeading } from "@/components/application/page-layout/page-container";
 import { dashboardStack } from "@/components/application/dashboard/navigation-adaptive";
 
 import type { ReactNode } from "react";
@@ -101,9 +102,9 @@ export function DashboardShell({
       account={account && <AccountMenu selected={selectedKey ?? undefined} onSelect={onSelect} {...account} />}
       tabs={tabs && <WorkspaceTabs compact={shell.density === "compact"} fullscreen={shell.fullscreen} {...tabs} />}>
       <main className="relative flex h-full min-h-0 min-w-0 justify-center bg-background-full">
-        <div className={cx(dashboardStack, contentWidth === "fixed" && "max-w-[1300px]")}>
+        <div className={cx(dashboardStack, contentWidth === "fixed" ? "max-w-[1300px]" : "[--fq-content-max:100%]")}>
           {(heading || filterAction || actions) && <header className="flex w-full flex-wrap items-end justify-between gap-2">
-            {heading && <h1 className="min-w-0 wrap-anywhere px-1 text-title-2-medium text-text-primary">{heading}</h1>}
+            {heading && <div className="min-w-0 px-1"><PageHeading>{heading}</PageHeading></div>}
             <div className="flex flex-wrap items-center justify-end gap-2.5">{filterAction}{actions}</div>
           </header>}
           <div className="relative min-h-0 min-w-0 flex-1">

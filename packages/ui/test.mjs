@@ -370,6 +370,12 @@ assert.match(embedded, /客户[\s\S]*Actions[\s\S]*AC-01/);
 assert.match(render(extension({ standalone: true, onBack: noop })), /extension-standalone[\s\S]*h-dvh[\s\S]*返回列表[\s\S]*Actions[\s\S]*AC-01/);
 assert.match(render(extension({ onBack: noop }), "en"), /Back to list/);
 assert.match(render(extension({ onBack: noop, backLabel: "上一级" })), /上一级/);
+const countedPage = render(createElement(ui.PageContainer, {
+  title: "成员", titleExtra: createElement("span", null, "12 位"), toolbar: createElement("button", null, "新增"),
+}, "内容"));
+assert.match(countedPage, /data-slot="page-header"[\s\S]*data-slot="page-heading"[^>]*>成员<\/h1><span>12 位<\/span>[\s\S]*data-slot="page-actions"/);
+assert.match(countedPage, /--fq-page-gap/);
+assert.match(countedPage, /--fq-content-max/);
 assert.match(render(createElement(ui.PageContainer, { title: "词典管理", scroll: "panels" },
   createElement(ui.SectionNavigation, { sections: [{ id: "items", label: "词条", content: "记录" }] }))),
   /词典管理[\s\S]*aria-label="分区"[\s\S]*词条[\s\S]*记录/);

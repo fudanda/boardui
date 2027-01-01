@@ -16,6 +16,8 @@ export type { DownloadFile };
 
 export interface ExportButtonProps {
   label?: string;
+  /** Place the export command in a menu while retaining the same guarded export session. */
+  renderTrigger?: (open: () => void, disabled: boolean) => ReactNode;
   title?: string;
   disabled?: boolean;
   /** Change the key when the filters, data or access scope changes. */
@@ -33,9 +35,11 @@ export function ExportButton(props: ExportButtonProps) {
   const t = useTranslate();
   const [open, show] = useState(false);
   const disabled = props.disabled || !props.formats.some(option => !option.disabled);
+  const start = () => { if (!disabled) show(true); };
   return <>
-    <Button size="small" variant="secondary" leadingIcon={RiDownload2Line} disabled={disabled}
-      onClick={() => show(true)}>{props.label ?? t("Export")}</Button>
+    {props.renderTrigger ? props.renderTrigger(start, disabled) :
+      <Button size="small" variant="secondary" leadingIcon={RiDownload2Line} disabled={disabled}
+        onClick={start}>{props.label ?? t("Export")}</Button>}
     {open && !disabled && <ExportSession key={props.scopeKey} {...props} close={() => show(false)} />}
   </>;
 }

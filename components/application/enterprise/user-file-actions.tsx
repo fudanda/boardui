@@ -1,11 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { RiUpload2Line } from "@remixicon/react";
+import { OverflowList } from "@/components/base/interactions/overflow-list";
 import { ImportDialog } from "@/components/application/data-transfer/import-dialog";
 import { ExportButton } from "@/components/application/data-transfer/export-button";
 import { memberName } from "@/components/application/team-members/sample-team";
-import { Button } from "@/components/base/buttons/button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { createUser, type DirectoryUser } from "./directory-forms";
@@ -27,7 +26,6 @@ export function UserFileActions({ department, label, search, all, filtered, repl
   const [failExport, setFailExport] = useState(false);
   const template = useMemo(() => ({ name: "users-template.csv", blob: new Blob([userTemplate], { type: "text/csv;charset=utf-8" }) }), []);
   return <>
-    <Button size="small" variant="secondary" leadingIcon={RiUpload2Line} onClick={() => show(true)}>{t("Import")}</Button>
     <ImportDialog isOpen={open} onOpenChange={value => {
       show(value);
       setFailCommit(false);
@@ -60,6 +58,10 @@ export function UserFileActions({ department, label, search, all, filtered, repl
       <Checkbox isSelected={failCommit} onChange={setFailCommit}>{t("Fail next import")}</Checkbox>
     </ImportDialog>
     <ExportButton disabled={!filtered.length} title={t("Export users")}
+      renderTrigger={(start, disabled) => <OverflowList maxVisible={0} label={t("More actions")} actions={[
+        { id: "import", label: t("Import"), run: () => show(true) },
+        { id: "export", label: t("Export"), run: start, disabledReason: disabled ? t("No results") : undefined },
+      ]} />}
       scopeKey={JSON.stringify([department, search])}
       scope={<>{label}{search && <> · <bdi className="wrap-anywhere">{search}</bdi></>} · {t("Matching users")} {filtered.length}</>}
       formats={[{ id: "csv", label: "CSV", description: t("Spreadsheet") }, { id: "json", label: "JSON", description: t("Structured data") }]}

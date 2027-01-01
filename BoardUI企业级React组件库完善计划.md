@@ -1308,6 +1308,15 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 
 本轮范围为组件库和演示站。未对接宿主的服务端筛选、审计快照或视图存储，未发布 npm 包。宽度按浏览器模拟验证，未覆盖真机触控。
 
+#### M8.9-A 至 D · 管理台展示与交互
+
+- A　PageContainer 和 DashboardShell 共用标题与自适应间距。标题附加信息用 titleExtra，固定宽和流式布局遵守宿主设置。
+- B　ProTable.search 与工具栏同排，允许 title={null}。复用 OverflowList、TableActions、组合按钮和导出触发器。
+- C　ProTable 和 TreeTable 通过 responsive 按表格容器宽度切换，低于 640 px 以列表显示。hideBelow 只临时收起次要列，保留已固定列、排序列和操作列，列设置可以恢复。按 ResizeObserver 提供的实际宽度分配整像素列宽。
+- D　UserDirectory 支持无分类时隐藏主栏，窄屏可直接打开成员列表。演示中的 29 名用户验证了换页和返回部门。菜单和部门树、角色以及事件列表示例复用同一套表格。
+
+公共包仅提供展示与交互。宿主保留授权、列偏好存储、服务端查询与业务写入。用本地归档联调，未发布 npm。2027-01-01 在 390 px 浏览器视口复验用户、菜单、角色和部门演示，表格宽度均未超出容器。
+
 <a id="m82a-handoff"></a>
 
 #### M8.2-A 独立 UI 包交接

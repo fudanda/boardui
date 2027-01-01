@@ -130,11 +130,47 @@ html[data-fq-layout] [data-slot="pro-table"][data-table-density="inherit"] .fano
   /* Avoid stacking the compact table type reduction with the small screen step. */
   &.fanoquench-ui-table-sm :is(th, td) { @apply text-body-medium; }
   &.fanoquench-ui-table-sm th { padding-block: var(--fanoquench-ui-table-header-py); }
-  & > tbody > tr { height: var(--fq-row-height); }
+  &:not([data-layout="list"]) > tbody > tr { height: var(--fq-row-height); }
 }
 html[data-fq-spacing="compact"] [data-slot="pro-table"] {
   & [data-slot="table-toolbar"], & [data-slot="table-pagination"] {
     @apply gap-1.5 px-3 py-2;
   }
   & [data-slot="table-toolbar"] > div { @apply gap-1.5; }
+}
+
+/* Preserve React Aria's collection, keyboard navigation and treegrid semantics.
+   Only the presentation changes when the table's scroll viewport gets narrow. */
+.fanoquench-ui-pro-table[data-layout="list"] {
+  &, & > thead, & > tbody { display: block; }
+  & > thead {
+    @apply sticky top-0 z-10 bg-background-secondary-default;
+  }
+  & > thead > tr {
+    @apply flex flex-wrap items-center;
+  }
+  & > thead > tr > th {
+    @apply static min-w-0 max-w-full border-0;
+  }
+  /* Keep select-all and sorting operable. Expose other headers on keyboard focus. */
+  & > thead > tr > th:not([data-pinned], [data-allows-sorting], :focus-within) {
+    @apply sr-only;
+  }
+  & > tbody > tr {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2;
+  }
+  & > tbody > tr::after {
+    content: "";
+    @apply order-1 basis-full;
+  }
+  & > tbody > tr:nth-child(n) > td {
+    @apply flex min-w-0 max-w-full items-center gap-1 border-0 bg-transparent p-0;
+  }
+  &.fanoquench-ui-striped > tbody > tr:nth-child(even) { background-color: var(--fanoquench-ui-table-stripe); }
+  & > tbody > tr:hover { background-color: var(--fanoquench-ui-table-hover); }
+  & > tbody > tr[data-checked] { background-color: var(--fanoquench-ui-table-selection); }
+  & > tbody > tr > td[data-field="primary"] { @apply flex-1; }
+  & > tbody > tr > td[data-field="primary"] > div { @apply w-full; }
+  & > tbody > tr > td[data-field="action"] { @apply max-w-1/2; }
+  & > tbody > tr > td[data-field="detail"] { @apply order-2; }
 }

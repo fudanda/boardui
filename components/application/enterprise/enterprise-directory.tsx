@@ -55,7 +55,7 @@ function UserDetail({ group, all, save, replace }: {
     setSearch(value);
     change({ ...query, page: 1 });
   }
-  return <UserDirectoryContent label={t("User list")} sections={[
+  return <UserDirectoryContent label={t("User list")} summaryLabel={t("Analytics")} sections={[
     { id: "roles", label: t("Role distribution"), content:
       <Descriptions items={["Owner", "Admin", "Member", "Viewer"].map(role => ({
         label: t(role), value: group.people.filter(person => person.role === role).length,
@@ -66,9 +66,9 @@ function UserDetail({ group, all, save, replace }: {
         { label: t("Two-factor disabled"), value: group.people.filter(p => !p.twoFactor).length },
       ]} /> },
   ]}>
-      <SearchField shape="rounded" placeholder={t("Search by name or email")} clearLabel={t("Clear search")}
-        value={search} onChange={filter} />
-      <ProTable label={t("User list")} title={<>{t("User list")}<StatusTag>{people.length}</StatusTag></>}
+      <ProTable label={t("User list")} responsive title={null}
+        search={<SearchField shape="rounded" placeholder={t("Search by name or email")} clearLabel={t("Clear search")}
+          value={search} onChange={filter} />}
         data={people} getRowId={person => person.id} query={query} onQueryChange={change} pageSizes={[5, 10, 20]}
         toolbar={rows => <>
           <UserFileActions department={group.id} label={t(group.label)} all={all} filtered={rows} search={search.trim()}
@@ -83,8 +83,8 @@ function UserDetail({ group, all, save, replace }: {
           { id: "role", label: t("Role"), sortable: true, width: 134, value: p => t(p.role) },
           { id: "status", label: t("Status"), width: 136, render: p =>
             <StatusTag color={p.status === "Members" ? "lime" : "soft"}>{t(p.status === "Members" ? "Enabled" : p.status)}</StatusTag> },
-          { id: "last", label: t("Last active"), width: 136, value: p => t(p.activity) },
-          { id: "actions", label: t("Actions"), width: 164, required: true, render: user =>
+          { id: "last", label: t("Last active"), width: 136, hideBelow: 850, value: p => t(p.activity) },
+          { id: "actions", label: t("Actions"), width: 164, pinEnd: true, required: true, render: user =>
             <div className="flex items-center gap-2">
               <Button variant="secondary" size="small" data-edit-user onClick={() => edit({ user })}>{t("Edit")}</Button>
               <Button variant="ghost" size="small" data-view-user onClick={() => edit({ user, readOnly: true })}>{t("View")}</Button>
@@ -143,7 +143,8 @@ function EnterpriseDirectory({ kind }: { kind: "dictionaries" | "users" }) {
 
   return <StarterFrame title={title} icon={users ? RiGroupLine : RiBookOpenLine}>
     <main className="min-h-0 min-w-0 bg-background-full">
-      <UserDirectory title={title} toolbar={<>
+      <UserDirectory title={title} defaultCompactDetailOpen={users}
+        titleExtra={"people" in current && <StatusTag>{current.people.length}</StatusTag>} toolbar={<>
         <StatusTag color="blue">{t("Demo")}</StatusTag>
         <Button size="small" variant={onlyFavorites ? "primary" : "secondary"} leadingIcon={onlyFavorites ? RiStarFill : RiStarLine}
           aria-pressed={onlyFavorites} onClick={() => showFavorites(!onlyFavorites)}>{t("Favorites")} · {favorites.length}</Button>

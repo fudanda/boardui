@@ -63,6 +63,7 @@ import { Banner, Empty, ErrorState, LoadingState, Result } from "@/components/ba
 import { CopyButton, DateTimeText, Descriptions, EllipsisText, OverflowTagList, StatusTag } from "@/components/base/feedback/details";
 import { AlertDialog } from "@/components/base/modal/modal";
 import { ProTable, type TableQuery } from "@/components/application/pro-table/pro-table";
+import { OverflowList } from "@/components/base/interactions/overflow-list";
 import { TableActions } from "@/components/application/pro-table/controls";
 import { VirtualTable } from "@/components/application/pro-table/virtual-table";
 import { FilterSelect, KeywordInput, QueryFilter } from "@/components/application/query-filter/query-filter";
@@ -889,7 +890,7 @@ export const enterpriseSamples = {
         { id: "web", label: t("Frontend team"), parentId: "eng", manager: t("Robin Jones") },
         { id: "ops", label: t("Operations team"), parentId: "hq", manager: t("Alex Chen") },
       ];
-      return <TreeTable label={t("Departments")} nodes={nodes} expandedKeys={expanded} onExpandedChange={change}
+      return <TreeTable responsive label={t("Departments")} nodes={nodes} expandedKeys={expanded} onExpandedChange={change}
         columns={[{ id: "manager", label: t("Department manager"), value: row => row.manager }]} />;
     },
   }],
@@ -1387,17 +1388,25 @@ export const enterpriseSamples = {
       const [keys, select] = useState<string[]>([]);
       const [query, setQuery] = useState<TableQuery>({ page: 1, pageSize: 5 });
       const [done, setDone] = useState<string[]>([]);
+      const [term, search] = useState("");
       const rows = Array.from({ length: 32 }, (_, i) => ({
         id: "REQ-" + (1020 + i), quantity: i % 7 + 1, minutes: i * 3, locked: i % 4 === 0,
-      }));
-      return <ProTable label={t("Requests")} data={rows} query={query} onQueryChange={setQuery}
+      })).filter(row => row.id.toLowerCase().includes(term.trim().toLowerCase()));
+      const reset = (value: string) => { search(value); setQuery({ ...query, page: 1 }); };
+      return <ProTable responsive label={t("Requests")} data={rows} query={query} onQueryChange={setQuery}
+        search={<KeywordInput label={t("Request ID")} value={term} onChange={reset} />}
+        filtered={!!term} onReset={() => reset("")}
+        toolbar={<OverflowList label={t("More actions")} className="w-40 max-w-full" actions={[
+          { id: "clear", label: t("Clear filters"), run: () => reset("") },
+          { id: "reset", label: t("Reset"), run: () => { reset(""); select([]); setDone([]); } },
+        ]} />}
         pageSizes={[5, 10, 20]} getRowId={row => row.id} preferenceKey="examples:requests"
         columns={[
           { id: "id", label: t("Request ID"), value: row => row.id, sortable: true, pinned: true },
           { id: "quantity", label: t("Quantity"), value: row => row.quantity, sortable: true, summary: "sum" },
-          { id: "minutes", label: t("Duration (min)"), value: row => row.minutes, summary: "average" },
+          { id: "minutes", label: t("Duration (min)"), hideBelow: 850, value: row => row.minutes, summary: "average" },
           { id: "status", label: t("Status"), render: row => t(row.locked ? "Read only" : done.includes(row.id) ? "Completed" : "Pending") },
-          { id: "actions", label: t("Actions"), render: row => <TableActions label={row.id} actions={[
+          { id: "actions", label: t("Actions"), pinEnd: true, required: true, render: row => <TableActions label={row.id} actions={[
             { id: "mark", label: t("Mark complete"), disabledReason: row.locked ? t("Read only") : undefined,
               run: () => setDone([...done, row.id]) },
           ]} /> },

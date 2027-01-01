@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CalendarDate } from "@internationalized/date";
 import { dependencies } from "./inventory.mjs";
-import { columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection } from "../../components/application/pro-table/model.ts";
+import { collapsedColumns, columnOrder, pageBounds, summarize, tablePreference, tableWidths, updateSelection } from "../../components/application/pro-table/model.ts";
 import { createSessions, endSessions, initialFilters, listSessions } from "../../components/application/enterprise/sessions.ts";
 
 test("enterprise controls have no host router, example, or session dependency", () => {
@@ -30,6 +30,19 @@ test("preferences migrate missing and duplicate IDs, constrain widths and protec
   assert.deepEqual(tablePreference(columns, { order: "corrupted" }), tablePreference(columns));
 });
 
+test("container column thresholds preserve actions, active sort, pinned and manually revealed fields", () => {
+  const columns = [
+    { id: "name" }, { id: "code" }, { id: "status", required: true }, { id: "scope" },
+    { id: "time" }, { id: "memo" }, { id: "actions", pinEnd: true },
+  ].map(col => ({ ...col, hideBelow: 900 }));
+  const prefs = tablePreference(columns, { pinned: ["scope"], hidden: ["memo"] });
+  assert.deepEqual(collapsedColumns(columns, prefs, 0, []), []);
+  assert.deepEqual(collapsedColumns(columns, prefs, 900, []), []);
+  assert.deepEqual(collapsedColumns(columns, prefs, 899, []), ["code", "time"]);
+  assert.deepEqual(collapsedColumns(columns, prefs, 375, ["code"], "time"), []);
+  assert.deepEqual(prefs.hidden, ["memo"]);
+});
+
 test("settings follow pinned groups without losing the underlying order on unpin", () => {
   const columns = ["name", "code", "type", "status"].map(id => ({ id }));
   const prefs = tablePreference(columns, { pinned: ["status", "name"], hidden: ["type"], striped: true, bordered: true });
@@ -51,6 +64,7 @@ test("resizing a stretched column uses its rendered width and moves spare space 
     { name: 300, code: 398, type: 112 });
   assert.equal(tableWidths(cols, tablePreference(cols, { resized: ["code"] }), 802).code, 194);
   assert.equal(tableWidths(cols, initial, 802).code, 390);
+  assert.equal(tableWidths(cols, initial, 802.8).code, 390);
 });
 
 test("selection respects scope and excludes locked rows and stale IDs on the current page", () => {

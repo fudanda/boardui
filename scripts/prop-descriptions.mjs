@@ -1,5 +1,9 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["A flexible search slot beside the toolbar and table controls.", "工具栏内的搜索区域，宽度随可用空间调整。"],
+  ["Reflow rows as a compact list below 640px of usable table width.", "表格可用宽度小于 640 像素时切换为紧凑列表。"],
+  ["Pass null when a parent already shows the same title.", "父级已展示相同标题时可传 null 隐藏表格标题。"],
+  ["Set hideBelow to a pixel width on secondary columns to collapse them in smaller containers.", "次要列可指定 hideBelow 像素阈值，在较窄容器内自动收起。"],
   ["If provided, this replaces every file action. Folder navigation remains available.", "提供此项后将替换所有文件操作，仍可进入文件夹。"],
   ["Omit for the bundled in-memory browser. The host controls ordering and fetches the page.", "省略时使用内置的内存文件浏览器。提供后由宿主控制排序并加载当前页。"],
   ["Accepted extensions without dots. Pass [] to leave format validation to the host.", "允许的扩展名，不含点号。传入 [] 时由宿主校验格式。"],
