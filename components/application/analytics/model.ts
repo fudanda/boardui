@@ -86,14 +86,30 @@ export function treeTiles(roots: readonly TreeNode[]) {
 }
 
 export const logMask = ["password", "token", "accessToken", "refreshToken", "authorization", "cookie", "set-cookie",
-  "secret", "apiKey", "sessionId", "email", "phone"];
+  "secret", "apiKey", "sessionId", "email", "phone", "mobile", "passphrase", "passwd", "pwd", "privateKey",
+  "otp", "verificationCode", "passwordHash", "passwordConfirmation", "accessKeyId", "signature"] as const;
 
 export function prepareJson(value: unknown, maskKeys: readonly string[] = []) {
-  const normalize = (key: string) => key.toLowerCase().replace(/[-_]/g, "");
+  const normalize = (key: string) => key.normalize("NFKC").toLowerCase().replace(/[\s._-]/g, "");
   const hidden = new Set(maskKeys.map(normalize));
+  const suffixes = logMask.map(normalize).filter(field => hidden.has(field));
   try {
     const input = typeof value === "string" ? JSON.parse(value) : value;
-    const text = JSON.stringify(input, (key, item) => hidden.has(normalize(key)) ? "••••" : item, 2);
+    const text = JSON.stringify(input, (key, item) => {
+      if (!hidden.size) return item;
+      const name = normalize(key);
+      // Prefixes vary across request schemas, e.g. oldPassword, x-api-key and id_token.
+      if (hidden.has(name) || suffixes.some(field => name.endsWith(field))) return "••••";
+      if (typeof item !== "string") return item;
+      // A second layer of serialization could otherwise bypass the object-key filter.
+      // Hide malformed embedded records too, including truncated log payloads.
+      if (/^\s*[\[{]/.test(item)) {
+        try { return JSON.parse(item); } catch { return "••••"; }
+      }
+      if (/\b(?:Bearer|Basic)\s+\S+/i.test(item) || /[?&][^=&#]+=[^#]*/.test(item) ||
+        /(?:password|token|api[-_]?key|secret|cookie|authorization)\s*[:=]/i.test(item)) return "••••";
+      return item;
+    }, 2);
     if (text == null) throw new Error();
     return { valid: true, value: JSON.parse(text) as unknown, text };
   } catch {

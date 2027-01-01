@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { RiBarChartBoxLine, RiCheckLine, RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 import { StarterFrame } from "@/components/application/app-shell/starter-frame";
-import { ChartPanel, DataBar, StatGrid } from "@/components/application/analytics/presentation";
+import { AnalyticsLayout, ChartPair, ChartPanel, DataBar, StatGrid } from "@/components/application/analytics/presentation";
 import { AreaChart, BarChart, LineChart, MixedChart, type Series } from "@/components/application/analytics/series";
 import { HeatmapChart, PieChart, SankeyChart, ScatterChart, TreemapChart } from "@/components/application/analytics/distributions";
 import { LogDetail } from "@/components/application/analytics/records";
@@ -134,7 +134,7 @@ export function AnalyticsDemo() {
         <Button variant="secondary" size="small" iconOnly leadingIcon={RiRefreshLine} aria-label={t("Reset demo")}
           onClick={() => { set(initialAudit); select(undefined); choose(charts[0]); simulate("ready"); }} />
       </>}>
-        <div className="@container grid min-w-0 grid-cols-1 gap-4 px-1 py-2">
+        <AnalyticsLayout>
           <div className="flex flex-wrap items-center justify-between gap-2 text-body-2-regular text-text-secondary">
             <span>{t("Demo data ·")} <bdi>{report.days[0]} – {report.days.at(-1)}</bdi> · {t("UTC")}</span>
             <Checkbox isSelected={filters.slow} onChange={slow => filter({ slow })}>{t("Duration ≥ 500 ms")}</Checkbox>
@@ -142,7 +142,7 @@ export function AnalyticsDemo() {
           <StatGrid items={metrics.map(metric => ({ ...metric, onClick: () => filter({ status: metric.id }),
             caption: t(metric.id === filters.status ? "Current filter" : "Filter events"),
             delta: total ? Math.round(metric.value * 1000 / total) / 10 + "%" : "—", deltaColor: "neutral" }))} />
-          <div className="grid min-w-0 grid-cols-1 gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <ChartPair>
             <ChartPanel title={t("Event trends")} unit={t("Events")} range={range}
               error={state === "error" ? t("Chart could not load") : undefined} empty={!report.rows.length} loading={state === "loading"}
               toolbar={<Button size="small" variant="secondary" disabled={state !== "ready"}
@@ -155,11 +155,11 @@ export function AnalyticsDemo() {
               summary={t("Events") + " · " + report.rows.length}>
               <Breakdown report={report} series={series} kind={chart} />
             </ChartPanel>
-          </div>
+          </ChartPair>
           <div tabIndex={-1} ref={table} className="min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
             <LogTable key={JSON.stringify([filters, day])} rows={rows} selectedDay={day} clear={() => select(undefined)} />
           </div>
-        </div>
+        </AnalyticsLayout>
       </PageContainer>
     </main>
   </StarterFrame>;

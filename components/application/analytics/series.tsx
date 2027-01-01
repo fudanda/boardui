@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type MouseHandlerDataParam } from "recharts";
 import { Button } from "@/components/base/buttons/button";
+import { Select, SelectItem } from "@/components/base/select/select";
 import { Empty } from "@/components/base/feedback/feedback";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { formatValue, ink, numeric, seriesRows, type Point, type Series } from "./model";
@@ -40,7 +41,7 @@ export function MixedChart({ bars, line, ...props }: MixedChartProps) {
 const axis = { tickLine: false, axisLine: false, tick: { fill: "var(--color-text-secondary)", fontSize: 12 } };
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const numberTick = (n: number) => compact.format(n);
-const short = (s: string) => s.length > 9 ? s.slice(0, 8) + "…" : s;
+const short = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5) : s.length > 9 ? s.slice(0, 8) + "…" : s;
 
 function Cartesian({ kind, series, points, horizontal, stacked, onSelect }: BarChartProps & {
   kind: "line" | "area" | "bar" | "mixed";
@@ -73,7 +74,7 @@ function Cartesian({ kind, series, points, horizontal, stacked, onSelect }: BarC
         </Button>;
       })}
     </div>
-    <div dir="ltr" className="h-56 min-w-0 text-caption-1-medium" style={horizontal ? { height: Math.max(176, points.length * 36) } : undefined}>
+    <div dir="ltr" className="h-56 min-w-0 overflow-clip text-caption-1-medium" style={horizontal ? { height: Math.max(176, points.length * 36) } : undefined}>
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <ComposedChart data={data} layout={horizontal ? "vertical" : "horizontal"} stackOffset="sign"
           margin={{ top: 8, right: 8, bottom: 0, left: 0 }} onMouseMove={e => inspect(e)}
@@ -86,7 +87,7 @@ function Cartesian({ kind, series, points, horizontal, stacked, onSelect }: BarC
           {mixed && <YAxis {...axis} width={38} yAxisId={1} orientation="right" tickFormatter={numberTick} />}
           <Tooltip filterNull={false} cursor={{ stroke: "var(--color-text-secondary)", fill: "var(--color-chart-track)" }}
             content={({ active, label, payload }) => !active || !payload?.length ? null :
-              <div className="grid gap-1 rounded-xl border border-border-button-default bg-background-primary-default p-2 text-body-2-regular text-text-primary shadow-card">
+              <div className="grid max-w-[min(16rem,65vw)] gap-1 wrap-anywhere rounded-xl border border-border-button-default bg-background-primary-default p-2 text-body-2-regular text-text-primary shadow-card">
                 <bdi>{label}</bdi>
                 {series.map((s, i) => shown.length && muted.includes(s.id) ? null :
                   <bdi key={s.id}>{s.label} · {formatValue(payload[0].payload.plot[i], s)}</bdi>)}
@@ -103,9 +104,16 @@ function Cartesian({ kind, series, points, horizontal, stacked, onSelect }: BarC
         </ComposedChart>
       </ResponsiveContainer>
     </div>
-    {onSelect && <div aria-label={t("Inspect interval")} role="group" className="flex flex-wrap gap-1">
-      {points.map((point, i) => <Button size="xs" variant="secondary" key={i}
+    {onSelect && (points.length > 14 ? <Select size="sm" aria-label={t("Inspect interval")}
+      placeholder={t("Inspect interval")} selectedKey={null} onSelectionChange={key => {
+        if (key == null) return;
+        const i = Number(key);
+        if (points[i]) { set(i); onSelect(points[i], i); }
+      }}>
+      {points.map((point, i) => <SelectItem key={i} id={i}>{point.label}</SelectItem>)}
+    </Select> : <div aria-label={t("Inspect interval")} role="group" className="flex flex-wrap gap-1">
+      {points.map((point, i) => <Button size="xs" variant="secondary" className="max-w-full" key={i}
         onClick={() => { set(i); onSelect(point, i); }}>{point.label}</Button>)}
-    </div>}
+    </div>)}
   </div>;
 }

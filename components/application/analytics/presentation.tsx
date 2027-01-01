@@ -11,6 +11,14 @@ import { useTranslate } from "@/components/foundations/template-copy/template-co
 import { cx } from "@/utils/cx";
 import { formatValue, position, type Value } from "./model";
 
+export function AnalyticsLayout({ children }: { children: ReactNode }) {
+  return <div data-slot="analytics-layout" className="@container grid min-w-0 grid-cols-1 gap-4 px-1 py-2">{children}</div>;
+}
+
+export function ChartPair({ children }: { children: ReactNode }) {
+  return <div data-slot="chart-pair" className="grid min-w-0 grid-cols-1 gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">{children}</div>;
+}
+
 export type Metric = Pick<Stat, "label" | "tone" | "trend" | "caption" | "series" | "seriesLabels" | "format"> & {
   id: string;
   value: string | number;

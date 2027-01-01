@@ -5,6 +5,10 @@ export { PageContainer, ScrollRegion, type PageContainerProps } from "@/componen
 export { SectionNavigation, type SectionNavigationProps } from "@/components/application/page-layout/section-navigation";
 export { DashboardMetrics, DashboardActivity, DashboardTrends } from "@/components/application/dashboard/overview";
 export { TrendCard, type TrendCardProps } from "@/components/application/dashboard/trend-card";
-export { ChartState, ChartPanel, StatGrid, type Metric } from "@/components/application/analytics/presentation";
+export { AnalyticsLayout, ChartPair, ChartState, ChartPanel, DataBar, StatGrid, type Metric, type ChartPanelProps, type ChartStateProps } from "@/components/application/analytics/presentation";
 export { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 export { UserDirectory, UserDirectoryContent } from "@/components/application/enterprise/user-directory";
+export * from "@/components/application/analytics/records";
+export * from "@/components/application/analytics/series";
+export { PieChart, HeatmapChart } from "@/components/application/analytics/breakdown";
+export type { Amount } from "@/components/application/analytics/model";

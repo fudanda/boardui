@@ -30,6 +30,24 @@ test("C107 C111 viewer and copy use the same recursively masked record without m
   assert.equal(prepareJson(JSON.stringify(original), [...logMask, "custom"]).text, text);
 });
 
+test("M8.2-D redacts aliases, nested serialized payloads and truncated fragments before copy", () => {
+  const original = {
+    headers: { "X-Api-Key": "key-hidden", "proxy-authorization": "auth-hidden" },
+    changes: [{ oldPassword: "pw-hidden", new_password: "new-hidden", "csrf.token": "csrf-hidden" }],
+    body: JSON.stringify([{ count: 0, enabled: false, client_secret: "nested-hidden" }]),
+    invalid: '{"access_token":"truncated-hidden"',
+    url: "/settings?session=param-hidden", header: "Bearer bearer-hidden",
+    form: "password=form-hidden",
+  };
+  const result = prepareJson(original, logMask);
+  assert.ok(result.valid);
+  assert.doesNotMatch(result.text, /-hidden/);
+  assert.deepEqual(result.value.body, [{ count: 0, enabled: false, client_secret: "••••" }]);
+  assert.deepEqual(JSON.parse(result.text), result.value);
+  assert.equal(original.changes[0].oldPassword, "pw-hidden");
+  assert.equal(prepareJson(original).value.body, original.body);
+});
+
 test("C107 C111 invalid JSON and cyclic payloads fail closed for masked logs", () => {
   const data = { name: "unsafe" };
   data.self = data;

@@ -42,6 +42,30 @@ for (const name of ["SettingsLayout", "SettingsSection", "SchemaForm", "PolicyEd
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(
   createElement(ui.FanoQuenchUIProvider, { locale }, element),
 );
+const analytics = await import(pkg.name + "/page-layout");
+for (const name of ["AnalyticsLayout", "ChartPair", "DataBar", "LineChart", "AreaChart", "BarChart", "MixedChart", "PieChart", "HeatmapChart", "LogDetail", "JsonViewer", "Timeline"]) {
+  assert.equal(typeof analytics[name], "function", name);
+}
+const report = render(createElement(analytics.AnalyticsLayout, null, createElement(analytics.ChartPair, null,
+  createElement(analytics.ChartPanel, { title: "Trend" }, createElement(analytics.LineChart, {
+    points: Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), values: { ok: i } })),
+    series: [{ id: "ok", label: "Success" }], onSelect: noop,
+  })),
+  createElement(analytics.ChartPanel, { title: "Status" }, createElement(analytics.PieChart, {
+    items: [{ id: "success", label: "Success", value: 7 }],
+  })),
+)));
+for (const slot of ["analytics-layout", "chart-pair", "series-chart", "pie-chart"]) assert.ok(report.includes('data-slot="' + slot + '"'), slot);
+assert.match(report, /查看时间区间/);
+assert.doesNotMatch(report, /role="group" aria-label="查看时间区间"/);
+const viewer = render(createElement(analytics.JsonViewer, {
+  value: { payload: '{"new_password":"sensitive-value"}' }, maskKeys: ["password"], defaultDepth: 3,
+}));
+assert.match(viewer, /••••/);
+assert.doesNotMatch(viewer, /sensitive-value/);
+assert.doesNotMatch(render(createElement(analytics.JsonViewer, {
+  value: '{"token":"sensitive-value"', maskKeys: ["token"],
+})), /sensitive-value/);
 const tabs = [
   { key: "home", label: "Home", pinned: true },
   { key: "edit", label: "Edit", dirty: true },

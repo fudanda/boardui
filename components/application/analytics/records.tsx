@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
-import { DetailPanel } from "@/components/application/configuration/details";
+import { DetailPanel, type DetailPanelProps } from "@/components/application/configuration/details";
 import { Button } from "@/components/base/buttons/button";
 import { CopyButton, StatusTag } from "@/components/base/feedback/details";
 import { Banner } from "@/components/base/feedback/feedback";
@@ -89,11 +89,9 @@ export function Timeline({ events }: { events: readonly TimelineEvent[] }) {
   </ol>;
 }
 
-export interface LogDetailProps {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  items: NonNullable<ComponentProps<typeof DetailPanel>["groups"]>[number]["items"];
+export interface LogDetailProps extends Omit<DetailPanelProps, "children"> {
+  /** Summary fields followed by any caller-supplied sections. */
+  items?: NonNullable<DetailPanelProps["groups"]>[number]["items"];
   request?: unknown;
   response?: unknown;
   /** Extra sensitive keys in addition to the standard log fields. */
@@ -102,10 +100,11 @@ export interface LogDetailProps {
   copyable?: boolean;
 }
 
-export function LogDetail({ isOpen, onOpenChange, title, items, request, response, maskKeys = [], events, copyable }: LogDetailProps) {
+export function LogDetail({ items, groups = [], request, response, maskKeys, events, copyable, ...panel }: LogDetailProps) {
   const t = useTranslate();
-  const keys = [...logMask, ...maskKeys];
-  return <DetailPanel isOpen={isOpen} onOpenChange={onOpenChange} title={title} groups={[{ title: t("Basic information"), items }]}>
+  const keys = useMemo(() => maskKeys ? [...logMask, ...maskKeys] : logMask, [maskKeys]);
+  const sections = items?.length ? [{ title: t("Basic information"), items }, ...groups] : groups;
+  return <DetailPanel {...panel} groups={sections}>
     {request !== undefined && <JsonViewer label={t("Request parameters")} value={request} maskKeys={keys} copyable={copyable} />}
     {response !== undefined && <JsonViewer label={t("Response body")} value={response} maskKeys={keys} copyable={copyable} />}
     {!!events?.length && <><h3 className="text-headline-medium text-text-primary">{t("Event history")}</h3>
