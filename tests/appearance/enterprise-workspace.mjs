@@ -37,6 +37,33 @@ export async function verifyEnterpriseWorkspace(page) {
       await button(english ? "Workspace preferences" : "工作区偏好");
       const labels = english ? ["Left", "Top", "Mixed", "Double", "Grouped"] : ["左侧", "顶部", "混合", "双列", "分组"];
       await click('role:radio[name="' + labels[layouts.indexOf(layout)] + '"]');
+      // Reflow the active segment from a wide row to the available width of
+      // the platform's 320px settings card while the drawer is still open.
+      await width(page, 320);
+      await page.evaluate(() => {
+        const picker = document.querySelector('[role=dialog] [data-slot=navigation-layout-picker]');
+        picker.style.maxInlineSize = "238px";
+      });
+      await frames(page);
+      const narrow = await page.evaluate(() => {
+        const picker = document.querySelector('[role=dialog] [data-slot=navigation-layout-picker]');
+        const box = picker.getBoundingClientRect();
+        const track = picker.querySelector("[role=radiogroup]");
+        const cells = [...track.querySelectorAll("[role=radio]")];
+        const rows = cells.map(item => Math.round(item.getBoundingClientRect().top));
+        return {
+          fits: box.width > 0 && box.width <= 238 && track.scrollWidth <= track.clientWidth + 1 &&
+            cells.every(item => {
+              const rect = item.getBoundingClientRect();
+              return rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.width > 0;
+            }),
+          rows: [...new Set(rows)].map(y => rows.filter(row => row === y).length),
+          selected: cells.findIndex(item => item.getAttribute("aria-checked") === "true"),
+        };
+      });
+      assert.deepEqual(narrow, { fits: true, rows: [3, 2], selected: layouts.indexOf(layout) }, layout);
+      await width(page, 1440);
+      await frames(page);
       await button(english ? "Save" : "保存");
       await closed();
       assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).layout, key), layout);

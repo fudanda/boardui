@@ -76,8 +76,24 @@ assert.match(render(createElement(ui.TreeSelect, { label: "部门", nodes: [], v
 assert.match(render(createElement(shell.OrganizationSwitcher, {
   organizations: [{ key: "a", label: "A" }], value: "a", pending: true, onChange: noop,
 })), /正在切换组织…/);
-const picker = render(createElement(shell.NavigationLayoutPicker, { value: "vertical", onChange: noop }));
-for (const label of ["左侧", "顶部", "混合", "双列", "分组"]) assert.ok(picker.includes(label), label);
+for (const value of shell.layouts) {
+  const picker = render(createElement(shell.NavigationLayoutPicker, { value, onChange: noop }));
+  for (const label of ["左侧", "顶部", "混合", "双列", "分组"]) assert.ok(picker.includes(label), label);
+  const cells = picker.match(/<button [^>]*role="radio"[^>]*>/g);
+  assert.deepEqual(cells.map(cell => Number(cell.match(/ col-span-(\d+)/)[1])), [2, 2, 2, 3, 3]);
+  assert.equal(cells.filter(cell => cell.includes("bg-segmented-control-selected-background")).length, 1);
+  const selected = cells[shell.layouts.indexOf(value)];
+  assert.match(selected, /aria-checked="true"/);
+  assert.match(selected, /bg-segmented-control-selected-background/);
+}
+for (const showTabSwitcher of [true, false]) {
+  for (const showFullscreen of [true, false]) {
+    const html = render(createElement(shell.WorkspaceTabs, { ...workspace, onAction: noop, showTabSwitcher, showFullscreen }));
+    assert.equal(html.includes('aria-label="已打开的页面"'), showTabSwitcher);
+    assert.equal(html.includes('aria-label="全屏"'), showFullscreen);
+    assert.match(html, /aria-label="标签操作"/);
+  }
+}
 const modal = await import(pkg.name + "/modal");
 const feedback = await import(pkg.name + "/feedback");
 assert.deepEqual(Object.keys(modal).sort(), ["AlertDialog", "Modal", "ModalBody", "ModalFooter", "ModalHeader"]);

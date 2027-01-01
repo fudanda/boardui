@@ -1293,9 +1293,11 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 
 2027-01-01 · `@fanoquench/ui@0.1.0-beta.1` · 仅在本机打包。新增 `/input`、`/dropdown`、`/select`、`/pagination`，扩充 `/app-shell`。与主入口共享 React、语言、外观和方向上下文。详见[公开入口及受控用法](packages/ui/README.md)。平台按企业、用户与权限管理标签、收藏和偏好。组件只发出操作意图。发生取消或校验失败时，宿主保留当前工作区与草稿。
 
-1. 用 Node 24.21.0 和 Bun 执行 `bun install --frozen-lockfile --ignore-scripts`、`bun run build:ui`、`bun run test:ui` 与 `bun run typecheck`。先建空目录 `out/m81bc`，再用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m81bc`。
-2. 本次 `out/m81bc/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `9812ab529c2a1ffbf56b89f6c7678bdd64a56031cccec6c0f2059c6774524b54`，与平台 `vendor/fanoquench-ui-0.1.0-beta.1-9812ab52.tgz` 一致。平台锁文件保留该包的完整性摘要。同版本不同候选须重新核对摘要。
+1. 用 Node 24.21.0 和 Bun 执行 `bun install --frozen-lockfile --ignore-scripts`、`bun run build:ui`、`bun run test:ui` 与 `bun run typecheck`。先建空目录 `out/m81bc-narrow`，再用 npm 11.21.0 执行 `npm pack ./packages/ui --ignore-scripts --pack-destination out/m81bc-narrow`。
+2. 窄屏修订包 `out/m81bc-narrow/fanoquench-ui-0.1.0-beta.1.tgz` 的 SHA-256 为 `b7b4cf49d63873bff6c41138c01d2a5488c4ea2b5d81bb2ff6f10ae24c4e18d1`，与平台 `vendor/fanoquench-ui-0.1.0-beta.1-b7b4cf49.tgz` 一致。平台锁文件保留该包的完整性摘要。同版本不同候选须重新核对摘要。
 3. 13 个入口和 181 个构建文件通过 ESM 解析、导出一致性、样式和依赖检查。服务端渲染检查覆盖五布局、密码可见性标签、工作区标签、收藏、树选择和分页。工作区、安全、语言、树与组织控件的 32 项测试通过。独立临时工程采用平台锁定的依赖版本离线安装归档，React 和 React DOM 各为 19.3.1 单实例，包入口和渲染检查通过。页面交互与后端验收记录由平台维护。
+
+**窄屏复验**　首轮归档 `9812ab52` 在平台 320px 宽的偏好页出现选中背景溢出。修订包按容器宽度排列五个按钮，窄屏上排三个、下排两个。选中背景由按钮自身绘制，避免跨行切换时沿用上一次计算的位置。标签栏的已打开页面和全屏入口可分别隐藏，默认显示。已复验类型、独立归档安装、五个工作区用例、五种选中状态及入口开关的四种组合。浏览器用例 `verifyEnterpriseWorkspace` 增加 320px 视口、238px 可用宽度的网格行数与边界断言，运行记录与服务端渲染检查分开。
 
 #### 旧混合路线记录
 

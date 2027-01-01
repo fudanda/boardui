@@ -7,7 +7,7 @@ export { Breadcrumb, BreadcrumbItem, type BreadcrumbEntry, type BreadcrumbProps,
 export * from "@/components/base/drawer/drawer";
 export { FavoriteMenus, OrganizationSwitcher, NavigationProgress } from "@/components/application/workspace/workspace-actions";
 export { PreferenceDrawer } from "@/components/application/workspace/preferences";
-export { WorkspaceTabs, TabSwitcher } from "@/components/application/workspace/workspace-tabs";
+export { WorkspaceTabs, TabSwitcher, type WorkspaceTabsProps } from "@/components/application/workspace/workspace-tabs";
 export {
   closeTargets, updateWorkspace, defaultWorkspacePreferences, navigationState, type NavigationState,
   type CloseMode, type TabAction, type WorkspacePreferences, type WorkspaceState, type WorkspaceTab,

@@ -37,7 +37,9 @@ Use `layouts` for the five supported navigation modes. Supply `selectedKey`, `la
 
 Pass `<WorkspaceTabs {...workspace} onAction={handleAction} />` to the `tabs` slot. This includes the searchable TabSwitcher. The host should handle `fullscreen` and `refresh` itself. For other actions, `updateWorkspace(workspace, action)` computes a new `WorkspaceState` without mutating the original. Inspect `closeTargets(workspace.tabs, key, mode)` for dirty tabs before applying a close. Keep the current state and restore focus if the user cancels.
 
-Use `NavigationLayoutPicker` inside a CSS container for responsive choices. `OrganizationSwitcher` and `FavoriteMenus` take string keys. Keep the last confirmed selection until the host accepts a change. Set `pending` and `error` on the switcher while the request runs and if it fails.
+Set `showTabSwitcher={false}` or `showFullscreen={false}` on WorkspaceTabs when the host provides its own control. Each defaults to true. Give users another way to exit full screen when hiding that button.
+
+`NavigationLayoutPicker` measures its own container. It uses two rows of three and two buttons below 22rem and a single row at wider sizes. `OrganizationSwitcher` and `FavoriteMenus` take string keys. Keep the last confirmed selection until the host accepts a change. Set `pending` and `error` on the switcher while the request runs and if it fails.
 
 For a remote ProTable, pass the server page in `data` and the full count in `total`. This prevents a second round of sorting and paging. The separate Pagination control uses one-based `page` and `totalPages`. Use PasswordInput with `autoComplete="new-password"` for new credentials and its default `current-password` for sign-in.
 

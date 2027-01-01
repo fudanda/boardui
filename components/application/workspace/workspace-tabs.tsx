@@ -50,9 +50,15 @@ const closeLabels: Record<CloseMode, string> = {
   closeOthers: "Close other tabs", closeAll: "Close all tabs",
 };
 
-export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false }: Tabs & {
-  onAction: (action: TabAction) => void; fullscreen?: boolean;
-}) {
+export interface WorkspaceTabsProps extends Tabs {
+  onAction: (action: TabAction) => void;
+  fullscreen?: boolean;
+  showTabSwitcher?: boolean;
+  showFullscreen?: boolean;
+}
+
+export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false,
+  showTabSwitcher = true, showFullscreen = true }: WorkspaceTabsProps) {
   const t = useTranslate();
   const direction = useDirection();
   const first = tabs.findIndex(tab => tab.key === active);
@@ -151,12 +157,12 @@ export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false }: Ta
         </div>;
       })}
     </div>
-    <TabSwitcher tabs={tabs} active={active} onSelect={select} />
+    {showTabSwitcher && <TabSwitcher tabs={tabs} active={active} onSelect={select} />}
     {current && <>
       <ActionMenu label={t("Tab actions")} actions={actions(current, first)} />
-      <Button variant="ghost" size="small" iconOnly aria-label={expand} title={expand}
+      {showFullscreen && <Button variant="ghost" size="small" iconOnly aria-label={expand} title={expand}
         leadingIcon={fullscreen ? RiFullscreenExitLine : RiFullscreenLine}
-        onClick={() => onAction({ type: "fullscreen", key: current.key })} />
+        onClick={() => onAction({ type: "fullscreen", key: current.key })} />}
     </>}
   </nav>;
 }

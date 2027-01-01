@@ -53,7 +53,7 @@ export function SegmentedControl({ className, children, variant = "solid", ref, 
 
   useIsomorphicLayoutEffect(() => {
     const el = innerRef.current;
-    if (!el) return;
+    if (!el || variant !== "solid") return;
     const measure = () => {
       const selected = el.querySelector<HTMLElement>("[data-selected]");
       if (selected) {
@@ -77,7 +77,7 @@ export function SegmentedControl({ className, children, variant = "solid", ref, 
       mo.disconnect();
       ro.disconnect();
     };
-  }, [direction]);
+  }, [direction, variant]);
 
   const setRefs = (node: HTMLDivElement | null) => {
     innerRef.current = node;

@@ -32,16 +32,22 @@ function Diagram({ layout }: { layout: NavLayout }) {
 
 export function NavigationLayoutPicker({ value, onChange, label = "Navigation layout" }: { label?: string; value: NavLayout; onChange: (layout: NavLayout) => void }) {
   const t = useTranslate();
-  return <SegmentedControl aria-label={t(label)} selectedKeys={[value]} className="grid w-full grid-cols-6 @min-[22rem]:grid-cols-5"
-    onSelectionChange={keys => {
-      const selected = layouts.find(layout => keys.has(layout));
-      if (selected) onChange(selected);
-    }}>
-    {layouts.map(layout => <SegmentedControlItem key={layout} id={layout}
-      className={cx("min-w-0 flex-col gap-1 px-1 py-2 @min-[22rem]:col-span-1",
-        layout === "grouped" || layout === "double" ? "col-span-3" : "col-span-2", layout === value && "text-(--fanoquench-ui-emphasis)")}>
-      <Diagram layout={layout} />
-      <span className="max-w-full text-caption-2-medium sm:text-caption-1-semibold">{t(labels[layout])}</span>
-    </SegmentedControlItem>)}
-  </SegmentedControl>;
+  // Moving between rows also changes the cell width. Paint the selection on
+  // its own button so a translated indicator never extends past the grid.
+  return <div data-slot="navigation-layout-picker" className="@container w-full min-w-0">
+    <SegmentedControl variant="plain" aria-label={t(label)} selectedKeys={[value]}
+      className="grid w-full min-w-0 grid-cols-6 bg-segmented-control-background p-[var(--fanoquench-ui-segment-inset,0.25rem)] @min-[22rem]:grid-cols-5"
+      onSelectionChange={keys => {
+        const selected = layouts.find(layout => keys.has(layout));
+        if (selected) onChange(selected);
+      }}>
+      {layouts.map(layout => <SegmentedControlItem key={layout} id={layout}
+        className={cx("w-full min-w-0 flex-col gap-1 px-1 py-2 @min-[22rem]:col-span-1",
+          layout === "grouped" || layout === "double" ? "col-span-3" : "col-span-2",
+          layout === value && "bg-segmented-control-selected-background text-(--fanoquench-ui-emphasis) shadow-2xs")}>
+        <Diagram layout={layout} />
+        <span className="max-w-full truncate text-caption-2-medium sm:text-caption-1-semibold">{t(labels[layout])}</span>
+      </SegmentedControlItem>)}
+    </SegmentedControl>
+  </div>;
 }
