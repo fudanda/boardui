@@ -12,7 +12,8 @@ import { Select, SelectItem } from "@/components/base/select/select";
 import { Switch } from "@/components/base/switch/switch";
 import { NavigationLayoutPicker } from "@/components/application/dashboard/navigation-layout-picker";
 import type { NavLayout } from "@/components/application/dashboard/navigation-model";
-import { DesignStylePicker, ThemeTile } from "@/components/application/settings/settings-appearance";
+import type { AdaptiveSettings } from "@/components/foundations/appearance/adaptive";
+import { AdaptiveControls, DesignStylePicker, ThemeTile } from "@/components/application/settings/settings-appearance";
 import { THEME_CHOICES, type ThemeChoice } from "@/components/application/settings/settings-appearance-data";
 import { SettingsCard, SettingsSectionLabel } from "@/components/application/settings/settings-rows";
 import type { PresetId } from "@/styles/presets/presets";
@@ -25,6 +26,7 @@ type Control =
   | { kind: "design"; value: PresetId; onChange: (value: PresetId) => void }
   | { kind: "layout"; value: NavLayout; onChange: (value: NavLayout) => void }
   | { kind: "theme"; value: ThemeChoice; labels: Record<ThemeChoice, string>; onChange: (value: ThemeChoice) => void }
+  | { kind: "adaptive"; value: AdaptiveSettings; horizontal?: boolean; onChange: (value: AdaptiveSettings) => void }
   | { kind: "density"; value: "comfortable" | "compact"; comfortable: string; compact: string; onChange: (value: "comfortable" | "compact") => void }
   | { kind: "switch"; value: boolean; onChange: (value: boolean) => void }
   | { kind: "number"; value: number; min?: number; max?: number; step?: number; onChange: (value: number) => void }
@@ -74,6 +76,9 @@ function ControlView({ field }: { field: PreferenceField }) {
         onChange={next => field.onChange(next as ThemeChoice)} className="grid w-full grid-cols-3 gap-2.5 pt-1">
         {THEME_CHOICES.map(({ id }) => <ThemeTile key={id} choice={id} label={field.labels[id]} />)}
       </RadioGroup>;
+    case "adaptive":
+      return <AdaptiveControls label={field.label} value={field.value} horizontal={field.horizontal}
+        onChange={field.onChange} isDisabled={common.isDisabled} />;
     case "density":
       return <WorkspaceDensity label={field.label} comfortable={field.comfortable} compact={field.compact}
         value={field.value} onChange={field.onChange} isDisabled={common.isDisabled} />;
@@ -96,11 +101,11 @@ function ControlView({ field }: { field: PreferenceField }) {
 }
 
 function Field({ field, labels }: { field: PreferenceField; labels: PreferencePanelProps["labels"] }) {
-  const wide = ["theme", "layout", "design", "density", "custom"].includes(field.kind);
+  const wide = ["theme", "layout", "design", "density", "adaptive", "custom"].includes(field.kind);
   return <div data-preference={field.id} className={cx("flex min-w-0 gap-2 border-b border-separator-border py-2.5 pe-3 last:border-b-0",
     wide ? "flex-col" : field.kind === "switch" ? "items-center justify-between" : "flex-col @xs:flex-row @xs:items-center @xs:justify-between")}>
     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-      {field.kind !== "density" && <span className="text-body-regular text-text-primary">{field.label}</span>}
+      {field.kind !== "density" && field.kind !== "adaptive" && <span className="text-body-regular text-text-primary">{field.label}</span>}
       {field.description && <span className="text-body-2-regular text-text-secondary">{field.description}</span>}
       {field.locked ? <span className="inline-flex items-center gap-1 text-caption-1-medium text-text-tertiary">
         <RiLockLine className="size-3.5" aria-hidden />{labels.locked}

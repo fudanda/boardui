@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardFrame, dashboardToolbar, useAdaptiveSidebar } from "@/components/application/dashboard/navigation-adaptive";
+
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -67,11 +69,13 @@ export function StarterFrame({ chat = false, contained = false, className, child
   const [navOpen, setNavOpen] = useState(false);
   const [preferences, setPreferences] = useState(false);
   const [previewCollapsed, setPreviewCollapsed] = useState(false);
-  const collapsed = side && (contained ? previewCollapsed : !!prefs?.navigationCollapsed);
-  function collapse(navigationCollapsed: boolean) {
-    if (contained) setPreviewCollapsed(navigationCollapsed);
-    else appearance?.change({ navigationCollapsed });
-  }
+  const sidebar = useAdaptiveSidebar(!contained, !!prefs?.navigationCollapsed,
+    navigationCollapsed => appearance?.change({ navigationCollapsed }));
+  const collapsed = side && (contained ? previewCollapsed : !!sidebar.collapsed);
+  const collapse = (next: boolean) => {
+    if (contained) setPreviewCollapsed(next);
+    else sidebar.onCollapsedChange?.(next);
+  };
   const base = useStarterBase();
   const pathname = usePathname();
   const groups = useMemo(() => starterGroups(base).map(group => ({
@@ -129,9 +133,9 @@ export function StarterFrame({ chat = false, contained = false, className, child
   return (
     <div data-slot={chat ? "agent-chat" : "app-shell"} data-navigation-layout={layout} data-active-module={active?.key}
       data-navigation-mode={desktop ? mode : "drawer"}
-      className={cx("relative grid w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden bg-background-full p-3",
+      className={cx(dashboardFrame,
         contained ? "h-[var(--template-preview-height)]" : "h-dvh",
-        chat ? "lg:gap-x-4" : "lg:gap-x-5 lg:pe-5",
+        chat && "lg:gap-x-4",
         side && (mode === "double" ? "lg:grid-cols-[auto_auto_minmax(0,1fr)]" : "lg:grid-cols-[auto_minmax(0,1fr)]"),
         className)}>
       {!contained && pageTitle && <title>{pageTitle + " · FanoQuench UI"}</title>}
@@ -140,15 +144,15 @@ export function StarterFrame({ chat = false, contained = false, className, child
       </div>}
       {side && panel}
       <header data-slot="navigation-header" className={cx(
-        "@container/toolbar flex min-h-12 min-w-0 items-center gap-x-2 rounded-[var(--fanoquench-ui-app-panel,var(--radius-2xl))] border border-border-button-default bg-background-primary-default px-2 py-1.5 sm:px-3",
-        top && "col-span-full row-start-1 flex-wrap",
+        dashboardToolbar,
+        top && "col-span-full row-start-1",
       )}>
         {!desktop && <Button variant="ghost" className={toolbarButton} iconOnly leadingIcon={RiMenuLine} aria-label={t("Open navigation")}
           aria-haspopup="dialog" aria-expanded={navOpen} onClick={() => setNavOpen(true)} />}
         {side && !split && toggle}
         {top && <><Brand base={base} />{primary}</>}
         {trail}
-        <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-0.5 sm:gap-1">
           <LanguagePicker />
           <NavigationSearch groups={available} selected={selected} shortcut={!contained && !navOpen && !preferences} />
           {prefs?.showThemeToggle !== false && <ThemeButton />}

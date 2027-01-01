@@ -28,6 +28,7 @@ import { CloseButton } from "@/components/base/buttons/close-button";
 import { SpinnerGlyph } from "@/components/base/spinner/spinner";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
+import { useAdaptiveLayout } from "@/components/foundations/appearance/adaptive";
 import { cx, sortCx } from "@/utils/cx";
 
 /**
@@ -167,11 +168,13 @@ export function Modal({
   ...props
 }: ModalProps) {
   const direction = useDirection();
+  const { fitOverlays, short, tier } = useAdaptiveLayout();
+  const tight = fitOverlays && (short || tier === "small");
 
   return (
-    <AriaModalOverlay {...props} dir={direction} isDismissable={isDismissable} className={cx(styles.overlay, overlayClassName)}>
+    <AriaModalOverlay {...props} dir={direction} isDismissable={isDismissable} className={cx(styles.overlay, tight && "p-2 sm:p-3", overlayClassName)}>
       <div data-slot="modal-backdrop" aria-hidden className={styles.backdrop} />
-      <AriaModal data-slot="modal-panel" className={cx(styles.modal, styles.size[size])}>
+      <AriaModal data-slot="modal-panel" className={cx(styles.modal, styles.size[size], tight && "[--fanoquench-ui-modal-padding:0.75rem] [--fanoquench-ui-modal-py:0.75rem] [--fanoquench-ui-modal-gap:0.25rem]")}>
         <ModalDialog role={role} aria-label={ariaLabel} className={className}>
           {children}
         </ModalDialog>
@@ -323,7 +326,7 @@ export function ModalFooter({ className, children }: { className?: string; child
         // Stacked full-width on phones (primary action on top), a trailing
         // row from sm up. 8px extra over the dialog's gap-2 sets the actions
         // 16px from the content, the panel's own inset.
-        "mt-2 flex shrink-0 flex-col-reverse gap-2 px-(--fanoquench-ui-modal-padding) sm:flex-row sm:items-center sm:justify-end",
+        "mt-2 flex shrink-0 flex-col-reverse gap-2 px-(--fanoquench-ui-modal-padding) sm:flex-row sm:flex-wrap sm:items-center sm:justify-end",
         className,
       )}
     >

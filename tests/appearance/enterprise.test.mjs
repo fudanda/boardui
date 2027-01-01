@@ -93,3 +93,15 @@ test("server sorts before slicing, sign-out applies to the selected scope only",
   assert.ok(remaining.every(r => r.user !== rows[0].user));
   assert.equal(rows.length, 41);
 });
+
+test("a small container deficit fits automatic columns without changing saved or pinned widths", () => {
+  const cols = [{ id: "name", width: 180, pinned: true }, { id: "code", width: 160, minWidth: 155 },
+    { id: "state", width: 116 }, { id: "actions", width: 170, pinEnd: true }];
+  const original = tablePreference(cols);
+  const preferred = { name: 180, code: 160, state: 116, actions: 170 };
+  assert.deepEqual(tableWidths(cols, original, 605), { name: 180, code: 155, state: 100, actions: 170 });
+  assert.deepEqual(tableWidths(cols, original, 604), preferred);
+  assert.deepEqual(tableWidths(cols, original, 626), preferred);
+  assert.deepEqual(tableWidths(cols, tablePreference(cols, { resized: ["code"] }), 605), preferred);
+  assert.deepEqual({ ...original.widths }, preferred);
+});

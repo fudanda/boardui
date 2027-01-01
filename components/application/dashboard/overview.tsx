@@ -7,11 +7,11 @@ import { StatGrid, type Metric } from "@/components/application/analytics/presen
 
 export function DashboardMetrics({items, loading}: {items: Metric[]; loading?: boolean}) {
   return <StatGrid items={items} loading={loading} placeholders={4}
-    className="grid-cols-1 gap-4 @sm:grid-cols-2 @min-[58rem]:grid-cols-4" />;
+    className="grid-cols-1 gap-[var(--fq-page-gap,1rem)] @sm:grid-cols-2 @min-[58rem]:grid-cols-4" />;
 }
 
 export function DashboardTrends({ children }: { children: ReactNode }) {
-  return <div className="grid min-w-0 grid-cols-1 gap-4 @min-[52rem]:grid-cols-2">{children}</div>;
+  return <div className="grid min-w-0 grid-cols-1 gap-[var(--fq-page-gap,1rem)] @min-[52rem]:grid-cols-2">{children}</div>;
 }
 
 type ActivityRow = { label:string; hours:number[] };

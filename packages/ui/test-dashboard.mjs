@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AccountMenu, DashboardShell, LockScreen, NavigationSearch, layouts } from "@fanoquench/ui/app-shell";
-import { FanoQuenchUIProvider } from "@fanoquench/ui/appearance";
+import { FanoQuenchUIProvider, PreferencePanel, defaultAdaptiveSettings } from "@fanoquench/ui/appearance";
 import { MasterDetailLayout } from "@fanoquench/ui/page-layout";
 import { Switch } from "@fanoquench/ui/input";
 import { HierarchyTable, menuIcons, TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
@@ -30,6 +30,15 @@ for (const layout of layouts) {
     assert.ok(html.includes('aria-label="' + text + '"'), text + " in " + layout);
   }
   assert.match(html, /Welcome[\s\S]*Filter[\s\S]*Page body/);
+  for (const token of ["--fq-page-gap", "--fq-header-height", "--fq-tabs-height"]) {
+    assert.ok(html.includes(token), layout + " consumes " + token);
+  }
+  if (layout !== "horizontal") {
+    assert.ok(html.includes("--fanoquench-ui-sidebar-width,var(--fq-sidebar-width,260px)"));
+    const folded = render(h(DashboardShell, { ...props, layout, collapsed: true }, "Body"));
+    assert.match(folded, /data-slot="sidebar"[^>]+w-\[60px\]/);
+    assert.doesNotMatch(folded, /--fq-sidebar-width/);
+  }
   assert.doesNotMatch(html, /Mertcan|\/templates\/|sample@example.invalid/);
 }
 const minimal = render(h(DashboardShell, { groups, selectedKey: "issues", showBreadcrumb: false, showMenuSearch: false }, "Body"));
@@ -74,4 +83,27 @@ for (const text of ["Organization", "New unit", "Any state", "Product", 'data-hi
 assert.doesNotMatch(render(h(HierarchyTable, hierarchy)), /Product/);
 assert.doesNotMatch(render(h(HierarchyTable, { ...hierarchy, appliedQuery: "", create: undefined })), /New unit/);
 assert.match(render(h(Switch, { "aria-label": "启用", isSelected: true, onChange: noop })), /role="switch"/);
-console.log("Verified public DashboardShell layouts, account, search, compact detail, tree preferences and switch.");
+function displayPanel(mode, horizontal = false) {
+  return h(PreferencePanel, {
+    labels: { categories: "Categories", inherit: "Default", locked: "Locked", search: "Search", clear: "Clear", empty: "Empty" },
+    groups: [{ id: "appearance", label: "Appearance", fields: [{
+      id: "adaptive", label: "Display", kind: "adaptive", horizontal, onChange: noop,
+      value: { ...defaultAdaptiveSettings, mode, compactSpacing: false },
+    }] }],
+  });
+}
+const auto = render(displayPanel("auto"));
+for (const text of ["自动适配", "紧凑", "标准", "宽松", "小屏自动收起侧边栏", "自动调整页面间距"]) {
+  assert.ok(auto.includes(text), text);
+}
+assert.equal(auto.match(/role="switch"/g)?.length, 4);
+assert.match(auto, /data-slot="adaptive-controls"/);
+const horizontal = render(displayPanel("auto", true), "en-US");
+assert.match(horizontal, /<input(?=[^>]*aria-label="Collapse sidebar on small screens")(?=[^>]*disabled)[^>]*>/);
+assert.doesNotMatch(horizontal, /<input(?=[^>]*aria-label="Adjust table density")(?=[^>]*disabled)[^>]*>/);
+for (const mode of ["compact", "standard", "comfortable"]) {
+  const fixed = render(displayPanel(mode), "en-US");
+  for (const label of ["Auto fit", "Compact", "Standard", "Spacious"]) assert.ok(fixed.includes(label), label);
+  assert.doesNotMatch(fixed, /role="switch"/);
+}
+console.log("Verified public DashboardShell layouts, adaptive settings, account, search, compact detail, tree preferences and switch.");

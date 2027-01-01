@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdaptiveLayout } from "@/components/foundations/appearance/adaptive";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
@@ -26,16 +27,18 @@ export interface SplitPaneProps {
 }
 
 export function SplitPane({
-  primary, secondary, label, width, defaultWidth = 304, onWidthChange, minWidth = 240, maxWidth = 480,
+  primary, secondary, label, width, defaultWidth: preferredWidth, onWidthChange, minWidth = 220, maxWidth = 480,
   secondaryMinWidth = 360, position = "start", collapsed = false, compactPane = "primary", onCompactChange, className,
 }: SplitPaneProps) {
+  const { panelWidth } = useAdaptiveLayout();
+  const defaultWidth = preferredWidth ?? panelWidth;
   const t = useTranslate();
   const root = useRef<HTMLDivElement>(null);
   const primaryId = useId();
   const sign = resizeSign(position, useDirection());
   const drag = useRef<{ pointer: number; start: number; width: number } | null>(null);
   const [size, setSize] = useState(0);
-  const [local, setLocal] = useState(defaultWidth);
+  const [local, setLocal] = useState<number>();
   useLayoutEffect(() => {
     const element = root.current!;
     const measure = () => setSize(element.clientWidth);
@@ -44,7 +47,7 @@ export function SplitPane({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const bounds = paneBounds(size, width ?? local, minWidth, maxWidth, secondaryMinWidth);
+  const bounds = paneBounds(size, width ?? local ?? defaultWidth, minWidth, maxWidth, secondaryMinWidth);
   const { compact } = bounds;
   const reported = useRef<boolean | undefined>(undefined);
   useLayoutEffect(() => {
@@ -71,7 +74,10 @@ export function SplitPane({
       aria-label={label ?? t("Resize panels")} aria-valuenow={bounds.width} aria-valuemin={bounds.min} aria-valuemax={bounds.max}
       className="group flex touch-none shrink-0 cursor-col-resize items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       style={{ width: dividerWidth }}
-      onDoubleClick={() => resize(defaultWidth)}
+      onDoubleClick={() => {
+        if (width === undefined) setLocal(undefined);
+        onWidthChange?.(defaultWidth);
+      }}
       onKeyDown={event => {
         const step = (event.shiftKey ? 32 : 8) * sign;
         switch (event.key) {

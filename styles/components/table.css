@@ -119,3 +119,22 @@
     transparent
   );
 }
+
+/* Row height is a minimum. Wrapped text, avatars and keyboard controls can
+   increase it naturally. Explicit table density stays under local control. */
+html[data-fq-layout] [data-slot="pro-table"][data-table-density="inherit"] .fanoquench-ui-pro-table {
+  --fanoquench-ui-table-row-py: max(2px, calc((var(--fq-row-height, 48px) - 32px) / 2));
+  --fanoquench-ui-table-sm-py: var(--fanoquench-ui-table-row-py);
+  --fanoquench-ui-table-header-py: clamp(0.375rem, var(--fanoquench-ui-table-row-py), 0.625rem);
+
+  /* Avoid stacking the compact table type reduction with the small screen step. */
+  &.fanoquench-ui-table-sm :is(th, td) { @apply text-body-medium; }
+  &.fanoquench-ui-table-sm th { padding-block: var(--fanoquench-ui-table-header-py); }
+  & > tbody > tr { height: var(--fq-row-height); }
+}
+html[data-fq-spacing="compact"] [data-slot="pro-table"] {
+  & [data-slot="table-toolbar"], & [data-slot="table-pagination"] {
+    @apply gap-1.5 px-3 py-2;
+  }
+  & [data-slot="table-toolbar"] > div { @apply gap-1.5; }
+}

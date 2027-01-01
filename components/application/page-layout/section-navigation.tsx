@@ -75,7 +75,7 @@ export function SectionNavigation({ sections, label, onActiveChange }: SectionNa
     </nav>
     <ScrollRegion viewportRef={viewport} label={name} className="relative">
       {sections.map(({ id, label, content, hideHeading }, i) => (
-        <section key={id} id={base + "-" + i} aria-label={label} className="min-w-0 p-4 last:min-h-full">
+        <section key={id} id={base + "-" + i} aria-label={label} className="min-w-0 p-[min(1rem,var(--fq-page-gap,1rem))] last:min-h-full">
           {!hideHeading && <h3 className="mb-3 text-headline-medium text-text-primary">{label}</h3>}
           {content}
         </section>

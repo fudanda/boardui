@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdaptiveLayout } from "@/components/foundations/appearance/adaptive";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { RiArrowLeftLine, RiArrowLeftRightLine, RiRestartLine, RiSidebarFoldLine, RiSidebarUnfoldLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
@@ -31,28 +32,33 @@ export interface MasterDetailLayoutProps extends Pick<SplitPaneProps, "defaultWi
 
 export function MasterDetailLayout({
   selectedKey, onSelectionChange, master, detailTitle, children, actions, preferenceKey, layout, onLayoutChange,
-  compactDetailOpen, onBackToList, defaultWidth = 304, ...rest
+  compactDetailOpen, onBackToList, defaultWidth: preferredWidth, secondaryMinWidth = 480, ...rest
 }: MasterDetailLayoutProps) {
+  const { panelWidth } = useAdaptiveLayout();
+  const defaultWidth = preferredWidth ?? panelWidth;
   const t = useTranslate();
   const controlled = layout !== undefined;
   const storedKey = !controlled && preferenceKey ? "fanoquench-ui:panes:v1:" + preferenceKey : undefined;
   const defaults: PaneLayout = { width: defaultWidth, position: "start", collapsed: false };
-  const [local, setLocal] = useState(defaults);
+  // A missing width follows the viewport. Swapping or hiding a panel must not freeze its current width.
+  const [local, setLocal] = useState<Partial<PaneLayout>>({});
   useLayoutEffect(() => {
     if (controlled) return;
-    const initial: PaneLayout = { width: defaultWidth, position: "start", collapsed: false };
     try {
-      setLocal(storedKey ? readLayout(localStorage.getItem(storedKey), initial) : initial);
+      const initial = readLayout(storedKey ? localStorage.getItem(storedKey) : null,
+        { width: 0, position: "start", collapsed: false });
+      setLocal({ ...initial, width: initial.width || undefined });
     } catch {
-      setLocal(initial);
+      setLocal({});
     }
-  }, [storedKey, defaultWidth, controlled]);
-  const value = layout ?? local;
-  function update(next: PaneLayout) {
-    if (!layout) setLocal(next);
+  }, [storedKey, controlled]);
+  const value = layout ?? { ...defaults, ...local, width: local.width ?? defaultWidth };
+  function update(next: PaneLayout, preferred: number | null = local.width ?? null) {
+    const saved = { ...next, width: preferred ?? undefined };
+    if (!layout) setLocal(saved);
     onLayoutChange?.(next);
     if (storedKey) {
-      try { localStorage.setItem(storedKey, JSON.stringify(next)); } catch { /* Keep the in-memory layout. */ }
+      try { localStorage.setItem(storedKey, JSON.stringify(saved)); } catch { /* Keep the in-memory layout. */ }
     }
   }
 
@@ -77,8 +83,8 @@ export function MasterDetailLayout({
   };
   const reversed = value.position === "end";
   const toggleLabel = t(value.collapsed ? "Show list" : "Hide list");
-  return <SplitPane {...rest} {...value} defaultWidth={defaultWidth} compactPane={mobileDetail ? "secondary" : "primary"}
-    onWidthChange={width => update({ ...value, width })}
+  return <SplitPane {...rest} {...value} defaultWidth={defaultWidth} secondaryMinWidth={secondaryMinWidth} compactPane={mobileDetail ? "secondary" : "primary"}
+    onWidthChange={width => update({ ...value, width }, width)}
     primary={<div ref={list} tabIndex={-1} className="h-full outline-none">{master(select)}</div>}
     secondary={compact => (
       <section data-slot="detail-panel" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
@@ -100,7 +106,7 @@ export function MasterDetailLayout({
                 aria-label={t("Swap panels")} aria-pressed={reversed} disabled={value.collapsed}
                 onClick={() => update({ ...value, position: reversed ? "start" : "end" })} />
               <Button size="small" variant="ghost" className={iconClass} iconOnly leadingIcon={RiRestartLine} title={t("Reset layout")}
-                aria-label={t("Reset layout")} onClick={() => update(defaults)} />
+                aria-label={t("Reset layout")} onClick={() => update(defaults, null)} />
             </>}
           </div>
         </header>

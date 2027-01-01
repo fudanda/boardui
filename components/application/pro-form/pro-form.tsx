@@ -47,9 +47,9 @@ export type ProFormProps<T extends object> = ManagedProFormProps<T> | Controlled
 export function ProForm<T extends object>(options: ProFormProps<T>) {
   if ("values" in options) {
     const { children, actions, className, fieldsClassName, ...controlled } = options;
-    return <Form {...controlled} className={cx("flex min-h-0 flex-col gap-5", className)}>
+    return <Form {...controlled} className={cx("flex min-h-0 flex-col gap-[var(--fq-form-gap,1.25rem)]", className)}>
       {form => <>
-        <div key={form.revision} inert={form.busy} className={cx("grid min-w-0 grid-cols-1 gap-5", fieldsClassName)}>
+        <div key={form.revision} inert={form.busy} className={cx("grid min-w-0 grid-cols-1 gap-[var(--fq-form-gap,1.25rem)]", fieldsClassName)}>
           {children(form)}
         </div>
         {actions?.(form)}
@@ -57,9 +57,9 @@ export function ProForm<T extends object>(options: ProFormProps<T>) {
     </Form>;
   }
   const { saveLabel, showReset, children, inOverlay, className, ...props } = options;
-  return <Form {...props} className={cx("flex min-h-0 flex-col", inOverlay ? "flex-1 gap-2" : "gap-5", className)}>
+  return <Form {...props} className={cx("flex min-h-0 flex-col", inOverlay ? "flex-1 gap-2" : "gap-[var(--fq-form-gap,1.25rem)]", className)}>
     {form => {
-      const fields = <div key={form.revision} inert={form.busy} className="grid min-w-0 grid-cols-1 gap-5">
+      const fields = <div key={form.revision} inert={form.busy} className="grid min-w-0 grid-cols-1 gap-[var(--fq-form-gap,1.25rem)]">
         {children(form)}
       </div>;
       const actions = <FormActions saveLabel={saveLabel} showReset={showReset} />;

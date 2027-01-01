@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Empty, ErrorState, LoadingState } from "@/components/base/feedback/feedback";
 import { Button } from "@/components/base/buttons/button";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
+import { useAdaptiveLayout } from "@/components/foundations/appearance/adaptive";
 import { useTableDensity } from "@/components/foundations/appearance/table-density";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx } from "@/utils/cx";
@@ -75,6 +76,7 @@ function ManagedTable<T extends object>({
 }: ProTableProps<T>) {
   const t = useTranslate();
   const { compact } = useTableDensity();
+  const { compactTables } = useAdaptiveLayout();
   const direction = useDirection();
   const [saved, save] = useState<Partial<TablePreference>>();
   const [ready, setReady] = useState(false);
@@ -171,7 +173,7 @@ function ManagedTable<T extends object>({
   const all = summaryScope === "all" && !remote;
   const summaryRows = (all ? sorted : rows).map(r => r.original);
   const summaries = visible.filter(c => c.summary);
-  const density = prefs.density === "inherit" ? compact : prefs.density === "compact";
+  const density = prefs.density === "inherit" ? compactTables || compact : prefs.density === "compact";
   const populated = rows.length > 0;
   // Retry and Clear filters can disappear on the very next loading render.
   // Only recover focus lost with that action, never override a host focus change.
@@ -198,7 +200,7 @@ function ManagedTable<T extends object>({
   }, [loading, error, filtered, populated]);
   const reset = filtered && onReset ? <Button size="small" variant="secondary" onClick={() => runAction(onReset)}>{t("Clear filters")}</Button> : emptyAction;
 
-  return <section ref={section} aria-label={label} aria-busy={loading} data-slot="pro-table"
+  return <section ref={section} aria-label={label} aria-busy={loading} data-slot="pro-table" data-table-density={prefs.density}
     onFocusCapture={({ target }) => {
       pagerFocus.current = target.closest('[data-slot="pro-table"]') === section.current &&
         target.closest('[data-slot="table-pagination"]') ? target : null;

@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardSidebarWidth } from "@/components/application/dashboard/navigation-adaptive";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import {
@@ -878,7 +880,7 @@ function SidebarBody({
         // Collapsed rail keeps the 60px spec: those 6px and the content's own
         // 6px on each side leave an exactly 36px column, so the w-9 (36px)
         // icon items center.
-        collapsed ? "w-[60px]" : fluid ? "w-full lg:w-[260px]" : "w-[260px]",
+        collapsed ? "w-[60px]" : fluid ? "w-full lg:w-[260px]" : menuOnly ? dashboardSidebarWidth : "w-[260px]",
         className,
       )}
     >

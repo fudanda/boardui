@@ -69,6 +69,25 @@ export function tableWidths(columns: readonly ColumnConfig[], prefs: TablePrefer
   const automatic = columns.filter(c => !prefs.resized?.includes(c.id));
   const scrolling = automatic.filter(c => !prefs.pinned.includes(c.id));
   const flexible = scrolling.length ? scrolling : automatic;
+  // At most one spacing step per side. Never squeeze frozen actions, manually
+  // resized columns or the declared minimum to force a wide table on screen.
+  if (available > 0 && spare < 0 && !prefs.resized?.length) {
+    const adjustable = scrolling.filter(c => !("pinEnd" in c && c.pinEnd));
+    const limits = adjustable.map(c => widths[c.id] - clampWidth(c, widths[c.id] - 16));
+    const capacity = limits.reduce((total, value) => total + value, 0);
+    // If scrolling is unavoidable, keep readable widths rather than compressing everything.
+    if (-spare > capacity) return widths;
+    let remaining = Math.ceil(-spare);
+    let possible = capacity;
+    for (const [index, column] of adjustable.entries()) {
+      if (!remaining) break;
+      const shrink = Math.ceil(remaining * limits[index] / possible);
+      widths[column.id] -= shrink;
+      remaining -= shrink;
+      possible -= limits[index];
+    }
+    return widths;
+  }
   for (const column of flexible) {
     if (spare <= 0) break;
     const width = widths[column.id];

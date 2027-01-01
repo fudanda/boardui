@@ -19,7 +19,7 @@ export function TableToolbar({ title, actions, children, refresh, busy }: {
   title?: ReactNode; actions?: ReactNode; children?: ReactNode; refresh?: () => void; busy?: boolean;
 }) {
   const t = useTranslate();
-  return <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+  return <div data-slot="table-toolbar" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
     <div className="flex min-w-0 flex-wrap items-center gap-2 text-headline-medium text-text-primary">{title}</div>
     <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
       {actions}

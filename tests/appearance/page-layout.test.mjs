@@ -44,3 +44,16 @@ test("C76 select the last heading that reached the top, including fractional off
   assert.equal(currentSection([0, 150, 512], 300), 1);
   assert.equal(currentSection([0, 150, 512], 550), 2);
 });
+
+test("adaptive pane defaults follow the current display and manual widths survive temporary bounds", () => {
+  const defaults = { width: 220, position: "start", collapsed: false };
+  const swapped = '{"position":"end","collapsed":false}';
+  assert.deepEqual(readLayout(swapped, defaults), { ...defaults, position: "end" });
+  assert.equal(readLayout(swapped, { ...defaults, width: 304 }).width, 304);
+  const saved = readLayout('{"width":350}', defaults);
+  assert.equal(paneBounds(715, saved.width, 220, 480, 480).compact, true);
+  const narrow = paneBounds(716, saved.width, 220, 480, 480);
+  assert.equal(narrow.compact, false);
+  assert.equal(narrow.width, 220);
+  assert.equal(paneBounds(1220, saved.width, 220, 480, 480).width, 350);
+});

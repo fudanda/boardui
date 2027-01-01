@@ -11,6 +11,7 @@ import {
   ModalTrigger,
 } from "@/components/base/modal/modal";
 import { useDirection } from "@/components/foundations/direction/direction";
+import { useAdaptiveLayout } from "@/components/foundations/appearance/adaptive";
 import { cx, sortCx } from "@/utils/cx";
 
 /**
@@ -122,6 +123,8 @@ export function Drawer({
   ...props
 }: DrawerProps) {
   const direction = useDirection();
+  const { fitOverlays, short, tier } = useAdaptiveLayout();
+  const tight = fitOverlays && (short || tier === "small");
   const edge = styles.placement[placement];
   const side = placement === "start" || placement === "end";
 
@@ -132,12 +135,13 @@ export function Drawer({
       data-edge={placement}
       dir={direction}
       isDismissable={isDismissable}
-      className={cx(styles.overlay, edge.overlay, overlayClassName)}
+      className={cx(styles.overlay, edge.overlay, tight && "[--drawer-gap:0.25rem] sm:[--drawer-gap:0.5rem]", overlayClassName)}
     >
       <div aria-hidden className={styles.backdrop} />
       <AriaModal
         data-slot="drawer-panel"
-        className={cx(styles.modal, edge.modal, side && (size ? styles.size[size] : "max-w-[var(--fanoquench-ui-drawer-width,400px)]"))}
+        className={cx(styles.modal, edge.modal, tight && "[--fanoquench-ui-modal-padding:0.75rem] [--fanoquench-ui-modal-py:0.75rem] [--fanoquench-ui-modal-gap:0.25rem]",
+          tight && !side && "max-h-full", side && (size ? styles.size[size] : "max-w-[var(--fanoquench-ui-drawer-width,400px)]"))}
       >
         <ModalDialog aria-label={ariaLabel} className={cx(styles.dialog, className)}>
           {children}

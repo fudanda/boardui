@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdaptiveSidebar } from "@/components/application/dashboard/navigation-adaptive";
+
 import type { ReactNode } from "react";
 import { RiMenuFoldLine, RiMenuUnfoldLine } from "@remixicon/react";
 import { NavigationFrame, type NavigationLayoutProps } from "@/components/application/dashboard/navigation-frame";
@@ -21,9 +23,10 @@ export type AppShellProps = Pick<NavigationLayoutProps, "groups" | "selectedKey"
 };
 
 export function AppShell({ account, brand, notifications, breadcrumb, tabs, progress, headerActions, className,
-  density = "comfortable", label, collapsed, onCollapsedChange, chrome, compactBrand, ...options }: AppShellProps) {
+  density = "comfortable", label, collapsed: preferred, onCollapsedChange: onChange, chrome, compactBrand, ...options }: AppShellProps) {
   const t = useTranslate();
   const dashboard = chrome === "dashboard";
+  const { collapsed, onCollapsedChange } = useAdaptiveSidebar(dashboard, preferred, onChange);
   const top = options.layout === "mixed" || options.layout === "horizontal";
   return <NavigationFrame {...options} workspace label={label ?? t("Workspace navigation")}
     dashboard={dashboard} brand={dashboard ? brand : undefined} compactBrand={compactBrand}

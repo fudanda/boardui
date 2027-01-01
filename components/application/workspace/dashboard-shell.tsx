@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardStack } from "@/components/application/dashboard/navigation-adaptive";
+
 import type { ReactNode } from "react";
 import { RiLockLine, RiMoonLine, RiSettings4Line, RiSunLine } from "@remixicon/react";
 import { destinations, resolveNavigation } from "@/components/application/dashboard/navigation-model";
@@ -76,7 +78,7 @@ export function DashboardShell({
     <AppShell {...shell} chrome="dashboard" brand={brand} compactBrand={compactBrand}
       sidebarBrand={identity(split && active
         ? <span className="truncate px-2 text-headline-medium text-text-primary">{active.label}</span>
-        : shell.collapsed ? compactBrand ?? brand : brand)}
+        : brand)}
       breadcrumb={showBreadcrumb && trail.length > 0 && <Breadcrumb path={trail} className="min-w-0" />}
       headerActions={<>
         {organization}
@@ -99,7 +101,7 @@ export function DashboardShell({
       account={account && <AccountMenu selected={selectedKey ?? undefined} onSelect={onSelect} {...account} />}
       tabs={tabs && <WorkspaceTabs compact={shell.density === "compact"} fullscreen={shell.fullscreen} {...tabs} />}>
       <main className="relative flex h-full min-h-0 min-w-0 justify-center bg-background-full">
-        <div className={cx("flex w-full min-w-0 flex-col gap-2.5", contentWidth === "fixed" && "max-w-[1300px]")}>
+        <div className={cx(dashboardStack, contentWidth === "fixed" && "max-w-[1300px]")}>
           {(heading || filterAction || actions) && <header className="flex w-full flex-wrap items-end justify-between gap-2">
             {heading && <h1 className="min-w-0 wrap-anywhere px-1 text-title-2-medium text-text-primary">{heading}</h1>}
             <div className="flex flex-wrap items-center justify-end gap-2.5">{filterAction}{actions}</div>

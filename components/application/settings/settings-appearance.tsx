@@ -21,7 +21,9 @@ import { RadioDot, RadioGroup } from "@/components/base/radio/radio";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Switch } from "@/components/base/switch/switch";
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { CheckCard } from "@/components/base/check-card/check-card";
+import { useAdaptiveSettings, type AdaptiveSettings } from "@/components/foundations/appearance/adaptive";
+import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { cx } from "@/utils/cx";
 import { ACCENT_OPTIONS, FONT_SIZES, THEME_CHOICES, type ThemeChoice } from "./settings-appearance-data";
 import { DesignStylePreview, ThemePreview } from "./settings-appearance-preview";
@@ -239,8 +241,54 @@ export function AppearanceSwatches({ value, label, preset, labels, onChange, isD
 
 /* --------------------------------------------------------------- page */
 
+type AdaptiveControlsProps = {
+  value: AdaptiveSettings;
+  onChange: (next: AdaptiveSettings) => void;
+  label: string;
+  horizontal?: boolean;
+  isDisabled?: boolean;
+};
+
+const displayModes = [
+  ["auto", "Auto fit"],
+  ["compact", "Compact"],
+  ["standard", "Standard"],
+  ["comfortable", "Spacious"],
+] as const;
+
+const adjustments = [
+  ["autoCollapse", "Collapse sidebar on small screens"],
+  ["compactTables", "Adjust table density"],
+  ["compactSpacing", "Adjust page spacing"],
+  ["fitOverlays", "Fit dialogs and drawers"],
+] as const;
+
+export function AdaptiveControls({ value, onChange, label, horizontal, isDisabled }: AdaptiveControlsProps) {
+  const t = useTranslate();
+  return <div data-slot="adaptive-controls" className="grid min-w-0 grid-cols-1 gap-2">
+    <CheckCard label={label} value={value.mode} isDisabled={isDisabled}
+      options={displayModes.map(([id, text]) => ({ id, label: t(text) }))}
+      onChange={key => {
+        const mode = displayModes.find(([id]) => id === key)?.[0];
+        if (mode) onChange({ ...value, mode });
+      }} />
+    {value.mode === "auto" ? <>
+      <p className="text-body-2-regular text-text-secondary">{t("Adjusts to the size of this window.")}</p>
+      <div className="[&>div]:min-h-10 [&>div]:py-2 [&>div]:pe-0">
+        {adjustments.map(([key, title]) => <SettingsRow key={key} label={t(title)}>
+          <Switch aria-label={t(title)} isSelected={value[key]}
+            isDisabled={isDisabled || (key === "autoCollapse" && horizontal)}
+            onChange={checked => onChange({ ...value, [key]: checked })} />
+        </SettingsRow>)}
+      </div>
+    </> : <p className="text-body-2-regular text-text-secondary">{t("Choose Auto fit to adjust the layout as you resize.")}</p>}
+  </div>;
+}
+
 export function SettingsAppearance({ preferences = false }: { preferences?: boolean } = {}) {
   const localize = useTemplateCopy();
+  const t = useTranslate();
+  const adaptive = useAdaptiveSettings();
   const theme = useThemeMode();
   const appearance = useOptionalAppearance();
   const managed = !!appearance;
@@ -255,7 +303,6 @@ export function SettingsAppearance({ preferences = false }: { preferences?: bool
   const [localDensity, setDensity] = useState("comfortable");
   const [localFont, setFontSize] = useState("default");
   const [localReduce, setReduceMotion] = useState(false);
-  const density = appearance?.value.density ?? localDensity;
   const fontSize = appearance?.value.fontSize ?? localFont;
   const reduceMotion = appearance ? appearance.value.motion === "reduced" : localReduce;
   const [tooltips, setTooltips] = useState(true);
@@ -386,23 +433,25 @@ export function SettingsAppearance({ preferences = false }: { preferences?: bool
       <div className="flex w-full flex-col gap-2">
         <SettingsSectionLabel>Interface</SettingsSectionLabel>
         <SettingsCard>
-          <AppearanceRow label="Density" description="Compact fits more rows into tables and lists.">
+          {appearance ? <div className="border-b border-separator-border py-2.5 pe-3">
+            <AdaptiveControls label={t("Display and layout")} value={adaptive.settings} onChange={adaptive.change}
+              horizontal={appearance.value.navigationLayout === "horizontal"} />
+          </div> : <AppearanceRow label="Density" description="Compact fits more rows into tables and lists.">
             <SegmentedControl
               className="max-w-full flex-wrap"
               aria-label="Interface density"
-              selectedKeys={new Set([density])}
+              selectedKeys={new Set([localDensity])}
               onSelectionChange={(keys) => {
                 const next = [...keys][0];
                 if (next === "compact" || next === "comfortable") {
-                  if (appearance) appearance.change({ density: next });
-                  else setDensity(next);
+                  setDensity(next);
                 }
               }}
             >
               <SegmentedControlItem id="comfortable">Comfortable</SegmentedControlItem>
               <SegmentedControlItem id="compact">Compact</SegmentedControlItem>
             </SegmentedControl>
-          </AppearanceRow>
+          </AppearanceRow>}
           {/* A short select stays beside its label, as on the General page. */}
           <SettingsRow label="Font size" description="Text size across the app.">
             <Select

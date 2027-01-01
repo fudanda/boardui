@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardSidebarWidth } from "@/components/application/dashboard/navigation-adaptive";
+
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { createContext, useContext, useId, useState, useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode } from "react";
@@ -554,7 +556,7 @@ export function WorkspaceSidebar({ label, menuHeader, selected = "", items = [],
         // Collapsed rail keeps the 60px spec: those 6px and the content's own
         // 6px on each side leave an exactly 36px column, so the w-9 (36px)
         // icon items center.
-        collapsed ? "w-[60px]" : fluid ? "w-full lg:w-[var(--fanoquench-ui-sidebar-width,260px)]" : "w-[var(--fanoquench-ui-sidebar-width,260px)]",
+        collapsed ? "w-[60px]" : fluid ? "w-full lg:w-[var(--fanoquench-ui-sidebar-width,var(--fq-sidebar-width,260px))]" : dashboardSidebarWidth,
         className,
       )}
     >

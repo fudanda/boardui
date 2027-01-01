@@ -43,6 +43,24 @@ html[data-density="compact"] {
   }
 }
 
+/* Adapt implicit control sizes only. Presets that are already denser keep
+   their own scale. Explicit touch targets and user text sizes take priority. */
+html[data-fq-spacing="compact"][data-density="comfortable"][data-fanoquench-ui-preset="fanoquench-ui"] {
+  & :is([data-slot="button"], [data-slot="input-control"])[data-auto-size] {
+    --fanoquench-ui-control-height-md: min(2.25rem, var(--fq-control-height));
+    --fanoquench-ui-control-py: max(0.25rem, calc((var(--fanoquench-ui-control-height-md) - 1.25rem) / 2));
+  }
+  & [data-slot="select-trigger"][data-auto-size] {
+    --fanoquench-ui-select-height: min(var(--fanoquench-ui-control-height-md), var(--fq-control-height));
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-fq-layout="small"][data-font-size="default"] {
+    --fanoquench-ui-type-step: -0.0625rem;
+  }
+}
+
 /* Change type only, never the root rem or layout spacing. */
 html[data-font-size="small"] { --fanoquench-ui-type-step: -0.0625rem; }
 html[data-font-size="large"] { --fanoquench-ui-type-step: 0.125rem; }
@@ -67,5 +85,16 @@ html[data-motion="reduced"] [data-slot]::after {
     transition-duration: 0s;
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
+  }
+}
+
+/* Keep the four choices paired in a narrow settings drawer, including when
+   an enlarged type size or a translated label needs a second line. */
+[data-slot="adaptive-controls"] {
+  container: adaptive-controls / inline-size;
+}
+@container adaptive-controls (min-width: 15rem) and (max-width: 34rem) {
+  [data-slot="adaptive-controls"] [data-slot="check-card"] [role="radiogroup"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

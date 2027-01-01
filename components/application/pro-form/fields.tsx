@@ -48,7 +48,7 @@ export function FormGrid({ columns = 2, children, className }: {
   columns?: 1 | 2 | 3 | 4; children: ReactNode; className?: string;
 }) {
   return <div className="@container min-w-0"><div data-slot="form-grid" className={cx(
-    "grid grid-cols-1 items-start gap-4",
+    "grid grid-cols-1 items-start gap-[var(--fq-form-gap,1rem)]",
     columns > 1 && "@md:grid-cols-2", columns >= 3 && "@2xl:grid-cols-3",
     columns === 4 && "@4xl:grid-cols-4", className)}>
     {children}

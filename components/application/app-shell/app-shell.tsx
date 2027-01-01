@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardStack } from "@/components/application/dashboard/navigation-adaptive";
+
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 
@@ -66,7 +68,7 @@ function StarterShell({
 
   return <StarterFrame title={title} icon={Icon} className={className}>
     <main className="relative flex min-h-0 min-w-0 flex-1 justify-center bg-background-full">
-      <div className={cx("flex w-full min-w-0 max-w-[1300px] flex-col gap-2.5", columnClassName)}>
+      <div className={cx(dashboardStack, "max-w-[1300px]", columnClassName)}>
         <header className="flex w-full flex-col gap-2">
           <div className="flex w-full flex-wrap items-end justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -89,7 +91,7 @@ function StarterShell({
         <div className="relative min-h-0 flex-1">
           <div data-slot="shell-content" className="h-full overflow-x-hidden overflow-y-auto [scrollbar-width:thin]"
             onScroll={fade.onScroll}>
-            <div className="flex w-full flex-col gap-4 pb-4">{children}</div>
+            <div className="flex w-full flex-col gap-[var(--fq-page-gap,1rem)] pb-[var(--fq-page-gap,1rem)]">{children}</div>
           </div>
           <ScrollFade progress={fade.progress} surfaceClassName="from-background-full" />
         </div>

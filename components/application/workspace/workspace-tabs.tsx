@@ -111,8 +111,8 @@ export function WorkspaceTabs({ tabs, active, onAction, fullscreen = false,
   }
   const expand = t(fullscreen ? "Exit full screen" : "Full screen");
   return <nav aria-label={t("Workspace tabs")} data-slot="workspace-tabs"
-    className={cx("flex min-w-0 shrink-0 items-center gap-1 border-b border-separator-border px-2 py-1.5",
-      compact && "px-1 py-0.5")}>
+    className={cx("flex min-w-0 shrink-0 items-center gap-1 border-b border-separator-border px-2 min-h-[var(--fq-tabs-height,2.75rem)]",
+      compact && "px-1 min-h-[min(var(--fq-tabs-height,2.75rem),2.25rem)]")}>
     <div ref={rail} className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:thin]">
       {tabs.map((tab, index) => {
         const selected = tab.key === active;

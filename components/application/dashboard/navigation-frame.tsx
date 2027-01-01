@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardFrame, dashboardToolbar } from "@/components/application/dashboard/navigation-adaptive";
+
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { RiArrowDownSLine, RiArrowRightSLine, RiMenuLine } from "@remixicon/react";
 import { NavigationLink as Link } from "@/components/foundations/navigation/navigation-host";
@@ -90,8 +92,8 @@ function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuStat
 /** In split layouts each primary control leads to the first page of its section. */
 export function PrimaryNav({ state, mode, label }: { state: MenuState; mode: NavLayout; label: string }) {
   const rail = mode === "double";
-  const nav = <nav data-navigation-desktop="" aria-label={label} className={cx("flex min-w-0 gap-1 p-2",
-    rail ? "flex-col items-center" : "flex-1 items-center overflow-x-auto [scrollbar-width:thin]")}>
+  const nav = <nav data-navigation-desktop="" aria-label={label} className={cx("flex min-w-0 gap-1",
+    rail ? "flex-col items-center p-2" : "flex-1 items-center overflow-x-auto px-2 py-0.5 [scrollbar-width:thin]")}>
     {state.groups.map(group => {
       if (mode === "horizontal") return <SectionMenu key={group.key} group={group} state={state} />;
       const current = state.active?.key === group.key;
@@ -200,7 +202,7 @@ export function NavigationFrame({
   </Drawer>;
   const content = typeof children === "function" ? children(selected) : children;
   if (dashboard) return <div ref={frame} data-slot="navigation-layout" data-layout={layout} data-mode={narrow ? "drawer" : mode}
-    className={cx("relative grid w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden bg-background-full p-3 text-text-primary lg:gap-x-5 lg:pe-5",
+    className={cx(dashboardFrame, "text-text-primary",
       side && !fullscreen && (mode === "double" ? "grid-cols-[auto_auto_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]"),
       fullscreen && "grid-rows-[minmax(0,1fr)]", className)}>
     {!fullscreen && mode === "double" && <div className="row-span-full flex min-h-0 flex-col items-center gap-2 border-e border-separator-border pt-2 [&>div]:border-0">
@@ -208,13 +210,13 @@ export function NavigationFrame({
     </div>}
     {!fullscreen && side && <div data-navigation-desktop="" className={cx("min-h-0", !top && "row-span-full")}>{sidebar}</div>}
     {!fullscreen && <header data-slot="navigation-toolbar" className={cx(
-      "@container/toolbar flex min-h-12 min-w-0 flex-wrap items-center gap-x-2 rounded-[var(--fanoquench-ui-app-panel,var(--radius-2xl))] border border-border-button-default bg-background-primary-default px-2 py-1.5 sm:px-3",
+      dashboardToolbar,
       top && "col-span-full row-start-1")}>
       {mobile}
       {top && <>{brand}{primary}</>}
       {toolbar}
     </header>}
-    <div className="flex min-h-0 min-w-0 flex-col gap-2.5">{contentHeader}{content}</div>
+    <div className="flex min-h-0 min-w-0 flex-col gap-[min(.75rem,calc(var(--fq-page-gap,1.25rem)/2))]">{contentHeader}{content}</div>
     {drawerPanel}
   </div>;
 

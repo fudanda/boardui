@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { AdaptiveProvider, adaptiveKey, normalizeAdaptiveSettings, defaultAdaptiveSettings, type AdaptiveSettings } from "./adaptive";
 import { presetIds } from "@/styles/presets/presets";
 import { MotionConfig } from "motion/react";
 import { ControlLocale } from "@/components/foundations/language/control-locale";
@@ -31,6 +32,7 @@ export interface FanoQuenchUIProviderProps {
   children: ReactNode;
   /** Opt into the standalone site's appearance storage. Hosts own persistence by default. */
   persist?: boolean;
+  adaptive?: AdaptiveSettings;
   /** BCP 47 locale. Omit when the application already provides its own language boundary. */
   locale?: string;
   value?: Patch;
@@ -43,8 +45,9 @@ function resolve(data: Patch, host: Patch = empty) {
   return readAppearance(() => JSON.stringify(data), appearanceKey, ACCENT_HUES, presetIds, {}, host).value;
 }
 
-export function FanoQuenchUIProvider({ children, value: host = empty, defaultValue = empty, onChange, persist = false, locale }: FanoQuenchUIProviderProps) {
+export function FanoQuenchUIProvider({ children, value: host = empty, defaultValue = empty, onChange, persist = false, locale, adaptive }: FanoQuenchUIProviderProps) {
   const [value, setValue] = useState(() => resolve(defaultValue, host));
+  const [savedAdaptive, setSavedAdaptive] = useState<AdaptiveSettings>();
   const [reduced, setReduced] = useState(false);
   const local = useRef(value);
   const controls = useRef({ host, defaultValue, onChange });
@@ -117,7 +120,13 @@ export function FanoQuenchUIProvider({ children, value: host = empty, defaultVal
     const scheme = matchMedia("(prefers-color-scheme: dark)");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     function reload(event?: StorageEvent) {
-      if (event && event.key !== appearanceKey && event.key !== null) return;
+      if (event && event.key !== appearanceKey && event.key !== adaptiveKey && event.key !== null) return;
+      if (persist) {
+        try {
+          const stored = localStorage.getItem(adaptiveKey);
+          setSavedAdaptive(stored ? normalizeAdaptiveSettings(JSON.parse(stored)) : undefined);
+        } catch { setSavedAdaptive(undefined); }
+      }
       local.current = readAppearance(k => persist ? localStorage.getItem(k) : null, appearanceKey, ACCENT_HUES, presetIds,
         controls.current.defaultValue).value;
       commit();
@@ -142,11 +151,29 @@ export function FanoQuenchUIProvider({ children, value: host = empty, defaultVal
     if (previous !== host) commit();
   }, [host, defaultValue, onChange]);
 
+  const effective = adaptive ?? savedAdaptive ?? (value.density === "compact"
+    ? { ...defaultAdaptiveSettings, mode: "compact" as const } : defaultAdaptiveSettings);
+  function updateAdaptive(next: AdaptiveSettings) {
+    if (adaptive) return;
+    setSavedAdaptive(next);
+    if (persist) {
+      try { localStorage.setItem(adaptiveKey, JSON.stringify(next)); }
+      catch { /* Private windows may allow in-memory preferences only. */ }
+    }
+    change({ density: next.mode === "compact" ? "compact" : "comfortable" });
+  }
+  function reset() {
+    updateAdaptive(defaultAdaptiveSettings);
+    change(resolve(controls.current.defaultValue));
+  }
+
   return (
-    <Context.Provider value={{ value, change, reset: () => change(resolve(controls.current.defaultValue)) }}>
+    <Context.Provider value={{ value, change, reset }}>
+      <AdaptiveProvider settings={effective} onChange={updateAdaptive}>
       <MotionConfig reducedMotion={reduced ? "always" : "user"}>
         {locale ? <ControlLocale locale={locale}>{children}</ControlLocale> : children}
       </MotionConfig>
+      </AdaptiveProvider>
     </Context.Provider>
   );
 }
