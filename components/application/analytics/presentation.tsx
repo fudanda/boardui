@@ -90,7 +90,7 @@ export function ChartPanel({ title, unit, toolbar, range, ...state }: ChartPanel
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 flex-wrap items-baseline gap-2">
         <h2 className="wrap-anywhere text-headline-medium text-text-primary">{title}</h2>
-        {unit && <span className="wrap-anywhere text-body-2-regular text-text-tertiary">{unit}</span>}
+        {unit && <span className="wrap-anywhere text-body-2-regular text-text-secondary">{unit}</span>}
       </div>
       {(toolbar || range) && <div className="flex min-w-0 flex-wrap items-center gap-2">
         {range && <Select size="sm" aria-label={t("Time range")} selectedKey={range.value}

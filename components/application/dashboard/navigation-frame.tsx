@@ -67,7 +67,7 @@ export function ScrollArea({ children, className }: { children: ReactNode; class
   </div>;
 }
 
-const row = "flex h-auto whitespace-nowrap min-h-9 min-w-0 items-center justify-start gap-2 rounded-(--fanoquench-ui-menu-item-radius) bg-transparent p-2 text-start text-body-medium text-text-secondary hover:bg-background-secondary-hover outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring [&>[data-slot=button-label]]:contents";
+const row = "flex h-auto whitespace-nowrap min-h-9 min-w-0 items-center justify-start gap-2 rounded-(--fanoquench-ui-menu-item-radius) bg-transparent p-2 @max-[34rem]/primary:px-1 text-start text-body-medium text-text-secondary hover:bg-background-secondary-hover outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring [&>[data-slot=button-label]]:contents";
 
 function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuState }) {
   const [open, setOpen] = useState(false);
@@ -75,8 +75,8 @@ function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuStat
   return <Dropdown isOpen={open} onOpenChange={setOpen}>
     <DropdownTrigger aria-label={group.label} aria-current={state.active?.key === group.key ? "true" : undefined}
       className={cx(row, "shrink-0", state.active?.key === group.key && "bg-background-secondary-default text-(--fanoquench-ui-emphasis)")}>
-      <Icon className="size-5 shrink-0 @max-[78rem]/toolbar:hidden" aria-hidden />
-      {group.label}<RiArrowDownSLine aria-hidden className="size-4 @max-[65rem]/toolbar:hidden" />
+      <Icon className="size-5 shrink-0 @max-[52rem]/primary:hidden" aria-hidden />
+      {group.label}<RiArrowDownSLine aria-hidden className="size-4 @max-[43rem]/primary:hidden" />
     </DropdownTrigger>
     <DropdownPopover aria-label={group.label} className="w-[260px]" placement="bottom start">
       <ScrollArea className="flex-auto">
@@ -93,7 +93,7 @@ function SectionMenu({ group, state }: { group: DashboardNavTab; state: MenuStat
 export function PrimaryNav({ state, mode, label }: { state: MenuState; mode: NavLayout; label: string }) {
   const rail = mode === "double";
   const nav = <nav data-navigation-desktop="" aria-label={label} className={cx("flex min-w-0 gap-1",
-    rail ? "flex-col items-center p-2" : "flex-1 items-center overflow-x-auto px-2 py-0.5 [scrollbar-width:thin]")}>
+    rail ? "flex-col items-center p-2" : "@container/primary flex-1 items-center overflow-x-auto px-2 py-0.5 [scrollbar-width:thin]")}>
     {state.groups.map(group => {
       if (mode === "horizontal") return <SectionMenu key={group.key} group={group} state={state} />;
       const current = state.active?.key === group.key;
@@ -106,7 +106,7 @@ export function PrimaryNav({ state, mode, label }: { state: MenuState; mode: Nav
         className: cx(row, "shrink-0", rail && "size-10 justify-center", current
           ? "bg-background-tertiary-default text-(--fanoquench-ui-emphasis)" : undefined),
         onClick: (event: React.MouseEvent) => { if (state.choose(target.key)) event.preventDefault(); },
-        children: <><Icon aria-hidden className="size-5 shrink-0 @max-[64rem]/toolbar:hidden" />{!rail && group.label}</>,
+        children: <><Icon aria-hidden className={cx("size-5 shrink-0", !rail && "@max-[44rem]/primary:hidden")} />{!rail && group.label}</>,
       };
       return target.href ? <Link key={group.key} href={target.href} {...props} />
         : <Button key={group.key} variant="ghost" {...props} />;

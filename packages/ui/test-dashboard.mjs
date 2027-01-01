@@ -78,6 +78,12 @@ for (const layout of layouts) {
   for (const token of ["--fq-page-gap", "--fq-header-height", "--fq-tabs-height"]) {
     assert.ok(html.includes(token), layout + " consumes " + token);
   }
+  if (layout === "horizontal" || layout === "mixed") {
+    assert.match(html, /@container\/primary/);
+    const noTrail = render(h(DashboardShell, { ...props, layout, showBreadcrumb: false }, "Page body"));
+    assert.doesNotMatch(noTrail, /data-slot="workspace-breadcrumb"/);
+    assert.match(html, /data-slot="workspace-breadcrumb"/);
+  }
   if (layout !== "horizontal") {
     assert.ok(html.includes("--fanoquench-ui-sidebar-width,var(--fq-sidebar-width,260px)"));
     const folded = render(h(DashboardShell, { ...props, layout, collapsed: true }, "Body"));

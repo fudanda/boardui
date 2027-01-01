@@ -38,8 +38,8 @@ export function AppShell({ account, brand, notifications, breadcrumb, tabs, prog
           aria-label={t(collapsed ? "Expand sidebar" : "Collapse sidebar")} leadingIcon={collapsed ? RiMenuUnfoldLine : RiMenuFoldLine}
           onClick={() => onCollapsedChange(!collapsed)} />}
       {!dashboard && brand}
-      <div className={cx("min-w-0 flex-1", dashboard && "hidden overflow-hidden sm:block",
-        dashboard && top && breadcrumb && "order-last basis-full pb-1")}>{breadcrumb}</div>
+      {(!dashboard || !top || breadcrumb) && <div data-slot="workspace-breadcrumb" className={cx("min-w-0 flex-1", dashboard && "hidden overflow-hidden sm:block",
+        dashboard && top && "order-last basis-full pb-1")}>{breadcrumb}</div>}
       <div className={cx("ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1", dashboard && "gap-0.5 sm:gap-1")}>{headerActions}{notifications}{account}</div>
     </>}
     contentHeader={<>{tabs}{progress}</>}>
