@@ -7,3 +7,4 @@ export { DashboardMetrics, DashboardActivity, DashboardTrends } from "@/componen
 export { TrendCard, type TrendCardProps } from "@/components/application/dashboard/trend-card";
 export { ChartState, ChartPanel, StatGrid, type Metric } from "@/components/application/analytics/presentation";
 export { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+export { UserDirectory, UserDirectoryContent } from "@/components/application/enterprise/user-directory";

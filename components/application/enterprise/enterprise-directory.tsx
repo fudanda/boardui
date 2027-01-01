@@ -4,9 +4,7 @@ import { useRef, useState, type RefObject } from "react";
 import { RiAddLine, RiBookOpenLine, RiBuildingLine, RiGroupLine, RiPriceTag3Line, RiStarFill, RiStarLine } from "@remixicon/react";
 import type { FormGuard } from "@/components/application/pro-form/form";
 import { StarterFrame } from "@/components/application/app-shell/starter-frame";
-import { PageContainer } from "@/components/application/page-layout/page-container";
-import { MasterDetailLayout } from "@/components/application/page-layout/master-detail-layout";
-import { NavListPanel } from "@/components/application/page-layout/nav-list-panel";
+import { UserDirectory, UserDirectoryContent } from "./user-directory";
 import { SectionNavigation } from "@/components/application/page-layout/section-navigation";
 import { ProTable, type TableQuery } from "@/components/application/pro-table/pro-table";
 import { memberName } from "@/components/application/team-members/sample-team";
@@ -57,8 +55,17 @@ function UserDetail({ group, all, save, replace }: {
     setSearch(value);
     change({ ...query, page: 1 });
   }
-  return <SectionNavigation sections={[
-    { id: "users", label: t("User list"), hideHeading: true, content: <div className="grid grid-cols-1 gap-3">
+  return <UserDirectoryContent label={t("User list")} sections={[
+    { id: "roles", label: t("Role distribution"), content:
+      <Descriptions items={["Owner", "Admin", "Member", "Viewer"].map(role => ({
+        label: t(role), value: group.people.filter(person => person.role === role).length,
+      }))} /> },
+    { id: "security", label: t("Sign-in security"), content:
+      <Descriptions items={[
+        { label: t("Two-factor enabled"), value: group.people.filter(p => p.twoFactor).length },
+        { label: t("Two-factor disabled"), value: group.people.filter(p => !p.twoFactor).length },
+      ]} /> },
+  ]}>
       <SearchField shape="rounded" placeholder={t("Search by name or email")} clearLabel={t("Clear search")}
         value={search} onChange={filter} />
       <ProTable label={t("User list")} title={<>{t("User list")}<StatusTag>{people.length}</StatusTag></>}
@@ -85,17 +92,7 @@ function UserDetail({ group, all, save, replace }: {
         ]} />
       {editor && <UserEditor user={editor.user} readOnly={!!editor.readOnly} all={all} close={() => edit(undefined)}
         save={user => { if (!editor.user.id) filter(""); save(user); }} />}
-    </div> },
-    { id: "roles", label: t("Role distribution"), content:
-      <Descriptions items={["Owner", "Admin", "Member", "Viewer"].map(role => ({
-        label: t(role), value: group.people.filter(person => person.role === role).length,
-      }))} /> },
-    { id: "security", label: t("Sign-in security"), content:
-      <Descriptions items={[
-        { label: t("Two-factor enabled"), value: group.people.filter(p => p.twoFactor).length },
-        { label: t("Two-factor disabled"), value: group.people.filter(p => !p.twoFactor).length },
-      ]} /> },
-  ]} />;
+  </UserDirectoryContent>;
 }
 
 export function DictionaryManagement() {
@@ -146,25 +143,20 @@ function EnterpriseDirectory({ kind }: { kind: "dictionaries" | "users" }) {
 
   return <StarterFrame title={title} icon={users ? RiGroupLine : RiBookOpenLine}>
     <main className="min-h-0 min-w-0 bg-background-full">
-      <PageContainer title={title} scroll="panels" toolbar={<>
+      <UserDirectory title={title} toolbar={<>
         <StatusTag color="blue">{t("Demo")}</StatusTag>
         <Button size="small" variant={onlyFavorites ? "primary" : "secondary"} leadingIcon={onlyFavorites ? RiStarFill : RiStarLine}
           aria-pressed={onlyFavorites} onClick={() => showFavorites(!onlyFavorites)}>{t("Favorites")} · {favorites.length}</Button>
-      </>}>
-        <MasterDetailLayout selectedKey={selected} onSelectionChange={select}
-          preferenceKey={"demo:admin:" + kind} detailTitle={t(current.label)}
-          master={open => <NavListPanel title={listTitle} searchLabel={t(users ? "Search departments" : "Search dictionaries")}
-            pageSize={users ? 6 : 8} items={items} selectedKey={selected} onSelectionChange={id => {
-              if (id !== selected && guard.current) guard.current.requestLeave(() => open(id));
-              else open(id);
-            }} />}>
+      </>} selectedKey={selected} onSelectionChange={select}
+        preferenceKey={"demo:admin:" + kind} detailTitle={t(current.label)}
+        guard={proceed => { if (guard.current) guard.current.requestLeave(proceed); else proceed(); }}
+        list={{ title: listTitle, searchLabel: t(users ? "Search departments" : "Search dictionaries"), pageSize: users ? 6 : 8, items }}>
           {"people" in current ? <UserDetail key={selected} group={current} all={people} replace={setPeople}
             save={user => setPeople(previous => previous.some(row => row.id === user.id) ?
               previous.map(row => row.id === user.id ? user : row) : [user, ...previous])} /> :
             <DictionaryDetail key={selected} dictionary={current} entries={current.values} guard={guard}
               save={entry => update(previous => ({ ...previous, [selected]: [entry, ...(previous[selected] ?? []).filter(row => row.id !== entry.id)] }))} />}
-        </MasterDetailLayout>
-      </PageContainer>
+      </UserDirectory>
     </main>
   </StarterFrame>;
 }

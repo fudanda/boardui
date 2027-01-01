@@ -21,6 +21,8 @@ export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
   renderName?: (node: T) => ReactNode;
   toolbar?: ReactNode;
   query?: string;
+  // Apply only a submitted term. Pass an empty string for server-filtered nodes.
+  appliedQuery?: string;
   onQueryChange?: (query: string) => void;
   searchLabel?: string;
   onSearchSubmit?: (query: string) => void;
@@ -37,13 +39,14 @@ export interface TreeTableProps<T extends TreeNode> extends ExpansionProps {
 
 export function TreeTable<T extends TreeNode>({ label, nodes, columns, nameLabel, nameWidth = 300, renderName,
   toolbar, query, onQueryChange, filter, filterKey, onReset, preferenceKey, loading, error, onRefresh,
-  preference, onPreferenceChange, searchLabel, onSearchSubmit,
+  preference, onPreferenceChange, searchLabel, onSearchSubmit, appliedQuery,
   ...expansion }: TreeTableProps<T>) {
   const t = useTranslate();
   const direction = useDirection();
   const [local, search] = useState("");
   const text = query ?? local;
-  const { tree, branches, matches, included, expanded, expand } = useTree(nodes, text, expansion, filter, filterKey);
+  const term = appliedQuery ?? text;
+  const { tree, branches, matches, included, expanded, expand } = useTree(nodes, term, expansion, filter, filterKey);
   const { levels, rows } = visibleRows(tree, included, expanded);
   const parents = new Set(branches);
   function change(value: string) {
@@ -88,8 +91,8 @@ export function TreeTable<T extends TreeNode>({ label, nodes, columns, nameLabel
       data={rows} getRowId={row => row.id} columns={[branch, ...columns]}
       query={{ page: 1, pageSize: Math.max(1, rows.length) }} onQueryChange={() => {}}
       hierarchy={row => ({ level: levels.get(row.id)!, expanded: parents.has(row.id) ? expanded.has(row.id) : undefined })}
-      scrollKey={JSON.stringify([text, filterKey])} loading={loading} error={error} onRefresh={onRefresh}
-      filtered={!!text || !!filter} onReset={() => { change(""); onReset?.(); }} preferenceKey={preferenceKey}
+      scrollKey={JSON.stringify([term, filterKey])} loading={loading} error={error} onRefresh={onRefresh}
+      filtered={!!term || !!filter} onReset={() => { change(""); onReset?.(); }} preferenceKey={preferenceKey}
       preference={preference} onPreferenceChange={onPreferenceChange}
       toolbar={<>
         <SearchField shape="rounded" size="small" className="w-56 max-w-full" value={text} onChange={change}

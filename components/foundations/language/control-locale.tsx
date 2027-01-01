@@ -8,7 +8,7 @@ import { controlLabels } from "./control-labels";
 const identity = <T,>(value: T) => value;
 function chinese(text: string) {
   if (Object.hasOwn(controlLabels, text)) return controlLabels[text];
-  return text.replace(/^Go to page (\d+)$/, "转到第 $1 页");
+  return text.replace(/^(\d+) days? selected$/, "已选 $1 天").replace(/^Go to page (\d+)$/, "转到第 $1 页");
 }
 
 function DocumentLocale({ locale, children }: { locale: string; children: ReactNode }) {

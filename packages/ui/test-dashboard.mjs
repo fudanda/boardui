@@ -6,7 +6,7 @@ import { AccountMenu, DashboardShell, LockScreen, NavigationSearch, layouts } fr
 import { FanoQuenchUIProvider } from "@fanoquench/ui/appearance";
 import { MasterDetailLayout } from "@fanoquench/ui/page-layout";
 import { Switch } from "@fanoquench/ui/input";
-import { TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
+import { HierarchyTable, menuIcons, TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
 
 const noop = () => {};
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(h(FanoQuenchUIProvider, { locale }, element));
@@ -57,5 +57,21 @@ assert.match(tree, /搜索记录/);
 assert.match(tree, /全部展开/);
 assert.match(tree, /Alpha/);
 assert.doesNotMatch(tree, /Hidden/);
+const hierarchy = {
+  title: "Organization", label: "Units", nodes: [
+    { id: "a", label: "Engineering" }, { id: "b", parentId: "a", label: "Product" },
+  ],
+  create: { label: "New unit", onClick: noop },
+  status: { label: "State", value: "all", options: [{ id: "all", label: "Any state" }], onChange: noop },
+  columns: [{ id: "level", label: "Level", value: item => item.parentId ? 2 : 1, pinEnd: true }],
+  icon: () => menuIcons(text => text)[0].icon,
+  expandedKeys: ["a"], query: "uncommitted",
+};
+const remote = render(h(HierarchyTable, { ...hierarchy, appliedQuery: "" }));
+for (const text of ["Organization", "New unit", "Any state", "Product", 'data-hierarchy-id="b"', 'data-resize="level"']) {
+  assert.ok(remote.includes(text), text);
+}
+assert.doesNotMatch(render(h(HierarchyTable, hierarchy)), /Product/);
+assert.doesNotMatch(render(h(HierarchyTable, { ...hierarchy, appliedQuery: "", create: undefined })), /New unit/);
 assert.match(render(h(Switch, { "aria-label": "启用", isSelected: true, onChange: noop })), /role="switch"/);
 console.log("Verified public DashboardShell layouts, account, search, compact detail, tree preferences and switch.");

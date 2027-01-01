@@ -13,6 +13,7 @@ import { LinkButton } from "@/components/base/buttons/link-button";
 import { SocialButton } from "@/components/base/social-button/social-button";
 import { SOCIAL_PROVIDERS, type SocialProvider } from "@/components/base/social-button/social-providers";
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { AuthFrame, AuthHeading } from "@/components/application/auth/auth-frame";
 import { cx } from "@/utils/cx";
 
 // Re-exported so `media` has a batteries-included option and the registry
@@ -229,7 +230,6 @@ export function AuthCard({
 }: AuthCardProps) {
   // Translate leaf content without cloning arrays of static form children.
   const localize = useTemplateCopy();
-  const TitleHeading = `h${headingLevel}` as const;
   const [remember, setRemember] = useState(true);
   const [ownCode, setOwnCode] = useState("");
   const code = codeProp ?? ownCode;
@@ -297,12 +297,9 @@ export function AuthCard({
         </div>
       ) : null}
 
-      <div className={cx("flex flex-col gap-1.5", centerContent && "text-center")}>
-        <TitleHeading className="text-title-2-medium text-text-primary">
-          {localize(title ?? copy.title)}
-        </TitleHeading>
-        <p className="text-body-regular text-text-secondary">
-          {localize(description) ??
+      <AuthHeading centered={centerContent} headingLevel={headingLevel}
+        title={localize(title ?? copy.title)}
+        description={localize(description) ??
             (verify && email ? (
               <>
                 {localize("Enter the code we sent to")}{" "}
@@ -313,9 +310,7 @@ export function AuthCard({
               </>
             ) : (
               localize(copy.description)
-            ))}
-        </p>
-      </div>
+            ))} />
 
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
         {verify ? (
@@ -451,37 +446,7 @@ export function AuthCard({
     </>
   );
 
-  const card = media ? (
-    <div data-slot="auth-card"
-      className={cx(
-        "grid w-full max-w-[880px] overflow-hidden rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] border border-border-button-default bg-background-primary-default shadow-xs md:grid-cols-2 dark:bg-background-secondary-default",
-        className,
-      )}
-    >
-      <div className="flex flex-col p-6 sm:p-8">{body}</div>
-      {/* Hidden rather than stacked below `md`: a tall image above the fields
-          pushes the form off a phone screen for no gain. */}
-      <div className="relative hidden bg-background-secondary-default md:block">{localize(media)}</div>
-    </div>
-  ) : (
-    <div data-slot="auth-card"
-      className={cx(
-        "flex w-full max-w-[400px] flex-col rounded-[var(--fanoquench-ui-app-panel,var(--radius-3xl))] border border-border-button-default bg-background-primary-default p-6 shadow-xs sm:p-8 dark:bg-background-secondary-default",
-        className,
-      )}
-    >
-      {body}
-    </div>
-  );
-
-  if (!footnote) return card;
-
-  return (
-    <div className="flex w-full flex-col items-center gap-4">
-      {card}
-      <p className="max-w-[520px] text-center text-caption-1-regular text-text-tertiary">
-        {localize(footnote)}
-      </p>
-    </div>
-  );
+  return <AuthFrame media={localize(media)} footnote={localize(footnote)} className={className}>
+    {body}
+  </AuthFrame>;
 }

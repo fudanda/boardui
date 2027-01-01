@@ -7,6 +7,15 @@ import { checkStates, indexTree, projectTree, subtreeKeys, toggleCheck, visibleR
 import { loadPage } from "../../components/base/combobox/async-options.ts";
 import { changeKind, childKind, departments, hierarchyErrors, menus, newItem, parentIssue } from "../../components/application/enterprise/hierarchy-model.ts";
 
+test("the hierarchy table and menu icons do not ship demo records, site navigation or sample profiles", () => {
+  const graph = dependencies([
+    "components/application/enterprise/hierarchy-table.tsx",
+    "components/application/enterprise/menu-icons.ts",
+  ]);
+  assert.deepEqual(graph.files.filter(f => /app-shell|hierarchy-(management|model)|\/docs\/|sample-team|^app\//.test(f)), []);
+  assert.deepEqual(graph.packages.filter(p => ["next", "react-router", "react-router-dom"].includes(p)), []);
+});
+
 test("M7.5 exports do not depend on app routes, catalog code or sample data", () => {
   const entries = ["application/pro-table/tree-table", "base/tree-view/tree-view", "base/tree-select/tree-select",
     "base/combobox/async-select", "base/icon-picker/icon-picker", "base/feedback/dict-tag"];

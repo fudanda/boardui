@@ -2,7 +2,7 @@
 
 import { useBoardMotion } from "@/components/foundations/appearance/motion";
 
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
+import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
@@ -80,6 +80,7 @@ export function DatePicker({
   onOpenChange: controlledOnOpenChange,
 }: DatePickerProps) {
   const localize = useTemplateCopy();
+  const t = useTranslate();
   const reduceMotion = useBoardMotion();
   const { locale } = useLocale();
   const compact = useCompactCalendar();
@@ -150,7 +151,7 @@ export function DatePicker({
         >
           <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
           <span className="truncate px-1 text-body-medium text-text-primary">
-            {committedValue ? formatTriggerDate(committedValue, locale) : "Select date"}
+            {committedValue ? formatTriggerDate(committedValue, locale) : t("Select date")}
           </span>
         </button>
       )}
@@ -187,7 +188,7 @@ export function DatePicker({
                           exit={{ opacity: 0, y: -12 }}
                           transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.34, 1.2, 0.64, 1] }}
                         >
-                          <DateChipInput date={pendingValue} label="Date" onCommit={setPendingValue} />
+                          <DateChipInput date={pendingValue} label={t("Date")} onCommit={setPendingValue} />
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -200,10 +201,10 @@ export function DatePicker({
                         setIsOpen(false);
                       }}
                     >
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                     <Button onClick={() => commit(pendingValue)} disabled={!pendingValue || outOfRange}>
-                      Apply
+                      {t("Apply")}
                     </Button>
                   </div>
                 </div>

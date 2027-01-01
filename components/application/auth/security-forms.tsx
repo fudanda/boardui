@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Form } from "react-aria-components";
 import { Button } from "@/components/base/buttons/button";
 import { Banner } from "@/components/base/feedback/feedback";
-import { Input } from "@/components/base/input/input";
+import { Input, type InputProps } from "@/components/base/input/input";
 import { PasswordInput, PasswordStrength, type PasswordRule } from "@/components/base/input/password";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { CaptchaInput, type CaptchaChallenge } from "./captcha";
@@ -15,8 +15,12 @@ import { useAttempt, type Outcome, type Submit } from "./use-attempt";
 export type LoginValues = { account: string; password: string; captcha?: { id: string; value: string } };
 export type LoginResult = Outcome | { conflict: SessionConflict };
 
-export function LoginForm({ defaultAccount = "", methods, captcha, onSubmit, onSuccess, isDisabled }: {
+type FieldOptions = Pick<InputProps, "name" | "label" | "placeholder" | "maxLength" | "isRequired">;
+
+export function LoginForm({ defaultAccount = "", accountProps, passwordProps, methods, captcha, onSubmit, onSuccess, isDisabled }: {
   defaultAccount?: string;
+  accountProps?: FieldOptions;
+  passwordProps?: FieldOptions;
   methods?: ReactNode;
   captcha?: CaptchaChallenge;
   onSubmit: (values: LoginValues, signal: AbortSignal) => Promise<LoginResult>;
@@ -56,9 +60,9 @@ export function LoginForm({ defaultAccount = "", methods, captcha, onSubmit, onS
   return <div data-slot="login-form" className="grid min-w-0 grid-cols-1 gap-4">
     <Form aria-label={t("Sign in")} className="grid min-w-0 grid-cols-1 gap-4"
       onSubmit={event => { event.preventDefault(); submit(); }}>
-      <Input name="account" autoComplete="username" label={t("Account")} isDisabled={busy}
+      <Input name="account" autoComplete="username" label={t("Account")} {...accountProps} isDisabled={busy}
         value={account} onChange={value => { setAccount(value); setError(""); }} />
-      <PasswordInput name="password" label={t("Password")} autoComplete="current-password" isDisabled={busy} visible={show}
+      <PasswordInput name="password" label={t("Password")} autoComplete="current-password" {...passwordProps} isDisabled={busy} visible={show}
         onVisibleChange={reveal} value={password} onChange={value => { setPassword(value); setError(""); }} />
       {captcha && <CaptchaInput {...captcha} key={captcha.id} value={code} isDisabled={busy}
         onChange={value => { setAnswer({ id: captcha.id, value }); setError(""); }} />}
@@ -74,8 +78,13 @@ export function LoginForm({ defaultAccount = "", methods, captcha, onSubmit, onS
 
 export type PasswordChange = { current: string; next: string };
 
-export function ChangePasswordForm({ rules, onSubmit, onSuccess, isDisabled }: {
+export function ChangePasswordForm({ rules, onSubmit, onSuccess, isDisabled, setup, submitLabel, maxLength, onPendingChange }: {
   rules: readonly PasswordRule[];
+  // First-time setup has no existing password. The submitted current value is empty.
+  setup?: boolean;
+  submitLabel?: string;
+  maxLength?: number;
+  onPendingChange?: (pending: boolean) => void;
   onSubmit: Submit<PasswordChange>;
   onSuccess?: () => void;
   isDisabled?: boolean;
@@ -89,27 +98,28 @@ export function ChangePasswordForm({ rules, onSubmit, onSuccess, isDisabled }: {
   const busy = isDisabled || pending;
   function submit() {
     if (busy) return;
-    const problem = passwordProblem(current, next, repeat, rules);
+    const problem = passwordProblem(current, next, repeat, rules, setup);
     if (problem) return setError(t(problem));
+    onPendingChange?.(true);
     void run(signal => onSubmit({ current, next }, signal), result => {
       if (result) { setError(result.error); return; }
       setCurrent(""); setNext(""); setRepeat("");
       reset(value => value + 1);
       onSuccess?.();
-    }, t("Password update failed. Try again."));
+    }, t("Password update failed. Try again."), () => onPendingChange?.(false));
   }
-  return <Form data-slot="change-password-form" aria-label={t("Change password")} className="grid min-w-0 grid-cols-1 gap-4"
+  return <Form data-slot="change-password-form" aria-label={submitLabel ?? t("Change password")} className="grid min-w-0 grid-cols-1 gap-4"
     onSubmit={event => { event.preventDefault(); submit(); }}>
     <div key={version} className="grid min-w-0 grid-cols-1 gap-4">
-      <PasswordInput label={t("Current password")} name="current" autoComplete="current-password" isDisabled={busy}
-        value={current} onChange={value => { setCurrent(value); setError(""); }} />
-      <PasswordInput label={t("New password")} name="next" autoComplete="new-password" isDisabled={busy}
+      {!setup && <PasswordInput label={t("Current password")} name="current" autoComplete="current-password" isDisabled={busy}
+        value={current} onChange={value => { setCurrent(value); setError(""); }} />}
+      <PasswordInput label={t("New password")} name="next" maxLength={maxLength} autoComplete="new-password" isDisabled={busy}
         value={next} onChange={value => { setNext(value); setError(""); }} />
       <PasswordStrength value={next} rules={rules} />
-      <PasswordInput label={t("Confirm password")} name="repeat" autoComplete="new-password" isDisabled={busy}
+      <PasswordInput label={t("Confirm password")} name="repeat" maxLength={maxLength} autoComplete="new-password" isDisabled={busy}
         value={repeat} onChange={value => { setRepeat(value); setError(""); }} />
     </div>
     {error && <Banner tone="error">{error}</Banner>}
-    <Button type="submit" pending={pending} disabled={isDisabled}>{t("Change password")}</Button>
+    <Button type="submit" pending={pending} disabled={isDisabled}>{submitLabel ?? t("Change password")}</Button>
   </Form>;
 }

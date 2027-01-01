@@ -6,8 +6,6 @@ import { StarterFrame } from "@/components/application/app-shell/starter-frame";
 import { PageContainer } from "@/components/application/page-layout/page-container";
 import { DataScopePicker, PermissionPicker, PermissionTree } from "@/components/application/organization/permissions";
 import { RolePicker, UserPicker } from "@/components/application/organization/entity-picker";
-import { Transfer, TreeTransfer } from "@/components/application/organization/transfer";
-import { UserDisplay } from "@/components/application/organization/user-display";
 import { FormField } from "@/components/application/pro-form/fields";
 import { ModalForm } from "@/components/application/pro-form/pro-form";
 import { ProTable, type TableQuery } from "@/components/application/pro-table/pro-table";
@@ -15,9 +13,9 @@ import { memberName, sampleTeam } from "@/components/application/team-members/sa
 import { Button } from "@/components/base/buttons/button";
 import { StatusTag } from "@/components/base/feedback/details";
 import { SearchField } from "@/components/base/search-field/search-field";
-import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { departments, menus } from "./hierarchy-model";
+import { RoleMemberTransfer } from "./role-controls";
 import { initialRoles, scopeValid, setUserRoles, type RoleRecord } from "./roles";
 
 const teamIds: Record<string, string> = {
@@ -44,30 +42,13 @@ function scopes(t: (text: string) => string) {
 
 function MemberAssignment({ role, save, close }: { role: RoleRecord; save: (role: RoleRecord) => void; close: () => void }) {
   const t = useTranslate();
-  const [tree, setTree] = useState(true);
   const users = people(t);
   const groups = departments.map(({ id, parentId, label }) => ({ id, parentId, label: t(label) }));
   return <ModalForm isOpen title={t("Assign members") + " · " + t(role.label)} initialValues={{ members: role.members }}
     mode={role.locked ? "read" : "edit"} onOpenChange={open => { if (!open) close(); }}
     onSubmit={() => {}} onSaved={({ members }) => save({ ...role, members })}>
-    {({ values, patch }) => {
-      const shared = {
-        label: t("Members"), items: users, value: values.members, isReadOnly: role.locked,
-        onChange: (members: string[]) => patch({ members }),
-        renderItem: ({ id }: { id: string }) => {
-          const user = users.find(row => row.id === id);
-          return user && <UserDisplay user={user} />;
-        },
-      };
-      return <>
-        <SegmentedControl aria-label={t("Member view")} selectedKeys={[tree ? "tree" : "list"]}
-          onSelectionChange={keys => setTree(keys.has("tree"))}>
-          <SegmentedControlItem id="tree">{t("By department")}</SegmentedControlItem>
-          <SegmentedControlItem id="list">{t("List")}</SegmentedControlItem>
-        </SegmentedControl>
-        {tree ? <TreeTransfer {...shared} groups={groups} /> : <Transfer {...shared} />}
-      </>;
-    }}
+    {({ values, patch }) => <RoleMemberTransfer label={t("Members")} groups={groups} users={users}
+      value={values.members} isReadOnly={role.locked} onChange={members => patch({ members })} />}
   </ModalForm>;
 }
 

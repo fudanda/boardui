@@ -7,8 +7,8 @@ export function sensitiveChange(edit: SensitiveEdit, mask: string): SensitiveEdi
   return edit;
 }
 
-export function passwordProblem(current: string, next: string, repeat: string, rules: readonly PasswordRule[]) {
-  if (!current || !next || !repeat) return "Complete all password fields";
+export function passwordProblem(current: string, next: string, repeat: string, rules: readonly PasswordRule[], setup = false) {
+  if ((!setup && !current) || !next || !repeat) return "Complete all password fields";
   if (rules.some(rule => !rule.test(next))) return "Meet every password requirement";
   if (next !== repeat) return "Passwords do not match";
 }

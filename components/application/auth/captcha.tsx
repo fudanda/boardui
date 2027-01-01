@@ -10,13 +10,14 @@ export type CaptchaChallenge = {
   id: string;
   content: ReactNode;
   description: string;
+  maxLength?: number;
   expiresAt?: number;
   onRefresh: () => void;
   refreshing?: boolean;
   error?: string;
 };
 
-export function CaptchaInput({ id, content, description, expiresAt, onRefresh, refreshing, error, value, onChange, isDisabled }:
+export function CaptchaInput({ id, content, description, maxLength, expiresAt, onRefresh, refreshing, error, value, onChange, isDisabled }:
   CaptchaChallenge & { value: string; onChange: (text: string) => void; isDisabled?: boolean }) {
   const t = useTranslate();
   const [outdated, expire] = useState(false);
@@ -38,7 +39,7 @@ export function CaptchaInput({ id, content, description, expiresAt, onRefresh, r
       <Button variant="secondary" size="small" type="button" leadingIcon={RiRefreshLine} disabled={isDisabled}
         pending={refreshing} onClick={() => { onChange(""); onRefresh(); }}>{t("Refresh code")}</Button>
     </div>
-    <Input label={t("Verification code")} inputDir="ltr" autoComplete="off" value={value} onChange={onChange}
+    <Input name="captcha" maxLength={maxLength} label={t("Verification code")} inputDir="ltr" autoComplete="off" value={value} onChange={onChange}
       isDisabled={isDisabled || refreshing || outdated || !!error} />
     {!refreshing && (error || outdated) && <span role="alert" className="text-body-2-regular text-text-error-primary">
       {error || t("Code expired. Refresh to continue.")}

@@ -32,11 +32,16 @@ export interface ImportDialogProps<T> {
   /** Validate without writing. Return the rows and a payload for the confirmed operation. */
   onPreview: (source: ImportSource, signal: AbortSignal) => Promise<ImportPreview<T> | { error: string }>;
   /** Commit the exact preview payload and return the final status of each row. */
-  onCommit: (payload: T, signal: AbortSignal) => Promise<readonly ImportRow[]>;
+  onCommit: (payload: T, signal: AbortSignal) => Promise<readonly ImportRow[] | { error: string }>;
+  allowPartial?: boolean;
+  combinedResults?: boolean;
+  onRetryFailed?: (payload: T, failed: readonly ImportRow[], signal: AbortSignal) => Promise<File | { error: string }>;
   children?: ReactNode;
 }
 
-function Report({ rows, complete }: { rows: readonly ImportRow[]; complete: boolean }) {
+function Report({ rows, complete, allowPartial, combinedResults }: {
+  rows: readonly ImportRow[]; complete: boolean; allowPartial?: boolean; combinedResults?: boolean;
+}) {
   const t = useTranslate();
   const [limit, show] = useState(10);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -45,22 +50,24 @@ function Report({ rows, complete }: { rows: readonly ImportRow[]; complete: bool
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "nearest" });
   }, [complete]);
-  const { counts, canCommit } = summarizeImport(rows);
-  const statuses = { create: t("New records"), update: t("Updates"), skip: t("Skipped"), error: t("Errors") };
+  const { counts, canCommit } = summarizeImport(rows, allowPartial);
+  const statuses = { create: t("New records"), update: t("Updates"), success: t(complete ? "Succeeded" : "Passed"), skip: t("Skipped"), error: t("Errors") };
+  const keys: ImportRow["status"][] = combinedResults ? ["success", "skip", "error"] : ["create", "update", "skip", "error"];
   const issues = rows.filter(row => row.status === "error");
   const display = issues.length ? issues : rows;
   return <section data-slot="import-report" className="grid min-w-0 grid-cols-1 gap-3">
     <h3 ref={heading} tabIndex={-1} className="scroll-mt-6 text-headline-medium text-text-primary outline-none">
       {t(complete ? "Import results" : "Preflight results")}
     </h3>
-    <div role="status" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {(Object.keys(statuses) as ImportRow["status"][]).map(key =>
+    <div role="status" className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))]">
+      {keys.map(key =>
         <div key={key} className="grid gap-1 rounded-xl bg-background-secondary-default p-3 text-body-2-regular text-text-secondary">
-          {statuses[key]}<span className="text-title-3-semibold text-text-primary">{counts[key]}</span>
+          {statuses[key]}<span className="text-title-3-semibold text-text-primary">{key === "success" ? counts.success + counts.create + counts.update : counts[key]}</span>
         </div>)}
     </div>
     {complete ? <Banner tone={issues.length ? "warning" : "success"}>{t(issues.length ?
       "Import finished with errors" : "Import complete")}</Banner> :
+      canCommit && issues.length ? <Banner tone="warning">{t("The file contains errors. Valid rows can still be imported.")}</Banner> :
       !canCommit && <Banner tone={issues.length ? "error" : "info"}>{t(issues.length ?
         "Fix the errors and choose the corrected file." : "No changes to import")}</Banner>}
     <ul className="divide-y divide-separator-border">
@@ -84,7 +91,7 @@ export function ImportDialog<T>(props: ImportDialogProps<T>) {
 }
 
 function ImportSession<T>({ title, description, template, extensions = ["csv"], maxBytes = 1024 * 1024,
-  strategies, onOpenChange, onPreview, onCommit, children }: ImportDialogProps<T>) {
+  strategies, onOpenChange, onPreview, onCommit, onRetryFailed, allowPartial, combinedResults, children }: ImportDialogProps<T>) {
   const t = useTranslate();
   const options = strategies ?? [{ id: "skip", label: t("Skip duplicates") }, { id: "update", label: t("Update duplicates") }];
   const [choice, choose] = useState<string>();
@@ -94,8 +101,28 @@ function ImportSession<T>({ title, description, template, extensions = ["csv"], 
   const [result, finish] = useState<readonly ImportRow[]>();
   const { run, pending, error, setError, cancel } = useAttempt();
   const preview = review?.strategy === strategy?.id ? review?.preview : undefined;
-  const committing = pending && !!preview;
-  const allowed = !!file && !!strategy && (!preview || summarizeImport(preview.rows).canCommit);
+  const committing = pending && !!preview && !result;
+  const allowed = !!file && !!strategy && (!preview || summarizeImport(preview.rows, allowPartial).canCommit);
+  const failed = result?.filter(row => row.status === "error") ?? [];
+
+  function retryFailed() {
+    if (!onRetryFailed || !failed.length || !preview || !strategy || pending) return;
+    void run(async signal => {
+      const next = await onRetryFailed(preview.payload, failed, signal);
+      signal.throwIfAborted();
+      if ("error" in next) return next;
+      const problem = fileProblem(next, extensions, maxBytes);
+      if (problem) return { error: problem };
+      const checked = await onPreview({ file: next, strategy: strategy.id }, signal);
+      if ("error" in checked) return checked;
+      return { file: next, checked };
+    }, value => {
+      if ("error" in value) { setError(value.error); return; }
+      pick(value.file);
+      setReview({ strategy: strategy.id, preview: value.checked });
+      finish(undefined);
+    }, "Could not recheck failed rows.");
+  }
 
   function select(next: File) {
     if (pending) return;
@@ -108,7 +135,12 @@ function ImportSession<T>({ title, description, template, extensions = ["csv"], 
   function proceed() {
     if (!file || !strategy || !allowed || result || pending) return;
     if (preview) {
-      void run(signal => onCommit(preview.payload, signal), finish, "Import failed. Retry to submit the same preview.");
+      void run(signal => onCommit(preview.payload, signal), value => {
+        if ("error" in value) {
+          setReview(undefined);
+          setError(value.error);
+        } else finish(value);
+      }, "Import failed. Retry to submit the same preview.");
     } else {
       void run(signal => onPreview({ file, strategy: strategy.id }, signal), value => {
         if ("error" in value) setError(value.error);
@@ -128,7 +160,7 @@ function ImportSession<T>({ title, description, template, extensions = ["csv"], 
     <ModalHeader title={title ?? t("Import")} description={description} showCloseButton={!committing} />
     <ModalBody>
       <div data-slot="import-dialog" aria-busy={pending} className="grid min-w-0 grid-cols-1 gap-4">
-        {result ? <Report rows={result} complete /> : <>
+        {result ? <Report rows={result} complete combinedResults={combinedResults} /> : <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-body-medium text-text-primary">{t("Source file")}</span>
             {template && <DownloadLink template file={template} label={t("Download template")} />}
@@ -150,13 +182,16 @@ function ImportSession<T>({ title, description, template, extensions = ["csv"], 
           <CheckCard label={t("Duplicate handling")} options={options} isDisabled={pending} value={strategy?.id ?? ""}
             onChange={next => { choose(next); setReview(undefined); setError(""); }} />
           {children && <div inert={pending}>{children}</div>}
-          {error && <Banner tone="error">{t(error)}</Banner>}
-          {preview && <Report rows={preview.rows} complete={false} />}
+          {preview && <Report rows={preview.rows} complete={false} combinedResults={combinedResults} allowPartial={allowPartial} />}
         </>}
+        {error && <Banner tone="error">{t(error)}</Banner>}
       </div>
     </ModalBody>
     <ModalFooter>
       <Button variant="secondary" disabled={committing} onClick={close}>{t(result ? "Done" : "Cancel")}</Button>
+      {onRetryFailed && failed.length > 0 && <Button pending={pending} onClick={retryFailed}>
+        {t(pending ? "Checking file…" : "Retry failed rows")}
+      </Button>}
       {!result && <Button disabled={!allowed} pending={pending} onClick={proceed}>
         {t(pending ? (preview ? "Importing…" : "Checking file…") : preview ? "Confirm import" : "Run preflight")}
       </Button>}

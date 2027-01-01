@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { RiAddLine, RiCheckboxCircleLine, RiForbidLine, RiMenuLine, RiNodeTree, RiQuestionLine, RiTeamLine } from "@remixicon/react";
+import { RiCheckboxCircleLine, RiForbidLine, RiMenuLine, RiNodeTree, RiQuestionLine, RiTeamLine } from "@remixicon/react";
 import { StarterFrame } from "@/components/application/app-shell/starter-frame";
-import { PageContainer } from "@/components/application/page-layout/page-container";
 import { FormField, FormGrid, FormSection } from "@/components/application/pro-form/fields";
 import { DrawerForm, ModalForm } from "@/components/application/pro-form/pro-form";
-import { TreeTable } from "@/components/application/pro-table/tree-table";
 import { memberName, sampleTeam } from "@/components/application/team-members/sample-team";
 import { Button } from "@/components/base/buttons/button";
 import { CheckCard } from "@/components/base/check-card/check-card";
@@ -14,12 +12,12 @@ import { AsyncSelect } from "@/components/base/combobox/async-select";
 import { DictTag, type DictEntry } from "@/components/base/feedback/dict-tag";
 import { StatusTag } from "@/components/base/feedback/details";
 import { IconPicker } from "@/components/base/icon-picker/icon-picker";
-import { Select, SelectItem } from "@/components/base/select/select";
 import { MultiTreeSelect, TreeSelect } from "@/components/base/tree-select/tree-select";
 import { indexTree, subtreeKeys } from "@/components/base/tree-view/model";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { changeKind, childKind, departments, hierarchyErrors, menus, newItem, parentIssue, type HierarchyItem, type ItemKind } from "./hierarchy-model";
 import { menuIcons } from "./menu-icons";
+import { HierarchyTable } from "./hierarchy-table";
 
 const kinds: ItemKind[] = ["Directory", "Menu page", "Action"];
 
@@ -118,27 +116,16 @@ function HierarchyManagement({ department }: { department: boolean }) {
   const rootKind = department ? "Department" : "Directory";
   return <StarterFrame title={title} icon={department ? RiTeamLine : RiMenuLine}>
     <main className="min-h-0 min-w-0 bg-background-full">
-      <PageContainer title={title} toolbar={<>
-        <StatusTag color="blue">{t("Demo")}</StatusTag>
-        <Button size="small" leadingIcon={RiAddLine} onClick={() => edit(newItem(rootKind, null))}>
-          {t(department ? "Add department" : "Add menu item")}
-        </Button>
-      </>}>
-        <TreeTable label={t(department ? "Departments" : "Menu items")} nodes={records} expandedKeys={expanded}
+      <HierarchyTable title={title} pageActions={<StatusTag color="blue">{t("Demo")}</StatusTag>}
+          create={{ label: t(department ? "Add department" : "Add menu item"), onClick: () => edit(newItem(rootKind, null)) }}
+          label={t(department ? "Departments" : "Menu items")} nodes={records} expandedKeys={expanded}
           onExpandedChange={expand} query={query} onQueryChange={search}
           preferenceKey={department ? "demo:admin:departments" : "demo:admin:menus"}
           filterKey={status} filter={status === "all" ? undefined : row => row.enabled === (status === "enabled")}
-          onReset={() => filter("all")} toolbar={
-            <Select size="sm" aria-label={t("Status")} selectedKey={status} onSelectionChange={key => filter(String(key))}>
-              <SelectItem id="all">{t("All statuses")}</SelectItem>
-              <SelectItem id="enabled">{t("Enabled")}</SelectItem>
-              <SelectItem id="disabled">{t("Disabled")}</SelectItem>
-            </Select>}
-          renderName={row => {
-            const Icon = department ? RiNodeTree : row.icon ? icons.find(icon => icon.id === row.icon)?.icon ?? RiQuestionLine : null;
-            return <>{Icon && <Icon className="size-4 shrink-0 text-foreground-icon-secondary" aria-hidden />}
-              <bdi className="wrap-anywhere text-body-medium">{row.label}</bdi></>;
-          }}
+          onReset={() => filter("all")} status={{ label: t("Status"), value: status, onChange: filter, options: [
+            { id: "all", label: t("All statuses") }, { id: "enabled", label: t("Enabled") }, { id: "disabled", label: t("Disabled") },
+          ] }}
+          icon={row => department ? RiNodeTree : row.icon ? icons.find(icon => icon.id === row.icon)?.icon ?? RiQuestionLine : null}
           columns={[
             { id: "code", label: t(department ? "Department code" : "Menu code"), width: department ? 160 : 194,
               render: row => <bdi dir="ltr" className="font-mono">{row.code}</bdi> },
@@ -162,7 +149,6 @@ function HierarchyManagement({ department }: { department: boolean }) {
               </div>;
             } },
           ]} />
-      </PageContainer>
       {editor && <ItemEditor item={editor} all={items} close={() => edit(undefined)} save={save} />}
     </main>
   </StarterFrame>;

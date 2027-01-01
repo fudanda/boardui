@@ -18,6 +18,8 @@ import { columnOrder, pageBounds, summarize, tablePreference, tableWidths, updat
 export type { TablePreference, TableQuery };
 
 export type ProColumn<T> = ColumnConfig & {
+  /** Stick consecutive trailing columns to the inline end while there is room to scroll. */
+  pinEnd?: boolean;
   value?: (row: T) => string | number | null;
   render?: (row: T) => ReactNode;
   sortable?: boolean;
@@ -149,11 +151,22 @@ function ManagedTable<T extends object>({
   }
   const offsets = new Map<string, CSSProperties>();
   let offset = checkboxWidth;
+  let pinnedStart = checkboxWidth;
   for (const col of visible) {
     const size = widths[col.id];
     const pinned = prefs.pinned.includes(col.id) && offset + size <= width - 190;
     offsets.set(col.id, { width: size, ...(pinned && { position: "sticky", insetInlineStart: offset }) });
+    if (pinned) pinnedStart = offset + size;
     offset += size;
+  }
+  // Respect user reordering and start pins. On narrow screens keep the middle cells reachable.
+  let end = 0;
+  for (let i = visible.length - 1; i >= 0; i--) {
+    const col = visible[i];
+    const size = widths[col.id];
+    if (!col.pinEnd || prefs.pinned.includes(col.id) || pinnedStart + end + size > width - 190) break;
+    offsets.set(col.id, { width: size, position: "sticky", insetInlineEnd: end });
+    end += size;
   }
   const all = summaryScope === "all" && !remote;
   const summaryRows = (all ? sorted : rows).map(r => r.original);

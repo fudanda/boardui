@@ -27,44 +27,57 @@ function Device({ session }: { session: DeviceSession }) {
 }
 
 export type SessionConflict = {
+  title?: string;
+  description?: string;
+  onConfirm: Submit<string>;
+} & ({
   session: DeviceSession;
   options: readonly CheckCardOption[];
-  onConfirm: Submit<string>;
-};
+} | {
+  // A server that allows only replacement must not offer a keep-both choice.
+  sessions: readonly DeviceSession[];
+  action: { id: string; label: string };
+});
 
 export function SessionConflictDialog({ isOpen, ...props }: SessionConflict & {
   isOpen: boolean; onCancel: () => void; onResolved: () => void;
 }) {
-  return isOpen ? <Conflict key={props.session.id} {...props} /> : null;
+  return isOpen ? <Conflict key={"session" in props ? props.session.id : JSON.stringify(props.sessions.map(s => s.id))} {...props} /> : null;
 }
 
-function Conflict({ session, options, onConfirm, onResolved, onCancel }: SessionConflict & {
+function Conflict(props: SessionConflict & {
   onCancel: () => void; onResolved: () => void;
 }) {
   const t = useTranslate();
+  const { title, description, onConfirm, onResolved, onCancel } = props;
   const [choice, select] = useState("");
   const { pending, run, error, setError } = useAttempt();
-  const valid = options.some(option => option.id === choice && !option.disabled);
+  const direct = "action" in props;
+  const valid = direct || props.options.some(option => option.id === choice && !option.disabled);
   return <Modal isOpen size="sm" isDismissable={!pending} isKeyboardDismissDisabled={pending}
     onOpenChange={open => { if (!open && !pending) onCancel(); }}>
-    <ModalHeader title={t("Session conflict")} description={t("This account is active on another device.")} showCloseButton={false} />
+    <ModalHeader title={title ?? t("Session conflict")} description={description ?? t("This account is active on another device.")} showCloseButton={false} />
     <ModalBody>
       <div className="grid min-w-0 grid-cols-1 gap-4">
-        <Device session={session} />
-        <CheckCard label={t("Choose how to continue")} options={options.map(item => ({ ...item, label: t(item.label) }))}
+        {direct ? <ul aria-label={t("Session list")} className="divide-y divide-separator-border">
+          {props.sessions.map(session => <li key={session.id} className="py-2"><Device session={session} /></li>)}
+        </ul> : <>
+        <Device session={props.session} />
+        <CheckCard label={t("Choose how to continue")} options={props.options.map(item => ({ ...item, label: t(item.label) }))}
           value={valid ? choice : ""}
           onChange={id => { select(id); setError(""); }} isDisabled={pending} />
+        </>}
         {error && <Banner tone="error">{error}</Banner>}
       </div>
     </ModalBody>
     <ModalFooter>
       <Button variant="secondary" disabled={pending} onClick={onCancel}>{t("Cancel")}</Button>
-      <Button disabled={!valid} pending={pending} onClick={() => {
-        if (valid) void run(signal => onConfirm(choice, signal), result => {
+      <Button disabled={!valid} variant={direct ? "danger" : "primary"} pending={pending} onClick={() => {
+        if (valid) void run(signal => onConfirm(direct ? props.action.id : choice, signal), result => {
           if (result) setError(result.error);
           else onResolved();
         }, t("Could not resolve the conflict. Try again."));
-      }}>{t("Continue")}</Button>
+      }}>{direct ? props.action.label : t("Continue")}</Button>
     </ModalFooter>
   </Modal>;
 }

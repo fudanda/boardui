@@ -19,7 +19,7 @@ assert.equal(pkg.type, "module");
 assert.equal(read(join(library, "LICENSE")), read(join(root, "LICENSE")));
 assert.deepEqual(pkg.peerDependencies, { react: "^19.2.4", "react-dom": "^19.2.4" });
 assert.deepEqual(Object.keys(pkg.dependencies).sort(),
-  ["@remixicon/react", "@tanstack/react-table", "motion", "react-aria-components", "recharts", "tailwind-merge"]);
+  ["@internationalized/date", "@remixicon/react", "@tanstack/react-table", "motion", "react-aria-components", "recharts", "tailwind-merge"]);
 for (const peer of Object.keys(pkg.peerDependencies)) {
   assert.equal(createRequire(join(root, "package.json")).resolve(peer), createRequire(import.meta.url).resolve(peer));
 }
@@ -254,6 +254,6 @@ for (const item of files) {
   const path = join(item.parentPath, item.name);
   assert.match(item.name, /^(styles\.css|[\w-]+\.(js|d\.ts))$/);
   const text = read(path);
-  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|organization|auth|enterprise)\//i, path);
+  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls)\.js)|\/auth\/(?!(auth-frame|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
 }
 console.log("Verified", pkg.name, pkg.version, files.length, "files and", Object.keys(pkg.exports).length, "entry points");

@@ -27,7 +27,7 @@ if (diagnostics.length) throw Error(ts.formatDiagnosticsWithColorAndContext(diag
 for (const source of program.getSourceFiles()) {
   if (source.isDeclarationFile || program.isSourceFileFromExternalLibrary(source)) continue;
   const path = local(source.fileName);
-  if (!/^(hooks\/use-count-up\.ts$|packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(page-layout\/(master-detail-layout|split-pane|model|nav-list-panel|page-container|section-navigation)\.|query-filter\/query-filter\.|analytics\/(presentation|model)\.|dashboard\/(stat-cards|overview|trend-card)\.|dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|app-shell\/preferences-drawer\.|settings\/(settings-appearance(-data|-preview)?|settings-rows)\.|theme\/(theme-toggle|use-accent-selection)\.|workspace\/(dashboard-shell|account-menu|navigation-search|lock-screen|preference-panel|app-shell|model|workspace-tabs|workspace-actions|preferences)\.)))/.test(path)
+  if (!/^(hooks\/use-count-up\.ts$|packages\/ui\/|utils\/|styles\/presets\/presets\.ts$|components\/(base\/|foundations\/|application\/(enterprise\/(hierarchy-table|menu-icons|user-directory|role-controls)\.|data-transfer\/(import-dialog|export-button|download-link|model)\.|organization\/(model|selection-list|entity-picker|permissions|transfer|user-display)\.|auth\/(auth-frame|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.|page-layout\/(master-detail-layout|split-pane|model|nav-list-panel|page-container|section-navigation)\.|query-filter\/query-filter\.|analytics\/(presentation|model)\.|dashboard\/(stat-cards|overview|trend-card)\.|dashboard\/navigation-|pro-table\/|pro-form\/|theme\/accent\.ts|app-shell\/preferences-drawer\.|settings\/(settings-appearance(-data|-preview)?|settings-rows)\.|theme\/(theme-toggle|use-accent-selection)\.|workspace\/(dashboard-shell|account-menu|navigation-search|lock-screen|preference-panel|app-shell|model|workspace-tabs|workspace-actions|preferences)\.)))/.test(path)
       || /(?:messages|bootstrap|import-site-preferences)\.ts$|\/brand\/|\/docs\/|\/examples\//.test(path)) {
     throw Error("Unexpected library source " + path);
   }
@@ -39,8 +39,24 @@ const files = new Map();
 const result = program.emit(undefined, (file, code) => {
   const path = resolve(file);
   if (!path.startsWith(dist + sep)) throw Error("Unexpected output " + file);
-  const output = code.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"']+)\2/g, (_, prefix, quote, specifier) => {
-    let name = specifier;
+  // Only rewrite module specifiers. Labels such as "Confirm import" are regular strings.
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false);
+  const edits = [];
+  function collect(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      if (node.moduleSpecifier) edits.push(node.moduleSpecifier);
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      edits.push(node.argument.literal);
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      edits.push(node.arguments[0]);
+    }
+    ts.forEachChild(node, collect);
+  }
+  collect(source);
+  let output = code;
+  for (const literal of edits.reverse()) {
+    if (!ts.isStringLiteral(literal)) throw Error("Expected static module reference in " + file);
+    let name = literal.text;
     if (name.startsWith("@/")) {
       name = relative(dirname(path), join(dist, name.slice(2))).split(sep).join("/");
       if (!name.startsWith(".")) name = "./" + name;
@@ -49,8 +65,8 @@ const result = program.emit(undefined, (file, code) => {
     else if (!Object.keys(dependencies).some(dep => name === dep || name.startsWith(dep + "/"))) {
       throw Error("Undeclared dependency " + name + " in " + file);
     }
-    return prefix + quote + name + quote;
-  });
+    output = output.slice(0, literal.getStart(source)) + JSON.stringify(name) + output.slice(literal.end);
+  }
   if (/@\/|boardui|\bbui-|\/templates\/|\/brand\/|node_modules|\b[A-Z]:[\\/]/i.test(output)) throw Error("Private reference in " + path);
   files.set(path, output);
 });

@@ -78,9 +78,9 @@ export function PermissionPicker({ label, groups, value, onChange, isReadOnly }:
 
 export type ScopeOption = CheckCardOption & { chooseDepartments?: boolean };
 
-export function DataScopePicker({ label, options, nodes, value, onChange, isReadOnly, rootKeys }: {
+export function DataScopePicker({ label, options, nodes, value, onChange, isReadOnly, rootKeys, allowClear = true }: {
   label: string; options: readonly ScopeOption[]; nodes: readonly TreeNode[];
-  value: ScopeValue; onChange: (next: ScopeValue) => void; isReadOnly?: boolean; rootKeys?: readonly string[];
+  value: ScopeValue; onChange: (next: ScopeValue) => void; isReadOnly?: boolean; rootKeys?: readonly string[]; allowClear?: boolean;
 }) {
   const t = useTranslate();
   const current = options.find(item => item.id === value?.mode);
@@ -92,7 +92,7 @@ export function DataScopePicker({ label, options, nodes, value, onChange, isRead
       }} />
     <div className="flex flex-wrap items-center justify-between gap-1 text-body-2-regular text-text-secondary">
       <span>{current?.label ?? (value ? t("Unknown") + " · " + value.mode : t("Not configured"))}</span>
-      {!isReadOnly && value && <Button variant="ghost" size="small" onClick={() => onChange(null)}>{t("Clear")}</Button>}
+      {allowClear && !isReadOnly && value && <Button variant="ghost" size="small" onClick={() => onChange(null)}>{t("Clear")}</Button>}
     </div>
     {current?.chooseDepartments && value && <DepartmentPicker multiple label={t("Selected departments")} nodes={nodes}
       rootKeys={rootKeys} value={value.departments ?? []} isReadOnly={isReadOnly || current.disabled}
