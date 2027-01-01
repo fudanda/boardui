@@ -6,6 +6,7 @@ export const examples: Record<string, [path:string, section?:string]> = {
   "department-management": ["/enterprise/departments"],
   "menu-management": ["/enterprise/menus"],
   "role-management": ["/enterprise/roles"],
+  "plugin-center": ["/enterprise/plugins"],
   "platform-enterprises": ["/enterprise/companies"],
   "global-workspace": ["/enterprise/workspace"],
   "authentication-security": ["/enterprise/security"],

@@ -203,6 +203,23 @@ const localList = render(createElement(ui.EnterpriseTable, { ...enterprises, tot
 }));
 assert.match(localList, /Alpha[\s\S]*Assign administrator/);
 assert.doesNotMatch(localList, /Zulu/);
+const catalog = {
+  label: "插件中心", items: [{ id: "one", name: "<Docs>", version: "1.0.2", enabled: true, description: "Details", publisher: "Tools" },
+    { id: "two", name: "Read only", enabled: false }, { id: "three", name: "Available" }],
+};
+const listing = render(createElement(ui.PluginCatalog, catalog));
+assert.match(listing, /搜索插件[\s\S]*&lt;Docs&gt;[\s\S]*版本[\s\S]*1.0.2[\s\S]*Tools[\s\S]*Details[\s\S]*Read only/);
+assert.doesNotMatch(listing, /role="switch"|<Docs>/);
+const managing = render(createElement(ui.PluginCatalog, { ...catalog, onToggle: noop, canToggle: row => row.id === "one",
+  actions: row => row.enabled && createElement(ui.Button, { onClick: noop }, "Configure plugin") }));
+assert.equal(managing.match(/role="switch"/g)?.length, 2);
+assert.equal(managing.match(/Configure plugin/g)?.length, 1);
+assert.match(managing, /disabled/);
+assert.match(render(createElement(ui.PluginCatalog, { ...catalog, items: [] })), /暂无可用插件/);
+assert.doesNotMatch(render(createElement(ui.PluginCatalog, { ...catalog, loading: true })), /Read only/);
+const unavailable = render(createElement(ui.PluginCatalog, { ...catalog, error: "加载失败", onRefresh: noop }));
+assert.match(unavailable, /加载失败[\s\S]*重试/);
+assert.doesNotMatch(unavailable, /Read only/);
 const blank = { ...remote, data: [], total: 0 };
 assert.match(render(createElement(ui.ProTable, blank)), /暂无数据/);
 assert.match(render(createElement(ui.ProTable, { ...blank, filtered: true, onReset: noop })), /没有匹配的结果[\s\S]*清空筛选/);
@@ -328,6 +345,6 @@ for (const item of files) {
   const path = join(item.parentPath, item.name);
   assert.match(item.name, /^(styles\.css|[\w-]+\.(js|d\.ts))$/);
   const text = read(path);
-  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls|enterprise-form|enterprise-table)\.js)|\/auth\/(?!(auth-frame|access-tokens|sensitive|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
+  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls|enterprise-form|enterprise-table|plugin-catalog)\.js)|\/auth\/(?!(auth-frame|access-tokens|sensitive|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
 }
 console.log("Verified", pkg.name, pkg.version, files.length, "files and", Object.keys(pkg.exports).length, "entry points");

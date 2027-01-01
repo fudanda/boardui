@@ -1,4 +1,9 @@
 export const controlLabels: Readonly<Record<string, string>> = {
+  "Search plugins": "搜索插件",
+  "Version": "版本",
+  "No plugins available": "暂无可用插件",
+  "Try a shorter word, or search by publisher.": "请尝试更短的关键词，或按发布者搜索。",
+  "Available plugins will appear here.": "可用插件将在这里显示。",
   "Create independent enterprise": "开通独立企业",
   "Assign enterprise administrator": "指定企业管理员",
   "First administrator": "首任管理员",

@@ -128,7 +128,7 @@ export async function exercise({ tests, preset, mode, lang, width }) {
           verify = () => tab.ariaSelected === "true" && !!document.querySelector("pre");
         } else if (["input", "textarea", "search-field", "password-strength", "query-filter", "schema-form",
           "form", "form-field", "form-grid", "form-actions", "nav-list-panel", "company-settings", "account-settings",
-          "integrations-page", "policy-editor", "online-sessions", "platform-enterprises", "virtual-table", "composer", "composer-panel",
+          "integrations-page", "policy-editor", "online-sessions", "platform-enterprises", "plugin-center", "virtual-table", "composer", "composer-panel",
           "ai-image-generation", "multi-agent-chat", "ai-chat"].includes(slug) || id === "composer-attachments/Attach" || id === "tree-view/Search and check") {
           action = "input";
           const value = slug === "virtual-table" ? "REQ-10022" : slug === "form-field" ? "qa@example.org" : "QA123";

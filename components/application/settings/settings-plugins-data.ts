@@ -1,4 +1,5 @@
-import type { ComponentType } from "react";
+import type { PluginIdentity, PluginTone } from "./plugin-row";
+export type { PluginTone } from "./plugin-row";
 import {
   RiBarChartBoxLine,
   RiCalendarLine,
@@ -22,11 +23,6 @@ import {
  * and the client render the same rows.
  */
 
-type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
-
-/** Icon tile colours: the status chip token pairs, so both themes follow. */
-export type PluginTone = "blue" | "purple" | "lime" | "orange" | "cyan" | "rose" | "yellow" | "neutral";
-
 export type PluginCategory = "engineering" | "design" | "productivity" | "data";
 
 export interface Plugin {
@@ -35,7 +31,7 @@ export interface Plugin {
   publisher: string;
   version: string;
   description: string;
-  icon: IconComponent;
+  icon: PluginIdentity["icon"];
   tone: PluginTone;
   category: PluginCategory;
 }
