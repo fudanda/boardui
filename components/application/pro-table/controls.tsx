@@ -21,7 +21,7 @@ export function TableToolbar({ title, search, actions, children, refresh, busy }
   const t = useTranslate();
   return <div data-slot="table-toolbar" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
     {title != null && <div className="flex min-w-0 flex-wrap items-center gap-2 text-headline-medium text-text-primary">{title}</div>}
-    {search != null && <div data-slot="table-search" className="min-w-0 flex-[1_1_12rem]">{search}</div>}
+    {search != null && <div data-slot="table-search" className="min-w-0 flex-[1_1_12rem] has-[[role=search]]:basis-80">{search}</div>}
     <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
       {actions}
       {refresh && <Button data-table-action="refresh" size="small" variant="secondary" pending={busy} leadingIcon={RiRefreshLine}

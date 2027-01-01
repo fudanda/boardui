@@ -7,7 +7,7 @@ import { AccountMenu, DashboardShell, LockScreen, NavigationSearch, layouts } fr
 import { FanoQuenchUIProvider, PreferencePanel, defaultAdaptiveSettings, resolveAdaptiveLayout } from "@fanoquench/ui/appearance";
 import { DashboardActivity, DashboardMetrics, ExtensionLayout, MasterDetailLayout, PluginCatalog, TrendCard } from "@fanoquench/ui/page-layout";
 import { Switch } from "@fanoquench/ui/input";
-import { HierarchyTable, menuIcons, TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
+import { enterpriseColumns, HierarchyTable, menuIcons, TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
 
 const noop = () => {};
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(h(FanoQuenchUIProvider, { locale }, element));
@@ -22,9 +22,13 @@ assert.equal(cards.match(/data-slot="stat-card"/g)?.length, 1);
 assert.match(cards, /role="button"[^>]*aria-label="Active accounts · 23"/);
 assert.match(cards, /@min-\[22rem\]:grid-cols-2/);
 assert.match(cards, /Active accounts<\/p>[\s\S]*23<\/p>[\s\S]*7 days<\/p>/);
+assert.ok(cards.includes("@min-[56rem]:grid-cols-4"));
 const long = render(h(DashboardMetrics, { items: [{ ...metric, caption: "A very long organization name" }] }), "en-US");
 assert.doesNotMatch(long, /@min-\[22rem\]:grid-cols-2/);
 assert.match(long, /A very long organization name/);
+assert.ok(long.includes("@min-[58rem]:grid-cols-4"));
+// At the 640px list breakpoint only the three flexible columns can shrink.
+assert.ok(enterpriseColumns.reduce((sum, col) => sum + col.width, 0) <= 640 + 3 * 16);
 const activity = hours => render(h(DashboardActivity, {
   title: "Daily events", toolbar: "Month picker", emptyText: "No matching activity",
   activity: [{ label: "Mon", hours }], describe: () => "by hour", peakLabel: () => "peak hour",

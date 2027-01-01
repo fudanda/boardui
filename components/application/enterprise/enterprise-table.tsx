@@ -28,10 +28,10 @@ export type EnterpriseTableProps<T extends EnterpriseRow = EnterpriseRow> = Pick
 };
 
 const config = {
-  name: { id: "name", label: "Enterprise name", required: true, width: 230 },
-  source: { id: "source", label: "Authorization source", width: 198 },
+  name: { id: "name", label: "Enterprise name", required: true, width: 208 },
+  source: { id: "source", label: "Authorization source", width: 160 },
   status: { id: "status", label: "Status", width: 104 },
-  actions: { id: "actions", label: "Actions", required: true, width: 218 },
+  actions: { id: "actions", label: "Actions", required: true, width: 184 },
 };
 
 /** Shared column defaults for hosts that store a controlled table preference. */
@@ -75,7 +75,7 @@ export function EnterpriseTable<T extends EnterpriseRow>({ rows, actions, keywor
     table.onQueryChange({ ...table.query, page: 1 });
   }
   const title = t("Enterprise list");
-  return <ProTable {...table} label={title} title={title} data={data} getRowId={row => row.id}
+  return <ProTable responsive {...table} label={title} title={title} data={data} getRowId={row => row.id}
     filtered={!!term} onReset={() => search("")} columns={columns}
     toolbar={<SearchField size="small" shape="rounded" value={keyword} maxLength={128} onChange={search}
       aria-label={t("Search enterprises")} placeholder={t("Search enterprises")} clearLabel={t("Clear search")} />} />;

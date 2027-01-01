@@ -14,7 +14,8 @@ export function DashboardMetrics({ items, loading, compact = true }: {
   const short = compact && items.every(item => item.visible === false ||
     (t(item.label).length <= 16 && String(item.value).length <= 10 && t(item.caption ?? "").length <= 20));
   return <StatGrid compact={compact} items={items} loading={loading} placeholders={4}
-    className={cx("grid-cols-1 gap-[var(--fq-page-gap,1rem)] @sm:grid-cols-2 @min-[58rem]:grid-cols-4",
+    className={cx("grid-cols-1 gap-[var(--fq-page-gap,1rem)] @sm:grid-cols-2",
+      short ? "@min-[56rem]:grid-cols-4" : "@min-[58rem]:grid-cols-4",
       short && "@min-[22rem]:grid-cols-2 @max-sm:[[data-font-size=large]_&]:grid-cols-1")} />;
 }
 
