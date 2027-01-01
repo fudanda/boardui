@@ -29,13 +29,13 @@ export type Metric = Pick<Stat, "label" | "tone" | "trend" | "caption" | "series
   onClick?: () => void;
 };
 
-export function StatCard({ metric }: { metric: Metric }) {
+export function StatCard({ metric, compact }: { metric: Metric; compact?: boolean }) {
   const t = useTranslate();
   if (metric.visible === false) return null;
   const stat: Stat = { ...metric, icon: metric.icon ?? RiBarChartBoxLine, value: String(metric.value), label: t(metric.label),
     delta: metric.delta ?? "—", deltaColor: metric.deltaColor ?? "neutral", caption: t(metric.caption ?? "Change") };
   const card = <StatCards stats={[stat]} columns={1} variant={metric.series?.length ? "sparkline" : "footer"}
-    className="h-full [&_[data-slot=stat-card]_p]:truncate" />;
+    compact={compact} className={cx("h-full", !compact && "[&_[data-slot=stat-card]_p]:truncate")} />;
   if (!metric.onClick) return <div data-slot="metric" className="min-w-0">{card}</div>;
   // Preserve pointer movement on the embedded sparkline as well as keyboard activation.
   return <Pressable onPress={metric.onClick}>
@@ -46,8 +46,8 @@ export function StatCard({ metric }: { metric: Metric }) {
   </Pressable>;
 }
 
-export function StatGrid({ items, loading, placeholders = 3, className }: {
-  items: readonly Metric[]; loading?: boolean; placeholders?: number; className?: string;
+export function StatGrid({ items, loading, placeholders = 3, compact, className }: {
+  items: readonly Metric[]; loading?: boolean; placeholders?: number; compact?: boolean; className?: string;
 }) {
   const t = useTranslate();
   const visible = items.filter(item => item.visible !== false);
@@ -55,8 +55,8 @@ export function StatGrid({ items, loading, placeholders = 3, className }: {
   return <div data-slot="stat-grid" aria-busy={!!loading} className={cx(
     "grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3", className)}>
     {loading ? <><span role="status" className="sr-only">{t("Loading")}</span>
-      {Array.from({ length: placeholders }, (_, i) => <Skeleton key={i} className="h-36 w-full rounded-2xl" />)}</> :
-      visible.map(metric => <StatCard key={metric.id} metric={metric} />)}
+      {Array.from({ length: placeholders }, (_, i) => <Skeleton key={i} className={cx("w-full rounded-2xl", compact ? "h-30" : "h-36")} />)}</> :
+      visible.map(metric => <StatCard compact={compact} key={metric.id} metric={metric} />)}
   </div>;
 }
 

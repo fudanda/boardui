@@ -21,6 +21,10 @@ export interface FileBrowserProps extends FileActions {
   loading?: boolean;
   error?: string;
   onRetry?: () => void;
+  /** Applied by the host when remote filters live outside this browser. */
+  filtered?: boolean;
+  /** Actions come from the host so empty folders never imply write permission. */
+  emptyState?: { title?: ReactNode; description?: ReactNode; action?: ReactNode };
   hideSearch?: boolean;
   lockView?: boolean;
   selectable?: boolean;
@@ -34,7 +38,7 @@ export interface FileBrowserProps extends FileActions {
 }
 
 export function FileBrowser({ files, pageSize = 8, value, onChange, selectionActions,
-  remote, loading, error, onRetry, hideSearch, lockView, selectable = true, toolbar, actionsFor, ...actions }: FileBrowserProps) {
+  remote, loading, error, onRetry, filtered, emptyState, hideSearch, lockView, selectable = true, toolbar, actionsFor, ...actions }: FileBrowserProps) {
   const t = useTranslate();
   const [local, set] = useState(initialBrowser);
   const state = value ?? local;
@@ -51,9 +55,10 @@ export function FileBrowser({ files, pageSize = 8, value, onChange, selectionAct
     onChange?.(next);
   }
   const go = (folder?: string) => change({ folder, page: 1, query: "" });
+  const emptyRoot = ready && total === 0 && !path.length && !state.folder && !rows.length;
   const list = state.view === "list";
   return <section data-slot="file-browser" aria-busy={!!loading} className="@container grid min-w-0 grid-cols-1 gap-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    {!(emptyRoot && hideSearch && !toolbar) && <div className="flex flex-wrap items-center justify-between gap-2">
       <nav aria-label={t("Folder path")} className="flex min-w-0 flex-wrap items-center gap-1">
         <Button variant="ghost" size="small" aria-current={!path.length ? "page" : undefined}
           onClick={() => go()}>{t("All files")}</Button>
@@ -74,13 +79,16 @@ export function FileBrowser({ files, pageSize = 8, value, onChange, selectionAct
           leadingIcon={RiGridLine} onClick={() => change({ view: "grid" })} />
         </>}
       </div>}
-    </div>
+    </div>}
     {chosen.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-(--fanoquench-ui-control-radius) bg-background-secondary-default p-2">
       <span role="status" className="text-body-medium text-text-primary">{t("Selected files")} · {chosen.length}</span>
       {selectionActions?.(chosen)}
       <Button size="small" variant="ghost" onClick={() => change({ selected: [] })}>{t("Clear selection")}</Button>
     </div>}
-    {loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={onRetry} /> : !rows.length ? <Empty filtered={!!state.query} /> :
+    {loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={onRetry} /> : !rows.length ? <Empty {...emptyState}
+      filtered={filtered ?? !!state.query.trim()}
+      action={emptyState?.action ?? (!hideSearch && state.query.trim() ?
+        <Button size="small" variant="secondary" onClick={() => change({ query: "", page: 1 })}>{t("Clear search")}</Button> : undefined)} /> :
       <div data-view={state.view} className={cx("grid min-w-0 grid-cols-1", list ?
         "divide-y divide-separator-border rounded-(--fanoquench-ui-panel-radius) border border-border-button-default" :
         "gap-3 @sm:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4")}>
@@ -89,7 +97,7 @@ export function FileBrowser({ files, pageSize = 8, value, onChange, selectionAct
           selected={selected.has(file.id)} onSelect={!selectable || file.kind === "folder" ? undefined :
             () => change({ selected: toggleSelection(state.selected, file.id) })} />)}
       </div>}
-    {ready && <div className="flex flex-wrap items-center justify-between gap-2 text-body-2-regular text-text-secondary">
+    {ready && !emptyRoot && <div className="flex flex-wrap items-center justify-between gap-2 text-body-2-regular text-text-secondary">
       <span role="status">{t("Items")} · {total}</span>
       {pages > 1 && <div className="flex flex-wrap items-center gap-2">
         <Button size="small" variant="secondary" disabled={page === 1} onClick={() => change({ page: page - 1 })}>{t("Previous")}</Button>

@@ -5,7 +5,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AccountMenu, DashboardShell, LockScreen, NavigationSearch, layouts } from "@fanoquench/ui/app-shell";
 import { FanoQuenchUIProvider, PreferencePanel, defaultAdaptiveSettings, resolveAdaptiveLayout } from "@fanoquench/ui/appearance";
-import { ExtensionLayout, MasterDetailLayout, PluginCatalog } from "@fanoquench/ui/page-layout";
+import { DashboardActivity, DashboardMetrics, ExtensionLayout, MasterDetailLayout, PluginCatalog, TrendCard } from "@fanoquench/ui/page-layout";
 import { Switch } from "@fanoquench/ui/input";
 import { HierarchyTable, menuIcons, TreeTable, tablePreference } from "@fanoquench/ui/pro-table";
 
@@ -15,6 +15,32 @@ const css = readFileSync(new URL(import.meta.resolve("@fanoquench/ui/styles.css"
 for (const marker of [".h-dvh", "data-fq-layout", "--fq-page-gap", "--fq-sidebar-width", "--fq-row-height"]) {
   assert.ok(css.includes(marker), "Missing adaptive styles: " + marker);
 }
+// Small-dashboard behavior must also ship through the public package.
+const metric = { id: "online", label: "Active accounts", value: 23, caption: "7 days", delta: "", onClick: noop };
+const cards = render(h(DashboardMetrics, { items: [metric, { ...metric, id: "hidden", visible: false }] }), "en-US");
+assert.equal(cards.match(/data-slot="stat-card"/g)?.length, 1);
+assert.match(cards, /role="button"[^>]*aria-label="Active accounts · 23"/);
+assert.match(cards, /@min-\[22rem\]:grid-cols-2/);
+assert.match(cards, /Active accounts<\/p>[\s\S]*23<\/p>[\s\S]*7 days<\/p>/);
+const long = render(h(DashboardMetrics, { items: [{ ...metric, caption: "A very long organization name" }] }), "en-US");
+assert.doesNotMatch(long, /@min-\[22rem\]:grid-cols-2/);
+assert.match(long, /A very long organization name/);
+const activity = hours => render(h(DashboardActivity, {
+  title: "Daily events", toolbar: "Month picker", emptyText: "No matching activity",
+  activity: [{ label: "Mon", hours }], describe: () => "by hour", peakLabel: () => "peak hour",
+}), "en-US");
+const calm = activity(Array(24).fill(0));
+assert.match(calm, /Month picker[\s\S]*role="status"[^>]*>No matching activity/);
+assert.doesNotMatch(calm, /<figure|by hour/);
+assert.match(activity([1, ...Array(23).fill(0)]), /<figure[\s\S]*peak hour/);
+const trend = render(h(TrendCard, {
+  data: [{ label: "Mon", current: 0 }], compact: true, period: "week", title: "Logins",
+  name: "Logins", rangeLabel: "Week", format: String, emptyText: "No matching logins",
+  toolbar: "Week picker", footer: "UTC",
+}), "en-US");
+assert.match(trend, /Week picker[\s\S]*No matching logins[\s\S]*UTC/);
+assert.doesNotMatch(trend, /role="slider"|min-h-82/);
+
 const laptop = resolveAdaptiveLayout(defaultAdaptiveSettings, 1366, 768);
 const short = resolveAdaptiveLayout(defaultAdaptiveSettings, 1366, 700);
 assert.equal(laptop.tier, "laptop");

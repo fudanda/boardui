@@ -31,7 +31,7 @@ export function PluginCenter() {
   const platform = scope === "platform";
   const items = rows.filter(row => platform || row.installed).map(row => {
     const enabled = scope !== "platform" ? row[scope] : undefined;
-    return { ...row, enabled, name: t(row.name), description: t(row.description),
+    return { ...row, enabled, identifier: row.id, name: t(row.name), description: t(row.description),
       badge: platform ? (
         <>
           <StatusTag color={row.installed ? "lime" : "soft"}>{t(row.installed ? "Installed" : "Not installed")}</StatusTag>

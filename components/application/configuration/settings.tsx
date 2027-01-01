@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { RiArrowRightSLine, RiLockLine, RiRefreshLine, type RemixiconComponentType } from "@remixicon/react";
 import { MasterDetailLayout } from "@/components/application/page-layout/master-detail-layout";
 import { ScrollRegion } from "@/components/application/page-layout/page-container";
@@ -44,6 +45,16 @@ export function SettingsCard({ item, selected, onSelect }: {
   </Button>;
 }
 
+const FooterTarget = createContext<HTMLDivElement | null | undefined>(undefined);
+
+/** Keep controls in the child form's context while placing them outside the scroll area.
+ * Pass the form id to a submit button's form prop. */
+export function SettingsFooter({ children }: { children: ReactNode }) {
+  const target = useContext(FooterTarget);
+  if (target === undefined) return <div className="flex min-w-0 flex-wrap justify-end gap-2">{children}</div>;
+  return target && createPortal(children, target);
+}
+
 export interface SettingsLayoutProps {
   label: string;
   modules: readonly SettingsModule[];
@@ -65,6 +76,7 @@ export interface SettingsLayoutProps {
 
 export function SettingsLayout({ label, modules, selectedKey, onSelectionChange, beforeChange, actions, header, footer, preferenceKey, compactDetailOpen, onBackToList, onCompactChange, children }: SettingsLayoutProps) {
   const t = useTranslate();
+  const [footerTarget, setFooterTarget] = useState<HTMLDivElement | null>(null);
   const [opened, setOpened] = useState(false);
   const current = modules.find(item => item.id === selectedKey);
   return <MasterDetailLayout selectedKey={current?.id ?? null} preferenceKey={preferenceKey}
@@ -92,10 +104,12 @@ export function SettingsLayout({ label, modules, selectedKey, onSelectionChange,
     <div className="flex h-full min-h-0 flex-col">
       <ScrollRegion key={selectedKey} label={current?.title ?? label} className="@container p-[var(--fq-form-gap,1rem)]">
         <div data-slot="settings-content" className="grid min-w-0 grid-cols-1 gap-[var(--fq-form-gap,1.25rem)] text-body-regular text-text-primary">
-          {!current ? t("Select a module") : current.unavailableReason || children}
+          {!current ? t("Select a module") : current.unavailableReason ||
+            <FooterTarget.Provider value={footerTarget}>{children}</FooterTarget.Provider>}
         </div>
       </ScrollRegion>
-      {current && !current.unavailableReason && footer && <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 border-t border-separator-border p-3">{footer}</div>}
+      {current && !current.unavailableReason && <div ref={setFooterTarget} data-slot="settings-footer"
+        className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 border-t border-separator-border p-3 empty:hidden">{footer}</div>}
     </div>
   </MasterDetailLayout>;
 }

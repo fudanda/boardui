@@ -4,7 +4,7 @@ import { useTemplateCopy } from "@/components/foundations/template-copy/template
 
 import { useRef, useState, type ComponentProps } from "react";
 import { CalendarDate } from "@internationalized/date";
-import { RiCalendarLine, RiExternalLinkLine, RiLogoutCircleLine, RiMailLine } from "@remixicon/react";
+import { RiExternalLinkLine, RiLogoutCircleLine, RiMailLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
 import { Input } from "@/components/base/input/input";
@@ -21,21 +21,10 @@ import {
  * pane of the settings modal.
  *
  * Two cards, 24px apart:
- *   1. identity   Email / First name / Last name as editable design-system
- *                 Inputs (small, 202px — mail icon on Email), Date of birth
- *                 (white date-picker trigger, 202px)
+ *   1. identity  Responsive text and date controls share one label column.
  *   2. account    FanoQuench UI account → "Manage", Public profile toggle (on),
  *                 Device ID (muted, truncated), Log out from all devices.
  */
-
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-function formatBirthDate(date: CalendarDate) {
-  return `${date.day} ${MONTHS[date.month - 1]} ${date.year}`;
-}
 
 /**
  * Design-system Input that commits on Enter / blur: Enter just blurs the
@@ -69,7 +58,7 @@ function SavableInput({
           onSaved?.();
         }
       }}
-      className={cx("w-[202px] shrink-0", inputProps.className)}
+      className={cx("w-full min-w-0", inputProps.className)}
     />
   ));
 }
@@ -77,8 +66,6 @@ function SavableInput({
 export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
   const localize = useTemplateCopy();
   const [birthDate, setBirthDate] = useState<CalendarDate>(new CalendarDate(1997, 7, 28));
-  const [birthOpen, setBirthOpen] = useState(false);
-  const birthTriggerRef = useRef<HTMLButtonElement>(null);
   const [publicProfile, setPublicProfile] = useState(true);
 
   return localize((
@@ -99,30 +86,12 @@ export function SettingsProfile({ onSaved }: { onSaved?: () => void } = {}) {
         <SettingsRow field label="Last name">
           <SavableInput aria-label="Last name" initialValue="Esmergül" onSaved={onSaved} />
         </SettingsRow>
-        <SettingsRow label="Date of birth">
-          <button
-            ref={birthTriggerRef}
-            type="button"
-            onClick={() => setBirthOpen((o) => !o)}
-            className={[
-              "flex h-8 w-[202px] max-w-full shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-2",
-              "border border-border-button-default bg-background-primary-default shadow-xs",
-              "transition-colors duration-150 ease hover:bg-background-primary-hover",
-              "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-            ].join(" ")}
-          >
-            <RiCalendarLine className="size-[18px] shrink-0 text-foreground-icon-primary" aria-hidden />
-            <span className="px-0.5 text-body-regular whitespace-nowrap text-text-primary">
-              {formatBirthDate(birthDate)}
-            </span>
-          </button>
-          <DatePicker
-            aria-label="Date of birth"
-            triggerRef={birthTriggerRef}
-            isOpen={birthOpen}
-            onOpenChange={setBirthOpen}
+        <SettingsRow field label="Date of birth">
+          <DatePicker fullWidth aria-label="Date of birth"
             value={birthDate}
-            onChange={(next) => next && setBirthDate(next)}
+            onChange={next => {
+              if (next && next.compare(birthDate)) { setBirthDate(next); onSaved?.(); }
+            }}
           />
         </SettingsRow>
       </SettingsCard>

@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { JsonViewer, LogDetail, Timeline } from "@/components/application/analytics/records";
+import { DashboardMetrics } from "@/components/application/dashboard/overview";
 import { ChartPanel, ChartState, DataBar, StatCard, StatGrid } from "@/components/application/analytics/presentation";
 import { AreaChart, BarChart, LineChart, MixedChart } from "@/components/application/analytics/series";
 import { HeatmapChart, PieChart, SankeyChart, ScatterChart, TreemapChart } from "@/components/application/analytics/distributions";
@@ -16,7 +17,9 @@ import { ExportButton } from "@/components/application/data-transfer/export-butt
 import { DetailPanel, EntityReference, RelationPanel } from "@/components/application/configuration/details";
 import { SchemaForm } from "@/components/application/configuration/schema-form";
 import { PolicyEditor } from "@/components/application/configuration/policy-editor";
-import { SettingsCard, SettingsLayout, SettingsSection, SettingRow, VersionInfo } from "@/components/application/configuration/settings";
+import { DatePicker } from "@/components/base/date-picker/date-picker";
+import { parseDate } from "@internationalized/date";
+import { SettingsCard, SettingsFooter, SettingsLayout, SettingsSection, SettingRow, VersionInfo } from "@/components/application/configuration/settings";
 import { Switch } from "@/components/base/switch/switch";
 import { PasswordInput, PasswordStrength } from "@/components/base/input/password";
 import { CaptchaInput } from "@/components/application/auth/captcha";
@@ -116,6 +119,17 @@ export const enterpriseSamples = {
         <StatGrid loading={loading} items={[{ id: "all", label: t("Events"), value: 120 },
           { id: "ok", label: t("Successful"), value: 110, tone: "emerald" },
           { id: "hidden", label: t("Failed"), value: 10, visible: false }]} /></div>;
+    },
+    "Compact": function Example() {
+      const t = useTranslate();
+      return <div className="@container">
+        <DashboardMetrics compact items={[
+          { id: "all", label: t("Events"), value: 120, caption: t("Last 7 days"), delta: "" },
+          { id: "ok", label: t("Successful"), value: 110, tone: "emerald", caption: t("Last 7 days"), delta: "" },
+          { id: "error", label: t("Failed"), value: 10, tone: "orange", caption: t("Last 7 days"), delta: "" },
+          { id: "users", label: t("Users"), value: 17, tone: "purple", caption: t("Last 7 days"), delta: "" },
+        ]} />
+      </div>;
     },
   }],
   "chart-panel": [ChartPanel, {
@@ -293,6 +307,13 @@ export const enterpriseSamples = {
         { id: "brief", name: t("Project brief") + ".txt", kind: "text", text: "FanoQuench UI", size: 13 },
       ]} onPreview={set} /><FilePreview file={file} onClose={() => set(undefined)} /></>;
     },
+    "Empty": function EmptyFolder() {
+      const t = useTranslate();
+      const [added, setAdded] = useState(false);
+      return <FileBrowser hideSearch files={added ? [{ id: "brief", name: t("Project brief") + ".txt", kind: "text" }] : []}
+        emptyState={{ title: t("No data yet"), action: <Button size="small" onClick={() => setAdded(true)}>{t("New file")}</Button> }}
+        onRemove={() => setAdded(false)} />;
+    },
   }],
   "file-preview": [FilePreview, {
     "Default": function Example() {
@@ -436,6 +457,26 @@ export const enterpriseSamples = {
     },
   }],
   "settings-layout": [SettingsLayout, {
+    "Profile": function Example() {
+      const t = useTranslate();
+      const id = useId();
+      const [name, save] = useState("Alex");
+      return <div className="h-80 w-full min-w-0">
+        <SettingsLayout label={t("Settings")} selectedKey="profile" onSelectionChange={() => {}}
+          modules={[{ id: "profile", title: t("Profile") }]}>
+          <Form id={id} label={t("Profile")} initialValues={{ name }} onSubmit={() => {}} onSaved={row => save(row.name)}>
+            {form => <>
+              <FormField name="name" label={t("Full name")} required value={form.values.name}
+                onChange={name => form.patch({ name })} />
+              <SettingsFooter>
+                <Button variant="secondary" disabled={!form.dirty || form.busy} onClick={form.reset}>{t("Reset")}</Button>
+                <Button form={id} type="submit" disabled={!form.dirty} pending={form.busy}>{t("Save")}</Button>
+              </SettingsFooter>
+            </>}
+          </Form>
+        </SettingsLayout>
+      </div>;
+    },
     "Default": function Example() {
       const t = useTranslate();
       const [active, select] = useState("system");
@@ -1110,14 +1151,19 @@ export const enterpriseSamples = {
     "Default": function Example() {
       const t = useTranslate();
       const [open, toggle] = useState(false);
-      const [name, save] = useState("");
+      const [person, save] = useState({ name: "", birth: "" });
+      const title = t(person.name ? "Edit user" : "Add user");
       return <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => toggle(true)}>{t(name ? "Edit user" : "Add user")}</Button>
-        <output>{name}</output>
-        <ModalForm title={t(name ? "Edit user" : "Add user")} mode={name ? "edit" : "create"} isOpen={open}
-          onOpenChange={toggle} initialValues={{ name }} onSubmit={() => {}} onSaved={row => save(row.name)}>
-          {form => <FormField name="name" label={t("Full name")} required value={form.values.name}
-            onChange={name => form.patch({ name })} />}
+        <Button onClick={() => toggle(true)}>{title}</Button>
+        <output>{person.name} {person.birth}</output>
+        <ModalForm title={title} mode={person.name ? "edit" : "create"} isOpen={open}
+          onOpenChange={toggle} initialValues={person} onSubmit={() => {}} onSaved={save}>
+          {form => <FormGrid>
+            <FormField name="name" label={t("Full name")} required value={form.values.name}
+              onChange={name => form.patch({ name })} />
+            <DatePicker fullWidth label={t("Date of birth")} value={form.values.birth ? parseDate(form.values.birth) : null}
+              onChange={date => form.patch({ birth: date?.toString() ?? "" })} />
+          </FormGrid>}
         </ModalForm>
       </div>;
     },

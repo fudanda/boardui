@@ -83,6 +83,9 @@ export function QueryFilter<T extends object>({ value, empty, onChange, children
   const [expanded, expand] = useState(false);
   const [editing, setEditing] = useState({ base: value, next: value });
   const [composing, compose] = useState(false);
+  // Discard a previous draft when the applied snapshot changes. A host can
+  // later restore the same shared empty object from outside the toolbar.
+  if (editing.base !== value) setEditing({ base: value, next: value });
   const draft = controlled ?? (editing.base === value ? editing.next : value);
   const valid = !validate || validate(draft);
   const chips = describe?.(value) ?? [];

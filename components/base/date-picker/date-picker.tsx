@@ -4,12 +4,13 @@ import { useBoardMotion } from "@/components/foundations/appearance/motion";
 
 import { useTemplateCopy, useTranslate } from "@/components/foundations/template-copy/template-copy";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Calendar, Dialog, Popover, useLocale } from "react-aria-components";
 import type { CalendarDate } from "@internationalized/date";
 import { RiCalendarLine } from "@remixicon/react";
 import { AnimatePresence, motion } from "motion/react";
+import { Label } from "@/components/base/input/label";
 import { Button } from "@/components/base/buttons/button";
 import {
   DateChipInput,
@@ -57,6 +58,10 @@ export interface DatePickerProps {
   maxValue?: CalendarDate;
   isDisabled?: boolean;
   className?: string;
+  /** Visible field label above the date button. */
+  label?: string;
+  /** Align the date button with a full-width form control. */
+  fullWidth?: boolean;
   "aria-label"?: string;
   /** Anchor the popover to an external element instead of DatePicker's own
    *  trigger button (which is hidden when this is provided). Pair with
@@ -74,7 +79,9 @@ export function DatePicker({
   maxValue,
   isDisabled,
   className,
-  "aria-label": ariaLabel = "Date",
+  label,
+  fullWidth = false,
+  "aria-label": ariaLabel = label ?? "Date",
   triggerRef: externalTriggerRef,
   isOpen: controlledIsOpen,
   onOpenChange: controlledOnOpenChange,
@@ -84,6 +91,7 @@ export function DatePicker({
   const reduceMotion = useBoardMotion();
   const { locale } = useLocale();
   const compact = useCompactCalendar();
+  const id = useId();
   const ownTriggerRef = useRef<HTMLButtonElement>(null);
   const triggerRef = externalTriggerRef ?? ownTriggerRef;
   const isExternal = externalTriggerRef !== undefined;
@@ -136,25 +144,31 @@ export function DatePicker({
 
   useDismissOnOutsidePress(isOpen && !compact, () => setIsOpen(false), [triggerRef, popoverRef]);
 
+  const trigger = (
+    <button data-slot="date-trigger" id={label ? id : undefined}
+      aria-label={ariaLabel === "Date" ? undefined : ariaLabel}
+      aria-haspopup="dialog"
+      aria-expanded={isOpen}
+      ref={ownTriggerRef}
+      type="button"
+      disabled={isDisabled}
+      onClick={() => openChange(!isOpen)}
+      className={cx(triggerButtonClassName, "min-w-0 max-w-full shrink",
+        fullWidth && "h-(--fanoquench-ui-control-height-md) w-full justify-start py-0", className)}
+    >
+      <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
+      <span className="truncate px-1 text-body-medium text-text-primary">
+        {committedValue ? formatTriggerDate(committedValue, locale) : t("Select date")}
+      </span>
+    </button>
+  );
+
   return localize((
     <>
-      {!isExternal && (
-        <button data-slot="date-trigger"
-          aria-label={ariaLabel === "Date" ? undefined : ariaLabel}
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          ref={ownTriggerRef}
-          type="button"
-          disabled={isDisabled}
-          onClick={() => openChange(!isOpen)}
-          className={cx(triggerButtonClassName, "min-w-0 max-w-full shrink", className)}
-        >
-          <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-          <span className="truncate px-1 text-body-medium text-text-primary">
-            {committedValue ? formatTriggerDate(committedValue, locale) : t("Select date")}
-          </span>
-        </button>
-      )}
+      {!isExternal && (label ? <div data-slot="date-field" className={cx("flex min-w-0 flex-col items-start gap-1", fullWidth && "w-full")}>
+        <Label htmlFor={id}>{label}</Label>
+        {trigger}
+      </div> : trigger)}
       <Popover data-slot="date-content"
         ref={popoverRef}
         triggerRef={triggerRef}

@@ -596,7 +596,7 @@ export const baseSamples = {
   "file-upload": [FileUpload, {
     "Multiple files": () => <FileUpload multiple allowedExtensions={["txt", "png", "pdf"]} />,
     "Default": () => <FileUpload allowedExtensions={["png", "pdf"]} maxBytes={1024 * 1024} />,
-    "Images": () => <FileUpload allowedExtensions={["png", "jpg"]} maxBytes={1024 * 1024} />,
+    "Images": () => <FileUpload compact allowedExtensions={["png", "jpg"]} maxBytes={1024 * 1024} />,
   }],
   "table": [Table, {
     "Default": function Example() {

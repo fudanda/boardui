@@ -57,7 +57,7 @@ export function SettingsRow({
 }: {
   label: string;
   description?: string;
-  /** Give data-entry controls the profile design width and stack in narrow cards. */
+  /** Align data-entry controls to a shared label column and stack them in narrow cards. */
   field?: boolean;
   children?: ReactNode;
 }) {
@@ -65,9 +65,10 @@ export function SettingsRow({
   return localize((
     <div
       className={cx(
-        "flex min-h-[52px] w-full items-center justify-between gap-4 py-2.5 pe-2.5",
+        "min-h-[var(--fq-row-height,52px)] w-full items-center gap-4 py-2 pe-2.5",
+        field ? "grid grid-cols-[minmax(0,7.5rem)_minmax(0,32rem)] @max-sm/profile:grid-cols-1" : "flex justify-between",
         "border-b border-separator-border last:border-b-0",
-        "@max-sm/profile:flex-col @max-sm/profile:items-start @max-sm/profile:gap-2",
+        "@max-sm/profile:flex-col @max-sm/profile:items-start @max-sm/profile:gap-1",
       )}
     >
       <div className="flex min-w-0 flex-col wrap-anywhere">
@@ -76,7 +77,7 @@ export function SettingsRow({
           <p className="text-body-2-regular text-text-secondary">{description}</p>
         )}
       </div>
-      {field ? <div className="w-[202px] max-w-full shrink-0 @max-sm/profile:w-full">{children}</div> : children}
+      {field ? <div data-slot="profile-field" className="min-w-0 w-full wrap-anywhere">{children}</div> : children}
     </div>
   ));
 }
@@ -102,7 +103,7 @@ export function SettingsValueField({
   return localize((
     <div
       className={cx(
-        "flex h-8 w-[202px] max-w-full shrink-0 items-center gap-0.5 rounded-(--fanoquench-ui-menu-item-radius) bg-background-tertiary-default px-1.5",
+        "flex h-8 w-[202px] max-w-full shrink-0 items-center [[data-slot=profile-field]_&]:w-full gap-0.5 rounded-(--fanoquench-ui-menu-item-radius) bg-background-tertiary-default px-1.5",
         className,
       )}
     >

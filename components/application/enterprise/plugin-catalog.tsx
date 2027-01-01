@@ -16,6 +16,10 @@ export interface PluginCatalogItem extends Partial<PluginIdentity> {
   description?: string;
   version?: string;
   publisher?: string;
+  /** Show a secondary identifier for similarly named extensions. */
+  identifier?: string;
+  /** Match technical keywords without using them as the user-facing description. */
+  keywords?: readonly string[];
   badge?: ReactNode;
   enabled?: boolean;
 }
@@ -43,7 +47,7 @@ export function PluginCatalog<T extends PluginCatalogItem>({
   const [query, search] = useState("");
   const term = query.trim().toLowerCase();
   const results = term ? items.filter(item =>
-    [item.id, item.name, item.description, item.version, item.publisher].some(value => value?.toLowerCase().includes(term))
+    [item.id, item.name, item.description, item.version, item.publisher, item.identifier, ...(item.keywords ?? [])].some(value => value?.toLowerCase().includes(term))
   ) : items;
   return (
     <section data-slot="plugin-catalog" aria-label={label} aria-busy={!!loading}
@@ -73,8 +77,9 @@ export function PluginCatalog<T extends PluginCatalogItem>({
             return <PluginRowLayout key={item.id} wrap
               plugin={{ icon: item.icon ?? RiPuzzleLine, tone: item.tone ?? "blue" }}
               enabled={item.enabled !== false} name={<bdi translate="no">{item.name}</bdi>}
-              metadata={(item.version || item.publisher) && <bdi translate="no">
+              metadata={(item.version || item.publisher || item.identifier) && <bdi translate="no">
                 {item.version && <>{t("Version")} {item.version}</>}{item.version && item.publisher && " · "}{item.publisher}
+                {item.identifier && <>{(item.version || item.publisher) && " · "}<bdi dir="auto">{item.identifier}</bdi></>}
               </bdi>}
               status={item.description && <bdi translate="no" className="wrap-anywhere text-text-secondary">{item.description}</bdi>}
               badge={item.badge}>

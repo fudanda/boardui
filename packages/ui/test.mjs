@@ -130,6 +130,23 @@ assert.match(render(createElement(ui.VersionInfo, { version: "1.0", status: "SDK
 assert.match(render(createElement(ui.AccessTokenList, { empty: { title: "No keys", description: "Create one" } })), /No keys/);
 for (const name of ["FileBrowser", "FileGridCard", "FilePreview", "FileAttachment", "FileDetail", "AvatarCropper",
   "EnterpriseForm", "EnterpriseSetupReceipt", "ProfileCard", "ProfileRow", "ProfileValueField"]) assert.equal(typeof ui[name], "function", name);
+assert.equal(typeof ui.SettingsFooter, "function");
+const formDate = render(createElement(ui.DatePicker, { label: "Birth date", fullWidth: true }), "en");
+const dateControlId = formDate.match(/data-slot="date-trigger"[^>]* id="([^"]+)"/)?.[1];
+assert.ok(dateControlId && formDate.includes('for="' + dateControlId + '"'));
+assert.match(formDate, /data-slot="date-trigger"[^>]+w-full/);
+assert.doesNotMatch(render(createElement(ui.DatePicker)), /data-slot="date-field"/);
+const settingsFields = render(createElement(ui.ProfileCard, { responsive: true },
+  createElement(ui.ProfileRow, { field: true, label: "Name" }, "Ada"),
+  createElement(ui.ProfileRow, { label: "Status" }, "Active"),
+));
+assert.equal(settingsFields.match(/data-slot="profile-field"/g)?.length, 1);
+const compactUpload = render(createElement(ui.FileUpload, {
+  compact: true, allowedExtensions: ["png", "jpg"], maxBytes: 5 * 1024 * 1024,
+}));
+assert.match(compactUpload, /data-compact="true"/);
+assert.match(compactUpload, /PNG, JPG/);
+assert.doesNotMatch(render(createElement(ui.FileUpload)), /data-compact="true"/);
 const companyName = "X".repeat(128);
 const header = render(createElement(ui.ModalHeader, { title: "Assign enterprise administrator", description: companyName }));
 assert.match(header, /<p[^>]*wrap-anywhere[^>]*>X{128}<\/p>/);
@@ -158,6 +175,13 @@ const lockedFiles = render(createElement(ui.FileBrowser, {
 assert.doesNotMatch(lockedFiles, /搜索文件|列表视图|网格视图|文件操作|type="checkbox"/);
 assert.match(lockedFiles, /report\.txt/);
 assert.doesNotMatch(render(createElement(ui.FileBrowser, { ...browserProps, error: "Denied" })), /report\.txt/);
+const emptyFiles = { files: [], remote: { total: 0, path: [] }, hideSearch: true,
+  emptyState: { title: "Empty folder", action: createElement("button", null, "Choose files") } };
+assert.match(render(createElement(ui.FileBrowser, emptyFiles)), /Empty folder[\s\S]*Choose files/);
+assert.doesNotMatch(render(createElement(ui.FileBrowser, emptyFiles)), /网格视图|列表视图/);
+for (const state of [{ loading: true }, { error: "Denied" }]) {
+  assert.doesNotMatch(render(createElement(ui.FileBrowser, { ...emptyFiles, ...state })), /Choose files/);
+}
 const proposed = shell.updateWorkspace(workspace, { type: "close", key: "edit" });
 assert.equal(proposed.active, "view");
 assert.equal(workspace.active, "edit");
@@ -267,6 +291,11 @@ const catalog = {
   label: "插件中心", items: [{ id: "one", name: "<Docs>", version: "1.0.2", enabled: true, description: "Details", publisher: "Tools" },
     { id: "two", name: "Read only", enabled: false }, { id: "three", name: "Available" }],
 };
+const secondary = render(createElement(ui.PluginCatalog, {
+  label: "Apps", items: [{ id: "app", name: "Tasks", identifier: "org.tasks", keywords: ["internal.search"] }],
+}));
+assert.match(secondary, /Tasks[\s\S]*org\.tasks/);
+assert.doesNotMatch(secondary, /internal\.search/);
 const listing = render(createElement(ui.PluginCatalog, catalog));
 assert.match(listing, /搜索插件[\s\S]*&lt;Docs&gt;[\s\S]*版本[\s\S]*1.0.2[\s\S]*Tools[\s\S]*Details[\s\S]*Read only/);
 assert.doesNotMatch(listing, /role="switch"|<Docs>/);

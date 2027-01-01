@@ -18,6 +18,8 @@ export interface TrendCardProps {
   name: string;
   title: string;
   bars?: boolean;
+  /** Use shorter plot and empty-state heights for overview pages. */
+  compact?: boolean;
   toolbar?: ReactNode;
   period: string;
   rangeLabel: string;
@@ -46,7 +48,7 @@ function bar({ x, y, width, height, index }: BarShapeProps, active: boolean) {
 }
 
 
-export function TrendCard({ data, title, name, toolbar, bars, period, rangeLabel, format, axisFormat, comparison, emptyText, footer }: TrendCardProps) {
+export function TrendCard({ data, title, name, toolbar, bars, compact, period, rangeLabel, format, axisFormat, comparison, emptyText, footer }: TrendCardProps) {
   const t = useTranslate();
   const gradient = useId();
   // A selection belongs to one result set. A filter or period change invalidates it immediately.
@@ -67,9 +69,11 @@ export function TrendCard({ data, title, name, toolbar, bars, period, rangeLabel
 
   return (
     <section data-slot={bars ? "earnings-chart-card" : "revenue-chart-card"} aria-label={t(name)}
-      className={cx("flex min-h-82 min-w-0 flex-col gap-4 rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default p-4")}>
+      data-empty={empty || undefined}
+      className={cx("flex min-w-0 flex-col rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default p-4",
+        compact ? "gap-2" : "min-h-82 gap-4", compact && empty && "self-start")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
           <h2 className="text-body-medium text-text-secondary">{point ? t(name + " · " + point.label) : t(title)}</h2>
           <div className="flex flex-wrap items-center gap-2">
             <Amount key={empty ? "empty" : "value"} value={amount} format={format} />
@@ -79,14 +83,16 @@ export function TrendCard({ data, title, name, toolbar, bars, period, rangeLabel
         {toolbar}
       </div>
       {empty ? (
-        <div className="flex flex-1 items-center justify-center py-10 text-body-regular text-text-secondary">
+        <div role="status" className={cx("wrap-anywhere text-body-regular text-text-secondary",
+          !compact && "flex flex-1 items-center justify-center py-10")}>
           {emptyText}
         </div>
       ) : (
         <div role="slider" tabIndex={0} aria-label={t(name + " by period")}
           aria-valuemin={0} aria-valuemax={data.length} aria-valuenow={active + 1}
           aria-valuetext={t((point?.label ?? rangeLabel) + " · " + format(amount))}
-          className="relative min-h-44 min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          className={cx("relative min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+            compact ? "min-h-36" : "min-h-44")}
           onBlur={() => setSelection(null)} onMouseLeave={() => setSelection(null)}
           onKeyDown={event => {
             switch (event.key) {

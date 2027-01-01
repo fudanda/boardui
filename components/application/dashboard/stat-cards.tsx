@@ -257,34 +257,37 @@ function PlainStatCard({ stat }: { stat: Stat }) {
   ));
 }
 
-function FooterStatCard({ stat }: { stat: Stat }) {
+function FooterStatCard({ stat, compact }: { stat: Stat; compact?: boolean }) {
   const localize = useTemplateCopy();
   return localize((
     <section data-slot="stat-card" className="flex min-w-0 flex-col rounded-[var(--fanoquench-ui-app-card,var(--radius-2xl))] bg-background-secondary-default p-2">
-      {/* Icon tile + optional info glyph, both hanging from the same top inset */}
-      <div className="flex w-full items-start justify-between gap-2.5 p-2">
+      <div className={cx("flex w-full gap-2", compact ? "items-center p-1" : "items-start justify-between gap-2.5 p-2")}>
         <span data-slot="stat-icon"
           className={cx(
-            "flex size-10 shrink-0 items-center justify-center rounded-(--fanoquench-ui-menu-item-radius) bg-linear-to-b",
+            "flex shrink-0 items-center justify-center rounded-(--fanoquench-ui-menu-item-radius) bg-linear-to-b",
+            compact ? "size-8" : "size-10",
             TILE_TONES[stat.tone ?? "blue"],
           )}
         >
-          <stat.icon className="size-5 shrink-0 text-white" aria-hidden />
+          <stat.icon className={cx("shrink-0 text-white", compact ? "size-4" : "size-5")} aria-hidden />
         </span>
+        {compact && <p className="min-w-0 flex-1 wrap-anywhere text-body-medium text-text-secondary">{stat.label}</p>}
         {stat.hint && <StatHint label={stat.label} hint={stat.hint} />}
       </div>
 
-      {/* Label sits directly over the number, as on the plain cards */}
-      <div className="flex flex-col gap-0.5 px-2 pt-2.5 pb-3.5">
-        <p className="truncate text-body-medium text-text-secondary">{stat.label}</p>
-        <p className="text-display-4-medium whitespace-nowrap text-text-primary tabular-nums">
+      <div className={cx("flex flex-col gap-0.5", compact ? "px-1 pb-1.5" : "px-2 pt-2.5 pb-3.5")}>
+        {!compact && <p className="truncate text-body-medium text-text-secondary">{stat.label}</p>}
+        <p className={cx("text-text-primary tabular-nums", compact ? "text-title-1-medium wrap-anywhere" : "text-display-4-medium whitespace-nowrap")}>
           {stat.value}
         </p>
       </div>
 
       {/* Footer band: comparison caption + delta pill on an inner tile */}
-      <div data-slot="stat-footer" className="mt-auto flex w-full items-center justify-between gap-2 rounded-(--fanoquench-ui-menu-item-radius) bg-background-inner-default py-1.5 pe-1.5 ps-2.5 shadow-card">
-        <p className="truncate text-body-regular text-text-secondary">
+      <div data-slot="stat-footer" className={cx(
+        "mt-auto flex w-full items-center justify-between rounded-(--fanoquench-ui-menu-item-radius) bg-background-inner-default shadow-card",
+        compact ? "flex-wrap gap-1 px-2 py-1" : "gap-2 py-1.5 pe-1.5 ps-2.5",
+      )}>
+        <p className={cx("text-text-secondary", compact ? "wrap-anywhere text-body-2-regular" : "truncate text-body-regular")}>
           {stat.caption ?? "From last month"}
         </p>
         {stat.delta && <DeltaPill delta={stat.delta} deltaColor={stat.deltaColor} trend={stat.trend} />}
@@ -548,6 +551,7 @@ export function StatCards({
   stats,
   count,
   columns = 4,
+  compact,
   className,
 }: {
   variant?: StatCardsVariant;
@@ -561,6 +565,8 @@ export function StatCards({
    *  narrower hosts (docs previews, split layouts), 1 pins a single
    *  column at every width. */
   columns?: 1 | 2 | 4;
+  /** Place the label alongside the icon in footer cards. */
+  compact?: boolean;
   className?: string;
 } = {}) {
   const localize = useTemplateCopy();
@@ -614,7 +620,7 @@ export function StatCards({
     >
       {shownItems.map((stat) =>
         variant === "footer" ? (
-          <FooterStatCard key={stat.label} stat={stat} />
+          <FooterStatCard compact={compact} key={stat.label} stat={stat} />
         ) : (
           <PlainStatCard key={stat.label} stat={stat} />
         ),

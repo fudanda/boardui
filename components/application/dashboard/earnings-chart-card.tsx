@@ -38,7 +38,7 @@ export function EarningsChartCard({ data, period, onPeriod, metric = "earnings" 
   const title = bars ? "Earned so far" : "Revenue";
   const name = bars ? "Earnings" : "Revenue";
 
-  return <TrendCard data={data} bars={bars} period={period} title={title} name={name}
+  return <TrendCard compact data={data} bars={bars} period={period} title={title} name={name}
     toolbar={<PeriodPicker label={t(name + " period")} period={period} onPeriod={onPeriod} />}
     format={money.format} axisFormat={axisMoney.format} rangeLabel={ranges[period].label}
     emptyText={t("No completed purchases in this period.")}

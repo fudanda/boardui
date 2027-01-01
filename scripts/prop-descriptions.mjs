@@ -1,5 +1,10 @@
 // Match normalized source comments at build time. Ship only the current component's translations.
 const descriptions = new Map([
+  ["Applied by the host when remote filters live outside this browser.", "由宿主标记外部筛选条件是否生效。"],
+  ["Actions come from the host so empty folders never imply write permission.", "空状态标题、说明和操作由宿主根据权限提供。"],
+  ["Use a compact drop area in settings forms.", "在设置表单中使用紧凑的上传区域。"],
+  ["Visible field label above the date button.", "显示在日期控件上方的字段名称。"],
+  ["Align the date button with a full-width form control.", "让日期按钮适应所在列宽，与表单输入框对齐。"],
   ["A flexible search slot beside the toolbar and table controls.", "工具栏内的搜索区域，宽度随可用空间调整。"],
   ["Reflow rows as a compact list below 640px of usable table width.", "表格可用宽度小于 640 像素时切换为紧凑列表。"],
   ["Pass null when a parent already shows the same title.", "父级已展示相同标题时可传 null 隐藏表格标题。"],

@@ -27,6 +27,8 @@ type UploadPhase = "idle" | "uploading" | "complete";
 type StaggerState = "shown" | "hiding" | "hidden";
 
 export interface FileUploadProps {
+  /** Use a compact drop area in settings forms. */
+  compact?: boolean;
   /** Upload one file with progress and an abort signal. */
   upload?: Upload;
   /** Allow selecting and dropping several files in one batch. */
@@ -182,7 +184,7 @@ const simulateUpload: Upload = async (file, { signal, onProgress }) => {
 };
 
 function UploadArea({
-  multiple, onFiles,
+  multiple, onFiles, compact = false,
   onUploadComplete,
   allowedExtensions = DEFAULT_EXTENSIONS,
   maxBytes = DEFAULT_MAX_BYTES,
@@ -274,6 +276,7 @@ function UploadArea({
     <div
       data-slot="file-upload"
       data-phase={phase}
+      data-compact={compact || undefined}
       ref={boxRef}
       role="button"
       tabIndex={busy ? -1 : 0}
@@ -297,7 +300,8 @@ function UploadArea({
         startUpload(Array.from(event.dataTransfer.files));
       }}
       className={cx(
-        "group relative h-[164px] w-full shrink-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] outline-none",
+        "group relative w-full shrink-0 rounded-[var(--fanoquench-ui-panel-radius,var(--radius-2xl))] outline-none",
+        compact ? (busy ? "min-h-32" : "min-h-20") : "h-[164px]",
         "transition-colors duration-300 ease-out",
         busy ? "bg-background-primary-default" : "cursor-pointer bg-background-secondary-default",
         "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
@@ -377,18 +381,19 @@ function UploadArea({
       <div
         aria-hidden={busy}
         className={cx(
-          "absolute inset-0 flex flex-col items-center justify-center gap-3.5",
+          "flex items-center justify-center",
+          compact ? "min-h-20 gap-2 p-3" : "absolute inset-0 flex-col gap-3.5",
           staggerContainer(idleReveal),
           busy && "pointer-events-none",
         )}
       >
-        <span className="t-stagger-line t-stagger-line--1 flex size-10 items-center justify-center rounded-full bg-file-upload-icon-background p-2.5">
+        <span className="t-stagger-line t-stagger-line--1 flex size-10 shrink-0 items-center justify-center rounded-full bg-file-upload-icon-background p-2.5">
           <RiUploadCloud2Line
             className="size-6 shrink-0 text-file-upload-icon-foreground transition-colors duration-150 ease group-hover:text-file-upload-icon-foreground-hover"
             aria-hidden
           />
         </span>
-        <div className="flex max-w-full flex-col items-center gap-2 px-2 text-center">
+        <div className={cx("flex min-w-0 max-w-full flex-col wrap-anywhere", compact ? "items-start gap-1 text-start" : "items-center gap-2 px-2 text-center")}>
           <p
             className={cx(
               "t-stagger-line t-stagger-line--2 text-body-medium",

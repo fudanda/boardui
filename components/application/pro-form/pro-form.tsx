@@ -15,7 +15,7 @@ export function FormActions({ saveLabel, showReset = true, compact = false }: {
   const t = useTranslate();
   const { busy, dirty, readOnly, reset, cancel } = useFormControls();
   const size = compact ? "small" : "medium";
-  return <div data-slot="form-actions" className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
+  return <div data-slot="form-actions" className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 max-sm:gap-1.5">
     {showReset && !readOnly && <Button size={size} className="me-auto" variant="ghost" disabled={!dirty || busy}
       onClick={event => {
         const form = event.currentTarget.form;
@@ -64,8 +64,8 @@ export function ProForm<T extends object>(options: ProFormProps<T>) {
       </div>;
       const actions = <FormActions saveLabel={saveLabel} showReset={showReset} />;
       return inOverlay ? <>
-        <ModalBody>{fields}</ModalBody>
-        <ModalFooter>{actions}</ModalFooter>
+        <ModalBody className="scroll-py-3">{fields}</ModalBody>
+        <ModalFooter className="mt-1 border-t border-separator-border pt-3">{actions}</ModalFooter>
       </> : <>{fields}{actions}</>;
     }}
   </Form>;
@@ -92,7 +92,7 @@ function OverlayForm<T extends object>({ drawer, title, description, isOpen, onO
   }
   const toggle = t(full ? "Exit full screen" : "Full screen");
   const content = <>
-    <ModalHeader title={<span className="flex items-center justify-between gap-2">{title}
+    <ModalHeader title={<span className="flex min-w-0 items-center justify-between gap-2"><span className="min-w-0 wrap-anywhere">{title}</span>
       {!drawer && <Button variant="ghost" size="small" iconOnly aria-pressed={full} aria-label={toggle} title={toggle}
         leadingIcon={full ? RiFullscreenExitLine : RiFullscreenLine} onClick={() => setFull(!full)} />}
     </span>} description={description} />
