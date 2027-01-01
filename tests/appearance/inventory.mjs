@@ -27,7 +27,8 @@ export function dependencies(entries) {
         continue;
       }
       const path = id.startsWith("@/") ? id.slice(2) : slash(join(dirname(file), id));
-      const resolved = [".ts", ".tsx", "/index.ts", "/index.tsx"].map(ext => path + ext).find(file => existsSync(join(root, file)));
+      const suffixes = /\.tsx?$/.test(path) ? [""] : [".ts", ".tsx", "/index.ts", "/index.tsx"];
+      const resolved = suffixes.map(ext => path + ext).find(file => existsSync(join(root, file)));
       if (!resolved) throw new Error(file + " cannot resolve " + id);
       local.add(resolved);
     }

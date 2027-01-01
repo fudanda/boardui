@@ -300,6 +300,16 @@ assert.match(panel, /aria-current="page"[^>]*>3</);
 assert.match(render(createElement(ui.NavListPanel, { ...list, total: undefined })), /没有匹配的结果/);
 assert.match(render(createElement(ui.NavListPanel, { ...list, items: [], loading: true, total: 0 })), /加载中/);
 assert.match(render(createElement(ui.NavListPanel, { ...list, error: "离线", onRetry: noop })), /离线[\s\S]*重试/);
+assert.equal(analytics.ExtensionLayout, ui.ExtensionLayout);
+const extension = (props = {}) => createElement(ui.ExtensionLayout, {
+  title: "客户", toolbar: "Actions", ...props,
+}, "AC-01");
+const embedded = render(extension());
+assert.doesNotMatch(embedded, /extension-standalone|返回列表/);
+assert.match(embedded, /客户[\s\S]*Actions[\s\S]*AC-01/);
+assert.match(render(extension({ standalone: true, onBack: noop })), /extension-standalone[\s\S]*h-dvh[\s\S]*返回列表[\s\S]*Actions[\s\S]*AC-01/);
+assert.match(render(extension({ onBack: noop }), "en"), /Back to list/);
+assert.match(render(extension({ onBack: noop, backLabel: "上一级" })), /上一级/);
 assert.match(render(createElement(ui.PageContainer, { title: "词典管理", scroll: "panels" },
   createElement(ui.SectionNavigation, { sections: [{ id: "items", label: "词条", content: "记录" }] }))),
   /词典管理[\s\S]*aria-label="分区"[\s\S]*词条[\s\S]*记录/);

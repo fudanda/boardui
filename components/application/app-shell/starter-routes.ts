@@ -108,6 +108,7 @@ export function starterGroups(base: string): StarterGroup[] {
       { key: "role-management", label: "Role management", icon: RiShieldCheckLine, href: base + "/enterprise/roles" },
       { key: "platform-enterprises", label: "Platform enterprises", icon: RiBuildingLine, href: base + "/enterprise/companies" },
       { key: "plugin-center", label: "Plugin center", icon: RiPuzzleLine, href: base + "/enterprise/plugins" },
+      { key: "extension-records", label: "Extension records", icon: RiFileList2Line, href: base + "/enterprise/extensions" },
       { key: "global-workspace", label: "Global workspace", icon: RiLayoutColumnLine, href: base + "/enterprise/workspace" },
       { key: "authentication-security", label: "Authentication and security", icon: RiLockPasswordLine, href: base + "/enterprise/security" },
       { key: "configuration-records", label: "Configuration and records", icon: RiSettings4Line, href: base + "/enterprise/configuration" },

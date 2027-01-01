@@ -2,6 +2,7 @@ export { MasterDetailLayout, type MasterDetailLayoutProps, type PaneLayout } fro
 export { SplitPane, type SplitPaneProps } from "@/components/application/page-layout/split-pane";
 export { NavListPanel, type NavListPanelProps, type NavListItem } from "@/components/application/page-layout/nav-list-panel";
 export { PageContainer, ScrollRegion, type PageContainerProps } from "@/components/application/page-layout/page-container";
+export { ExtensionLayout, type ExtensionLayoutProps } from "@/components/application/page-layout/extension-layout";
 export { SectionNavigation, type SectionNavigationProps } from "@/components/application/page-layout/section-navigation";
 export { DashboardMetrics, DashboardActivity, DashboardTrends } from "@/components/application/dashboard/overview";
 export { TrendCard, type TrendCardProps } from "@/components/application/dashboard/trend-card";
