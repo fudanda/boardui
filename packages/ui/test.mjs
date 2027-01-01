@@ -38,6 +38,7 @@ for (const [key, name] of Object.entries(paths)) {
 const shell = await import(pkg.name + "/app-shell");
 assert.deepEqual(shell.layouts, ["vertical", "horizontal", "mixed", "double", "grouped"]);
 const noop = () => {};
+for (const name of ["SettingsLayout", "SettingsSection", "SchemaForm", "PolicyEditor", "DetailPanel", "AccessTokenList", "TokenReceipt", "SensitiveText", "FileUpload", "NumberField"]) assert.ok(ui[name], name);
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(
   createElement(ui.FanoQuenchUIProvider, { locale }, element),
 );
@@ -47,6 +48,8 @@ const tabs = [
   { key: "view", label: "View" },
 ];
 const workspace = { tabs, active: "edit" };
+assert.match(render(createElement(ui.VersionInfo, { version: "1.0", status: "SDK" })), /版本信息[\s\S]*1\.0/);
+assert.match(render(createElement(ui.AccessTokenList, { empty: { title: "No keys", description: "Create one" } })), /No keys/);
 const proposed = shell.updateWorkspace(workspace, { type: "close", key: "edit" });
 assert.equal(proposed.active, "view");
 assert.equal(workspace.active, "edit");
@@ -254,6 +257,6 @@ for (const item of files) {
   const path = join(item.parentPath, item.name);
   assert.match(item.name, /^(styles\.css|[\w-]+\.(js|d\.ts))$/);
   const text = read(path);
-  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls)\.js)|\/auth\/(?!(auth-frame|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
+  assert.doesNotMatch(text, /@\/|@ai-sdk|@fudanda|@fanoquench\/(admin|client|react-core)|\bnext\/|boardui|\bbui-|node_modules|\/(templates|brand|team-members)\/|\/enterprise\/(?!(user-directory|hierarchy-table|menu-icons|role-controls)\.js)|\/auth\/(?!(auth-frame|access-tokens|sensitive|security-forms|security-model|captcha|external-login|sessions|use-attempt)\.js)|\/organization\/(?!(model|selection-list|entity-picker|permissions|transfer|user-display)\.js)/i, path);
 }
 console.log("Verified", pkg.name, pkg.version, files.length, "files and", Object.keys(pkg.exports).length, "entry points");

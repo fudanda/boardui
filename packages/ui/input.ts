@@ -14,3 +14,7 @@ export { SessionConflictDialog, SessionList, type DeviceSession, type SessionCon
 export { DatePicker, type DatePickerProps } from "@/components/base/date-picker/date-picker";
 export { DateRangePicker, type DateRangePickerProps, type DateRangeValue } from "@/components/base/date-picker/date-range-picker";
 export { parseDate } from "@internationalized/date";
+export * from "@/components/application/auth/sensitive";
+export { FileUpload, type FileUploadProps, type FileEntry, type Upload, type UploadTask } from "@/components/base/file-upload/file-upload";
+export * from "@/components/application/auth/access-tokens";
+export { NumberField, type NumberFieldProps } from "@/components/base/number-field/number-field";

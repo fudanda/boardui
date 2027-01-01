@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { RiArrowRightSLine, RiLockLine, RiRefreshLine, type RemixiconComponentType } from "@remixicon/react";
 import { MasterDetailLayout } from "@/components/application/page-layout/master-detail-layout";
 import { ScrollRegion } from "@/components/application/page-layout/page-container";
@@ -52,16 +52,33 @@ export interface SettingsLayoutProps {
   /** Call proceed after checking for unsaved edits. */
   beforeChange?: (proceed: () => void) => void;
   actions?: ReactNode;
+  /** Optional search or scope controls above the list. */
+  header?: ReactNode;
+  /** Persistent actions outside the detail scroll region. */
+  footer?: ReactNode;
+  preferenceKey?: string;
+  compactDetailOpen?: boolean;
+  onBackToList?: () => void;
+  onCompactChange?: (compact: boolean) => void;
   children: ReactNode;
 }
 
-export function SettingsLayout({ label, modules, selectedKey, onSelectionChange, beforeChange, actions, children }: SettingsLayoutProps) {
+export function SettingsLayout({ label, modules, selectedKey, onSelectionChange, beforeChange, actions, header, footer, preferenceKey, compactDetailOpen, onBackToList, onCompactChange, children }: SettingsLayoutProps) {
   const t = useTranslate();
+  const [opened, setOpened] = useState(false);
   const current = modules.find(item => item.id === selectedKey);
-  return <MasterDetailLayout selectedKey={current?.id ?? null} onSelectionChange={onSelectionChange}
-    defaultWidth={280} minWidth={224} secondaryMinWidth={400} detailTitle={current?.title ?? label}
+  return <MasterDetailLayout selectedKey={current?.id ?? null} preferenceKey={preferenceKey}
+    onCompactChange={onCompactChange} compactDetailOpen={compactDetailOpen ?? opened}
+    onSelectionChange={id => { setOpened(true); onSelectionChange(id); }}
+    onBackToList={() => {
+      const back = () => { setOpened(false); onBackToList?.(); };
+      if (beforeChange) beforeChange(back);
+      else back();
+    }}
+    detailTitle={current?.title ?? label}
     actions={current && !current.unavailableReason ? actions : null}
     master={open => <nav aria-label={label} className="flex h-full min-h-0 flex-col rounded-[var(--fanoquench-ui-panel-radius,var(--radius-3xl))] border border-border-button-default bg-background-primary-default">
+      {header && <div className="min-w-0 shrink-0 p-2 pb-0">{header}</div>}
       <ScrollRegion label={label} className="p-2">
         <div className="grid grid-cols-1 gap-1">
           {modules.map(item => <SettingsCard key={item.id} item={item} selected={selectedKey === item.id}
@@ -73,11 +90,12 @@ export function SettingsLayout({ label, modules, selectedKey, onSelectionChange,
       </ScrollRegion>
     </nav>}>
     <div className="flex h-full min-h-0 flex-col">
-      <ScrollRegion key={selectedKey} label={current?.title ?? label} className="@container p-4">
-        <div data-slot="settings-content" className="grid min-w-0 grid-cols-1 gap-5 text-body-regular text-text-primary">
+      <ScrollRegion key={selectedKey} label={current?.title ?? label} className="@container p-[var(--fq-form-gap,1rem)]">
+        <div data-slot="settings-content" className="grid min-w-0 grid-cols-1 gap-[var(--fq-form-gap,1.25rem)] text-body-regular text-text-primary">
           {!current ? t("Select a module") : current.unavailableReason || children}
         </div>
       </ScrollRegion>
+      {current && !current.unavailableReason && footer && <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 border-t border-separator-border p-3">{footer}</div>}
     </div>
   </MasterDetailLayout>;
 }

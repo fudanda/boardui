@@ -3,11 +3,10 @@
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
 import { useRef, useState } from "react";
-import { RiEyeOffLine } from "@remixicon/react";
+import { TokenReceipt } from "@/components/application/auth/access-tokens";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
-import { Notification } from "@/components/base/notification/notification";
 import { RadioGroup } from "@/components/base/radio/radio";
 import { RadioCard } from "@/components/base/radio/radio-card";
 import { Select, SelectItem } from "@/components/base/select/select";
@@ -175,29 +174,12 @@ export function DeveloperTokenModal({
               description={`${trimmed} is ready. Keep it somewhere safe, like a password.`}
             />
             <ModalBody>
-              <div className="flex flex-col gap-4">
-                <Notification
-                  status="information"
-                  icon={RiEyeOffLine}
-                  dismissible={false}
-                  title="You won't see this token again"
-                  description="Copy it now. If it gets lost, regenerate it from the list."
-                  className="pe-4 shadow-none"
-                />
-                <div className="flex flex-col gap-1">
-                  <p className="text-body-medium text-text-primary">Token</p>
-                  {/* Shown once, so it wraps rather than truncates on a phone. */}
-                  <div className="flex min-h-10 w-full items-center gap-2 rounded-2lg bg-background-tertiary-default py-1 ps-3 pe-1">
-                    <code
-                      dir="ltr"
-                      className="min-w-0 flex-1 font-mono text-body-2-regular break-all text-text-primary select-all"
-                    >
-                      {secret}
-                    </code>
-                    <DeveloperCopyButton value={secret} label="Copy token" />
-                  </div>
-                </div>
-              </div>
+              <TokenReceipt
+                title={localize("You won't see this token again")}
+                description={localize("Copy it now. If it gets lost, regenerate it from the list.")}
+                label={localize("Token")} value={secret}
+                copy={<DeveloperCopyButton value={secret} label="Copy token" />}
+              />
             </ModalBody>
             <ModalFooter>
               <Button onClick={close} className="w-full">

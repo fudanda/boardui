@@ -9,11 +9,11 @@ import {
   RiCheckLine,
   RiDeleteBinLine,
   RiFileCopyLine,
-  RiKey2Line,
   RiMoreFill,
   RiRefreshLine,
 } from "@remixicon/react";
 import { SettingsSectionLabel, SettingsValueField } from "./settings-rows";
+import { AccessTokenList, AccessTokenRow } from "@/components/application/auth/access-tokens";
 import { Chip } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
 import {
@@ -322,68 +322,22 @@ export function DeveloperTokenRow({
 }) {
   const localize = useTemplateCopy();
   const access = DEVELOPER_TOKEN_ACCESS.find((option) => option.id === token.access) ?? DEVELOPER_TOKEN_ACCESS[0];
-  const expired = token.state === "expired";
-  return localize((
-    <div className="flex w-full items-center gap-3 border-b border-separator-border py-2.5 pe-2.5 last:border-b-0">
-      <span
-        aria-hidden
-        className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-background-tertiary-default @xs:flex"
-      >
-        <RiKey2Line
-          className={cx("size-[18px] shrink-0", expired ? "text-foreground-icon-tertiary" : "text-foreground-icon-secondary")}
-          aria-hidden
-        />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <p
-            className={cx(
-              "min-w-0 truncate text-body-medium",
-              expired ? "text-text-secondary" : "text-text-primary",
-            )}
-          >
-            {token.name}
-          </p>
-          <Chip variant="caption" color={token.access === "write" ? "blue" : "neutral"} className="py-0.5">
-            {access.label}
-          </Chip>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-body-2-regular text-text-secondary">
-          <DeveloperCode className="shrink-0 rounded-sm bg-background-tertiary-default px-1 text-text-secondary">
-            {`bui_pat_••••${token.last4}`}
-          </DeveloperCode>
-          {/* The expiry carries the state: a tinted chip once it needs attention. */}
-          {token.state === "active" ? (
-            <span className="min-w-0">{token.expires}</span>
-          ) : (
-            <Chip variant="caption" color={expired ? "rose" : "yellow"} className="py-0.5">
-              {token.expires}
-            </Chip>
-          )}
-        </div>
-      </div>
-      <span className="hidden shrink-0 text-body-2-regular whitespace-nowrap text-text-tertiary @md:block">
-        {token.lastUsed}
-      </span>
-      <DeveloperTokenMenu label={`Actions for ${localize(token.name)}`} onAction={onAction} />
-    </div>
-  ));
+  return <AccessTokenRow name={localize(token.name)} masked={`bui_pat_••••${token.last4}`}
+    state={token.state === "soon" ? "expiring" : token.state}
+    badge={<Chip variant="caption" color={token.access === "write" ? "blue" : "neutral"} className="py-0.5">
+      {localize(access.label)}
+    </Chip>}
+    expires={localize(token.expires)} lastUsed={localize(token.lastUsed)}
+    actions={<DeveloperTokenMenu label={`Actions for ${localize(token.name)}`} onAction={onAction} />} />;
 }
 
-/** Shown once every token is revoked: the settings pages' centered empty block (title, one line, action). */
 export function DeveloperTokensEmpty({ onGenerate }: { onGenerate: () => void }) {
   const localize = useTemplateCopy();
-  return localize((
-    <div className="flex w-full flex-col items-center gap-3 rounded-2xl bg-background-secondary-default px-6 py-8">
-      <div className="flex flex-col items-center gap-1 text-center">
-        <p className="text-body-medium text-text-primary">No access tokens</p>
-        <p className="max-w-[360px] text-body-2-regular text-text-secondary">
-          Generate a token to call the FanoQuench UI API from scripts, editors and launchers.
-        </p>
-      </div>
-      <Button variant="secondary" size="small" leadingIcon={RiAddLine} onClick={onGenerate}>
-        Generate token
-      </Button>
-    </div>
-  ));
+  return <AccessTokenList empty={{
+    title: localize("No access tokens"),
+    description: localize("Generate a token to call the FanoQuench UI API from scripts, editors and launchers."),
+    action: <Button variant="secondary" size="small" leadingIcon={RiAddLine} onClick={onGenerate}>
+      {localize("Generate token")}
+    </Button>,
+  }} />;
 }

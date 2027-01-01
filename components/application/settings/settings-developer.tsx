@@ -35,6 +35,7 @@ import {
   DeveloperTokensEmpty,
   type DeveloperTokenAction,
 } from "./settings-developer-parts";
+import { AccessTokenList } from "@/components/application/auth/access-tokens";
 import { DeveloperTokenModal } from "./settings-developer-token-modal";
 
 /**
@@ -263,11 +264,11 @@ export function SettingsDeveloper() {
           }
         />
         {tokens.length > 0 ? (
-          <SettingsCard>
+          <AccessTokenList>
             {tokens.map((token) => (
               <DeveloperTokenRow key={token.id} token={token} onAction={onTokenAction(token)} />
             ))}
-          </SettingsCard>
+          </AccessTokenList>
         ) : (
           <DeveloperTokensEmpty onGenerate={() => openTokenDialog(null)} />
         )}
