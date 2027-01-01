@@ -74,7 +74,7 @@ export function ComponentsCatalog({ tier = "all" }: { tier?: CatalogTier }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-body-regular text-text-secondary">
           Explore {localEntries.length} local components, blocks, charts and templates.
-          Try styles, inspect props and copy examples. Generative UI opens on BoardUI.com.
+          Try styles, inspect props and copy examples. Generative UI examples open on an external site.
         </p>
         <SearchField aria-label="Search components" placeholder="Search components" value={query}
           onChange={setQuery} className="max-w-xs" />

@@ -65,7 +65,7 @@
 | 设置字号选择框默认高度 / 圆角 | 38px / 10px | 32px / 6px | 32px / 3px |
 | 客户表格操作按钮边长 | 32px | 28px | 24px |
 
-复用次操作样式时，包含 `buttonStyles.variant.secondary` 中的 `bui-button-secondary` 标记，这样下拉触发器和按钮共享悬停、展开与按压反馈。表格操作列最小高度维持 32px，骨架与对应小号按钮等大。下拉选项保留选中背景，键盘焦点独立绘制轮廓。
+复用次操作样式时，包含 `buttonStyles.variant.secondary` 中的 `fanoquench-ui-button-secondary` 标记，这样下拉触发器和按钮共享悬停、展开与按压反馈。表格操作列最小高度维持 32px，骨架与对应小号按钮等大。下拉选项保留选中背景，键盘焦点独立绘制轮廓。
 
 <a id="m42"></a>
 ## M4.2 控件与排版

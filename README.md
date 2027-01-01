@@ -30,7 +30,7 @@ bun run dev
 
 ## 在 React 工程中使用
 
-当前开发包未发布。在仓外工程按[交接记录](BoardUI企业级React组件库完善计划.md#m82a-handoff)核对归档路径、SHA-256 和完整性后，使用 `npm install /path/to/fanoquench-ui-0.1.0-beta.1.tgz` 安装，将示例路径替换为本地路径。宿主提供版本匹配且满足 `^19.2.4` 的 React 和 React DOM，各保留一个实例。入口只加载一次编译后的 CSS，其中含 Tailwind 基础重置，字体由宿主提供。
+当前开发包未发布。在仓外工程按[交接记录](BoardUI企业级React组件库完善计划.md#m8-tasks)核对归档路径、SHA-256 和完整性后，使用 `npm install /path/to/fanoquench-ui-0.1.0-beta.1.tgz` 安装，将示例路径替换为本地路径。宿主提供版本匹配且满足 `^19.2.4` 的 React 和 React DOM，各保留一个实例。入口只加载一次编译后的 CSS，其中含 Tailwind 基础重置，字体由宿主提供。
 
 ```tsx
 import { Button, FanoQuenchUIProvider } from "@fanoquench/ui";
@@ -60,6 +60,7 @@ export function App() {
 ```sh
 bun run build:ui
 bun run test:ui
+bun run test:ui:archive
 bun run docs:generate
 bun run typecheck
 bun run test
@@ -67,6 +68,8 @@ node tests/appearance/audit.mjs
 node tests/appearance/catalog-docs.mjs
 bun run build
 ```
+
+执行 `bun run test:ui:archive --serve` 可在临时空工程打开已安装归档的[独立验证页](tests/archive/README.md)，无需启动 Next.js 或平台。
 
 需要生成新候选时，在仓外准备新的空目录，执行 `npm pack ./packages/ui --ignore-scripts --json --pack-destination <目录>`。核对版本、归档名、完整性和文件清单，保留已有归档。更多验证入口见[外观测试说明](tests/appearance/README.md)。
 

@@ -13,7 +13,7 @@ const ANSWERS: DemoAnswer[] = [
   {
     match: /starter|what (is|does) this|about this app|fanoquench ui/i,
     reply:
-      "This is the FanoQuench UI chat starter: a Next.js app with a streaming chat, a dashboard, an inbox and sign-in screens, all built from BoardUI's free components and installed as source you own. Right now I'm in demo mode, so this answer is canned. Add AI_API_KEY in your Vercel project settings, redeploy, and the same chat talks to a real model.",
+      "This is the FanoQuench UI chat starter: a Next.js app with a streaming chat, a dashboard, an inbox and sign-in screens, all built from the same editable FanoQuench UI components. Right now I'm in demo mode, so this answer is canned. Add AI_API_KEY in your Vercel project settings, redeploy, and the same chat talks to a real model.",
   },
   {
     match: /product update|announcement|release notes|changelog/i,

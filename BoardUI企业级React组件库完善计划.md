@@ -1,6 +1,6 @@
 # FanoQuench UI 企业级 React 组件库完善计划
 
-> **现行入口**　[M8 清单与 UI 交接](#m8-tasks) · [本地开发与使用](README.md)。新管理台已在本机验证 M8.1-A/B/C。[M8.2-A 独立 UI 包](#m82a-handoff)供在线会话与字典联调。原混合版 M8.1 与 M8.2-A 的结果仅供对照。
+> **现行入口**　[M8 清单与 UI 交接](#m8-tasks) · [本地开发与使用](README.md) · [M8.7-B/C 归档复验](tests/archive/README.md)。原混合版结果仅供对照。
 
 **历史基线**　见[开发进度](#progress)。本文承接 [BoardUI 多设计风格改造方案](BoardUI多设计风格改造方案.md) 的 M6，记录 M7 的组件建设计划和 M8 的迁移预算。实施与复测见[首批试点](#records)、[后台页面布局](#layout-record)、[企业表单](#form-record)、[树表与树选择](#tree-record)、[组织与权限](#organization-record)、[全局工作区](#workspace-record)、[认证与安全交互](#security-record)、[配置与关联详情](#configuration-record)、[导入与导出](#transfer-record)、[文件管理](#files-record)和[数据展示与分析](#analytics-record)，最终结论见[综合验收](#acceptance-record)。
 
@@ -1286,7 +1286,8 @@ M8 单独跟踪，不计入 M7 的 138 项。以平台仓 `docs/plan/fanoquench-
 - [x] **M8.1-B/C 的 UI 包已完成本地验收。** [独立归档](#m8-handoff)开放工作区、五种导航布局、账号与密码输入、下拉选择、分页、树选择。平台从公开入口消费，持有会话、菜单权限和路由。
 - [x] 平台本机已验登录、切换企业、草稿保护与工作区。见平台仓 `docs/plan/fanoquench-m81bc.md`。真实托管双入口、第三方身份回调须另验。文件组件的受控远程模式留给文件管理阶段，接入页面前须补验。
 - [x] **M8.2-A 组件交接已完成。** [独立归档](#m82a-handoff)补齐会话和字典所需的终端标记、主从布局、文本域与反馈控件。
-- [ ] 平台验收 M8.2-A1 在线会话、A2 字典。两页验收通过后，B～E 可并行。
+- [x] 在线会话、字典及后续页面已接入，平台侧独立模式结果见平台仓 `docs/plan/fanoquench-m84-r1.md`。
+- [x] **M8.7-B/C** 完成展示站旧名清理与[独立 UI 归档验证](tests/archive/README.md)。本轮只验证组件库消费，平台交付和发行分开安排。
 
 <a id="m82a-handoff"></a>
 

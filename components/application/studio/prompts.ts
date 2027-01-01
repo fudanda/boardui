@@ -20,7 +20,7 @@ export function advance(queue: Upload[]) {
 
 export type Source = { url: string; title: string };
 export const pages: Source[] = [
-  { title: "BoardUI components", url: "https://www.boardui.com/components" },
+  { title: "Upstream component reference", url: "https://www.boardui.com/components" },
   { title: "Layout direction", url: "https://www.boardui.com/rtl" },
   { title: "React components", url: "https://react.dev/learn/your-first-component" },
   { title: "Updating state", url: "https://react.dev/learn/updating-objects-in-state" },

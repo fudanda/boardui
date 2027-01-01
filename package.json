@@ -7,6 +7,7 @@
   "scripts": {
     "docs:generate": "node scripts/catalog-docs.mjs",
     "build:ui": "node scripts/build-ui.mjs",
+    "test:ui:archive": "bun scripts/test-ui-archive.mjs",
     "test:ui": "node packages/ui/test.mjs && node scripts/test-ui-consumer.mjs",
     "test": "node --test --test-concurrency=1 tests/appearance/*.test.mjs",
     "predev": "npm run docs:generate",
