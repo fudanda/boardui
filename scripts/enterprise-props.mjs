@@ -312,6 +312,33 @@ const descriptions = new Map([
 ]);
 
 export function describeEnterpriseProp(component, name) {
+  if (component === "CheckCard" || component === "CheckCardGroup") {
+    const labels = {
+      "aria-label": ["Accessible name for a card or group when there is no visible label.", "卡片或分组没有可见标题时使用的无障碍名称。"],
+      "actions": ["Footer controls operate independently of selection.", "卡片底部操作，点击不会改变选中状态。"],
+      "avatar": ["Image URL or custom leading icon.", "头像地址或自定义图标。"],
+      "bordered": ["Show the resting border. Selection and focus stay visible.", "显示默认边框。关闭后仍保留选中和焦点提示。"],
+      "checked": ["Control an individual card outside a group.", "控制独立卡片的选中状态。"],
+      "cover": ["Use an image URL or a custom cover instead of the body. Provide a title or aria-label.", "用图片地址或自定义封面替代正文。请提供标题或无障碍名称。"],
+      "defaultChecked": ["Initial selection of an uncontrolled card.", "独立卡片的初始选中状态。"],
+      "defaultValue": ["Initial group selection. Pass an array for multiple selection.", "分组初始值，多选传字符串数组。"],
+      "disabled": ["Disable the card or the entire group, including actions.", "禁用单卡或整组，包括卡片内的操作。"],
+      "extra": ["Independent action next to the title.", "标题旁的独立操作。"],
+      "ghost": ["Leave the card background transparent.", "让卡片背景透明。"],
+      "gridClassName": ["Override the responsive columns and gap on the group grid.", "覆盖分组网格的自适应列宽和间距。"],
+      "loading": ["Show a skeleton and disable interaction.", "显示骨架并暂时禁用交互。"],
+      "name": ["Form field name. Use FormData.getAll for multiple choices.", "表单字段名，多选使用 FormData.getAll 读取。"],
+      "options": ["Strings, value/title choices or existing id/label options.", "字符串、value/title 选项或原有的 id/label 选项。"],
+      "onChange": ["Receive a boolean for one card, a string for single choice or an array for multiple choice.", "独立卡片返回布尔值，单选组返回字符串，多选组返回字符串数组。"],
+      "size": ["Adjust padding, avatar size and responsive grid width.", "调整内边距、头像和自适应列宽。"],
+      "style": ["Inline styles on the outer element.", "外层容器的行内样式。"],
+      "styles": ["Style the body or cover separately.", "分别设置正文或封面样式。"],
+      "subTitle": ["Tag or secondary text beside the title.", "标题旁的标签或辅助文字。"],
+      "title": ["Card heading and accessible name for image covers.", "卡片标题，同时为图片封面提供无障碍名称。"],
+      "value": ["Card identifier or controlled group selection.", "卡片标识或分组的受控选中值。"],
+    };
+    if (Object.hasOwn(labels, name)) return labels[name];
+  }
   if (component === "Form" || component === "ProForm") {
     const labels = {
       id: ["Form ID for external submit buttons.", "供外部提交按钮关联的表单 ID。"],

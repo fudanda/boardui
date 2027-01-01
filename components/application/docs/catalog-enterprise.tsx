@@ -31,7 +31,7 @@ import { FavoriteMenus, OrganizationSwitcher, NavigationProgress } from "@/compo
 import { PreferenceDrawer, defaultWorkspacePreferences } from "@/components/application/workspace/preferences";
 import { LockScreen } from "@/components/application/workspace/lock-screen";
 import { updateWorkspace, navigationState, type NavigationState, type WorkspaceState } from "@/components/application/workspace/model";
-import { RiBuildingLine, RiCalendarLine, RiCheckboxCircleLine, RiForbidLine, RiHomeLine, RiTeamLine } from "@remixicon/react";
+import { RiCloudLine, RiHardDrive2Line, RiLockPasswordLine, RiMailLine, RiServerLine, RiBuildingLine, RiCalendarLine, RiCheckboxCircleLine, RiForbidLine, RiHomeLine, RiTeamLine } from "@remixicon/react";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { AsyncSelect, type AsyncOption } from "@/components/base/combobox/async-select";
 import { DictTag } from "@/components/base/feedback/dict-tag";
@@ -44,7 +44,7 @@ import { PermissionTree, PermissionPicker, DataScopePicker, type ScopeValue } fr
 import { UserDisplay, UserPreviewCard } from "@/components/application/organization/user-display";
 import { useTranslate } from "@/components/foundations/template-copy/template-copy";
 import { Button } from "@/components/base/buttons/button";
-import { CheckCard } from "@/components/base/check-card/check-card";
+import { CheckCard, CheckCardGroup } from "@/components/base/check-card/check-card";
 import { DateTimePicker } from "@/components/base/date-picker/date-time-picker";
 import { TagInput } from "@/components/base/tag-input/tag-input";
 import { Toaster, toast } from "@/components/base/toast/toast";
@@ -1161,16 +1161,99 @@ export const enterpriseSamples = {
   "check-card": [CheckCard, {
     "Default": function Example() {
       const t = useTranslate();
-      const [role, choose] = useState("Member");
-      const [team, select] = useState(["Design"]);
-      return <div className="grid gap-5">
-        <CheckCard label={t("Role")} value={role} onChange={choose}
-          options={["Admin", "Member", "Viewer"].map(id => ({ id, label: t(id) }))} />
-        <CheckCard label={t("Departments")} multiple value={team} onChange={select}
-          options={["Design", "Engineering", "Support team"].map(id => ({ id, label: t(id) }))} />
+      const [storage, choose] = useState("cloud");
+      const [covers, select] = useState(["sunrise", "floral"]);
+      const providers = [
+        { id: "local", label: t("Local disk"), icon: RiHardDrive2Line, description: t("Keep files on this device.") },
+        { id: "cloud", label: t("Cloud storage"), icon: RiCloudLine, description: t("Sync files across devices.") },
+        { id: "server", label: t("Private server"), icon: RiServerLine, description: t("Connect to your own server.") },
+      ];
+      return <div className="grid min-w-0 grid-cols-1 gap-6">
+        <CheckCard.Group label={t("File storage")} value={storage} onChange={choose}>
+          {providers.map(({ id, label, icon: Icon, description }) =>
+            <CheckCard key={id} value={id} title={label} description={description}
+              avatar={<span className="grid size-full place-items-center bg-accent-500/10 text-(--fanoquench-ui-emphasis)"><Icon aria-hidden className="size-5" /></span>}
+              subTitle={id === "cloud" && <span className="rounded-full bg-accent-500/10 px-2 py-0.5 text-(--fanoquench-ui-emphasis)">{t("Recommended")}</span>} />)}
+        </CheckCard.Group>
+        <CheckCard.Group multiple gridClassName="grid-cols-3 gap-2 sm:gap-3" label={t("Album covers") + " · " + covers.length + " / 3"} value={covers} onChange={select}>
+          {["sunrise", "floral", "space-squid"].map((id, index) =>
+            <CheckCard key={id} value={id} title={[t("Sunrise"), t("Flowers"), t("Outer space")][index]}
+              cover={<img className="aspect-square sm:aspect-[2/1]" alt="" src={"/carousel/" + id + ".webp"} />} />)}
+        </CheckCard.Group>
       </div>;
     },
-  }],
+    "Standalone card": function Example() {
+      const t = useTranslate();
+      const [enabled, set] = useState(true);
+      return <CheckCard className="mx-auto w-full max-w-sm" checked={enabled} onChange={set}
+        avatar={<RiMailLine className="size-6" aria-hidden />} title={t("Weekly summary")}
+        description={t("Email me a report every Monday.")} />;
+    },
+    "Team selection": function Example() {
+      const t = useTranslate();
+      return <CheckCard.Group label={t("Reviewers")} multiple defaultValue={["ann", "john"]} options={[
+        { value: "ann", avatar: "/avatars/ann-press.webp", title: "Ann Press", description: t("Design") },
+        { value: "john", avatar: "/avatars/john-clarkson.webp", title: "John Clarkson", description: t("Engineering") },
+        { value: "maria", avatar: "/avatars/maria-lubin.webp", title: "Maria Lubin", description: t("Support team") },
+      ]} />;
+    },
+    "Card actions": function Example() {
+      const t = useTranslate();
+      const [details, show] = useState("");
+      return <div className="grid gap-4">
+        <CheckCard.Group label={t("Sign-in method")} defaultValue="password">
+          <CheckCard value="password" title={t("Password")} avatar={<RiLockPasswordLine aria-hidden />}
+            description={t("Sign in with your account password.")}
+            extra={<Button size="small" variant="ghost" onClick={() => show(t("Use at least 12 characters."))}>{t("Details")}</Button>} />
+          <CheckCard value="email" title={t("Email code")} avatar={<RiMailLine aria-hidden />}
+            description={t("Receive a one-time code by email.")}
+            actions={<Button size="small" variant="ghost" onClick={() => show(t("The code expires in 5 minutes."))}>{t("Details")}</Button>} />
+        </CheckCard.Group>
+        <output className="text-body-2-regular text-text-secondary">{details || t("View details without changing your selection.")}</output>
+      </div>;
+    },
+    "Sizes and borders": function Example() {
+      const t = useTranslate();
+      return <div className="grid gap-5">
+        {(["small", "default", "large"] as const).map((size, index) =>
+          <CheckCard.Group key={size} label={[t("Small"), t("Default"), t("Large")][index]} size={size}
+            options={[t("Bordered"), t("Borderless"), t("Transparent")].map((title, i) => ({
+              value: String(i), title, bordered: i !== 1, ghost: i === 2,
+            }))} defaultValue="0" className="rounded-2xl bg-background-secondary-default p-3" />)}
+      </div>;
+    },
+    "Disabled and loading": function Example() {
+      const t = useTranslate();
+      const [loading, set] = useState(true);
+      return <div className="grid justify-items-start gap-4">
+        <CheckCard.Group className="w-full" label={t("Role")} multiple defaultValue={["member"]}>
+          <CheckCard value="member" title={t("Member")} disabled />
+          <CheckCard value="admin" title={t("Admin")} disabled />
+          <CheckCard value="viewer" title={t("Viewer")} loading={loading} />
+        </CheckCard.Group>
+        <Button size="small" variant="secondary" onClick={() => set(!loading)}>{t("Toggle loading")}</Button>
+      </div>;
+    },
+    "Form submission": function Example() {
+      const t = useTranslate();
+      const [result, set] = useState("");
+      return <form className="grid min-w-0 grid-cols-1 gap-5" onReset={() => set("")} onSubmit={event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        set([data.get("role"), ...data.getAll("teams")].map(id => t(String(id))).join(" · "));
+      }}>
+        <CheckCard name="role" label={t("Role")} defaultValue="Member"
+          options={["Admin", "Member", "Viewer"].map(id => ({ id, label: t(id) }))} />
+        <CheckCard name="teams" label={t("Departments")} multiple defaultValue={["Design"]}
+          options={["Design", "Engineering", "Support team"].map(id => ({ id, label: t(id) }))} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" size="small">{t("Submit")}</Button>
+          <Button type="reset" size="small" variant="secondary">{t("Reset")}</Button>
+          <output className="text-body-2-regular text-text-secondary">{result}</output>
+        </div>
+      </form>;
+    },
+  }, { "Team selection": CheckCardGroup, "Sizes and borders": CheckCardGroup, "Form submission": CheckCardGroup }],
   "date-time-picker": [DateTimePicker, {
     "Default": function Example() {
       const t = useTranslate();

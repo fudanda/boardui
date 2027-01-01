@@ -26,7 +26,8 @@ const native = new Set(["children", "className", "onClick", "onPress", "onAction
   "selectedKey", "selectedKeys", "defaultSelectedKeys", "defaultSelectedKey", "selectionMode", "aria-label", "name", "href"]);
 
 function propsOf(symbol) {
-  const signature = checker.getTypeAtLocation(symbol).getCallSignatures()[0];
+  // Match ComponentProps, which infers from the final overload.
+  const signature = checker.getTypeAtLocation(symbol).getCallSignatures().at(-1);
   const param = signature?.getParameters()[0];
   if (!param) return [];
   const pattern = param.valueDeclaration?.name;
@@ -55,10 +56,20 @@ function propsOf(symbol) {
     if (!local && (!shared || (!required && !native.has(name)))) continue;
     const field = checker.getTypeOfSymbolAtLocation(prop, symbol);
     const annotation = prop.valueDeclaration?.type;
+    // A group-only field may have different types for single and multiple selection.
+    const annotations = !shared && type.isUnion()
+      ? type.types.map(variant => variant.getProperty(name)?.valueDeclaration?.type)
+      : [annotation];
+    const declared = new Map();
+    for (const node of annotations) {
+      if (node && node.kind !== ts.SyntaxKind.NeverKeyword) declared.set(node.getText(), node);
+    }
+    const explicit = [...declared].map(([text, node]) =>
+      declared.size > 1 && ts.isFunctionTypeNode(node) ? "(" + text + ")" : text).join(" | ") || undefined;
     const values = field.isUnion() ? field.types.filter(t => !(t.flags & ts.TypeFlags.Undefined)) : [];
     const displayed = values.length && values.every(t => t.isStringLiteral() || t.isNumberLiteral())
       ? values.map(t => JSON.stringify(t.value)).join(" | ")
-      : annotation?.getText() ?? checker.typeToString(field, param.valueDeclaration);
+      : explicit ?? checker.typeToString(field, param.valueDeclaration);
     const typeText = displayed.replace(/import\("[^"]+"\)\./g, "").replace(/ \| undefined$/, "");
     const description = ts.displayPartsToString(prop.getDocumentationComment(checker));
     const fallback = !description && symbol.getSourceFile().fileName.endsWith("catalog-enterprise.tsx")

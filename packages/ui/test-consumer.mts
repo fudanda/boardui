@@ -13,10 +13,20 @@ import { AuthFrame } from "@fanoquench/ui/input";
 import { Dropdown } from "@fanoquench/ui/dropdown";
 import { Modal } from "@fanoquench/ui/modal";
 import { Pagination } from "@fanoquench/ui/pagination";
-import { Select } from "@fanoquench/ui/select";
+import { Select, CheckCard, type CheckCardGroupProps } from "@fanoquench/ui/select";
 
 export const controls = { DashboardShell, ProTable, EnterpriseTable, ChartPanel, DrawerForm, SchemaForm,
   EntityReference, Descriptions, Button, AuthFrame, Dropdown, Modal, Pagination, Select };
+
+const teams: CheckCardGroupProps = {
+  name: "teams", label: "Teams", multiple: true, defaultValue: ["design"],
+  options: [{ value: "design", title: "Design" }], onChange: values => values.map(value => value.toUpperCase()),
+};
+export const cards = [
+  h(CheckCard.Group, teams),
+  h(CheckCard, { title: "Digest", checked: true, onChange: (enabled: boolean) => !enabled }),
+  h(CheckCard, { label: "Role", options: [{ id: "admin", label: "Admin" }], onChange: (id: string) => id.toUpperCase() }),
+];
 
 function Catalog() {
   const layout: AdaptiveLayout = useAdaptiveLayout();

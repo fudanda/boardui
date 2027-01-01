@@ -42,6 +42,29 @@ for (const name of ["SettingsLayout", "SettingsSection", "SchemaForm", "PolicyEd
 const render = (element, locale = "zh-CN") => renderToStaticMarkup(
   createElement(ui.FanoQuenchUIProvider, { locale }, element),
 );
+const { CheckCard, CheckCardGroup } = await import(pkg.name + "/select");
+assert.equal(CheckCard.Group, CheckCardGroup);
+const legacyCards = render(createElement(CheckCard, {
+  label: "Storage", value: "cloud", onChange: noop, options: [{ id: "cloud", label: "Cloud" }, { id: "disk", label: "Disk" }],
+}));
+assert.equal(legacyCards.match(/type="radio"/g)?.length, 2);
+assert.equal(legacyCards.match(/data-selected="true"/g)?.length, 1);
+const groupCards = render(createElement(CheckCard.Group, {
+  label: "Files", name: "files", multiple: true, defaultValue: ["one", "two"],
+  options: ["one", { value: "two", title: "Cover", cover: "/cover.webp", description: "hidden description" }],
+}, createElement(CheckCard, { value: "three", title: "Third", disabled: true })));
+assert.equal(groupCards.match(/name="files"/g)?.length, 3);
+assert.equal(groupCards.match(/data-selected="true"/g)?.length, 2);
+assert.match(groupCards, /data-disabled="true"/);
+assert.match(groupCards, /src="\/cover.webp"/);
+assert.doesNotMatch(groupCards, /hidden description/);
+const standalone = render(createElement(CheckCard, { title: "Reports", defaultChecked: true, actions: createElement("button", null, "More") }));
+assert.match(standalone, /data-selected="true"/);
+assert.ok(standalone.indexOf("</label>") < standalone.indexOf("<button"));
+const pending = render(createElement(CheckCard, { title: "Reports", loading: true }));
+assert.match(pending, /aria-busy="true"/);
+assert.match(pending, /data-disabled="true"/);
+
 // The virtualized tree exposes the full count to assistive technology before
 // the browser measures the viewport, without mounting all sixty checkboxes.
 const grants = Array.from({ length: 60 }, (_, i) => ({

@@ -19,7 +19,7 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | --- | --- |
 | `@fanoquench/ui/button` | Button, ButtonLink, buttonStyles |
 | `@fanoquench/ui/input` | Input, PasswordInput, PasswordStrength, SearchField, Checkbox, Textarea |
-| `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode |
+| `@fanoquench/ui/select` | Select, SelectItem, TreeSelect, MultiTreeSelect, TreeNode, CheckCard, CheckCardGroup |
 | `@fanoquench/ui/dropdown` | Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownItem, DropdownDivider, ActionMenu, SplitButton |
 | `@fanoquench/ui/pagination` | Pagination |
 | `@fanoquench/ui/pro-table` | ProTable, EnterpriseTable, HierarchyTable, ProColumn, TableQuery, TablePreference, tablePreference, TableActions, TablePagination, QueryFilter, KeywordInput, FilterSelect, StatusSelect, ActiveFilters, SearchToolbar, FilterChip |
@@ -31,6 +31,23 @@ Use one provider per document. Choose `fanoquench-ui`, `ant` or `semi` via `valu
 | `@fanoquench/ui/feedback` | Avatar, Banner, Empty, LoadingState, ErrorState, Result, StatusTag, DictTag, SessionClientTag, EllipsisText, CopyButton, Descriptions, DateTimeText, OverflowTagList, toast, Toaster |
 
 All JS and type exports are also available from the package root. Give AppShell a bounded parent height for internal scrolling.
+
+### CheckCard
+
+```tsx
+import { CheckCard } from "@fanoquench/ui/select";
+
+export function StorageOptions() {
+  return <CheckCard.Group label="Storage" name="storage" defaultValue="disk">
+    <CheckCard value="disk" title="Local disk" description="Keep files on this device." />
+    <CheckCard value="cloud" title="Cloud" subTitle="Recommended" />
+  </CheckCard.Group>;
+}
+```
+
+Use unique string values within a group. Use `value` and `onChange` for controlled selection. Set `multiple` for string arrays and read them with `FormData.getAll`. The compact `<CheckCard label="…" options={[{ id, label }]} />` shorthand remains available. A standalone card takes `checked` or `defaultChecked` and reports a boolean.
+
+A cover replaces the body. Supply a title or `aria-label` for image choices. Put independent controls in `extra` or `actions`. Use `size` for density and `gridClassName` for custom columns. The default grid adapts to the available container width.
 
 ### Adaptive layout and extensions
 
